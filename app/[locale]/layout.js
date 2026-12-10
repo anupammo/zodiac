@@ -8,6 +8,7 @@ import { buildMetadata } from '@/lib/seo'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import InstallPrompt from '@/components/InstallPrompt'
+import TabBar from '@/components/TabBar'
 
 // Load only the script font the current language needs.
 const SCRIPT_FONTS = { hi: 'Noto+Sans+Devanagari', bn: 'Noto+Sans+Bengali' }
@@ -103,6 +104,7 @@ export default async function LocaleLayout({ children, params }) {
           </header>
           <main id="main" tabIndex={-1}>{children}</main>
           <Footer />
+          <TabBar />
           <InstallPrompt />
         </NextIntlClientProvider>
       </body>

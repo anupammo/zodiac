@@ -8,6 +8,7 @@ import { getAllSigns } from '@/lib/zodiacData'
 import { buildMetadata, pageGraph, absoluteUrl } from '@/lib/seo'
 import JsonLd from '@/components/JsonLd'
 import ShareBar from '@/components/ShareBar'
+import Icon3D from '@/components/Icon3D'
 
 export async function generateMetadata({ params }) {
   const { locale } = await params
@@ -97,6 +98,25 @@ export default async function HomePage({ params }) {
           <svg viewBox="0 0 1440 60" preserveAspectRatio="none" style={{ width: '100%', height: 60, fill: 'var(--color-bg-dark)' }}>
             <path d="M0,30 C360,60 1080,0 1440,30 L1440,60 L0,60 Z" />
           </svg>
+        </div>
+      </section>
+
+      {/* ── Daily wellness teaser ───────────────────────────── */}
+      <section className="section-dark pt-5" aria-labelledby="teaser-title">
+        <div className="container">
+          <div className="glass today-teaser">
+            <div className="icon-cluster d-flex gap-2" aria-hidden="true">
+              {['water', 'steps', 'sleep', 'trophy'].map((n) => <Icon3D key={n} name={n} size={60} />)}
+            </div>
+            <div>
+              <span className="badge-gold mb-2 d-inline-block">{t('teaserBadge')}</span>
+              <h2 id="teaser-title" className="section-title mb-2" style={{ textAlign: 'inherit' }}>{t('teaserTitle')}</h2>
+              <p className="muted mb-3">{t('teaserText')}</p>
+              <Link href="/today" className="btn btn-gold px-4" style={{ color: '#1a0533' }}>
+                <i className="fas fa-circle-check me-2" aria-hidden="true" />{t('teaserCta')}
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 

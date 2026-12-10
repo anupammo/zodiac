@@ -22,7 +22,13 @@
     "privacyTitle": "Privacy Policy",
     "privacyDescription": "How ZodiacSign handles your data: no accounts, no tracking cookies, birth dates stay in your browser.",
     "termsTitle": "Terms of Use",
-    "termsDescription": "The terms for using ZodiacSign, including our entertainment-only disclaimer."
+    "termsDescription": "The terms for using ZodiacSign, including our entertainment-only disclaimer.",
+    "todayTitle": "Today – Daily Wellness Checklist",
+    "todayDescription": "A daily wellness checklist for you and your family: water, steps, sleep, fruit and veg and calm minutes, with streaks, XP and badges.",
+    "familyTitle": "Family Profiles & Health Tips",
+    "familyDescription": "Add family members to get age-appropriate daily goals, a health snapshot and step-by-step plans.",
+    "awardsTitle": "Achievements & Badges",
+    "awardsDescription": "Your level, streaks and badges, and a family leaderboard."
   },
   "nav": {
     "home": "Home",
@@ -34,7 +40,11 @@
     "language": "Language",
     "about": "About",
     "skip": "Skip to main content",
-    "languageMenu": "Change language"
+    "languageMenu": "Change language",
+    "today": "Today",
+    "family": "Family",
+    "awards": "Awards",
+    "appNav": "App"
   },
   "footer": {
     "about": "Explore your cosmic identity through ancient wisdom and modern insights. Discover your zodiac sign, daily horoscope, and compatibility.",
@@ -71,7 +81,11 @@
     "ctaTitleHighlight": "Cosmic Journey",
     "ctaText": "The stars have guided humanity for millennia. Let them guide you today. Explore your horoscope and discover your cosmic compatibility.",
     "ctaHoroscope": "Read Horoscope",
-    "ctaCompatibility": "Check Compatibility"
+    "ctaCompatibility": "Check Compatibility",
+    "teaserBadge": "New · Daily wellness",
+    "teaserTitle": "Your family's daily cosmic checklist",
+    "teaserText": "Water, steps, sleep and calm: personal daily goals for everyone in your family, with streaks, XP and badges to keep you going. Everything stays on your device.",
+    "teaserCta": "Open Today"
   },
   "finder": {
     "titleStart": "Discover Your",
@@ -248,7 +262,384 @@
     "shotSign": "Detailed sign profiles",
     "shotWide": "ZodiacSign on desktop",
     "offlineAvailable": "Pages you can open offline",
-    "offlineNone": "Pages you visit while online will be available here next time."
+    "offlineNone": "Pages you visit while online will be available here next time.",
+    "scToday": "Today",
+    "scTodayDesc": "Your family's daily checklist"
+  },
+  "app": {
+    "greetingMorning": "Good morning, {name}",
+    "greetingAfternoon": "Good afternoon, {name}",
+    "greetingEvening": "Good evening, {name}",
+    "todaySubtitle": "Here is today's plan.",
+    "loading": "Loading…",
+    "emptyTitle": "Your family's daily wellness, written in the stars",
+    "emptyText": "Add yourself and your family to get personal daily goals, earn XP and badges, and build healthy streaks together. Everything stays on this device.",
+    "addFirst": "Add your profile",
+    "switchMember": "Choose a family member",
+    "ringMove": "Move",
+    "ringHydrate": "Hydrate",
+    "ringRest": "Rest",
+    "ringsLabel": "Move {move}%, Hydrate {hydrate}%, Rest {rest}%",
+    "checklist": "Today's checklist",
+    "doneCount": "{done} of {total} done",
+    "streak": "Day streak",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "level": "Level {level}",
+    "xp": "{xp} XP",
+    "toNext": "{xp} XP to level {next}",
+    "xpToast": "+{xp} XP",
+    "perfectToast": "Perfect day! +{xp} XP",
+    "increase": "Add {step} to {task}",
+    "decrease": "Remove {step} from {task}",
+    "markDone": "Mark {task} as done",
+    "horoscopeTitle": "Today for {sign}",
+    "readFull": "Read full horoscope",
+    "cosmicNote": "Cosmic health note",
+    "cosmicDisclaimer": "Just for fun: astrology doesn't replace real health advice.",
+    "nudgeTitle": "Next up",
+    "nudgeWater": "Time for a glass of water: {left} to go today.",
+    "nudgeMove": "A short walk now fills your Move ring.",
+    "nudgeEvening": "Log last night's sleep and today's wins before bed.",
+    "nudgeStreak": "Keep your {count}-day streak alive: complete {left} more today.",
+    "nudgeDone": "Everything done for today. You're a star!",
+    "planTitle": "Your plan",
+    "planNoneTitle": "Start a step-by-step plan",
+    "planNoneText": "Plans raise your goal a little at a time. Pass each stage by hitting it on {need} days.",
+    "planStage": "Stage {stage} of {total}",
+    "planTarget": "Today's goal: {target}",
+    "planHits": "{hits} of {need} days done at this stage",
+    "planDone": "Plan complete! Pick a new challenge.",
+    "startPlan": "Start",
+    "choosePlan": "Choose a plan",
+    "stopPlan": "Stop plan",
+    "familyToday": "Family today",
+    "familyTodayText": "{done} of {total} tasks done across the family",
+    "remindersTitle": "Daily reminders",
+    "remindersText": "Add reminders to your phone's calendar. They'll ping you even when the app is closed.",
+    "addToCalendar": "Add to my calendar",
+    "remindersSaved": "Calendar file downloaded. Open it to add the reminders.",
+    "familyTitle": "Family",
+    "familySubtitle": "Profiles, health snapshot and personal tips",
+    "addMember": "Add family member",
+    "editMember": "Edit profile",
+    "save": "Save",
+    "cancel": "Cancel",
+    "remove": "Remove",
+    "removeConfirm": "Remove {name} and all of their history? This can't be undone.",
+    "maxMembers": "You can add up to {max} family members.",
+    "fieldName": "Name",
+    "fieldRelation": "Relation",
+    "fieldDob": "Date of birth",
+    "fieldHeight": "Height (cm)",
+    "fieldWeight": "Weight (kg)",
+    "fieldActivity": "How active are you most days?",
+    "fieldColor": "Colour",
+    "fieldTasks": "Daily checklist items",
+    "optional": "optional",
+    "dobHint": "Used for age-appropriate goals and your zodiac sign.",
+    "relSelf": "Me",
+    "relPartner": "Partner",
+    "relChild": "Child",
+    "relParent": "Parent",
+    "relGrandparent": "Grandparent",
+    "relSibling": "Sibling",
+    "relOther": "Other",
+    "actLow": "Mostly sitting",
+    "actModerate": "On my feet some of the day",
+    "actHigh": "Very active",
+    "snapshot": "Health snapshot",
+    "age": "{age, plural, one {# year} other {# years}}",
+    "bmi": "BMI {value}",
+    "bmiUnder": "Below healthy range",
+    "bmiHealthy": "Healthy range",
+    "bmiOver": "Above healthy range",
+    "bmiObese": "Well above healthy range",
+    "bmiAsian": "For South Asian adults, health risks start at a BMI of 23.",
+    "bmiChild": "Children's BMI needs age-specific growth charts; ask your paediatrician.",
+    "bmiMissing": "Add height and weight to see BMI.",
+    "sleepRange": "Recommended sleep: {min}–{max} h",
+    "tipsTitle": "Tips for {name}",
+    "tryPlan": "Try this plan",
+    "disclaimer": "General wellness guidance based on WHO, CDC and NHS recommendations. It isn't medical advice; talk to a doctor about any health concern.",
+    "privacyNote": "Profiles and logs are stored only on this device.",
+    "dataTitle": "Your data",
+    "exportData": "Download a backup",
+    "importData": "Restore a backup",
+    "importError": "That file isn't a valid ZodiacSign backup.",
+    "importDone": "Backup restored.",
+    "resetData": "Delete all family data",
+    "resetConfirm": "Delete every profile, log and badge on this device? This can't be undone.",
+    "awardsTitle": "Achievements",
+    "awardsSubtitle": "Levels, streaks and badges",
+    "longest": "Longest streak",
+    "badgesEarned": "{earned} of {total} badges",
+    "badgesTitle": "Badges",
+    "last4": "Last 4 weeks",
+    "leaderboard": "Family leaderboard",
+    "shareProgress": "Share my progress",
+    "shareText": "I'm a level {level} {rank} on ZodiacSign with a {streak}-day streak! ✨",
+    "levelUpTitle": "Level {level}!",
+    "levelUpText": "You're now a {rank}. Keep shining.",
+    "badgeTitle": "Badge unlocked",
+    "awesome": "Awesome",
+    "lockedHint": "Locked",
+    "earnedOn": "Earned {date}",
+    "fieldSystem": "Zodiac system",
+    "addAnother": "Add someone",
+    "manageFamily": "Manage family",
+    "skipToChecklist": "Go to checklist",
+    "badgesUnlocked": "{count} badges unlocked!"
+  },
+  "ranks": {
+    "stardust": "Stardust",
+    "comet": "Comet",
+    "moon": "Moon",
+    "planet": "Planet",
+    "star": "Star",
+    "nebula": "Nebula",
+    "galaxy": "Galaxy"
+  },
+  "tasks": {
+    "water": {
+      "name": "Drink water",
+      "progress": "{value} of {target} glasses",
+      "unit": "{n, plural, one {# glass} other {# glasses}}"
+    },
+    "steps": {
+      "name": "Walk",
+      "progress": "{value} of {target} steps",
+      "unit": "{n} steps"
+    },
+    "active": {
+      "name": "Active play",
+      "progress": "{value} of {target} minutes",
+      "unit": "{n} min"
+    },
+    "sleep": {
+      "name": "Sleep",
+      "progress": "{value} of {target} hours last night",
+      "unit": "{n} h"
+    },
+    "veggies": {
+      "name": "Fruit & veg",
+      "progress": "{value} of {target} portions",
+      "unit": "{n, plural, one {# portion} other {# portions}}"
+    },
+    "mindful": {
+      "name": "Mindful minutes",
+      "progress": "{value} of {target} minutes",
+      "unit": "{n} min"
+    },
+    "stretch": {
+      "name": "Stretch",
+      "progress": "5 minutes of gentle stretching",
+      "unit": ""
+    },
+    "balance": {
+      "name": "Balance exercise",
+      "progress": "Stand on one leg or walk heel-to-toe",
+      "unit": ""
+    },
+    "screenfree": {
+      "name": "Screen-free hour",
+      "progress": "No screens for an hour before bed",
+      "unit": ""
+    },
+    "horoscope": {
+      "name": "Read your horoscope",
+      "progress": "A minute with the stars",
+      "unit": ""
+    }
+  },
+  "badges": {
+    "first_step": {
+      "name": "First Step",
+      "desc": "Complete your first task"
+    },
+    "streak_3": {
+      "name": "Spark",
+      "desc": "3-day streak"
+    },
+    "streak_7": {
+      "name": "On Fire",
+      "desc": "7-day streak"
+    },
+    "streak_30": {
+      "name": "Eternal Flame",
+      "desc": "30-day streak"
+    },
+    "perfect_day": {
+      "name": "Perfect Day",
+      "desc": "Finish every task in a day"
+    },
+    "perfect_7": {
+      "name": "Seven Wonders",
+      "desc": "7 perfect days"
+    },
+    "hydration_7": {
+      "name": "Hydration Hero",
+      "desc": "Hit your water goal 7 times"
+    },
+    "steps_10k": {
+      "name": "10K Club",
+      "desc": "Walk 10,000 steps in a day"
+    },
+    "sleep_7": {
+      "name": "Dream Keeper",
+      "desc": "Hit your sleep goal 7 times"
+    },
+    "mindful_7": {
+      "name": "Inner Calm",
+      "desc": "Hit your mindful goal 7 times"
+    },
+    "veggies_7": {
+      "name": "Garden Glow",
+      "desc": "Eat 5 portions on 7 days"
+    },
+    "early_bird": {
+      "name": "Early Bird",
+      "desc": "Check in before 9 am"
+    },
+    "cosmic_7": {
+      "name": "Star Reader",
+      "desc": "Read your horoscope 7 times"
+    },
+    "family_team": {
+      "name": "Constellation",
+      "desc": "Whole family keeps a streak on the same day"
+    },
+    "plan_stage": {
+      "name": "Milestone",
+      "desc": "Pass a plan stage"
+    },
+    "plan_done": {
+      "name": "Plan Champion",
+      "desc": "Finish a whole plan"
+    },
+    "level_5": {
+      "name": "Rising Star",
+      "desc": "Reach level 5"
+    },
+    "level_10": {
+      "name": "Supernova",
+      "desc": "Reach level 10"
+    }
+  },
+  "plans": {
+    "stepUp": {
+      "name": "Step Up",
+      "desc": "From 4,000 to 10,000 steps a day, one stage at a time."
+    },
+    "activeKid": {
+      "name": "Active Kid",
+      "desc": "Build up to 60 minutes of active play a day."
+    },
+    "hydrate": {
+      "name": "Hydration",
+      "desc": "Build a steady water habit."
+    },
+    "calm": {
+      "name": "Calm Mind",
+      "desc": "From 3 to 10 mindful minutes a day."
+    },
+    "sleepWell": {
+      "name": "Sleep Well",
+      "desc": "Ease towards your recommended sleep."
+    }
+  },
+  "reminders": {
+    "morning": {
+      "title": "Good morning ✨ Read today's horoscope",
+      "body": "Your plan for today is ready in ZodiacSign."
+    },
+    "water": {
+      "title": "Time for water 💧",
+      "body": "Tick off a glass in your checklist."
+    },
+    "move": {
+      "title": "Time to move 👟",
+      "body": "A short walk fills your Move ring."
+    },
+    "log": {
+      "title": "Log today's wins 🌙",
+      "body": "Finish your checklist to keep your streak."
+    },
+    "winddown": {
+      "title": "Wind down 😴",
+      "body": "Screens off: good sleep starts now."
+    }
+  },
+  "tips": {
+    "start": {
+      "title": "Log a few days to unlock tips",
+      "body": "After three days of logging we'll spot patterns and suggest small, doable changes.",
+      "s1": "Fill in today's checklist.",
+      "s2": "Add last night's sleep each morning.",
+      "s3": "Come back tomorrow to keep your streak."
+    },
+    "sleep": {
+      "title": "Sleep is below the recommended {target} h",
+      "body": "You've averaged {avg} h this week.",
+      "s1": "Keep the same bedtime and wake time, even at weekends.",
+      "s2": "Dim screens an hour before bed.",
+      "s3": "Skip caffeine after mid-afternoon."
+    },
+    "water": {
+      "title": "Drink a little more water",
+      "body": "You're averaging {avg} of {target} glasses.",
+      "s1": "Keep a bottle within reach.",
+      "s2": "Have a glass with every meal.",
+      "s3": "Add the calendar reminders below."
+    },
+    "steps": {
+      "title": "Build up your daily steps",
+      "body": "You're averaging {avg} steps; the goal is {target}.",
+      "s1": "Add a 10-minute walk after meals.",
+      "s2": "Take the stairs and walk during calls.",
+      "s3": "The Step Up plan raises your goal gradually."
+    },
+    "active": {
+      "title": "More active play",
+      "body": "Averaging {avg} of {target} minutes a day.",
+      "s1": "Outdoor games, cycling and dancing all count.",
+      "s2": "Break it into 15-minute bursts.",
+      "s3": "Make it a family activity."
+    },
+    "veggies": {
+      "title": "Add more fruit and veg",
+      "body": "You're averaging {avg} of 5 portions.",
+      "s1": "Add a vegetable to every meal.",
+      "s2": "Keep cut fruit ready for snacks.",
+      "s3": "Swap one fried snack for fruit or salad."
+    },
+    "mindful": {
+      "title": "Make room for calm",
+      "body": "You're averaging {avg} of {target} minutes.",
+      "s1": "Try slow breathing: in for 4, out for 6.",
+      "s2": "Pair it with a habit, like after brushing your teeth.",
+      "s3": "The Calm Mind plan builds up slowly."
+    },
+    "bmiLow": {
+      "title": "BMI {bmi} is below the healthy range",
+      "body": "Being underweight can affect energy and immunity.",
+      "s1": "Eat regular meals with some protein in each.",
+      "s2": "Add nourishing foods like nuts, dairy and pulses.",
+      "s3": "See a doctor if weight loss is unexplained."
+    },
+    "bmiHigh": {
+      "title": "BMI {bmi}: small steps add up",
+      "body": "For South Asian adults, health risks begin at a BMI of 23.",
+      "s1": "Aim for 150 minutes of brisk activity a week.",
+      "s2": "Fill half your plate with vegetables.",
+      "s3": "A doctor can check blood pressure, sugar and cholesterol."
+    },
+    "great": {
+      "title": "Great week!",
+      "body": "You're meeting your goals. Keep the streak going.",
+      "s1": "Try a plan for an extra challenge.",
+      "s2": "Invite a family member to join you.",
+      "s3": "Celebrate: you've earned it."
+    }
   },
   "terms": {
     "elements": {

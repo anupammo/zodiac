@@ -22,6 +22,7 @@ export default function Navbar() {
     { href: '/signs', label: t('signs'), icon: 'fa-star' },
     { href: '/horoscope', label: t('horoscope'), icon: 'fa-moon' },
     { href: '/compatibility', label: t('compatibility'), icon: 'fa-heart' },
+    { href: '/family', label: t('family'), icon: 'fa-people-roof' },
   ]
 
   return (
@@ -73,13 +74,13 @@ export default function Navbar() {
             ))}
             <li className="nav-item ms-lg-2 mt-2 mt-lg-0">
               <Link
-                href="/"
+                href="/today"
                 className="btn btn-gold btn-sm px-3"
                 style={{ fontFamily: 'var(--font-heading)', fontSize: '0.8rem', letterSpacing: '0.05em', color: '#0d0221' }}
                 onClick={() => setMenuOpen(false)}
               >
-                <i className="fas fa-magic me-1" aria-hidden="true" />
-                {t('findMySign')}
+                <i className="fas fa-circle-check me-1" aria-hidden="true" />
+                {t('today')}
               </Link>
             </li>
             <li className="nav-item ms-lg-2 mt-2 mt-lg-0">

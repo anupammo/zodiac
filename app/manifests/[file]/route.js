@@ -54,7 +54,7 @@ export async function GET(_req, { params }) {
       shot(locale, 'wide', '1920x1080', 'wide', t.shotWide),
     ],
     shortcuts: [
-      { name: t.scFind, short_name: t.scFind, description: t.scFindDesc, url: `${home}?source=pwa-shortcut`, icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+      { name: t.scToday, short_name: t.scToday, description: t.scTodayDesc, url: `${url('/today')}?source=pwa-shortcut`, icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }] },
       { name: t.scHoroscope, short_name: t.scHoroscope, description: t.scHoroscopeDesc, url: `${url('/horoscope')}?source=pwa-shortcut`, icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }] },
       { name: t.scCompat, short_name: t.scCompat, description: t.scCompatDesc, url: `${url('/compatibility')}?source=pwa-shortcut`, icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }] },
     ],

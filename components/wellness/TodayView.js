@@ -1,0 +1,449 @@
+'use client'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslations, useLocale } from 'next-intl'
+import { Link } from '@/i18n/navigation'
+import { useWellness, actions } from '@/lib/wellness/store'
+import {
+  TASKS, dayKey, targetsFor, evaluateDay, rings, memberStats, familyStreakDays,
+  availablePlans, planDefs, XP_PER_TASK, XP_PERFECT_DAY, BADGES,
+} from '@/lib/wellness/engine'
+import { buildIcs, DEFAULT_REMINDERS } from '@/lib/wellness/ics'
+import { getDailyHoroscope } from '@/lib/dailyHoroscope'
+import { absoluteUrl } from '@/lib/seo'
+import Icon3D from '@/components/Icon3D'
+import Rings from './Rings'
+import Confetti from './Confetti'
+import Celebration from './Celebration'
+import MemberSheet from './MemberSheet'
+import { Avatar, MemberStrip, activeMember, memberSign, haptic, useFormat, Disclaimer } from './shared'
+
+const TASK_ORDER = ['horoscope', 'water', 'steps', 'active', 'veggies', 'mindful', 'stretch', 'balance', 'screenfree', 'sleep']
+const BAR = {
+  move: 'linear-gradient(90deg, #fbbf24, #f97316)',
+  hydrate: 'linear-gradient(90deg, #67e8f9, #0ea5e9)',
+  rest: 'linear-gradient(90deg, #c4b5fd, #8b5cf6)',
+}
+
+export default function TodayView() {
+  const state = useWellness()
+  const t = useTranslations('app')
+  const [sheet, setSheet] = useState(false)
+
+  if (!state) return <AppShell><p className="muted" role="status">{t('loading')}</p></AppShell>
+
+  if (!state.members.length) {
+    return (
+      <AppShell>
+        <section className="glass empty-hero" aria-labelledby="today-title">
+          <div className="icon-cluster" aria-hidden="true">
+            {['water', 'steps', 'sleep', 'star', 'apple', 'trophy'].map((n) => <Icon3D key={n} name={n} size={56} />)}
+          </div>
+          <h1 id="today-title" className="app-title mb-3">{t('emptyTitle')}</h1>
+          <p className="muted mx-auto mb-4" style={{ maxWidth: 520 }}>{t('emptyText')}</p>
+          <button type="button" className="btn btn-gold btn-lg px-5" style={{ color: '#1a0533' }} onClick={() => setSheet(true)}>
+            <i className="fas fa-plus me-2" aria-hidden="true" />{t('addFirst')}
+          </button>
+        </section>
+        <MemberSheet open={sheet} isFirst onClose={() => setSheet(false)} />
+        <Disclaimer />
+      </AppShell>
+    )
+  }
+  return <Dashboard state={state} />
+}
+
+function AppShell({ children }) {
+  return <div className="app-shell"><div className="container" style={{ maxWidth: 1100 }}>{children}</div></div>
+}
+
+function Dashboard({ state }) {
+  const t = useTranslations('app')
+  const tasksT = useTranslations('tasks')
+  const plansT = useTranslations('plans')
+  const ranksT = useTranslations('ranks')
+  const badgesT = useTranslations('badges')
+  const remT = useTranslations('reminders')
+  const locale = useLocale()
+  const fmt = useFormat()
+  const member = activeMember(state)
+  const today = dayKey()
+  const logs = state.logs[member.id] || {}
+  const day = logs[today] || {}
+  const plan = state.plans[member.id]
+  const targets = day._t || targetsFor(member, plan, logs, today)
+  const ev = evaluateDay(day, targets)
+  const ring = rings(day, targets)
+  const fsd = useMemo(() => familyStreakDays(state, today), [state, today])
+  const stats = useMemo(() => memberStats(member, state, today, fsd), [member, state, today, fsd])
+  const sign = memberSign(member, locale)
+  const horoscope = sign ? getDailyHoroscope(sign.slug, new Date(), locale) : null
+  const taskIds = TASK_ORDER.filter((id) => id in targets)
+
+  // Feedback: XP toast, confetti, celebration for new badges / level-ups.
+  const [toast, setToast] = useState(null)
+  const [confetti, setConfetti] = useState(0)
+  const [popped, setPopped] = useState(null)
+  const seen = state.seenBadges[member.id] || []
+  const unseen = Object.keys(stats.badges).filter((b) => !seen.includes(b))
+  const levelKey = `level:${stats.level}`
+  const levelUp = stats.level > 1 && !seen.includes(levelKey) && seen.some((s) => s.startsWith('level:'))
+  const prevEv = useRef(ev)
+  // Hold celebrations until the person pauses, so a modal never interrupts typing.
+  const [idle, setIdle] = useState(true)
+  const idleTimer = useRef(null)
+  const touch = () => {
+    setIdle(false)
+    clearTimeout(idleTimer.current)
+    idleTimer.current = setTimeout(() => setIdle(true), 1500)
+  }
+  useEffect(() => () => clearTimeout(idleTimer.current), [])
+
+  useEffect(() => {
+    // Members seeing the dashboard for the first time: record their level silently.
+    if (!seen.some((s) => s.startsWith('level:'))) actions.markBadgesSeen(member.id, [levelKey])
+  }, [member.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const before = prevEv.current
+    if (before && ev.done > before.done) {
+      const gained = (ev.done - before.done) * XP_PER_TASK + (ev.perfect && !before.perfect ? XP_PERFECT_DAY : 0)
+      setToast({ key: Date.now(), text: ev.perfect && !before.perfect ? t('perfectToast', { xp: gained }) : t('xpToast', { xp: gained }) })
+      if (ev.perfect && !before.perfect) { setConfetti((c) => c + 1); haptic([20, 40, 20]) }
+    }
+    prevEv.current = ev
+  }, [ev.done, ev.perfect]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const celebrate = !idle ? null : levelUp
+    // A level-up and new badges from the same action share one sheet.
+    ? { icon: 'rocket', tier: 'gold', title: t('levelUpTitle', { level: stats.level }),
+        text: [t('levelUpText', { rank: ranksT(stats.rank) }), ...unseen.map((b) => badgesT(`${b}.name`))].join(' · '), id: [levelKey, ...unseen].join() }
+    : unseen.length === 1
+      ? { icon: BADGES[unseen[0]].icon, tier: BADGES[unseen[0]].tier, title: `${t('badgeTitle')}: ${badgesT(`${unseen[0]}.name`)}`, text: badgesT(`${unseen[0]}.desc`), id: unseen.join() }
+      : unseen.length > 1
+        // Several badges at once (e.g. a perfect day): one celebration, not a queue of pop-ups.
+        ? { icon: 'trophy', tier: 'gold', title: t('badgesUnlocked', { count: unseen.length }), text: unseen.map((b) => badgesT(`${b}.name`)).join(' · '), id: unseen.join() }
+        : null
+  useEffect(() => { if (celebrate) setConfetti((c) => c + 1) }, [celebrate?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const setValue = (id, value) => {
+    touch()
+    actions.log(member.id, id, isNaN(value) ? 0 : value)
+    haptic()
+    setPopped(id)
+    setTimeout(() => setPopped(null), 500)
+  }
+
+  const hour = new Date().getHours()
+  const greeting = t(hour < 12 ? 'greetingMorning' : hour < 17 ? 'greetingAfternoon' : 'greetingEvening', { name: member.name })
+  const pct = (v) => Math.round((v || 0) * 100)
+
+  // Nudge: one helpful next step.
+  const left = ev.total - ev.done
+  let nudge
+  if (ev.perfect) nudge = { icon: 'trophy', text: t('nudgeDone') }
+  else if (stats.streak > 0 && !ev.streakDay) nudge = { icon: 'flame', text: t('nudgeStreak', { count: stats.streak, left: Math.max(1, Math.min(3, ev.total) - ev.done) }) }
+  else if ('water' in targets && (day.water || 0) < targets.water && hour >= 10 && hour < 20) nudge = { icon: 'water', text: t('nudgeWater', { left: targets.water - (day.water || 0) }) }
+  else if (hour >= 20) nudge = { icon: 'sleep', text: t('nudgeEvening') }
+  else nudge = { icon: 'steps', text: t('nudgeMove') }
+
+  return (
+    <AppShell>
+      <Confetti fire={confetti} />
+      {toast && <div key={toast.key} className="xp-toast" role="status">{toast.text}</div>}
+      {celebrate && (
+        <Celebration open icon={celebrate.icon} tier={celebrate.tier} title={celebrate.title} text={celebrate.text} cta={t('awesome')}
+          onClose={() => actions.markBadgesSeen(member.id, levelUp ? [levelKey, ...unseen] : unseen)} />
+      )}
+
+      <header className="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+        <div>
+          <h1 className="app-title">{greeting}</h1>
+          <p className="app-subtitle">{t('todaySubtitle')}</p>
+        </div>
+        <Link href="/achievements" className="stat-pill text-decoration-none text-reset">
+          <Icon3D name="rocket" size={34} />
+          <span><strong>{t('level', { level: stats.level })}</strong><small>{ranksT(stats.rank)} · {t('xp', { xp: fmt.num(stats.xp) })}</small></span>
+        </Link>
+      </header>
+
+      <MemberStrip
+        state={state}
+        onSelect={(id) => actions.setActive(id)}
+        trailing={<Link href="/family" className="member-chip text-decoration-none"><span className="avatar" style={{ '--avatar': 'rgba(255,255,255,0.12)' }} aria-hidden="true">+</span>{t('addAnother')}</Link>}
+      />
+
+      <div className="row g-3 mt-1">
+        {/* Rings + stats */}
+        <section className="col-lg-5" aria-labelledby="progress-title">
+          <div className="glass p-3 p-md-4 h-100">
+            <h2 id="progress-title" className="visually-hidden">{t('checklist')}</h2>
+            <div className="d-flex align-items-center gap-3">
+              <Rings values={ring} label={t('ringsLabel', { move: pct(ring.move), hydrate: pct(ring.hydrate), rest: pct(ring.rest) })} />
+              <div className="ring-legend">
+                <span style={{ '--dot': '#f97316' }}>{t('ringMove')} {ring.move == null ? '–' : `${pct(ring.move)}%`}</span>
+                <span style={{ '--dot': '#0ea5e9' }}>{t('ringHydrate')} {ring.hydrate == null ? '–' : `${pct(ring.hydrate)}%`}</span>
+                <span style={{ '--dot': '#8b5cf6' }}>{t('ringRest')} {ring.rest == null ? '–' : `${pct(ring.rest)}%`}</span>
+                <strong className="mt-1">{t('doneCount', { done: ev.done, total: ev.total })}</strong>
+              </div>
+            </div>
+            <div className="row g-2 mt-3">
+              <div className="col-6">
+                <div className="stat-pill"><Icon3D name="flame" size={36} /><span><strong>{t('days', { count: stats.streak })}</strong><small>{t('streak')}</small></span></div>
+              </div>
+              <div className="col-6">
+                <div className="stat-pill"><Icon3D name="medal" size={36} /><span><strong>{Object.keys(stats.badges).length}</strong><small>{t('badgesTitle')}</small></span></div>
+              </div>
+            </div>
+            <div className="mt-3">
+              <div className="d-flex justify-content-between small muted mb-1">
+                <span>{t('level', { level: stats.level })}</span>
+                <span>{t('toNext', { xp: fmt.num(stats.levelCeil - stats.xp), next: stats.level + 1 })}</span>
+              </div>
+              <div className="xp-bar" role="progressbar" aria-valuemin={stats.levelFloor} aria-valuemax={stats.levelCeil} aria-valuenow={stats.xp} aria-label={t('xp', { xp: stats.xp })}>
+                <span style={{ width: `${((stats.xp - stats.levelFloor) / (stats.levelCeil - stats.levelFloor)) * 100}%` }} />
+              </div>
+            </div>
+            <div className="tip mt-3" role="note">
+              <Icon3D name={nudge.icon} size={36} />
+              <div><strong className="d-block small" style={{ color: 'var(--color-gold)' }}>{t('nudgeTitle')}</strong><span className="small">{nudge.text}</span></div>
+            </div>
+          </div>
+        </section>
+
+        {/* Checklist */}
+        <section className="col-lg-7" aria-labelledby="checklist-title">
+          <div className="glass p-3 p-md-4 h-100">
+            <div className="d-flex justify-content-between align-items-center">
+              <h2 id="checklist-title" className="app-section-title">{t('checklist')}</h2>
+              <span className="muted small">{fmt.date(today)}</span>
+            </div>
+            <ul className="task-list">
+              {taskIds.map((id) => (
+                <Task key={id} id={id} value={day[id]} target={targets[id]} done={ev.doneIds.includes(id)} popped={popped === id}
+                  name={tasksT(`${id}.name`)} meta={TASKS[id].kind === 'count' ? tasksT(`${id}.progress`, { value: day[id] || 0, target: targets[id] }) : tasksT(`${id}.progress`)}
+                  onChange={(v) => setValue(id, v)} t={t} />
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Horoscope */}
+        {sign && horoscope && (
+          <section className="col-lg-6" aria-labelledby="h-title">
+            <div className="glass p-3 p-md-4 h-100">
+              <div className="d-flex align-items-center gap-3 mb-2">
+                <span style={{ fontSize: '2.4rem' }} aria-hidden="true">{sign.emoji}</span>
+                <div>
+                  <h2 id="h-title" className="app-section-title m-0">{t('horoscopeTitle', { sign: sign.name })}</h2>
+                  <span className="muted small">{sign.dates[member.system || 'tropical']}</span>
+                </div>
+              </div>
+              <p className="mb-3">{horoscope.daily.general}</p>
+              <div className="tip mb-3">
+                <Icon3D name="heart" size={32} />
+                <div>
+                  <strong className="d-block small" style={{ color: 'var(--color-gold)' }}>{t('cosmicNote')}</strong>
+                  <span className="small">{horoscope.daily.health}</span>
+                  <span className="d-block muted" style={{ fontSize: '0.72rem' }}>{t('cosmicDisclaimer')}</span>
+                </div>
+              </div>
+              <Link href={`/signs/${sign.slug}`} className="btn btn-cosmic btn-sm px-4" onClick={() => 'horoscope' in targets && actions.log(member.id, 'horoscope', true)}>
+                <i className="fas fa-moon me-2" aria-hidden="true" />{t('readFull')}
+              </Link>
+            </div>
+          </section>
+        )}
+
+        {/* Plan */}
+        <PlanCard member={member} stats={stats} t={t} plansT={plansT} tasksT={tasksT} />
+
+        {/* Family today */}
+        {state.members.length > 1 && <FamilyToday state={state} today={today} t={t} />}
+
+        {/* Reminders */}
+        <Reminders state={state} t={t} remT={remT} locale={locale} />
+      </div>
+      <Disclaimer />
+    </AppShell>
+  )
+}
+
+function Task({ id, value, target, done, popped, name, meta, onChange, t }) {
+  const def = TASKS[id]
+  const isCheck = def.kind === 'check'
+  const v = typeof value === 'number' ? value : 0
+  return (
+    <li className={`task ${done ? 'done' : ''} ${popped ? 'pop' : ''}`}>
+      <Icon3D name={def.icon} size={46} />
+      <div className="task-body">
+        <p className="task-name">{name}</p>
+        <p className="task-meta">{meta}</p>
+        {!isCheck && <div className="task-progress"><span style={{ width: `${Math.min(100, (v / target) * 100)}%`, '--bar': BAR[def.ring] }} /></div>}
+      </div>
+      {isCheck ? (
+        <button type="button" className="check-btn" aria-pressed={value === true} aria-label={t('markDone', { task: name })} onClick={() => onChange(value !== true)}>
+          <i className="fas fa-check" aria-hidden="true" />
+        </button>
+      ) : (
+        <div className="stepper">
+          <button type="button" className="round-btn" aria-label={t('decrease', { step: def.step, task: name })} disabled={v <= 0} onClick={() => onChange(Math.max(0, +(v - def.step).toFixed(1)))}>
+            <i className="fas fa-minus" aria-hidden="true" />
+          </button>
+          <input
+            className="value-chip form-control form-control-sm bg-transparent border-0 text-reset p-0"
+            type="number" inputMode="decimal" min="0" step={def.step} value={v} aria-label={name}
+            onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))}
+            style={{ width: id === 'steps' ? '4.6rem' : '3rem' }}
+          />
+          <button type="button" className="round-btn primary" aria-label={t('increase', { step: def.step, task: name })} onClick={() => onChange(+(v + def.step).toFixed(1))}>
+            <i className="fas fa-plus" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+    </li>
+  )
+}
+
+function PlanCard({ member, stats, t, plansT, tasksT }) {
+  const plan = stats.plan
+  const available = availablePlans(member)
+  if (!available.length) return null
+  const defs = planDefs(member)
+  return (
+    <section className="col-lg-6" aria-labelledby="plan-title">
+      <div className="glass p-3 p-md-4 h-100">
+        {plan ? (
+          <>
+            <div className="d-flex align-items-center gap-3">
+              <Icon3D name={plan.completedOn ? 'crown' : 'medal'} size={52} />
+              <div className="flex-grow-1">
+                <h2 id="plan-title" className="app-section-title m-0">{t('planTitle')}: {plansT(`${plan.id}.name`)}</h2>
+                <span className="muted small">{plansT(`${plan.id}.desc`)}</span>
+              </div>
+            </div>
+            {plan.completedOn ? (
+              <p className="mt-3 mb-2">{t('planDone')}</p>
+            ) : (
+              <>
+                <p className="mt-3 mb-0"><strong>{t('planStage', { stage: plan.stage + 1, total: plan.stages.length })}</strong> · {t('planTarget', { target: tasksT(`${plan.task}.unit`, { n: plan.target }) })}</p>
+                <p className="muted small mb-0">{t('planHits', { hits: plan.hits, need: plan.need })}</p>
+              </>
+            )}
+            <ol className="plan-steps" aria-label={t('planStage', { stage: Math.min(plan.stage + 1, plan.stages.length), total: plan.stages.length })}>
+              {plan.stages.map((s, i) => (
+                <li key={i} className={i < plan.stage ? 'done' : i === plan.stage ? 'current' : ''} style={i === plan.stage ? { '--p': `${(plan.hits / plan.need) * 100}%` } : undefined}>
+                  <span className="visually-hidden">{tasksT(`${plan.task}.unit`, { n: s })}</span>
+                </li>
+              ))}
+            </ol>
+            <div className="d-flex flex-wrap gap-2 mt-3">
+              {plan.completedOn && available.filter((p) => p !== plan.id).map((p) => (
+                <button key={p} type="button" className="btn btn-sm btn-cosmic" onClick={() => actions.startPlan(member.id, p)}>{plansT(`${p}.name`)}</button>
+              ))}
+              <button type="button" className="btn btn-sm btn-outline-cosmic" onClick={() => actions.startPlan(member.id, null)}>{t('stopPlan')}</button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="d-flex align-items-center gap-3 mb-2">
+              <Icon3D name="medal" size={52} />
+              <div>
+                <h2 id="plan-title" className="app-section-title m-0">{t('planNoneTitle')}</h2>
+                <span className="muted small">{t('planNoneText', { need: 5 })}</span>
+              </div>
+            </div>
+            <ul className="list-unstyled d-grid gap-2 mb-0 mt-3">
+              {available.map((p) => (
+                <li key={p} className="task">
+                  <Icon3D name={{ steps: 'steps', active: 'run', water: 'water', mindful: 'lotus', sleep: 'sleep' }[defs[p].task]} size={38} />
+                  <div className="task-body"><p className="task-name">{plansT(`${p}.name`)}</p><p className="task-meta mb-0">{plansT(`${p}.desc`)}</p></div>
+                  <button type="button" className="btn btn-sm btn-gold px-3" style={{ color: '#1a0533' }} onClick={() => { haptic(); actions.startPlan(member.id, p) }}>{t('startPlan')}</button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+    </section>
+  )
+}
+
+function FamilyToday({ state, today, t }) {
+  const rows = state.members.map((m) => {
+    const logs = state.logs[m.id] || {}
+    const targets = logs[today]?._t || targetsFor(m, state.plans[m.id], logs, today)
+    return { m, ev: evaluateDay(logs[today], targets) }
+  })
+  const done = rows.reduce((a, r) => a + r.ev.done, 0)
+  const total = rows.reduce((a, r) => a + r.ev.total, 0)
+  return (
+    <section className="col-lg-6" aria-labelledby="fam-title">
+      <div className="glass p-3 p-md-4 h-100">
+        <div className="d-flex align-items-center gap-3 mb-3">
+          <Icon3D name="family" size={48} />
+          <div>
+            <h2 id="fam-title" className="app-section-title m-0">{t('familyToday')}</h2>
+            <span className="muted small">{t('familyTodayText', { done, total })}</span>
+          </div>
+        </div>
+        <ul className="list-unstyled d-grid gap-2 mb-0">
+          {rows.map(({ m, ev }) => (
+            <li key={m.id}>
+              <button type="button" className="w-100 d-flex align-items-center gap-2 bg-transparent border-0 text-reset p-0 text-start" onClick={() => { actions.setActive(m.id); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>
+                <Avatar member={m} />
+                <span className="flex-grow-1">
+                  <span className="d-flex justify-content-between small"><strong>{m.name}</strong><span className="muted">{ev.done}/{ev.total}</span></span>
+                  <span className="task-progress d-block mt-1"><span style={{ width: `${ev.total ? (ev.done / ev.total) * 100 : 0}%`, '--bar': 'linear-gradient(90deg,#d4af37,#f472b6)' }} /></span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+function Reminders({ state, t, remT, locale }) {
+  const [list, setList] = useState(state.reminders || DEFAULT_REMINDERS)
+  const [saved, setSaved] = useState(false)
+  const update = (id, patch) => setList((l) => l.map((r) => (r.id === id ? { ...r, ...patch } : r)))
+  const download = () => {
+    actions.setReminders(list)
+    const chosen = list.filter((r) => r.on).map((r) => ({ ...r, title: remT(`${r.id}.title`), body: remT(`${r.id}.body`) }))
+    const ics = buildIcs(chosen, { url: absoluteUrl(locale, '/today') })
+    const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }))
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'zodiacsign-reminders.ics' })
+    document.body.appendChild(a); a.click(); a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    setSaved(true)
+  }
+  return (
+    <section className="col-12" aria-labelledby="rem-title">
+      <div className="glass p-3 p-md-4">
+        <div className="d-flex align-items-center gap-3 mb-3">
+          <Icon3D name="bell" size={48} />
+          <div>
+            <h2 id="rem-title" className="app-section-title m-0">{t('remindersTitle')}</h2>
+            <span className="muted small">{t('remindersText')}</span>
+          </div>
+        </div>
+        <ul className="list-unstyled row g-2 mb-3">
+          {list.map((r) => (
+            <li key={r.id} className="col-md-6 col-xl-4">
+              <div className={`task ${r.on ? 'done' : ''}`}>
+                <input type="checkbox" className="form-check-input m-0" id={`rem-${r.id}`} checked={r.on} onChange={(e) => update(r.id, { on: e.target.checked })} />
+                <label htmlFor={`rem-${r.id}`} className="task-body small" style={{ cursor: 'pointer' }}>{remT(`${r.id}.title`)}</label>
+                <input type="time" className="form-control form-control-sm bg-transparent text-reset" style={{ width: '6.5rem', borderColor: 'var(--glass-border)' }} value={r.time} aria-label={remT(`${r.id}.title`)} onChange={(e) => update(r.id, { time: e.target.value })} />
+              </div>
+            </li>
+          ))}
+        </ul>
+        <button type="button" className="btn btn-cosmic px-4" onClick={download} disabled={!list.some((r) => r.on)}>
+          <i className="fas fa-calendar-plus me-2" aria-hidden="true" />{t('addToCalendar')}
+        </button>
+        {saved && <p className="small mt-2 mb-0" role="status" style={{ color: '#86efac' }}>{t('remindersSaved')}</p>}
+      </div>
+    </section>
+  )
+}
