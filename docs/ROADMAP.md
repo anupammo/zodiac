@@ -1,54 +1,64 @@
 # Zodiac Platform: Product Plan & Launch Strategy
 
-*Started 20 Nov 2026. Living document: update it at the end of every phase.*
+*Started 20 Nov 2026 · Rewritten 10 Dec 2026 for the family wellness direction. Living document: update it at the end of every phase.*
 
 ---
 
 ## 1. The goal
 
-Build the **daily astrology companion** that people open every morning. It has three parts:
+Build the **daily ritual app for Indian families**, in their own language. It combines two habits people already have:
 
-1. **Daily**: personal horoscope, moon phase, panchang/transits, a lucky colour/number, and a short "today's energy" card that's easy to share.
-2. **Wiki**: the most complete free reference for astrology in every major language: signs, planets, houses, aspects, nakshatras, Chinese zodiac, numerology, tarot, gemstones, festivals, mythology.
-3. **Tools**: zodiac finder, birth chart / kundli, compatibility and guna milan, numerology, rising-sign and moon-sign calculators, transit alerts.
+1. **Checking the stars:** daily horoscope, sign profiles, compatibility, and later kundli and panchang.
+2. **Looking after the family:** a daily checklist for every family member (water, movement, sleep, fruit and veg, calm, screen-free time) with age-appropriate goals, step-by-step plans, streaks, XP and badges.
 
-**North-star metric:** daily active users. **Target:** 10 lakh (1M) DAU. That's when we open the **zodiac e-commerce store** (gemstones, rudraksha, jewellery, apparel, décor, gifts), selling to an audience that already trusts us.
+Astrology is the **hook** that brings people back every morning. The family checklist is the **habit** that brings them back several more times a day. The rewards turn healthy actions into a game the whole family plays together.
 
-**One codebase, every platform:** a Next.js PWA, wrapped for Android, iOS, Windows, macOS and Linux.
+**North-star metric:** daily active users who complete at least 3 checklist tasks ("active families"). **Target:** 10 lakh DAU, then the e-commerce store.
 
----
-
-## 2. Reality check on 10 lakh DAU
-
-| Benchmark | Figure |
-|---|---|
-| Typical DAU/MAU for a daily-habit app | 20–30% |
-| MAU needed for 1M DAU | **~3.5–5M** |
-| Organic, well-executed path (SEO + share loops + push) | **18–30 months** |
-| With paid acquisition / influencer budget | 12–18 months |
-
-This is achievable. Astrology is one of the largest evergreen search categories, India alone accounts for hundreds of millions of horoscope searches a month, and few competitors cover multiple languages well. Three things decide whether we get there:
-
-- **Language coverage**: Hindi, Bengali, Tamil, Telugu and Marathi users are badly served compared with English users.
-- **A daily reason to return**: horoscopes that are genuinely new every day, delivered by push or WhatsApp.
-- **Built-in sharing**: every reading becomes a good-looking card people send to friends.
-
-### Milestones (set your expectations by these)
-
-| Milestone | Target date | DAU |
-|---|---|---|
-| M0: Foundation live on own domain | Dec 2026 | 100+ |
-| M1: Hindi + 4 Indian languages, accounts, push | Feb 2027 | 5k |
-| M2: Android + iOS in stores, kundli/birth chart | Apr 2027 | 25k |
-| M3: 20 languages, programmatic SEO at scale | Aug 2027 | 1 lakh |
-| M4: Premium + affiliate store (validates the commerce idea) | Dec 2027 | 3 lakh |
-| M5: **10 lakh DAU → own e-commerce store launch** | 2028 | 10 lakh |
-
-> **Recommendation:** don't wait until 1M DAU to test commerce. Run **affiliate product links** from M3 onward. They cost nothing, show which products convert, and give the store a ready catalogue and demand data on day one. The full own-inventory store still launches at 1M as you planned.
+**One codebase, every platform:** a Next.js PWA today, wrapped for Android, iOS, Windows, macOS and Linux.
 
 ---
 
-## 3. Brand (decide this week)
+## 2. Where we compete
+
+| Group | Examples | What they do well | Where they leave a gap |
+|---|---|---|---|
+| Western astrology apps | Co–Star, The Pattern, CHANI, Sanctuary, Nebula | Beautiful, personal, strong daily notification habit | English-first, built for individuals, no Vedic depth, no family or health angle |
+| Indian astrology platforms | AstroSage, Astrotalk, GaneshaSpeaks | Vedic depth, Indian languages, huge reach | Cluttered, ad-heavy or paid-consultation-led; little everyday value between consultations |
+| Fitness and habit apps | Apple Fitness/Health, Google Fit, HealthifyMe, Cult.fit, Habitica, Finch | Rings, streaks, gamification, tracking | Individual-first, often need a wearable or subscription; no cultural hook; not built around a joint family |
+
+**Our wedge:** *the only app where the whole family starts the day with the stars and finishes it with a ticked checklist, in Hindi, Bengali or English, free, with no wearable needed and no data leaving the phone.*
+
+To win against each group:
+- **vs astrology apps:** family profiles, Vedic and Western systems, Indian languages, and real daily utility beyond reading.
+- **vs Indian platforms:** a calm, Apple-quality design with no clutter and no pressure to pay for consultations.
+- **vs fitness apps:** zero setup (no device needed), age-appropriate goals for kids to grandparents, and the daily horoscope as a reason to open the app every morning.
+
+---
+
+## 3. The engagement engine
+
+The app is designed for **several short, useful visits a day**, each with a clear reward.
+
+| When | Trigger | What the person does | Reward |
+|---|---|---|---|
+| Morning | Calendar reminder, later push (8:00) | Reads the horoscope, sees today's plan | +XP, "Star Reader" badge progress |
+| Late morning / afternoon | Water and move reminders | Logs water, a walk, a stretch | Rings fill, XP toast, haptic tap |
+| Evening | "Log today's wins" reminder | Ticks the rest, checks the family card | Perfect-day confetti, streak kept |
+| Night | Wind-down reminder | Screen-free hour, sleep goal | Rest ring, "Dream Keeper" progress |
+| Weekly | Sunday recap (Phase 1) | Sees the family's week, picks a plan | Plan stages, family badge |
+| Monthly | Level-ups, festival challenges | Joins a seasonal challenge | Rank titles, limited badges |
+
+**Gamification principles (non-negotiable):**
+- **Reward healthy behaviour only.** XP comes from meeting a sensible goal, never from going beyond it. There's no reward for 15 glasses of water or crash dieting. Targets come from WHO, CDC/AASM and NHS guidance.
+- **Encourage, never shame.** No guilt messages, no "you failed" screens. A missed day ends a streak quietly (a "streak freeze" arrives in Phase 1).
+- **Family co-operation, not competition, for children.** The leaderboard is light-hearted. Family badges reward everyone keeping their streak together.
+- **One celebration per action.** Pop-ups wait until the person pauses, and several badges at once share one sheet. (This is already built.)
+- **Data stays with the family.** It's on-device today, and opt-in with encryption once accounts arrive.
+
+---
+
+## 4. Brand (decide this week)
 
 The current name "ZodiacSign" on `zodiac-ruddy.vercel.app` is too generic to trademark, rank for or remember. Before any marketing:
 
@@ -59,61 +69,181 @@ The current name "ZodiacSign" on `zodiac-ruddy.vercel.app` is too generic to tra
 
 ---
 
-## 4. Product roadmap
+## 5. What's already built (as of 10 Dec 2026)
 
-### Phase 0: Foundation (20 Nov – 15 Dec 2026) ← *we are here*
-- [x] Restore the build: `package.json`/`next.config.js` had been moved into `misc/`, so the app couldn't build.
-- [x] Fix the zodiac-finder timezone bug (users west of UTC got the wrong sign on cusp dates).
-- [x] Horoscopes now change daily (date-seeded composer, free to run) instead of the same text forever.
-- [x] `sitemap.xml` + `robots.txt`.
-- [ ] Own domain + brand (section 3).
-- [ ] Analytics (Vercel Analytics or Plausible + GA4) and Search Console.
-- [x] **i18n foundation**: `next-intl`, English at existing URLs + Hindi at `/hi/…`, `hreflang` + per-language sitemap, language switcher, Devanagari font. All UI strings live in `messages/<locale>.json`.
-- [x] Sign text moved to `content/signs/<locale>.json`; horoscope phrases in `content/horoscope/<locale>.js`.
-- [x] Fixed the Vedic (sidereal) finder, which returned the sign *after* the correct one for most birth dates.
-- [x] Bengali (`/bn`) added; every page now exists in English, Hindi and Bengali (57 pages).
-- [x] Semantic HTML (landmarks, skip link, heading order, article/aside, breadcrumbs), JSON-LD with publish/modified dates, per-sign share images, share widget on every page.
-- [x] About, Privacy and Terms pages in all three languages.
-- [x] PWA completed: per-language manifests (app name, start page and shortcuts follow the install language), real maskable icons, current screenshots, offline page in the visitor's language listing pages available offline.
-- [ ] Native-speaker review of the Hindi and Bengali copy before promoting `/hi` and `/bn`.
-- [ ] Legal review of Privacy and Terms before launch.
-- [ ] Dynamic OG share images per sign per day (`next/og`).
-- [ ] Legal pages: privacy, terms, disclaimer, cookie consent.
+**Foundation**
+- [x] Next.js 15 PWA, installable, with offline support in the visitor's language and per-language manifests.
+- [x] English, Hindi and Bengali on every page; SEO with structured data, publish/modified dates, hreflang and a sitemap.
+- [x] Daily, weekly and monthly horoscope for 12 signs, sign profiles, compatibility, and the Tropical/Vedic sign finder.
+- [x] Share widget on every page, share images per sign, and About/Privacy/Terms pages.
 
-### Phase 1: Daily habit (Dec 2026 – Feb 2027)
-- **Real astronomy:** compute planetary positions, moon phase, sunrise/moonrise, and Vedic panchang (tithi, nakshatra, yoga, karana, rahu kaal). Use `astronomy-engine` (MIT licence). Note: Swiss Ephemeris is AGPL, so it needs a commercial licence for closed-source apps.
-- **Horoscope engine v2:** turn daily transits into a structured "sky of the day", have an LLM write a reading for each sign and language from that structure, run automated checks for safety and repetition, then human spot-checks. Generate once a day per sign per language and cache it: about 12 × 20 × 3 periods ≈ 720 texts/day, which costs very little.
-- **Accounts** (Google/phone OTP), saved birth details, favourite signs.
-- **Notifications:** web push + daily email; WhatsApp channel and Telegram bot for India.
-- Hindi, Bengali, Tamil, Telugu, Marathi.
+**Family wellness app**
+- [x] **Today:** greeting, member switcher, three activity rings (Move, Hydrate, Rest), streak, level and XP bar, a "Next up" nudge, an interactive checklist (steppers and check buttons with haptics and XP toasts), today's horoscope with a fun "cosmic health note", plan progress, a family summary, and calendar reminders.
+- [x] **Family:** up to 8 profiles. Collects only what the goals need: name, relation, date of birth, zodiac system, activity level, and optional height and weight. Age-appropriate goals for ages 1 to 65+. Health snapshot (BMI with the South Asian 23 cut-off note; children are referred to growth charts) and personal tips with three steps each and a one-tap plan. Backup, restore and delete-all.
+- [x] **Achievements:** 7 ranks (Stardust to Galaxy), 18 badges, a 4-week streak heatmap, a family leaderboard, and progress sharing.
+- [x] **Plans:** Step Up, Active Kid, Hydration, Calm Mind and Sleep Well. Each has stages; a stage is passed after 5 days at goal.
+- [x] Original 3D-style vector icon set, confetti, a celebration sheet, an iOS-style bottom tab bar, and reduced-motion support.
+- [x] Engine with unit tests. XP, levels, streaks and badges are **derived from the logs**, so they can't drift or be double-awarded.
 
-### Phase 2: Apps and depth (Feb – Apr 2027)
-- **Android/iOS** with Capacitor (reuses this codebase), native push via FCM/APNs, home-screen widget (daily card).
-- **Windows/macOS/Linux** with Tauri, plus Microsoft Store via PWABuilder (fastest route).
-- **Birth chart / kundli:** North/South Indian and Western wheel, houses, aspects, dasha.
-- **Compatibility v2:** Western synastry + Vedic guna milan (36 points).
-- Wiki expansion: 27 nakshatras, 12 houses, 9 grahas, aspects, Chinese zodiac (12 animals × 5 elements), numerology 1–9, 78 tarot cards.
-
-### Phase 3: Scale (May – Aug 2027)
-- Expand to 20 languages: en, hi, bn, ta, te, mr, gu, kn, ml, pa, ur, es, pt, fr, de, ru, ar, id, tr, ja (then zh, vi, it, th).
-- **Programmatic SEO** (the biggest traffic source; see section 6).
-- Community: daily polls, "what your sign says about…" quizzes.
-- Performance budget: LCP < 2s on 4G, JS < 150 kB, works offline.
-
-### Phase 4: Monetise (Sep – Dec 2027)
-- Ads (AdSense → direct astrology/wellness sponsors), capped so the experience stays good.
-- **Premium** (₹99–199/month or $3.99): detailed reports, ad-free, yearly forecast PDF, advanced charts.
-- **Affiliate shop:** gemstones, rudraksha, crystals, zodiac jewellery, books.
-- Optional later: vetted live-astrologer consultations (marketplace model).
-
-### Phase 5: E-commerce store (at 10 lakh DAU)
-- Own-brand and curated products. Sign-matched recommendations come from the user's chart ("your lucky stone this month"), which is our edge over generic stores.
-- Stack: Shopify Headless or Medusa.js plus Razorpay (India) and Stripe (global). Start in India, then the US/UK/UAE.
-- **Compliance:** gemstone certification (GII/IGI), no health-cure claims (Consumer Protection Act and ASCI), clear return policy.
+**Still open from Phase 0**
+- [ ] Own domain and brand (section 4).
+- [ ] Privacy-friendly analytics and Search Console.
+- [ ] Native-speaker review of the Hindi and Bengali copy; legal review of Privacy and Terms.
 
 ---
 
-## 5. Technical architecture
+## 6. Product roadmap
+
+**Reality check:** 10 lakh DAU needs about 35–50 lakh monthly users (daily-habit apps run at 20–30% DAU/MAU, and the family checklist should push us towards the top of that range). Built organically, that's 18–30 months. Paid acquisition or a seed round can shorten it to 12–18.
+
+| Milestone | Target | DAU |
+|---|---|---|
+| M0: Private beta, 50 families, own domain | Dec 2026 | 100+ |
+| M1: Public launch ("New Year, New Habits"), push notifications | Jan 2027 | 5k |
+| M2: Accounts, family circle, Health Connect / HealthKit | Mar 2027 | 15k |
+| M3: Android + iOS apps with widgets, kundli | May 2027 | 40k |
+| M4: 20 languages, seasonal challenges, programmatic SEO | Sep 2027 | 1 lakh |
+| M5: Family Plus + reward partners | Dec 2027 | 3 lakh |
+| M6: **10 lakh DAU → zodiac store** | 2028 | 10 lakh |
+
+### Phase 1: Habit loop (Dec 2026 – Jan 2027)
+- **Real push notifications:** Web Push (VAPID), with subscriptions stored server-side and a scheduled sender (Vercel Cron). Each reminder is sent at the time the person chose in their own timezone. This replaces calendar files as the main reminder channel.
+- **Streak freeze:** one free "rest day" per week, so one missed day doesn't wipe out a long streak (a major churn point in streak apps).
+- **Sunday family recap:** a weekly summary card in the app, plus a shareable image.
+- **Shareable achievement cards** (1080×1920 for Stories, 1200×630 for WhatsApp) for level-ups, badges and plan completions.
+- **Motion polish:** Lottie animations for level-ups, sound effects (off by default), and a home-screen-style "Today" widget card.
+- **Analytics** that respect privacy: event counts only, no personal data, with consent.
+
+### Phase 2: Accounts and family sync (Feb – Mar 2027)
+- **Optional sign-in** (phone OTP or Google). The app still works fully without an account.
+- **Family circle:** invite family members so each person logs on their own phone, and everyone sees the shared family view. The parent or guardian manages children's profiles.
+- **Server storage, encrypted at rest,** with region choice (India first). Export and delete on the server too. Verifiable parental consent for children's data under India's DPDP Act.
+- **Automatic tracking:** steps and sleep imported from Health Connect (Android) and HealthKit (iOS) through the native apps. This removes the biggest friction in manual logging.
+
+### Phase 3: Native apps and astrology depth (Mar – May 2027)
+- **Android and iOS** with Capacitor: native local notifications, home-screen widgets (rings plus the daily horoscope), and App Store / Play Store launch.
+- **Windows, macOS and Linux** with Tauri, plus the Microsoft Store via PWABuilder.
+- **Horoscope engine v2:** real planetary positions (`astronomy-engine`, MIT licence), an LLM writing from a structured "sky of the day", and automated safety and repetition checks.
+- **Kundli / birth chart** and Vedic panchang (tithi, nakshatra, rahu kaal) in the morning card.
+
+### Phase 4: Content, community and scale (Jun – Sep 2027)
+- **Guided audio:** breathing and short meditations (2–10 minutes) for the Calm Mind plan, recorded in all languages.
+- **Seasonal family challenges:** a 9-day Navratri challenge, a monsoon water challenge, a "New Year, New Habits" 21-day challenge, each with limited-edition badges.
+- **More plans:** strength for seniors (balance and falls prevention), an exam-season sleep plan for teens, and a post-festival reset.
+- **20 languages** and programmatic SEO (section 8.1).
+
+### Phase 5: Monetise (Oct – Dec 2027) → store at 10 lakh DAU
+- **Family Plus** (₹149/month or ₹999/year): more than 8 members, advanced plans, long-term insight charts, extra themes and icons, ad-free.
+- **Reward partners:** redeem XP for discounts with healthy-food, fitness and wellness partners (affiliate first). This proves purchase intent before the store.
+- **Zodiac store** at 10 lakh DAU (as planned): sign-matched recommendations, certified gemstones, no health-cure claims.
+
+---
+
+## 7. Health and data compliance (review before each phase)
+
+| Area | What it means for us |
+|---|---|
+| **Not a medical device** | Keep every claim to general wellness: no diagnosis, no treatment, no disease names in goals. BMI is shown with ranges and a "see a doctor" route. Any future feature that interprets symptoms needs a regulatory check (CDSCO in India). |
+| **India DPDP Act 2023** | On-device data today means we don't process it. Once data reaches a server (Phase 2): a clear notice, consent, purpose limitation, deletion on request, a breach plan and **verifiable parental consent for under-18s**. |
+| **GDPR / CCPA** | The same controls if we target the EU or US: data export, deletion and minimal collection (already practised). |
+| **App stores** | Apple's health-data rules (no advertising use of health data, a clear privacy label) and Google Play's Health Connect permissions declaration. |
+| **Children** | Children don't sign in themselves; a parent or guardian manages their profile. No ads and no social features on child profiles. |
+| **Advertising (ASCI)** | No health-benefit claims for products. Astrology is always labelled as guidance or entertainment. |
+
+A lawyer should review Privacy and Terms before Phase 2 launches.
+
+---
+
+## 8. Launch and growth strategy
+
+### 8.1 Organic search (expected to bring ~50–60% of traffic)
+Page templates × languages, all generated from structured data:
+
+| Template | Count | × 20 langs |
+|---|---|---|
+| Sign hub pages | 12 | 240 |
+| Daily/weekly/monthly/yearly horoscope per sign | 12 × 4 | 960 (refreshed constantly) |
+| Compatibility pairs ("Leo and Scorpio compatibility") | 78 | 1,560 |
+| Nakshatra, planet, house, number, tarot pages | ~150 | 3,000 |
+| Birthday pages ("born on 14 March") | 366 | 7,320 |
+| Festivals, eclipses, retrogrades (time-bound) | ~50/yr | 1,000/yr |
+
+That's 10k+ high-intent pages. Requirements: original text per page (not thin AI filler), schema.org markup (`FAQPage`, `Article`), and internal linking between pages.
+
+### 8.2 Share loops (most of our free growth)
+- A daily share card per sign (1080×1920 for Stories, 1200×630 for WhatsApp/X) with the brand and URL on it.
+- "Send to your Scorpio friend" compatibility invites. The recipient must enter their birth date, which turns them into a user.
+- Prominent WhatsApp share button. In India, WhatsApp is the main way content spreads.
+
+### 8.3 Short video and social (daily, automated)
+- Make 12 short videos a day (one per sign) from the same daily content: YouTube Shorts, Instagram Reels, Moj/Josh. Text-to-video templates keep production cost near zero.
+- Channels in Hindi + English first, then regional languages.
+- Collaborate with micro-influencers (10k–100k followers) in the astrology, spirituality and lifestyle niches. Pay per install, not flat fees.
+
+### 8.4 App store optimisation
+- Localised store listings in all 20 languages, screenshots that show the daily card, and a 15-second preview video.
+- **Apple review risk:** guideline 4.3 rejects generic "template" astrology apps. Differentiate with real charts, multiple languages, widgets and personalisation.
+
+### 8.5 Launch sequence
+1. **Private beta (Dec 2026):** 50 families from friends, colleagues and parent WhatsApp groups. Goal: D7 retention above 35% and at least 2.5 sessions a day. Interview 10 families.
+2. **"New Year, New Habits" launch (1 Jan 2027):** a 21-day family challenge with a limited badge. Product Hunt, Indian startup communities, and parenting and lifestyle creators in Hindi and Bengali.
+3. **Makar Sankranti / Uttarayan push (14 Jan 2027):** a horoscope-plus-wellness special and share cards.
+4. **Partnerships (Feb–Apr 2027):** schools (class challenges, run by parents), housing societies and RWAs, and corporate wellness programmes. Each comes with a "family circle" invite code (Phase 2).
+5. **App store launch (Apr 2027):** time it with a major astrological event and a creator burst.
+6. **Seasonal peaks:** New Year, Holi, Navratri/Durga Puja, Diwali and eclipses. Publish challenges and content 2–3 weeks ahead.
+
+### 8.6 Retention
+- **Several daily touchpoints** (section 3). Reminders are chosen by the person, never spammy, and capped at 5 a day.
+- **Targets:** D1 45%, D7 25%, D30 15%; 2.5 sessions a day per active user.
+
+---
+
+## 9. KPIs to review weekly
+
+| Area | Metric | Phase 1 target |
+|---|---|---|
+| Growth | DAU, MAU, DAU/MAU | 5k DAU, 30% |
+| Habit | Share of DAU completing ≥ 3 tasks; perfect days per user per week | 60%; 2 |
+| Engagement | Sessions per user per day; reminder opt-in | 2.5; 50% |
+| Family | Share of users with ≥ 2 profiles; family badges per week | 35%; rising |
+| Plans | Plan starts per active user; stage pass rate | 0.4; 50% |
+| Retention | D1 / D7 / D30 | 45 / 25 / 15 % |
+| Virality | Shares per DAU (horoscope plus achievements); K-factor | 0.2; 0.3 |
+| Quality | Core Web Vitals, crash-free, audit and journey tests | All green, 99.5%, 100% pass |
+| Revenue (Phase 5) | Family Plus conversion; partner redemption CTR | 2%; 4% |
+
+---
+
+## 10. Bootstrapped team and budget
+
+| Stage | People | Monthly spend (approx.) |
+|---|---|---|
+| Phase 1 | Founder + AI-assisted dev; 1 part-time content/translation reviewer | ₹15–30k (domain, Vercel Pro, push and email, LLM API) |
+| Phase 2–3 | + 1 mobile dev, + 1 designer (motion and illustration), + part-time health content reviewer (dietitian or physio) | ₹2–4 lakh |
+| Phase 4–5 | + growth marketer, + community and partnerships lead, + support | Funded by Family Plus, partners, or a seed round at ~1 lakh DAU |
+
+The **health content reviewer** matters: every goal and tip should be checked by a qualified professional before scaling.
+
+---
+
+## 11. Next 14 days
+
+| # | Task | Owner |
+|---|---|---|
+| 1 | Choose brand name, buy domain, reserve social handles | Founder |
+| 2 | Point domain at Vercel; update `siteUrl` in `lib/site.js` | Dev |
+| 3 | Recruit 50 beta families; set up a feedback WhatsApp group | Founder |
+| 4 | Privacy-friendly analytics (event counts only) + Search Console | Dev |
+| 5 | Web Push backend: VAPID keys, subscription store, scheduled sender | Dev |
+| 6 | Streak freeze + Sunday recap card | Dev |
+| 7 | Achievement share cards (Stories + WhatsApp sizes) | Dev |
+| 8 | Native-speaker review of Hindi and Bengali copy (app + site) | Reviewer |
+| 9 | Health reviewer checks every goal, tip and plan | Reviewer |
+| 10 | Plan the "New Year, New Habits" 21-day challenge and creative | Founder/creator |
+
+---
+
+## 12. Technical architecture
 
 ```
             ┌──────────── Next.js 15 (App Router) ─────────────┐
@@ -135,90 +265,6 @@ The current name "ZodiacSign" on `zodiac-ruddy.vercel.app` is too generic to tra
 
 ---
 
-## 6. Launch and growth strategy
-
-### 6.1 Organic search (expected to bring ~50–60% of traffic)
-Page templates × languages, all generated from structured data:
-
-| Template | Count | × 20 langs |
-|---|---|---|
-| Sign hub pages | 12 | 240 |
-| Daily/weekly/monthly/yearly horoscope per sign | 12 × 4 | 960 (refreshed constantly) |
-| Compatibility pairs ("Leo and Scorpio compatibility") | 78 | 1,560 |
-| Nakshatra, planet, house, number, tarot pages | ~150 | 3,000 |
-| Birthday pages ("born on 14 March") | 366 | 7,320 |
-| Festivals, eclipses, retrogrades (time-bound) | ~50/yr | 1,000/yr |
-
-That's 10k+ high-intent pages. Requirements: original text per page (not thin AI filler), schema.org markup (`FAQPage`, `Article`), and internal linking between pages.
-
-### 6.2 Share loops (most of our free growth)
-- A daily share card per sign (1080×1920 for Stories, 1200×630 for WhatsApp/X) with the brand and URL on it.
-- "Send to your Scorpio friend" compatibility invites. The recipient must enter their birth date, which turns them into a user.
-- Prominent WhatsApp share button. In India, WhatsApp is the main way content spreads.
-
-### 6.3 Short video and social (daily, automated)
-- Make 12 short videos a day (one per sign) from the same daily content: YouTube Shorts, Instagram Reels, Moj/Josh. Text-to-video templates keep production cost near zero.
-- Channels in Hindi + English first, then regional languages.
-- Collaborate with micro-influencers (10k–100k followers) in the astrology, spirituality and lifestyle niches. Pay per install, not flat fees.
-
-### 6.4 App store optimisation
-- Localised store listings in all 20 languages, screenshots that show the daily card, and a 15-second preview video.
-- **Apple review risk:** guideline 4.3 rejects generic "template" astrology apps. Differentiate with real charts, multiple languages, widgets and personalisation.
-
-### 6.5 Launch sequence
-1. **Soft launch (Dec 2026):** own domain, English + Hindi, friends and family plus astrology Reddit/Quora answers. Fix the funnel.
-2. **Public web launch (Jan 2027):** Product Hunt, Indian startup communities, press note for Makar Sankranti.
-3. **App launch (Apr 2027):** time it with a big astrological event and run an influencer burst.
-4. **Language waves (monthly):** each new language gets its own mini-launch with local influencers.
-5. **Seasonal peaks:** New Year forecasts, Diwali/Navratri, Mercury retrogrades, eclipses. Publish content 2–3 weeks ahead.
-
-### 6.6 Retention
-- Push at the user's chosen time (default 7:30 am local), streaks, "your week ahead" every Sunday.
-- **Day-1/7/30 retention targets:** 40% / 20% / 12%.
-
----
-
-## 7. KPIs to review weekly
-
-| Area | Metric | Phase 1 target |
-|---|---|---|
-| Growth | DAU, MAU, DAU/MAU | 5k DAU, 25% |
-| Acquisition | Organic sessions, shares per DAU, K-factor | 0.15 shares/DAU |
-| Retention | D1 / D7 / D30 | 40 / 20 / 12 % |
-| Engagement | Sessions/user/day, push opt-in | 1.4, 45% |
-| Quality | Lighthouse, Core Web Vitals, crash-free | ≥ 90, all green, 99.5% |
-| Revenue (Phase 4+) | ARPDAU, premium conversion, affiliate CTR | ₹0.10, 1.5%, 3% |
-
----
-
-## 8. Bootstrapped team and budget
-
-| Stage | People | Monthly spend (approx.) |
-|---|---|---|
-| Phase 0–1 | Founder + AI-assisted dev; 1 part-time content/translation reviewer | ₹10–25k (domain, Vercel Pro, LLM API, email) |
-| Phase 2–3 | + 1 mobile/frontend dev, + 1 social/video creator, freelance translators per language | ₹1.5–3 lakh |
-| Phase 4–5 | + growth marketer, + customer support, + commerce ops/sourcing | Funded by ads, premium and affiliate revenue, or a seed round at ~1 lakh DAU |
-
-At 1 lakh DAU with real retention data, you're in a strong position to raise a seed round if you want to speed up the store launch.
-
----
-
-## 9. Next 14 days
-
-| # | Task | Owner |
-|---|---|---|
-| 1 | Choose brand name, buy domain, reserve social handles | Founder |
-| 2 | Point domain at Vercel, update `siteUrl` in `app/layout.js`, `app/sitemap.js`, `app/robots.js` | Dev |
-| 3 | Submit sitemap to Google Search Console + Bing | Dev |
-| 4 | Add analytics (privacy policy + disclaimer ✅; update the policy when analytics is added) | Dev |
-| 5 | ~~Set up `next-intl` with `en` + `hi`, extract all strings~~ ✅ | Dev |
-| 6 | ~~Convert sign data to JSON content files~~ ✅ | Dev |
-| 7 | ~~OG share image per sign + share buttons~~ ✅ (per-day images still to do) | Dev |
-| 8 | Start Instagram + YouTube channels; post one daily card per sign | Founder/creator |
-| 9 | Prototype the transit calculation (`astronomy-engine`) for horoscope engine v2 | Dev |
-| 10 | Weekly KPI review ritual (every Monday) | Founder |
-
----
 
 ## Appendix: adding a language
 
@@ -235,3 +281,11 @@ At 1 lakh DAU with real retention data, you're in a strong position to raise a s
 - **Structured data:** one JSON-LD `@graph` per page (Organization, WebSite, the page, BreadcrumbList, plus Article on sign pages), built by `pageGraph()`.
 - **Share images:** `/og/<sign>.png` and `/og/default.png` are generated at build time (`app/og/[file]/route.js`).
 - **Every content page** ends with the shared `ShareBar`; the horoscope also has an inline "share this reading".
+
+## Appendix: wellness engine conventions
+
+- **Code:** `lib/wellness/engine.js` (pure functions, unit-tested), `lib/wellness/store.js` (on-device storage, versioned), `components/wellness/*` (screens).
+- **Goals by age** (`baseTargets`): sleep from AASM/CDC ranges; activity from WHO (180 min any activity for ages 1–4, 60 min for 5–17, steps for adults); 5 portions of fruit and veg (WHO); fluid in glasses (NHS guidance); balance exercises for 65+ (WHO).
+- **Everything is derived:** XP, levels, streaks, badges and plan stages are recalculated from the daily logs. Never store totals. Each day stores a snapshot of that day's goals (`_t`), so changing a profile or plan never rewrites history.
+- **Adding a task, badge or plan:** add it to `TASKS`, `BADGES` or `planDefs`, add its strings under `tasks`, `badges` or `plans` in all three message files, and extend the unit tests.
+- **Before shipping:** run the engine tests, the journey test (first run → logging → plans → family → reminders → backup/restore) and the site audit.
