@@ -25,6 +25,7 @@ const PALETTE = {
   bell:    ['#fcd34d', '#d97706'],
   heart:   ['#fda4af', '#e11d48'],
   calendar:['#93c5fd', '#2563eb'],
+  freeze:  ['#e0f2fe', '#38bdf8'],
 }
 
 // Glyphs on a 64×64 grid, centred in the tile.
@@ -117,6 +118,16 @@ const GLYPHS = {
   ),
   bell: <path d="M32 10a3 3 0 0 1 3 3v1.5c6 1.5 9 6.5 9 13V37l4 6H16l4-6v-9.5c0-6.5 3-11.5 9-13V13a3 3 0 0 1 3-3zM27 46h10a5 5 0 0 1-10 0z" />,
   heart: <path d="M32 50S13 38.5 13 25.5A9.5 9.5 0 0 1 32 21a9.5 9.5 0 0 1 19 4.5C51 38.5 32 50 32 50z" />,
+  freeze: (
+    // Solid stroke: a gradient sized to its shape cannot paint a zero-width straight line.
+    <g fill="none" stroke="#ffffff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+      {[0, 60, 120].map((a) => (
+        <g key={a} transform={`rotate(${a} 32 32)`}>
+          <path d="M32 11v42" /><path d="M25 16l7 6 7-6M25 48l7-6 7 6" />
+        </g>
+      ))}
+    </g>
+  ),
   calendar: (
     <g>
       <rect x="12" y="15" width="40" height="36" rx="6" />

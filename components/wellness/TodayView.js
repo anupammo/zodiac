@@ -140,7 +140,9 @@ function Dashboard({ state }) {
   // Nudge: one helpful next step.
   const left = ev.total - ev.done
   let nudge
+  const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1)
   if (ev.perfect) nudge = { icon: 'trophy', text: t('nudgeDone') }
+  else if (stats.frozenDays.includes(dayKey(yesterday)) && !ev.streakDay) nudge = { icon: 'freeze', text: t('nudgeFrozen') }
   else if (stats.streak > 0 && !ev.streakDay) nudge = { icon: 'flame', text: t('nudgeStreak', { count: stats.streak, left: Math.max(1, Math.min(3, ev.total) - ev.done) }) }
   else if ('water' in targets && (day.water || 0) < targets.water && hour >= 10 && hour < 20) nudge = { icon: 'water', text: t('nudgeWater', { left: targets.water - (day.water || 0) }) }
   else if (hour >= 20) nudge = { icon: 'sleep', text: t('nudgeEvening') }
@@ -192,6 +194,12 @@ function Dashboard({ state }) {
               </div>
               <div className="col-6">
                 <div className="stat-pill"><Icon3D name="medal" size={36} /><span><strong>{Object.keys(stats.badges).length}</strong><small>{t('badgesTitle')}</small></span></div>
+              </div>
+              <div className="col-12">
+                <p className={`freeze-status small mb-0 ${stats.freezesLeft > 0 ? 'ready' : ''}`} title={t('freezeHelp')}>
+                  {stats.freezesLeft > 0 ? t('freezeReady') : t('freezeUsed')}
+                  <span className="visually-hidden">. {t('freezeHelp')}</span>
+                </p>
               </div>
             </div>
             <div className="mt-3">

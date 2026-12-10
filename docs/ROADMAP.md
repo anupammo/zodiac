@@ -83,6 +83,7 @@ The current name "ZodiacSign" on `zodiac-ruddy.vercel.app` is too generic to tra
 - [x] **Achievements:** 7 ranks (Stardust to Galaxy), 18 badges, a 4-week streak heatmap, a family leaderboard, and progress sharing.
 - [x] **Plans:** Step Up, Active Kid, Hydration, Calm Mind and Sleep Well. Each has stages; a stage is passed after 5 days at goal.
 - [x] Original 3D-style vector icon set, confetti, a celebration sheet, an iOS-style bottom tab bar, and reduced-motion support.
+- [x] Streak freeze: one automatic freeze per week.
 - [x] Engine with unit tests. XP, levels, streaks and badges are **derived from the logs**, so they can't drift or be double-awarded.
 
 **Still open from Phase 0**
@@ -108,7 +109,7 @@ The current name "ZodiacSign" on `zodiac-ruddy.vercel.app` is too generic to tra
 
 ### Phase 1: Habit loop (Dec 2026 – Jan 2027)
 - **Real push notifications:** Web Push (VAPID), with subscriptions stored server-side and a scheduled sender (Vercel Cron). Each reminder is sent at the time the person chose in their own timezone. This replaces calendar files as the main reminder channel.
-- **Streak freeze:** one free "rest day" per week, so one missed day doesn't wipe out a long streak (a major churn point in streak apps).
+- [x] **Streak freeze** *(done 10 Dec)*: one automatic freeze per week (Mon–Sun) covers a missed day. It earns no XP, shows as an icy day on the heatmap, and the next morning's nudge explains it. A second missed day in the same week still ends the streak.
 - **Sunday family recap:** a weekly summary card in the app, plus a shareable image.
 - **Shareable achievement cards** (1080×1920 for Stories, 1200×630 for WhatsApp) for level-ups, badges and plan completions.
 - **Motion polish:** Lottie animations for level-ups, sound effects (off by default), and a home-screen-style "Today" widget card.
@@ -235,7 +236,7 @@ The **health content reviewer** matters: every goal and tip should be checked by
 | 3 | Recruit 50 beta families; set up a feedback WhatsApp group | Founder |
 | 4 | Privacy-friendly analytics (event counts only) + Search Console | Dev |
 | 5 | Web Push backend: VAPID keys, subscription store, scheduled sender | Dev |
-| 6 | Streak freeze + Sunday recap card | Dev |
+| 6 | ~~Streak freeze~~ ✅ · Sunday recap card | Dev |
 | 7 | Achievement share cards (Stories + WhatsApp sizes) | Dev |
 | 8 | Native-speaker review of Hindi and Bengali copy (app + site) | Reviewer |
 | 9 | Health reviewer checks every goal, tip and plan | Reviewer |

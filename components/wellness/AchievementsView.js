@@ -55,6 +55,7 @@ function Awards({ state }) {
   const days = Array.from({ length: 28 }, (_, i) => addDays(today, i - 27))
   const level = (k) => {
     const d = stats.dayInfo[k]
+    if (stats.frozenDays.includes(k)) return 'frozen'
     if (!d || !d.done) return ''
     if (d.perfect) return 'l3'
     return d.streakDay ? 'l2' : 'l1'
@@ -98,7 +99,16 @@ function Awards({ state }) {
           <div className="glass p-3 p-md-4 h-100">
             <h2 id="cal-title" className="app-section-title">{t('last4')}</h2>
             <div className="streak-cal" role="img" aria-label={`${t('last4')}: ${t('days', { count: days.filter((k) => stats.dayInfo[k]?.streakDay).length })}`}>
-              {days.map((k) => <span key={k} className={`${level(k)} ${k === today ? 'today' : ''}`} title={fmt.date(k)} />)}
+              {days.map((k) => <span key={k} className={`${level(k)} ${k === today ? 'today' : ''}`} title={`${fmt.date(k)}${level(k) === 'frozen' ? ` · ${t('frozenDay')}` : ''}`} />)}
+            </div>
+            <ul className="cal-legend list-unstyled d-flex flex-wrap gap-3 small muted mt-3 mb-2">
+              <li><span className="l2" /> {t('legendActive')}</li>
+              <li><span className="l3" /> {t('legendPerfect')}</li>
+              <li><span className="frozen" /> {t('frozenDay')}</li>
+            </ul>
+            <div className="stat-pill mt-2">
+              <Icon3D name="freeze" size={34} />
+              <span><strong className="small d-block" style={{ fontSize: '0.9rem' }}>{stats.freezesLeft > 0 ? t('freezeReady') : t('freezeUsed')}</strong><small>{t('freezeHelp')}</small></span>
             </div>
           </div>
         </section>

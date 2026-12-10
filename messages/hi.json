@@ -388,7 +388,14 @@
     "addAnother": "किसी को जोड़ें",
     "manageFamily": "परिवार प्रबंधित करें",
     "skipToChecklist": "चेकलिस्ट पर जाएँ",
-    "badgesUnlocked": "{count} बैज मिले!"
+    "badgesUnlocked": "{count} बैज मिले!",
+    "freezeReady": "❄️ इस सप्ताह स्ट्रीक फ़्रीज़ तैयार",
+    "freezeUsed": "❄️ इस सप्ताह फ़्रीज़ इस्तेमाल हो गया",
+    "freezeHelp": "एक दिन छूट गया? हर सप्ताह एक फ़्रीज़ अपने आप आपकी स्ट्रीक बचा लेता है।",
+    "nudgeFrozen": "कल आपकी स्ट्रीक फ़्रीज़ से बच गई ❄️ आज स्ट्रीक जारी रखें!",
+    "frozenDay": "फ़्रीज़",
+    "legendActive": "सक्रिय",
+    "legendPerfect": "परफ़ेक्ट"
   },
   "ranks": {
     "stardust": "तारा-धूल",

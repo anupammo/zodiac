@@ -388,7 +388,14 @@
     "addAnother": "Add someone",
     "manageFamily": "Manage family",
     "skipToChecklist": "Go to checklist",
-    "badgesUnlocked": "{count} badges unlocked!"
+    "badgesUnlocked": "{count} badges unlocked!",
+    "freezeReady": "❄️ Streak freeze ready this week",
+    "freezeUsed": "❄️ Freeze used this week",
+    "freezeHelp": "Miss a day? One freeze a week keeps your streak alive automatically.",
+    "nudgeFrozen": "Your streak freeze covered yesterday ❄️ Keep the streak going today!",
+    "frozenDay": "Frozen",
+    "legendActive": "Active",
+    "legendPerfect": "Perfect"
   },
   "ranks": {
     "stardust": "Stardust",
