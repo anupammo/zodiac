@@ -6,6 +6,7 @@ import { useWellness, actions, MAX_MEMBERS } from '@/lib/wellness/store'
 import { ageOn, ageGroup, bmi, tipsFor, SLEEP_RANGE } from '@/lib/wellness/engine'
 import Icon3D from '@/components/Icon3D'
 import MemberSheet from './MemberSheet'
+import FamilyShare from './FamilyShare'
 import { Avatar, memberSign, Disclaimer } from './shared'
 
 const REL_KEY = { self: 'relSelf', partner: 'relPartner', child: 'relChild', parent: 'relParent', grandparent: 'relGrandparent', sibling: 'relSibling', other: 'relOther' }
@@ -60,6 +61,8 @@ export default function FamilyView() {
                 <button type="button" className="btn btn-gold px-4" style={{ color: '#1a0533' }} onClick={() => setSheet({ open: true, member: null })}>{t('addFirst')}</button>
               </section>
             )}
+
+            {state.members.length > 0 && <FamilyShare state={state} />}
 
             <ul className="list-unstyled d-grid gap-3 mb-0">
               {state.members.map((m) => (

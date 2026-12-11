@@ -10,6 +10,7 @@ import Footer from '@/components/Footer'
 import InstallPrompt from '@/components/InstallPrompt'
 import TabBar from '@/components/TabBar'
 import StatusSync from '@/components/wellness/StatusSync'
+import FamilySync from '@/components/wellness/FamilySync'
 
 // Load only the script font the current language needs.
 const SCRIPT_FONTS = { hi: 'Noto+Sans+Devanagari', bn: 'Noto+Sans+Bengali' }
@@ -107,6 +108,7 @@ export default async function LocaleLayout({ children, params }) {
           <Footer />
           <TabBar />
           <StatusSync />
+          <FamilySync />
           <InstallPrompt />
         </NextIntlClientProvider>
       </body>

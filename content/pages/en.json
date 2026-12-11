@@ -78,6 +78,15 @@
         ]
       },
       {
+        "h": "Sharing with family (only if you invite someone)",
+        "list": [
+          "When you tap \"Invite family\", your phone creates a secret key that exists only in the invite link and on your family's phones.",
+          "Your family's profiles and logs are encrypted on the phone (AES-256) before upload. Our server (Neon, Singapore) stores only this encrypted copy, a version number and hashed identifiers; we cannot read it.",
+          "Anyone who has the invite link can read and change the shared family data, so share it only with family.",
+          "\"Stop syncing on this phone\" keeps your data on the phone. \"Delete shared copy for everyone\" removes the encrypted copy from our server."
+        ]
+      },
+      {
         "h": "Third-party services",
         "list": [
           "Hosting: the site is served by Vercel, whose servers keep standard technical logs (such as IP address and browser type) for security and reliability.",
@@ -88,7 +97,7 @@
       {
         "h": "Your choices",
         "p": [
-          "We keep no personal data about you unless you turn on notifications. In that case we keep only the notification details above, and turning notifications off deletes them."
+          "We keep no readable personal data about you. If you turn on notifications we keep only the notification details above; if you share with family we keep only an encrypted copy we cannot read. Turning notifications off, or deleting the shared copy, removes them."
         ]
       },
       {
