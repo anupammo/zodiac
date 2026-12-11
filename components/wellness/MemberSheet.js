@@ -5,6 +5,8 @@ import { actions } from '@/lib/wellness/store'
 import { ageOn, ageGroup, baseTargets, TASKS } from '@/lib/wellness/engine'
 import Icon3D from '@/components/Icon3D'
 import { COLORS } from './shared'
+import { useWellness } from '@/lib/wellness/store'
+import { COUNTRIES, STATES, countryName, guessCountry } from '@/lib/wellness/regional'
 
 const RELATIONS = ['self', 'partner', 'child', 'parent', 'grandparent', 'sibling', 'other']
 const REL_KEY = { self: 'relSelf', partner: 'relPartner', child: 'relChild', parent: 'relParent', grandparent: 'relGrandparent', sibling: 'relSibling', other: 'relOther' }
@@ -17,16 +19,21 @@ export default function MemberSheet({ open, member, isFirst, onClose }) {
   const t = useTranslations('app')
   const tasksT = useTranslations('tasks')
   const finder = useTranslations('finder')
+  const reg = useTranslations('regional')
+  const all = useWellness()
   const locale = useLocale()
   const ref = useRef(null)
-  const blank = { name: '', relation: isFirst ? 'self' : 'child', dob: '', system: locale === 'en' ? 'tropical' : 'sidereal', activity: 'moderate', heightCm: '', weightKg: '', color: COLORS[0], hidden: [] }
+  const blank = { name: '', relation: isFirst ? 'self' : 'child', dob: '', system: locale === 'en' ? 'tropical' : 'sidereal', activity: 'moderate', heightCm: '', weightKg: '', color: COLORS[0], hidden: [], country: '', state: '' }
   const [form, setForm] = useState(blank)
 
   useEffect(() => {
     const d = ref.current
     if (!d) return
     if (open) {
-      setForm(member ? { ...blank, ...member, heightCm: member.heightCm ?? '', weightKg: member.weightKg ?? '' } : { ...blank, color: COLORS[Math.floor(Math.random() * COLORS.length)] })
+      // New profiles inherit the family's location, else a guess from the phone's timezone.
+      const first = all?.members?.[0]
+      setForm(member ? { ...blank, ...member, heightCm: member.heightCm ?? '', weightKg: member.weightKg ?? '', country: member.country || '', state: member.state || '' }
+        : { ...blank, color: COLORS[Math.floor(Math.random() * COLORS.length)], country: first?.country || guessCountry(), state: first?.state || '' })
       if (!d.open) d.showModal()
     } else if (d.open) d.close()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -44,6 +51,7 @@ export default function MemberSheet({ open, member, isFirst, onClose }) {
     const data = {
       name: form.name.trim(), relation: form.relation, dob: form.dob, system: form.system, color: form.color,
       activity: form.activity, hidden: form.hidden.filter((id) => applicable.includes(id)),
+      country: form.country || null, state: STATES[form.country] ? form.state || null : null,
       heightCm: form.heightCm ? Number(form.heightCm) : null, weightKg: form.weightKg ? Number(form.weightKg) : null,
     }
     if (member) actions.updateMember(member.id, data)
@@ -96,6 +104,24 @@ export default function MemberSheet({ open, member, isFirst, onClose }) {
               </select>
             </div>
           )}
+
+          <div className="col-sm-6">
+            <label htmlFor="m-country">{reg('fieldCountry')} <span className="muted">({t('optional')})</span></label>
+            <select id="m-country" className="form-select" value={form.country} onChange={(e) => setForm((f) => ({ ...f, country: e.target.value, state: '' }))} aria-describedby="m-loc-hint">
+              <option value="">{reg('chooseCountry')}</option>
+              {COUNTRIES.map((c) => <option key={c} value={c}>{c === 'OTHER' ? reg('otherCountry') : countryName(c, locale)}</option>)}
+            </select>
+          </div>
+          {STATES[form.country] && (
+            <div className="col-sm-6">
+              <label htmlFor="m-state">{reg('fieldState')}</label>
+              <select id="m-state" className="form-select" value={form.state} onChange={set('state')}>
+                <option value="">{reg('chooseState')}</option>
+                {STATES[form.country].map((s) => <option key={s[0]} value={s[0]}>{s[{ en: 1, hi: 2, bn: 3 }[locale] || 1]}</option>)}
+              </select>
+            </div>
+          )}
+          <small id="m-loc-hint" className="muted col-12 mt-1">{reg('locationHint')}</small>
 
           <div className="col-6">
             <label htmlFor="m-h">{t('fieldHeight')} <span className="muted">({t('optional')})</span></label>

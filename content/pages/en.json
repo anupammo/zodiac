@@ -58,7 +58,7 @@
       {
         "h": "Family profiles and wellness logs",
         "list": [
-          "If you use Today, Family or Achievements, the profiles you create (name, relation, date of birth, and optionally height and weight) and your daily logs are saved in your browser's storage on this device only.",
+          "If you use Today, Family or Achievements, the profiles you create (name, relation, date of birth, and optionally height, weight, country and state) and your daily logs are saved in your browser's storage on this device only.",
           "They are never sent to us or to anyone else, and we cannot see them.",
           "You can download a backup file, restore it, or delete everything from the Family page. Clearing your browser data also deletes them.",
           "A backup file contains your family's information: keep it somewhere private.",

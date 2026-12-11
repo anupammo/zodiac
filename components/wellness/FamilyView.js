@@ -8,6 +8,7 @@ import Icon3D from '@/components/Icon3D'
 import MemberSheet from './MemberSheet'
 import FamilyShare from './FamilyShare'
 import { Avatar, memberSign, Disclaimer } from './shared'
+import { seasonFor, stateName, countryName } from '@/lib/wellness/regional'
 
 const REL_KEY = { self: 'relSelf', partner: 'relPartner', child: 'relChild', parent: 'relParent', grandparent: 'relGrandparent', sibling: 'relSibling', other: 'relOther' }
 const TIP_ICON = { start: 'spark', sleep: 'sleep', water: 'water', steps: 'steps', active: 'run', veggies: 'apple', mindful: 'lotus', bmiLow: 'heart', bmiHigh: 'heart', great: 'trophy' }
@@ -101,6 +102,7 @@ export default function FamilyView() {
 function MemberCard({ member, state, onEdit }) {
   const t = useTranslations('app')
   const tipsT = useTranslations('tips')
+  const reg = useTranslations('regional')
   const plansT = useTranslations('plans')
   const locale = useLocale()
   const router = useRouter()
@@ -110,6 +112,8 @@ function MemberCard({ member, state, onEdit }) {
   const b = bmi(member)
   const sleep = SLEEP_RANGE[group]
   const tips = tipsFor(member, state).slice(0, 3)
+  const season = seasonFor(member)
+  const place = [stateName(member.country, member.state, locale), countryName(member.country, locale)].filter(Boolean).join(', ')
   const activePlan = state.plans[member.id]?.id
 
   return (
@@ -120,7 +124,7 @@ function MemberCard({ member, state, onEdit }) {
           <div className="flex-grow-1">
             <h2 id={`m-${member.id}`} className="app-section-title m-0">{member.name}</h2>
             <span className="muted small">
-              {t(REL_KEY[member.relation] || 'relOther')} · {age != null && t('age', { age })}{sign && ` · ${sign.name}`}
+              {t(REL_KEY[member.relation] || 'relOther')} · {age != null && t('age', { age })}{sign && ` · ${sign.name}`}{place && ` · 📍 ${place}`}
             </span>
           </div>
           <div className="d-flex gap-2">
@@ -158,6 +162,16 @@ function MemberCard({ member, state, onEdit }) {
           <section className="col-md-8" aria-labelledby={`tips-${member.id}`}>
             <h3 id={`tips-${member.id}`} className="small text-uppercase muted mb-2" style={{ letterSpacing: '0.08em' }}>{t('tipsTitle', { name: member.name })}</h3>
             <ul className="list-unstyled d-grid gap-2 mb-0">
+              {season && (
+                <li className="tip tip-season">
+                  <Icon3D name={season === 'heat' ? 'sun' : season === 'monsoon' ? 'water' : 'freeze'} size={40} />
+                  <div className="flex-grow-1">
+                    <strong className="d-block">{reg(`season.${season}.title`)}</strong>
+                    <span className="small muted">{reg(`season.${season}.body`)}</span>
+                    <ol>{['s1', 's2', 's3'].map((s) => <li key={s}>{reg(`season.${season}.${s}`)}</li>)}</ol>
+                  </div>
+                </li>
+              )}
               {tips.map((tip) => (
                 <li key={tip.key} className="tip">
                   <Icon3D name={TIP_ICON[tip.key]} size={40} />

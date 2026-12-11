@@ -733,6 +733,50 @@
     "joinDone": "You're in! Everyone's updates will appear on this phone.",
     "e2e": "End-to-end encrypted"
   },
+  "regional": {
+    "fieldCountry": "Country",
+    "fieldState": "State / region",
+    "chooseCountry": "Choose country",
+    "chooseState": "Choose state",
+    "otherCountry": "Other",
+    "locationHint": "Optional. Used for seasonal and regional tips; stays on your device.",
+    "cardTitle": "In {place} right now",
+    "season": {
+      "heat": {
+        "title": "Hot season: stay cool and hydrated",
+        "body": "Heat raises how much water your body needs.",
+        "s1": "Carry water when you go out, and add a glass with each meal.",
+        "s2": "Move your walk to early morning or evening, away from midday sun.",
+        "s3": "Watch for dizziness or headache: rest in the shade and drink."
+      },
+      "monsoon": {
+        "title": "Monsoon: stay active and safe",
+        "body": "Rain changes routines and brings water-borne and mosquito-borne illness.",
+        "s1": "Drink boiled or filtered water.",
+        "s2": "Keep moving indoors: stairs, skipping, yoga or a dance break.",
+        "s3": "Use mosquito protection, especially for children, morning and evening."
+      },
+      "cold": {
+        "title": "Winter: keep moving, keep drinking",
+        "body": "We feel less thirsty in the cold, but still need water.",
+        "s1": "Warm water and soups count towards your glasses.",
+        "s2": "Get some morning sunlight on a walk when you can.",
+        "s3": "Stretch before exercise; cold muscles strain more easily."
+      }
+    },
+    "heatHint": "☀️ Hot season: an extra glass helps.",
+    "food": {
+      "north": "try dal with palak or a seasonal sabzi",
+      "south": "try sambar with vegetables or a fruit like banana or papaya",
+      "east": "try leafy shaak or a vegetable curry",
+      "west": "try poha with vegetables or a koshimbir salad",
+      "northeast": "try steamed greens or a seasonal fruit",
+      "central": "try a bowl of dal with seasonal vegetables",
+      "bd": "try shak bhaji or a fruit like guava",
+      "india": "try a seasonal vegetable or fruit"
+    },
+    "foodLine": "Lunch idea: {idea}."
+  },
   "terms": {
     "elements": {
       "Fire": "Fire",

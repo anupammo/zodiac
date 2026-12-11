@@ -7,6 +7,7 @@ import { useTranslations, useLocale } from 'next-intl'
 import { useWellness, actions } from '@/lib/wellness/store'
 import { dayKey, addDays, targetsFor, evaluateDay, memberStats, familyStreakDays, BADGES, TASKS } from '@/lib/wellness/engine'
 import { memberSign } from './shared'
+import { seasonFor, foodKeyFor } from '@/lib/wellness/regional'
 
 export const STATUS_KEY = '/__zs/status.json'
 export const OPS_KEY = '/__zs/ops.json'
@@ -31,6 +32,7 @@ export default function StatusSync() {
   const s = useTranslations('smart')
   const tasksT = useTranslations('tasks')
   const badgesT = useTranslations('badges')
+  const reg = useTranslations('regional')
   const locale = useLocale()
 
   // 1. Apply "+1" taps queued by the service worker while the app was closed.
@@ -88,11 +90,15 @@ export default function StatusSync() {
       ? (ev.doneIds.includes('steps') ? s('moveDone') : s('stepsLeft', { left: left('steps') }))
       : 'active' in targets ? (ev.doneIds.includes('active') ? s('moveDone') : s('activeLeft', { left: left('active') })) : null
     const waterLine = 'water' in targets ? (ev.doneIds.includes('water') ? s('waterDone', { next }) : s('waterLeft', { left: left('water'), name: m.name })) : null
+    const season = seasonFor(m)
+    const food = foodKeyFor(m)
+    const foodLine = food ? ` ${reg('foodLine', { idea: reg(`food.${food}`) })}` : ''
+    const heatLine = season === 'heat' ? ` ${reg('heatHint')}` : ''
     const lines = {
       morning: (stats.streak > 0 ? s('morningStreak', { next: streakNext, name: m.name, sign: sign?.name || '' }) : s('morning', { name: m.name, sign: sign?.name || '' })),
-      water: waterLine,
-      water2: waterLine,
-      meal: 'veggies' in targets ? (ev.doneIds.includes('veggies') ? s('mealDone') : s('mealLeft', { left: left('veggies') })) : null,
+      water: waterLine && waterLine + (ev.doneIds.includes('water') ? '' : heatLine),
+      water2: waterLine && waterLine + (ev.doneIds.includes('water') ? '' : heatLine),
+      meal: 'veggies' in targets ? (ev.doneIds.includes('veggies') ? s('mealDone') : s('mealLeft', { left: left('veggies') }) + foodLine) : null,
       move: moveLine,
       log: (ev.perfect ? s('logPerfect')
         : stats.streak > 0 && !ev.streakDay ? s('logRisk', { streak: stats.streak, left: Math.max(1, Math.min(3, ev.total) - ev.done) })

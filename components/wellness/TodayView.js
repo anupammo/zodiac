@@ -16,6 +16,7 @@ import Confetti from './Confetti'
 import Celebration from './Celebration'
 import MemberSheet from './MemberSheet'
 import { Avatar, MemberStrip, activeMember, memberSign, haptic, useFormat, Disclaimer } from './shared'
+import { seasonFor, foodKeyFor, stateName, countryName } from '@/lib/wellness/regional'
 
 const TASK_ORDER = ['horoscope', 'water', 'steps', 'active', 'veggies', 'mindful', 'stretch', 'balance', 'screenfree', 'sleep']
 const BAR = {
@@ -262,6 +263,9 @@ function Dashboard({ state }) {
           </section>
         )}
 
+        {/* Regional: season + food idea */}
+        <RegionalCard member={member} locale={locale} />
+
         {/* Plan */}
         <PlanCard member={member} stats={stats} t={t} plansT={plansT} tasksT={tasksT} />
 
@@ -309,6 +313,31 @@ function Task({ id, value, target, done, popped, name, meta, onChange, t }) {
         </div>
       )}
     </li>
+  )
+}
+
+function RegionalCard({ member, locale }) {
+  const reg = useTranslations('regional')
+  const season = seasonFor(member)
+  const food = foodKeyFor(member)
+  if (!season && !food) return null
+  const place = stateName(member.country, member.state, locale) || countryName(member.country, locale)
+  return (
+    <section className="col-lg-6" aria-labelledby="reg-title">
+      <div className="glass p-3 p-md-4 h-100">
+        <div className="d-flex align-items-center gap-3 mb-2">
+          <Icon3D name={season === 'heat' ? 'sun' : season === 'monsoon' ? 'water' : season === 'cold' ? 'freeze' : 'apple'} size={48} />
+          <h2 id="reg-title" className="app-section-title m-0">{reg('cardTitle', { place })}</h2>
+        </div>
+        {season && (
+          <>
+            <p className="mb-1"><strong>{reg(`season.${season}.title`)}</strong></p>
+            <ol className="small muted mb-2 ps-3">{['s1', 's2', 's3'].map((s) => <li key={s}>{reg(`season.${season}.${s}`)}</li>)}</ol>
+          </>
+        )}
+        {food && <p className="small mb-0">🥗 {reg('foodLine', { idea: reg(`food.${food}`) })}</p>}
+      </div>
+    </section>
   )
 }
 
