@@ -412,10 +412,82 @@ function FamilyToday({ state, today, t }) {
   )
 }
 
+const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || ''
+
+function urlBase64ToUint8Array(base64) {
+  const pad = '='.repeat((4 - (base64.length % 4)) % 4)
+  const raw = atob((base64 + pad).replace(/-/g, '+').replace(/_/g, '/'))
+  return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)))
+}
+
+async function pushRegistration() {
+  // getRegistration (not .ready) so this never hangs where no service worker is installed.
+  const reg = await navigator.serviceWorker.getRegistration()
+  return reg || navigator.serviceWorker.ready
+}
+
 function Reminders({ state, t, remT, locale }) {
   const [list, setList] = useState(state.reminders || DEFAULT_REMINDERS)
   const [saved, setSaved] = useState(false)
+  const [push, setPush] = useState('checking') // checking | unsupported | ios | denied | off | on
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState(null)
   const update = (id, patch) => setList((l) => l.map((r) => (r.id === id ? { ...r, ...patch } : r)))
+
+  useEffect(() => {
+    if (!VAPID_PUBLIC_KEY) { setPush('unsupported'); return }
+    const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone
+    if (!supported) { setPush(ios && !standalone ? 'ios' : 'unsupported'); return }
+    if (Notification.permission === 'denied') { setPush('denied'); return }
+    pushRegistration().then((reg) => reg?.pushManager.getSubscription()).then((sub) => setPush(sub ? 'on' : 'off')).catch(() => setPush('off'))
+  }, [])
+
+  const payload = (sub) => ({
+    subscription: sub.toJSON(), locale,
+    tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    reminders: list.filter((r) => r.on).map((r) => ({ kind: r.id, time: r.time })),
+  })
+  const run = async (fn) => {
+    setBusy(true); setMsg(null)
+    try { await fn() } catch { setMsg({ ok: false, text: t('pushError') }) } finally { setBusy(false) }
+  }
+  const post = async (sub) => {
+    const res = await fetch('/api/push/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload(sub)) })
+    if (!res.ok) throw new Error(`subscribe ${res.status}`)
+    actions.setReminders(list)
+  }
+  const enable = () => run(async () => {
+    const permission = await Notification.requestPermission()
+    if (permission !== 'granted') { setPush(permission === 'denied' ? 'denied' : 'off'); return }
+    const reg = await pushRegistration()
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) })
+    await post(sub)
+    setPush('on'); setMsg({ ok: true, text: t('pushOn') }); haptic()
+  })
+  const save = () => run(async () => {
+    const sub = await (await pushRegistration()).pushManager.getSubscription()
+    if (!sub) { setPush('off'); return }
+    await post(sub); setMsg({ ok: true, text: t('pushSaved') })
+  })
+  const test = () => run(async () => {
+    const sub = await (await pushRegistration()).pushManager.getSubscription()
+    if (!sub) { setPush('off'); return }
+    const res = await fetch('/api/push/test', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) })
+    if (res.status === 404 || res.status === 410) { await post(sub); throw new Error('resubscribed') }
+    if (!res.ok && res.status !== 429) throw new Error(`test ${res.status}`)
+    setMsg({ ok: true, text: t('pushTestSent') })
+  })
+  const disable = () => run(async () => {
+    const sub = await (await pushRegistration()).pushManager.getSubscription()
+    if (sub) {
+      await fetch('/api/push/subscribe', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) })
+      await sub.unsubscribe()
+    }
+    setPush('off'); setMsg(null)
+  })
+
   const download = () => {
     actions.setReminders(list)
     const chosen = list.filter((r) => r.on).map((r) => ({ ...r, title: remT(`${r.id}.title`), body: remT(`${r.id}.body`) }))
@@ -426,6 +498,8 @@ function Reminders({ state, t, remT, locale }) {
     setTimeout(() => URL.revokeObjectURL(url), 1000)
     setSaved(true)
   }
+  const pushAvailable = push === 'on' || push === 'off'
+
   return (
     <section className="col-12" aria-labelledby="rem-title">
       <div className="glass p-3 p-md-4">
@@ -433,7 +507,7 @@ function Reminders({ state, t, remT, locale }) {
           <Icon3D name="bell" size={48} />
           <div>
             <h2 id="rem-title" className="app-section-title m-0">{t('remindersTitle')}</h2>
-            <span className="muted small">{t('remindersText')}</span>
+            <span className="muted small">{pushAvailable ? t('pushText') : t('remindersText')}</span>
           </div>
         </div>
         <ul className="list-unstyled row g-2 mb-3">
@@ -447,9 +521,35 @@ function Reminders({ state, t, remT, locale }) {
             </li>
           ))}
         </ul>
-        <button type="button" className="btn btn-cosmic px-4" onClick={download} disabled={!list.some((r) => r.on)}>
-          <i className="fas fa-calendar-plus me-2" aria-hidden="true" />{t('addToCalendar')}
-        </button>
+
+        {/* Push notifications */}
+        <div className="push-panel mb-3">
+          {push === 'off' && (
+            <button type="button" className="btn btn-gold px-4" style={{ color: '#1a0533' }} onClick={enable} disabled={busy || !list.some((r) => r.on)}>
+              <i className="fas fa-bell me-2" aria-hidden="true" />{busy ? t('pushWorking') : t('pushEnable')}
+            </button>
+          )}
+          {push === 'on' && (
+            <div className="d-flex flex-wrap gap-2 align-items-center">
+              <span className="push-on small"><i className="fas fa-circle-check me-1" aria-hidden="true" />{t('pushOn')}</span>
+              <button type="button" className="btn btn-sm btn-cosmic" onClick={save} disabled={busy}>{t('pushSave')}</button>
+              <button type="button" className="btn btn-sm btn-outline-cosmic" onClick={test} disabled={busy}>{t('pushTest')}</button>
+              <button type="button" className="btn btn-sm btn-outline-secondary" onClick={disable} disabled={busy}>{t('pushDisable')}</button>
+            </div>
+          )}
+          {push === 'denied' && <p className="small mb-0 text-warning">{t('pushDenied')}</p>}
+          {push === 'ios' && <p className="small mb-0 muted">{t('pushIos')}</p>}
+          {push === 'unsupported' && VAPID_PUBLIC_KEY && <p className="small mb-0 muted">{t('pushUnsupported')}</p>}
+          {msg && <p className="small mt-2 mb-0" role="status" style={{ color: msg.ok ? '#86efac' : '#fca5a5' }}>{msg.text}</p>}
+          {pushAvailable && <p className="muted mt-2 mb-0" style={{ fontSize: '0.75rem' }}>{t('pushPrivacy')}</p>}
+        </div>
+
+        <div className="d-flex flex-wrap align-items-center gap-2">
+          {pushAvailable && <span className="muted small">{t('pushCalendarAlt')}</span>}
+          <button type="button" className={`btn ${pushAvailable ? 'btn-sm btn-outline-cosmic' : 'btn-cosmic px-4'}`} onClick={download} disabled={!list.some((r) => r.on)}>
+            <i className="fas fa-calendar-plus me-2" aria-hidden="true" />{t('addToCalendar')}
+          </button>
+        </div>
         {saved && <p className="small mt-2 mb-0" role="status" style={{ color: '#86efac' }}>{t('remindersSaved')}</p>}
       </div>
     </section>

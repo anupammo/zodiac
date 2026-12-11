@@ -108,7 +108,7 @@ The current name "ZodiacSign" on `zodiac-ruddy.vercel.app` is too generic to tra
 | M6: **10 lakh DAU → zodiac store** | 2028 | 10 lakh |
 
 ### Phase 1: Habit loop (Dec 2026 – Jan 2027)
-- **Real push notifications:** Web Push (VAPID), with subscriptions stored server-side and a scheduled sender (Vercel Cron). Each reminder is sent at the time the person chose in their own timezone. This replaces calendar files as the main reminder channel.
+- [x] **Real push notifications** *(built 11 Dec; goes live once secrets are set and the site is promoted)*: Web Push (VAPID), with subscriptions in Neon (Singapore) and a Neon scheduled trigger every 5 minutes calling the site's sender. Timezone-aware, localised, claim-before-send, and turning off deletes the data. Calendar files remain as the fallback. See `docs/PUSH.md`.
 - [x] **Streak freeze** *(done 10 Dec)*: one automatic freeze per week (Mon–Sun) covers a missed day. It earns no XP, shows as an icy day on the heatmap, and the next morning's nudge explains it. A second missed day in the same week still ends the streak.
 - **Sunday family recap:** a weekly summary card in the app, plus a shareable image.
 - **Shareable achievement cards** (1080×1920 for Stories, 1200×630 for WhatsApp) for level-ups, badges and plan completions.
@@ -235,7 +235,7 @@ The **health content reviewer** matters: every goal and tip should be checked by
 | 2 | Point domain at Vercel; update `siteUrl` in `lib/site.js` | Dev |
 | 3 | Recruit 50 beta families; set up a feedback WhatsApp group | Founder |
 | 4 | Privacy-friendly analytics (event counts only) + Search Console | Dev |
-| 5 | Web Push backend: VAPID keys, subscription store, scheduled sender | Dev |
+| 5 | ~~Web Push backend~~ ✅; set the 2 secrets and promote to production | Founder + Dev |
 | 6 | ~~Streak freeze~~ ✅ · Sunday recap card | Dev |
 | 7 | Achievement share cards (Stories + WhatsApp sizes) | Dev |
 | 8 | Native-speaker review of Hindi and Bengali copy (app + site) | Reviewer |

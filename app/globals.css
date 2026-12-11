@@ -894,3 +894,6 @@ html.offline-page .tabbar { display: none !important; }
 .cal-legend span.l3 { background: linear-gradient(135deg, #fbbf24, #f472b6); }
 .freeze-status { padding: 0.45rem 0.8rem; border-radius: 12px; background: rgba(148, 163, 184, 0.1); color: var(--color-text-muted); }
 .freeze-status.ready { background: rgba(56, 189, 248, 0.12); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.3); }
+
+/* Push notifications panel */
+.push-on { color: #86efac; }

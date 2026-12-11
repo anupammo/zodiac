@@ -1,0 +1,71 @@
+# Push notifications: how it works
+
+Daily reminders (morning, water, move, log, wind-down) are delivered as Web Push
+notifications at the times each person chose, in their own timezone, even when
+the app is closed.
+
+```
+Browser (Today page)                 Vercel (Next.js)                         Neon (Singapore)
+ ─ Turn on notifications ─▶ POST /api/push/subscribe ─▶ push_subscriptions + push_reminders
+ ─ Turn off ─────────────▶ DELETE /api/push/subscribe ─▶ rows deleted (cascade)
+ ─ Send a test ──────────▶ POST /api/push/test ─────▶ web-push ─▶ browser push service ─▶ device
+
+Neon scheduled trigger (every 5 min, UTC) ─▶ Neon Function "pushtick"
+   ─▶ POST /api/push/cron (Bearer CRON_SECRET) ─▶ sendDue(): claim due rows, advance next_at, send
+```
+
+## Pieces
+
+| Piece | Where |
+|---|---|
+| Scheduling maths (local time + IANA zone → UTC, DST-safe) | `lib/push/schedule.js` |
+| Storage, validation, sending, cron auth | `lib/push/server.js` |
+| API routes | `app/api/push/{subscribe,test,cron}/route.js` |
+| Service worker `push` / `notificationclick` handlers | `worker/index.js` (bundled into `/sw.js` by next-pwa) |
+| UI (Reminders card on Today) | `components/wellness/TodayView.js` → `Reminders` |
+| Scheduler tick | `neon/pushtick/index.mjs`, deployed as Neon Function `pushtick` |
+| Database | Neon project `zodiac` (`crimson-butterfly-02683024`), branch `main` |
+
+## Data stored (and nothing else)
+
+`push_subscriptions`: endpoint, p256dh, auth, locale, timezone, timestamps.
+`push_reminders`: subscription id, kind, local time (HH:MM), next send time (UTC).
+No names, birth dates, profiles or health data. Turning notifications off deletes
+the rows; a 404/410 from the push service deletes them automatically.
+
+## Delivery rules
+
+- Each due row is **claimed** (its `next_at` moved to the next day with a
+  conditional `UPDATE`) **before** sending, so overlapping runs never double-send.
+- A reminder more than 30 minutes late (e.g. after an outage) is skipped, not sent.
+- Messages are localised (en / hi / bn) from `messages/*.json` → `reminders.*`.
+- TTL is 1 hour: a phone that is offline longer than that won't get stale reminders.
+
+## Environment variables
+
+| Name | Where | Secret? |
+|---|---|---|
+| `DATABASE_URL` | Vercel (Production + Preview) | yes (sensitive) |
+| `VAPID_PUBLIC_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Vercel (all) | no |
+| `VAPID_SUBJECT` | Vercel (all) | no; update to the new domain or a `mailto:` |
+| `VAPID_PRIVATE_KEY` | Vercel (Production + Preview) | **yes** |
+| `CRON_SECRET` | Vercel (Production + Preview) **and** Neon Function `pushtick` env | **yes** |
+| `TARGET_URL` | Neon Function `pushtick` env | no (`https://<production domain>/api/push/cron`) |
+
+Changing env vars on Vercel takes effect on the **next deployment**.
+
+## Operations
+
+- **Logs:** Vercel → project → Logs, filter `push cron` (prints `{due, sent, skipped, gone, failed}`).
+  Neon → Functions → `pushtick` → Logs (prints the HTTP status of each tick).
+- **Pause all reminders:** disable the Neon trigger `push-reminders-every-5-min`.
+- **Rotate the cron secret:** set a new `CRON_SECRET` in Vercel *and* the Neon function, redeploy Vercel.
+- **Rotate VAPID keys:** existing subscriptions are tied to the old public key; after
+  rotating, every user must turn notifications on again. Avoid unless the private key leaked.
+- **New domain:** update `TARGET_URL` in the Neon function and `VAPID_SUBJECT` in Vercel.
+
+## Limits to know
+
+- iPhone/iPad: Web Push works only when the site is **added to the Home Screen** (iOS 16.4+).
+  The UI explains this.
+- The Neon scheduler fires every 5 minutes, so a reminder can arrive up to ~5 minutes after its time.

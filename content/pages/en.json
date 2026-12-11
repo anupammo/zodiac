@@ -69,6 +69,15 @@
         ]
       },
       {
+        "h": "Notifications (only if you turn them on)",
+        "list": [
+          "If you turn on notifications on the Today page, we store on our server: your browser's notification address and its encryption keys (created by your browser's push service), your language, your timezone, and the reminder types and times you chose.",
+          "We store no names, birth dates, family profiles or health logs on the server; those stay on your device.",
+          "The database is hosted by Neon in Singapore; the website is hosted by Vercel. Notifications are delivered by your browser's push service (for example Google, Apple or Mozilla).",
+          "Turning notifications off deletes this data immediately. If your browser tells us the address no longer works, we delete it automatically."
+        ]
+      },
+      {
         "h": "Third-party services",
         "list": [
           "Hosting: the site is served by Vercel, whose servers keep standard technical logs (such as IP address and browser type) for security and reliability.",
@@ -79,7 +88,7 @@
       {
         "h": "Your choices",
         "p": [
-          "We do not keep personal data about you, so there is nothing for us to look up, correct or delete."
+          "We keep no personal data about you unless you turn on notifications. In that case we keep only the notification details above, and turning notifications off deletes them."
         ]
       },
       {
