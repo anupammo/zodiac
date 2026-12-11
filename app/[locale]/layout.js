@@ -9,6 +9,7 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import InstallPrompt from '@/components/InstallPrompt'
 import TabBar from '@/components/TabBar'
+import StatusSync from '@/components/wellness/StatusSync'
 
 // Load only the script font the current language needs.
 const SCRIPT_FONTS = { hi: 'Noto+Sans+Devanagari', bn: 'Noto+Sans+Bengali' }
@@ -105,6 +106,7 @@ export default async function LocaleLayout({ children, params }) {
           <main id="main" tabIndex={-1}>{children}</main>
           <Footer />
           <TabBar />
+          <StatusSync />
           <InstallPrompt />
         </NextIntlClientProvider>
       </body>

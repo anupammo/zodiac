@@ -592,6 +592,14 @@
     "winddown": {
       "title": "Wind down 😴",
       "body": "Screens off: good sleep starts now."
+    },
+    "meal": {
+      "title": "Lunch time 🥗",
+      "body": "Add a fruit or vegetable portion to your plate."
+    },
+    "water2": {
+      "title": "Afternoon water break 💧",
+      "body": "A glass now keeps your energy up."
     }
   },
   "tips": {
@@ -665,6 +673,28 @@
       "s2": "Invite a family member to join you.",
       "s3": "Celebrate: you've earned it."
     }
+  },
+  "smart": {
+    "morning": "✨ Good morning, {name}! Your horoscope for {sign} is ready.",
+    "morningStreak": "✨ Day {next, number} of your streak, {name}! Your horoscope for {sign} is ready.",
+    "waterLeft": "💧 {left, plural, one {# glass} other {# glasses}} to go today, {name}.",
+    "waterDone": "💧 Water goal done today! Next up: {next, number}.",
+    "mealLeft": "🥗 Add fruit or veg at lunch: {left, plural, one {# portion} other {# portions}} to go today.",
+    "mealDone": "🥗 5 a day done. Great eating today!",
+    "stepsLeft": "👟 {left, number} steps to go: a 10-minute walk covers about 1,000.",
+    "activeLeft": "👟 {left, number} minutes of active play to go today.",
+    "moveDone": "👟 Move goal done. Your ring is full!",
+    "logPerfect": "🏆 Perfect day! Every task done.",
+    "logRisk": "🔥 Your {streak, number}-day streak needs {left, plural, one {# more task} other {# more tasks}} today.",
+    "logProgress": "🌙 {done, number} of {total, number} done today. Finish strong!",
+    "familyLine": "Family: {done, number}/{total, number} tasks.",
+    "badgeNear": "⭐ {left, plural, one {# more day} other {# more days}} to unlock {badge}.",
+    "riskTomorrowMorning": "🔥 Keep your {streak, number}-day streak going today, {name}. Your horoscope is ready.",
+    "riskTomorrowLog": "🔥 Your {streak, number}-day streak ends tonight unless you tick 3 tasks.",
+    "actionWater": "+1 glass",
+    "actionVeggies": "+1 portion",
+    "logged": "Logged ✓",
+    "loggedBody": "Open ZodiacSign to see your rings."
   },
   "terms": {
     "elements": {

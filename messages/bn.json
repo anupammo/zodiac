@@ -592,6 +592,14 @@
     "winddown": {
       "title": "বিশ্রামের সময় 😴",
       "body": "স্ক্রিন বন্ধ: ভালো ঘুম এখন থেকেই শুরু।"
+    },
+    "meal": {
+      "title": "দুপুরের খাবারের সময় 🥗",
+      "body": "থালায় একটি ফল বা সবজি যোগ করুন।"
+    },
+    "water2": {
+      "title": "বিকেলের জল-বিরতি 💧",
+      "body": "এখন এক গ্লাস জল আপনাকে চাঙ্গা রাখবে।"
     }
   },
   "tips": {
@@ -665,6 +673,28 @@
       "s2": "পরিবারের কাউকে সঙ্গে নিন।",
       "s3": "উদযাপন করুন: এটা আপনার প্রাপ্য।"
     }
+  },
+  "smart": {
+    "morning": "✨ সুপ্রভাত, {name}! {sign} রাশির রাশিফল তৈরি।",
+    "morningStreak": "✨ {name}, আজ আপনার স্ট্রিকের {next, number} নম্বর দিন! {sign} রাশির রাশিফল তৈরি।",
+    "waterLeft": "💧 {name}, আজ আরও {left, number} গ্লাস জল বাকি।",
+    "waterDone": "💧 আজকের জলের লক্ষ্য পূর্ণ! এরপর: {next, number}।",
+    "mealLeft": "🥗 দুপুরের খাবারে ফল বা সবজি যোগ করুন: আজ আরও {left, number} ভাগ বাকি।",
+    "mealDone": "🥗 আজকের ৫ ভাগ সম্পূর্ণ। দারুণ খাওয়াদাওয়া!",
+    "stepsLeft": "👟 আরও {left, number} পা বাকি: ১০ মিনিট হাঁটলে প্রায় ১,০০০ পা হয়।",
+    "activeLeft": "👟 আজ আরও {left, number} মিনিট খেলাধুলা বাকি।",
+    "moveDone": "👟 চলাফেরার লক্ষ্য পূর্ণ। আপনার রিং ভরে গেছে!",
+    "logPerfect": "🏆 নিখুঁত দিন! সব কাজ সম্পূর্ণ।",
+    "logRisk": "🔥 আপনার {streak, number} দিনের স্ট্রিকের জন্য আজ আরও {left, number}টি কাজ দরকার।",
+    "logProgress": "🌙 আজ {total, number}টির মধ্যে {done, number}টি সম্পূর্ণ। শেষটা দারুণ করুন!",
+    "familyLine": "পরিবার: {done, number}/{total, number} কাজ।",
+    "badgeNear": "⭐ {badge} পেতে আর {left, number} দিন।",
+    "riskTomorrowMorning": "🔥 {name}, আজ আপনার {streak, number} দিনের স্ট্রিক চালিয়ে যান। রাশিফল তৈরি।",
+    "riskTomorrowLog": "🔥 আজ ৩টি কাজ না করলে আপনার {streak, number} দিনের স্ট্রিক শেষ হয়ে যাবে।",
+    "actionWater": "+১ গ্লাস",
+    "actionVeggies": "+১ ভাগ",
+    "logged": "লেখা হয়েছে ✓",
+    "loggedBody": "আপনার রিং দেখতে ZodiacSign খুলুন।"
   },
   "terms": {
     "elements": {
