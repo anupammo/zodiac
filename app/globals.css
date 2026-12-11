@@ -903,3 +903,9 @@ html.offline-page .tabbar { display: none !important; }
 .qr-code { background: #fff; padding: 8px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.35); }
 .sync-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; vertical-align: middle; }
 .sync-dot.ok { background: #4ade80; } .sync-dot.syncing { background: #fbbf24; } .sync-dot.error, .sync-dot.gone { background: #f87171; }
+
+/* Share cards */
+.share-sheet { width: min(460px, calc(100vw - 24px)); }
+.share-canvas { display: block; margin: 0 auto; border-radius: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); background: #1a0533; }
+.share-canvas.story { width: min(280px, 70vw); aspect-ratio: 9 / 16; }
+.share-canvas.square { width: min(340px, 80vw); aspect-ratio: 1; }

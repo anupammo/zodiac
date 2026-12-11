@@ -84,6 +84,10 @@ The current name "ZodiacSign" on `zodiac-ruddy.vercel.app` is too generic to tra
 - [x] **Plans:** Step Up, Active Kid, Hydration, Calm Mind and Sleep Well. Each has stages; a stage is passed after 5 days at goal.
 - [x] Original 3D-style vector icon set, confetti, a celebration sheet, an iOS-style bottom tab bar, and reduced-motion support.
 - [x] Streak freeze: one automatic freeze per week.
+- [x] **Adaptive notifications** (12 Dec): 6 daily moments (morning, two water breaks, lunch, movement, evening streak check, plus an optional wind-down). Each notification is personalised **on the phone** from today's progress ("5 glasses to go", "your 6-day streak needs 3 more tasks", "1 more day to unlock Hydration Hero", regional lunch ideas), and has **"+1 glass" / "+1 portion" buttons** that log without opening the app.
+- [x] **Private family sharing** (12 Dec): invite link and QR code, end-to-end encrypted (AES-256, key only in the link), two-way sync between phones with conflict-free merging. Replaces the need for a login for families.
+- [x] **Country and state** in profiles (pre-filled from the timezone): season-aware tips (heat, monsoon, winter by region) and regional food ideas.
+- [x] **Share cards**: story (1080×1920) and post (1080×1080) images of level, streak, rings and badges, shared straight to WhatsApp or Instagram from the celebration pop-up or Achievements.
 - [x] Engine with unit tests. XP, levels, streaks and badges are **derived from the logs**, so they can't drift or be double-awarded.
 
 **Still open from Phase 0**
@@ -115,10 +119,11 @@ The current name "ZodiacSign" on `zodiac-ruddy.vercel.app` is too generic to tra
 - **Motion polish:** Lottie animations for level-ups, sound effects (off by default), and a home-screen-style "Today" widget card.
 - **Analytics** that respect privacy: event counts only, no personal data, with consent.
 
-### Phase 2: Accounts and family sync (Feb – Mar 2027)
-- **Optional sign-in** (phone OTP or Google). The app still works fully without an account.
-- **Family circle:** invite family members so each person logs on their own phone, and everyone sees the shared family view. The parent or guardian manages children's profiles.
-- **Server storage, encrypted at rest,** with region choice (India first). Export and delete on the server too. Verifiable parental consent for children's data under India's DPDP Act.
+### Phase 2: Accounts, social profiles and sync upgrades (Feb – Mar 2027)
+- **Google and Apple sign-in, optional,** for account recovery on a new phone. It would wrap the existing encrypted family key (the key stays end-to-end; the account only stores it encrypted with a passkey or recovery code).
+- **Link social profiles** (Instagram, YouTube, X, Facebook handles) to a user's profile: shown on shared cards ("@handle"), used for creator attribution and the referral programme. Handles only; no posting on anyone's behalf.
+- **Referral rewards:** "Ambassador" badges for 1, 3 and 10 families who join from your invite or card link (tracked with a `?ref=` code, no personal data).
+- **Server-side data for accounts, encrypted at rest,** with region choice (India first). Export and delete on the server too. Verifiable parental consent for children's data under India's DPDP Act.
 - **Automatic tracking:** steps and sleep imported from Health Connect (Android) and HealthKit (iOS) through the native apps. This removes the biggest friction in manual logging.
 
 ### Phase 3: Native apps and astrology depth (Mar – May 2027)
@@ -199,6 +204,25 @@ That's 10k+ high-intent pages. Requirements: original text per page (not thin AI
 
 ---
 
+### 8.7 Social sharing engine (reach without ad spend)
+
+| Moment | What we prompt | Format |
+|---|---|---|
+| Badge or level-up (built) | "Share" button in the celebration | Story + post card |
+| 7 / 30 / 100-day streak | Milestone card with the flame count | Story card |
+| Perfect week | Weekly recap card (rings for 7 days) | Story card |
+| Family badge "Constellation" | Family card with every member's avatar | Post card |
+| Daily horoscope | Sign-of-the-day card, one per sign | Story card, auto-generated daily for our own channels too |
+| Festival or season challenge | Limited-edition challenge badge card | Story + post |
+
+Rules:
+- Every card carries the brand and a short link with a `ref` code.
+- Sharing is always one tap and always optional; we never auto-post.
+- Cards follow the user's language.
+- Measure shares per DAU and installs per share (K-factor) weekly.
+
+**Our own channels:** auto-publish 12 sign cards a day to Instagram, Facebook, YouTube Shorts and a WhatsApp Channel, from the same daily data. Weekly "family of the week" features need the family's opt-in.
+
 ## 9. KPIs to review weekly
 
 | Area | Metric | Phase 1 target |
@@ -237,7 +261,7 @@ The **health content reviewer** matters: every goal and tip should be checked by
 | 4 | Privacy-friendly analytics (event counts only) + Search Console | Dev |
 | 5 | ~~Web Push backend~~ ✅; set the 2 secrets and promote to production | Founder + Dev |
 | 6 | ~~Streak freeze~~ ✅ · Sunday recap card | Dev |
-| 7 | Achievement share cards (Stories + WhatsApp sizes) | Dev |
+| 7 | ~~Achievement share cards~~ ✅; streak-milestone and weekly-recap cards next | Dev |
 | 8 | Native-speaker review of Hindi and Bengali copy (app + site) | Reviewer |
 | 9 | Health reviewer checks every goal, tip and plan | Reviewer |
 | 10 | Plan the "New Year, New Habits" 21-day challenge and creative | Founder/creator |

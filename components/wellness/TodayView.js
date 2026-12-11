@@ -14,6 +14,7 @@ import Icon3D from '@/components/Icon3D'
 import Rings from './Rings'
 import Confetti from './Confetti'
 import Celebration from './Celebration'
+import ShareCardSheet from './ShareCard'
 import MemberSheet from './MemberSheet'
 import { Avatar, MemberStrip, activeMember, memberSign, haptic, useFormat, Disclaimer } from './shared'
 import { seasonFor, foodKeyFor, stateName, countryName } from '@/lib/wellness/regional'
@@ -64,6 +65,8 @@ function Dashboard({ state }) {
   const ranksT = useTranslations('ranks')
   const badgesT = useTranslations('badges')
   const remT = useTranslations('reminders')
+  const cardT = useTranslations('shareCard')
+  const [shareData, setShareData] = useState(null)
   const locale = useLocale()
   const fmt = useFormat()
   const member = activeMember(state)
@@ -155,9 +158,15 @@ function Dashboard({ state }) {
       {toast && <div key={toast.key} className="xp-toast" role="status">{toast.text}</div>}
       {celebrate && (
         <Celebration open icon={celebrate.icon} tier={celebrate.tier} title={celebrate.title} text={celebrate.text} cta={t('awesome')}
+          shareLabel={cardT('shareNow')}
+          onShare={() => setShareData({
+            name: member.name, emoji: sign?.emoji, color: member.color, headline: celebrate.title, sub: celebrate.text, rings: ring,
+            stats: [[stats.streak, cardT('streak')], [stats.level, cardT('level')], [Object.keys(stats.badges).length, cardT('badges')]],
+          })}
           onClose={() => actions.markBadgesSeen(member.id, levelUp ? [levelKey, ...unseen] : unseen)} />
       )}
 
+      <ShareCardSheet open={Boolean(shareData)} data={shareData} onClose={() => setShareData(null)} />
       <header className="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
         <div>
           <h1 className="app-title">{greeting}</h1>

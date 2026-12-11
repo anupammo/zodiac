@@ -284,7 +284,7 @@
     "doneCount": "{total}টির মধ্যে {done}টি সম্পূর্ণ",
     "streak": "দিনের স্ট্রিক",
     "days": "{count, plural, other {# দিন}}",
-    "level": "লেভেল {level}",
+    "level": "লেভেল {level, number}",
     "xp": "{xp} XP",
     "toNext": "লেভেল {next}-এ যেতে {xp} XP",
     "xpToast": "+{xp} XP",
@@ -776,6 +776,26 @@
       "india": "একটি মরসুমি সবজি বা ফল খেয়ে দেখুন"
     },
     "foodLine": "দুপুরের খাবারের পরামর্শ: {idea}।"
+  },
+  "shareCard": {
+    "create": "শেয়ার কার্ড তৈরি করুন",
+    "title": "আপনার অগ্রগতি শেয়ার করুন",
+    "story": "স্টোরি",
+    "square": "পোস্ট",
+    "share": "ছবি শেয়ার করুন",
+    "download": "ডাউনলোড",
+    "cta": "ZodiacSign-এ আমার সঙ্গে যোগ দিন",
+    "tagline": "রোজকার তারা আর ভালো অভ্যাস",
+    "streak": "দিনের স্ট্রিক",
+    "level": "লেভেল",
+    "badges": "ব্যাজ",
+    "today": "আজ",
+    "perfect": "নিখুঁত দিন!",
+    "unlocked": "ব্যাজ পাওয়া গেছে",
+    "levelUp": "লেভেল আপ!",
+    "shareText": "ZodiacSign-এ আমার অগ্রগতি ✨",
+    "preview": "শেয়ার কার্ডের প্রিভিউ",
+    "shareNow": "শেয়ার করুন"
   },
   "terms": {
     "elements": {

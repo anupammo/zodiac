@@ -284,7 +284,7 @@
     "doneCount": "{done} of {total} done",
     "streak": "Day streak",
     "days": "{count, plural, one {# day} other {# days}}",
-    "level": "Level {level}",
+    "level": "Level {level, number}",
     "xp": "{xp} XP",
     "toNext": "{xp} XP to level {next}",
     "xpToast": "+{xp} XP",
@@ -776,6 +776,26 @@
       "india": "try a seasonal vegetable or fruit"
     },
     "foodLine": "Lunch idea: {idea}."
+  },
+  "shareCard": {
+    "create": "Create share card",
+    "title": "Share your progress",
+    "story": "Story",
+    "square": "Post",
+    "share": "Share image",
+    "download": "Download",
+    "cta": "Join me on ZodiacSign",
+    "tagline": "Daily stars & healthy habits",
+    "streak": "day streak",
+    "level": "Level",
+    "badges": "badges",
+    "today": "Today",
+    "perfect": "Perfect day!",
+    "unlocked": "Badge unlocked",
+    "levelUp": "Level up!",
+    "shareText": "My progress on ZodiacSign ✨",
+    "preview": "Share card preview",
+    "shareNow": "Share"
   },
   "terms": {
     "elements": {

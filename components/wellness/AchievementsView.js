@@ -1,13 +1,14 @@
 'use client'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import { useWellness, actions } from '@/lib/wellness/store'
-import { BADGES, dayKey, addDays, memberStats, familyStreakDays } from '@/lib/wellness/engine'
+import { BADGES, dayKey, addDays, memberStats, familyStreakDays, rings, targetsFor } from '@/lib/wellness/engine'
 import { absoluteUrl } from '@/lib/seo'
 import Icon3D from '@/components/Icon3D'
 import ShareBar from '@/components/ShareBar'
-import { Avatar, MemberStrip, activeMember, useFormat, Disclaimer } from './shared'
+import ShareCardSheet from './ShareCard'
+import { Avatar, MemberStrip, activeMember, memberSign, useFormat, Disclaimer } from './shared'
 
 const RANK_ICON = { stardust: 'spark', comet: 'rocket', moon: 'sleep', planet: 'medal', star: 'star', nebula: 'lotus', galaxy: 'crown' }
 
@@ -36,7 +37,9 @@ function Awards({ state }) {
   const t = useTranslations('app')
   const ranksT = useTranslations('ranks')
   const badgesT = useTranslations('badges')
+  const cardT = useTranslations('shareCard')
   const locale = useLocale()
+  const [card, setCard] = useState(null)
   const fmt = useFormat()
   const today = dayKey()
   const member = activeMember(state)
@@ -67,6 +70,7 @@ function Awards({ state }) {
         <h1 className="app-title">{t('awardsTitle')}</h1>
         <p className="app-subtitle">{t('awardsSubtitle')}</p>
       </header>
+      <ShareCardSheet open={Boolean(card)} data={card} onClose={() => setCard(null)} />
       <MemberStrip state={state} onSelect={(id) => actions.setActive(id)} />
 
       <div className="row g-3 mt-1">
@@ -85,6 +89,19 @@ function Awards({ state }) {
                 <div className="col-6"><div className="stat-pill"><Icon3D name="flame" size={34} /><span><strong>{t('days', { count: stats.streak })}</strong><small>{t('streak')}</small></span></div></div>
                 <div className="col-6"><div className="stat-pill"><Icon3D name="trophy" size={34} /><span><strong>{t('days', { count: stats.longestStreak })}</strong><small>{t('longest')}</small></span></div></div>
               </div>
+              <button type="button" className="btn btn-gold btn-sm px-3 mt-3" style={{ color: '#1a0533' }} onClick={() => {
+                const logs = state.logs[member.id] || {}
+                const day = logs[today] || {}
+                setCard({
+                  name: member.name, emoji: memberSign(member, locale)?.emoji, color: member.color,
+                  headline: `${t('level', { level: stats.level })} · ${ranksT(stats.rank)}`,
+                  sub: stats.streak > 0 ? `🔥 ${t('days', { count: stats.streak })}` : t('xp', { xp: fmt.num(stats.xp) }),
+                  rings: rings(day, day._t || targetsFor(member, state.plans[member.id], logs, today)),
+                  stats: [[stats.streak, cardT('streak')], [stats.level, cardT('level')], [earned.length, cardT('badges')]],
+                })
+              }}>
+                <i className="fas fa-image me-2" aria-hidden="true" />{cardT('create')}
+              </button>
               <ShareBar
                 variant="inline"
                 label={t('shareProgress')}
