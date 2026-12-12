@@ -314,3 +314,85 @@ The **health content reviewer** matters: every goal and tip should be checked by
 - **Everything is derived:** XP, levels, streaks, badges and plan stages are recalculated from the daily logs. Never store totals. Each day stores a snapshot of that day's goals (`_t`), so changing a profile or plan never rewrites history.
 - **Adding a task, badge or plan:** add it to `TASKS`, `BADGES` or `planDefs`, add its strings under `tasks`, `badges` or `plans` in all three message files, and extend the unit tests.
 - **Before shipping:** run the engine tests, the journey test (first run → logging → plans → family → reminders → backup/restore) and the site audit.
+
+## Appendix: competitive feature backlog (December 2026)
+
+Scored for impact on daily return and effort to build (1 to 5). ★ = build first. Interactive version with an impact/effort map: shared separately as a page.
+
+Recommended order: Sprint 1 quick wins (#1, #2, #3, #27, #31, #34), Sprint 2 astrology depth (#7, #10, #9, #14), Sprint 3 AI coach in three languages (#24, #25, #21).
+
+### A. Daily-return quick wins
+
+| # | Feature | What it does | Seen in | Impact | Effort |
+|---|---|---|---|---|---|
+| 1 ★ | Weekly recap card | A Sunday story card of the family's week: streaks, water, best day | Spotify Wrapped, Duolingo | 5 | 1 |
+| 2 ★ | Streak milestone cards | Shareable cards at 7, 30, 100 and 365 days | Duolingo | 4 | 1 |
+| 3 | Quiet hours and snooze | No reminders in chosen hours; snooze one for an hour | Headspace | 3 | 1 |
+| 4 | Read-aloud horoscope | Today's reading spoken in English, Hindi or Bengali | AstroSage | 4 | 2 |
+| 5 | App badge and widget | Badge count of open tasks on the home-screen icon | Apple Fitness rings | 4 | 2 |
+| 6 | Daily cosmic quiz | Three questions a day for XP | Duolingo | 3 | 2 |
+| 7 ★ | Panchang and moon phase | Tithi, nakshatra, rahu kaal and moon phase on Today | Drik Panchang, AstroSage | 5 | 2 |
+| 8 | Festival and fast reminders | Diwali, Durga Puja, Eid, Pohela Boishakh, Ekadashi and more | Drik Panchang | 4 | 2 |
+
+### B. Astrology depth
+
+| # | Feature | What it does | Seen in | Impact | Effort |
+|---|---|---|---|---|---|
+| 9 | Birth chart (kundli) | Lagna, planets in houses, navamsa, dasha periods | AstroSage, Co-Star | 5 | 4 |
+| 10 | Compatibility invite | Send a link; both enter birth details; see the match | The Pattern, Co-Star | 5 | 3 |
+| 11 | Personal daily transits | Today's planets read against the user's own chart | Co-Star, CHANI | 5 | 4 |
+| 12 | Guna milan (36 points) | Traditional matchmaking score with explanation | AstroSage | 4 | 3 |
+| 13 | Muhurat finder | Good times for travel, purchase, ceremonies | Drik Panchang | 3 | 3 |
+| 14 | Retrograde and eclipse alerts | A push the day before, with what it means for the sign | Co-Star | 4 | 2 |
+| 15 | Daily tarot pull | One card a day with a short reading | Labyrinthos, Sanctuary | 3 | 2 |
+| 16 | Numerology and lucky colour | Lucky number and colour of the day | AstroSage | 3 | 1 |
+
+### C. Health depth
+
+| # | Feature | What it does | Seen in | Impact | Effort |
+|---|---|---|---|---|---|
+| 17 | Steps from the phone | Health Connect on Android, HealthKit on iOS (needs native apps) | Google Fit, Apple Health | 5 | 4 |
+| 18 | Cycle tracking | Private, on-device period and cycle log | Flo, Clue | 4 | 3 |
+| 19 | Sleep log and wind-down | Bedtime, wake time and an evening routine | Sleep Cycle | 4 | 2 |
+| 20 | Indian food log | Dal, roti, rice, fish curry portions; photo optional | HealthifyMe | 5 | 4 |
+| 21 ★ | Medicine reminders | Doses for elders, with a family alert when missed | Medisafe | 5 | 2 |
+| 22 | Breathing and yoga sessions | Short guided sessions, suggested by sign and season | Cult.fit, Calm | 4 | 3 |
+| 23 | Weight trend and goal | Monthly chart against a healthy range | HealthifyMe | 3 | 2 |
+
+### D. AI coach
+
+| # | Feature | What it does | Seen in | Impact | Effort |
+|---|---|---|---|---|---|
+| 24 | Ask-the-astrologer chat | AI answers in three languages, with clear limits | Astrotalk, Nebula | 5 | 3 |
+| 25 | Weekly plan adjustments | The coach raises or eases targets from last week's logs | Noom | 4 | 3 |
+| 26 | Voice logging | "Drank two glasses" logs water | Google Assistant | 3 | 3 |
+
+### E. Social reach
+
+| # | Feature | What it does | Seen in | Impact | Effort |
+|---|---|---|---|---|---|
+| 27 ★ | Referral codes | Invite friends; earn an Ambassador badge and streak freezes | CRED, Dropbox | 5 | 2 |
+| 28 | Family challenges | A weekly team goal and a friendly leaderboard | Fitbit challenges | 4 | 2 |
+| 29 | Sign community rooms | Moderated rooms per sign | Co-Star | 3 | 4 |
+| 30 | Auto video horoscopes | Daily 15-second vertical video for Reels and Shorts | Instagram creators | 4 | 3 |
+| 31 ★ | WhatsApp channel | Daily horoscope post linking back to the app | AstroSage | 5 | 1 |
+
+### F. Platform and trust
+
+| # | Feature | What it does | Seen in | Impact | Effort |
+|---|---|---|---|---|---|
+| 32 | Google and Apple sign-in | Optional backup of the family key | Most apps | 4 | 3 |
+| 33 | Play Store and App Store | Android TWA first, then iOS via Capacitor | All rivals | 5 | 3 |
+| 34 ★ | Privacy-first analytics | Funnels and retention without tracking people | Plausible, Umami | 5 | 1 |
+| 35 | Offline wiki search | Search all sign and planet pages in three languages offline | Wikipedia app | 4 | 2 |
+| 36 | More Indian languages | Tamil, Telugu, Marathi, Gujarati | AstroSage | 5 | 3 |
+| 37 | Medical review of tips | A named reviewer and sources on every health tip | Healthline | 4 | 2 |
+
+### G. Revenue
+
+| # | Feature | What it does | Seen in | Impact | Effort |
+|---|---|---|---|---|---|
+| 38 | Premium plan | Detailed kundli PDF, yearly forecast, no ads | AstroSage | 4 | 3 |
+| 39 | Gemstone store | Certified stones and rudraksha | AstroSage, GemPundit | 4 | 4 |
+| 40 | Live astrologer consults | Paid chat and call with vetted astrologers | Astrotalk | 5 | 5 |
+| 41 | Print-on-demand gifts | Sign mugs, posters and phone cases | Etsy sellers | 3 | 2 |
