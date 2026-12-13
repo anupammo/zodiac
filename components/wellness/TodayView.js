@@ -10,6 +10,10 @@ import {
 import { buildIcs, DEFAULT_REMINDERS, DEFAULT_QUIET } from '@/lib/wellness/ics'
 import { track } from '@/lib/analytics'
 import WhatsAppFollow from '@/components/WhatsAppFollow'
+import dynamic from 'next/dynamic'
+
+// Astronomy code is ~110 kB: load it after the checklist.
+const PanchangCard = dynamic(() => import('@/components/astro/Panchang').then((m) => m.PanchangCard), { ssr: false })
 import { getDailyHoroscope } from '@/lib/dailyHoroscope'
 import { absoluteUrl } from '@/lib/seo'
 import Icon3D from '@/components/Icon3D'
@@ -284,6 +288,9 @@ function Dashboard({ state }) {
             </div>
           </section>
         )}
+
+        {/* Panchang + moon */}
+        <PanchangCard member={member} />
 
         {/* Regional: season + food idea */}
         <RegionalCard member={member} locale={locale} />
@@ -601,7 +608,7 @@ function Reminders({ state, t, remT, locale }) {
 
   const download = () => {
     actions.setReminders(list)
-    const chosen = list.filter((r) => r.on).map((r) => ({ ...r, title: remT(`${r.id}.title`), body: remT(`${r.id}.body`) }))
+    const chosen = list.filter((r) => r.on && !r.pushOnly).map((r) => ({ ...r, title: remT(`${r.id}.title`), body: remT(`${r.id}.body`) }))
     const ics = buildIcs(chosen, { url: absoluteUrl(locale, '/today') })
     const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }))
     const a = Object.assign(document.createElement('a'), { href: url, download: 'zodiacsign-reminders.ics' })

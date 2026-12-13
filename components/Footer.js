@@ -45,6 +45,8 @@ export default function Footer() {
                 { href: '/signs', label: nav('signs') },
                 { href: '/horoscope', label: nav('horoscope') },
                 { href: '/compatibility', label: nav('compatibility') },
+                { href: '/panchang', label: nav('panchang') },
+                { href: '/kundli', label: nav('kundli') },
               ]}
             />
           </nav>

@@ -87,6 +87,15 @@
         ]
       },
       {
+        "h": "Panchang, Kundli and partner invites",
+        "list": [
+          "Panchang and birth charts are calculated in your browser. The birth time, birth place and city you choose are kept on your device (and in your family profile if you save them there); they are not sent to our servers.",
+          "\"Use my location\" asks your browser for your position once, rounds it to about 100 m and keeps it on this device only.",
+          "A partner invite link carries your first name and sign after the # sign, which browsers never send to a server. Only the person you send it to can read it.",
+          "Sky alerts use the notification details above; the server works out retrogrades and eclipses itself and needs nothing about you."
+        ]
+      },
+      {
         "h": "Invite links",
         "list": [
           "Each phone that uses the app gets a random 8-character invite code. Links you share from the app include it (for example ?ref=Ab3xK9pQ). It contains no name or contact details.",

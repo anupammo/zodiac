@@ -21,6 +21,8 @@ export default function Navbar() {
     { href: '/', label: t('home'), icon: 'fa-house' },
     { href: '/signs', label: t('signs'), icon: 'fa-star' },
     { href: '/horoscope', label: t('horoscope'), icon: 'fa-moon' },
+    { href: '/panchang', label: t('panchang'), icon: 'fa-om' },
+    { href: '/kundli', label: t('kundli'), icon: 'fa-dharmachakra' },
     { href: '/compatibility', label: t('compatibility'), icon: 'fa-heart' },
     { href: '/family', label: t('family'), icon: 'fa-people-roof' },
   ]

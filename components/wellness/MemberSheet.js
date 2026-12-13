@@ -7,6 +7,7 @@ import Icon3D from '@/components/Icon3D'
 import { COLORS } from './shared'
 import { useWellness } from '@/lib/wellness/store'
 import { COUNTRIES, STATES, countryName, guessCountry } from '@/lib/wellness/regional'
+import { CITIES, cityName } from '@/lib/astro/places'
 
 const RELATIONS = ['self', 'partner', 'child', 'parent', 'grandparent', 'sibling', 'other']
 const REL_KEY = { self: 'relSelf', partner: 'relPartner', child: 'relChild', parent: 'relParent', grandparent: 'relGrandparent', sibling: 'relSibling', other: 'relOther' }
@@ -23,7 +24,7 @@ export default function MemberSheet({ open, member, isFirst, onClose }) {
   const all = useWellness()
   const locale = useLocale()
   const ref = useRef(null)
-  const blank = { name: '', relation: isFirst ? 'self' : 'child', dob: '', system: locale === 'en' ? 'tropical' : 'sidereal', activity: 'moderate', heightCm: '', weightKg: '', color: COLORS[0], hidden: [], country: '', state: '' }
+  const blank = { name: '', relation: isFirst ? 'self' : 'child', dob: '', system: locale === 'en' ? 'tropical' : 'sidereal', activity: 'moderate', heightCm: '', weightKg: '', color: COLORS[0], hidden: [], country: '', state: '', birthTime: '', birthCity: '' }
   const [form, setForm] = useState(blank)
 
   useEffect(() => {
@@ -32,7 +33,7 @@ export default function MemberSheet({ open, member, isFirst, onClose }) {
     if (open) {
       // New profiles inherit the family's location, else a guess from the phone's timezone.
       const first = all?.members?.[0]
-      setForm(member ? { ...blank, ...member, heightCm: member.heightCm ?? '', weightKg: member.weightKg ?? '', country: member.country || '', state: member.state || '' }
+      setForm(member ? { ...blank, ...member, heightCm: member.heightCm ?? '', weightKg: member.weightKg ?? '', country: member.country || '', state: member.state || '', birthTime: member.birthTime || '', birthCity: member.birthCity || '' }
         : { ...blank, color: COLORS[Math.floor(Math.random() * COLORS.length)], country: first?.country || guessCountry(), state: first?.state || '' })
       if (!d.open) d.showModal()
     } else if (d.open) d.close()
@@ -53,6 +54,7 @@ export default function MemberSheet({ open, member, isFirst, onClose }) {
       activity: form.activity, hidden: form.hidden.filter((id) => applicable.includes(id)),
       country: form.country || null, state: STATES[form.country] ? form.state || null : null,
       heightCm: form.heightCm ? Number(form.heightCm) : null, weightKg: form.weightKg ? Number(form.weightKg) : null,
+      birthTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(form.birthTime) ? form.birthTime : null, birthCity: form.birthCity || null,
     }
     if (member) actions.updateMember(member.id, data)
     else { const id = actions.addMember(data); if (id) actions.setActive(id) }
@@ -93,6 +95,19 @@ export default function MemberSheet({ open, member, isFirst, onClose }) {
               ))}
             </div>
           </fieldset>
+
+          <div className="col-sm-6">
+            <label htmlFor="m-btime">{t('fieldBirthTime')} <span className="muted">({t('optional')})</span></label>
+            <input id="m-btime" type="time" className="form-control" value={form.birthTime} onChange={set('birthTime')} aria-describedby="m-birth-hint" />
+          </div>
+          <div className="col-sm-6">
+            <label htmlFor="m-bcity">{t('fieldBirthCity')} <span className="muted">({t('optional')})</span></label>
+            <select id="m-bcity" className="form-select" value={form.birthCity} onChange={set('birthCity')} aria-describedby="m-birth-hint">
+              <option value="">—</option>
+              {CITIES.map((c) => <option key={c.id} value={c.id}>{cityName(c, locale)}</option>)}
+            </select>
+          </div>
+          <small id="m-birth-hint" className="muted col-12 mt-1">{t('birthHint')}</small>
 
           {(group === 'adult' || group === 'senior') && (
             <div className="col-12">

@@ -7,6 +7,7 @@ import Breadcrumbs from '@/components/Breadcrumbs'
 import PageDates from '@/components/PageDates'
 import JsonLd from '@/components/JsonLd'
 import ShareBar from '@/components/ShareBar'
+import CompatInvite from '@/components/compat/CompatInvite'
 
 export async function generateMetadata({ params }) {
   const { locale } = await params
@@ -79,6 +80,7 @@ export default async function CompatibilityPage({ params }) {
                 </div>
                 <CompatibilityChecker />
               </div>
+              <CompatInvite />
             </div>
           </div>
         </div>

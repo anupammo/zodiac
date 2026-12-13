@@ -42,6 +42,7 @@ the rows; a 404/410 from the push service deletes them automatically.
   conditional `UPDATE`) **before** sending, so overlapping runs never double-send.
 - A reminder more than 30 minutes late (e.g. after an outage) is skipped, not sent.
 - `recap` is weekly (Sundays, local time); every other kind is daily (`WEEKLY` in `schedule.js`).
+- `sky` (08:15 by default) is checked daily but only sent on days with a retrograde station or an eclipse (`skyEventsOn` in `lib/astro`); other days count as `skipped`. Migration `003_sky.sql` adds the kind.
 - Inside the person's quiet hours, or while paused, a due reminder is skipped (counted as
   `quiet` in the cron log) and its schedule moves on as usual.
 - Messages are localised (en / hi / bn) from `messages/*.json` → `reminders.*`.

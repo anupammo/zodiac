@@ -16,6 +16,7 @@
     "@ducanh2912/next-pwa": "^10.2.9",
     "@fortawesome/fontawesome-free": "^6.5.2",
     "@neondatabase/serverless": "^1.2.2",
+    "astronomy-engine": "^2.1.19",
     "bootstrap": "^5.3.3",
     "next": "^15.5.15",
     "next-intl": "^4.15.3",
