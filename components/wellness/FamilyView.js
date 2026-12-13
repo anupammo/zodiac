@@ -1,5 +1,5 @@
 'use client'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { Link, useRouter } from '@/i18n/navigation'
 import { useWellness, actions, MAX_MEMBERS } from '@/lib/wellness/store'
@@ -9,6 +9,7 @@ import MemberSheet from './MemberSheet'
 import FamilyShare from './FamilyShare'
 import { Avatar, memberSign, Disclaimer } from './shared'
 import { seasonFor, stateName, countryName } from '@/lib/wellness/regional'
+import { analyticsAllowed, setAnalytics } from '@/lib/analytics'
 
 const REL_KEY = { self: 'relSelf', partner: 'relPartner', child: 'relChild', parent: 'relParent', grandparent: 'relGrandparent', sibling: 'relSibling', other: 'relOther' }
 const TIP_ICON = { start: 'spark', sleep: 'sleep', water: 'water', steps: 'steps', active: 'run', veggies: 'apple', mindful: 'lotus', bmiLow: 'heart', bmiHigh: 'heart', great: 'trophy' }
@@ -89,6 +90,7 @@ export default function FamilyView() {
                 </button>
               </div>
               {msg && <p role="status" className="small mt-2 mb-0" style={{ color: msg.ok ? '#86efac' : '#fca5a5' }}>{msg.text}</p>}
+              <AnalyticsSwitch t={t} />
             </section>
             <Disclaimer />
           </>
@@ -197,5 +199,25 @@ function MemberCard({ member, state, onEdit }) {
         </div>
       </article>
     </li>
+  )
+}
+
+// Anonymous usage counts: on by default, off with Do Not Track / GPC or this switch.
+function AnalyticsSwitch({ t }) {
+  const [on, setOn] = useState(null)
+  const [blocked, setBlocked] = useState(false)
+  useEffect(() => {
+    const gpc = navigator.doNotTrack === '1' || Boolean(navigator.globalPrivacyControl)
+    setBlocked(gpc)
+    setOn(analyticsAllowed())
+  }, [])
+  if (on === null) return null
+  return (
+    <div className="form-check form-switch mt-3 mb-0">
+      <input className="form-check-input" type="checkbox" role="switch" id="analytics-on" checked={on} disabled={blocked}
+        onChange={(e) => { setAnalytics(e.target.checked); setOn(e.target.checked) }} />
+      <label className="form-check-label small" htmlFor="analytics-on">{t('analyticsLabel')}</label>
+      <span className="d-block muted" style={{ fontSize: '0.75rem' }}>{blocked ? t('analyticsBlocked') : t('analyticsHelp')}</span>
+    </div>
   )
 }

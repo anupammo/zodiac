@@ -909,3 +909,23 @@ html.offline-page .tabbar { display: none !important; }
 .share-canvas { display: block; margin: 0 auto; border-radius: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); background: #1a0533; }
 .share-canvas.story { width: min(280px, 70vw); aspect-ratio: 9 / 16; }
 .share-canvas.square { width: min(340px, 80vw); aspect-ratio: 1; }
+
+/* ── Sprint 1: weekly recap, invites, WhatsApp, quiet hours ── */
+.recap-banner { border: 1px solid rgba(212, 175, 55, 0.45); transition: transform 0.15s ease; }
+.recap-banner:hover { transform: translateY(-1px); }
+.week-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.5rem; margin: 0; }
+.week-bars li { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; }
+.week-bars .bar { position: relative; display: block; width: 100%; max-width: 44px; height: 150px; border-radius: 14px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+.week-bars .bar > span { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 14px; background: linear-gradient(180deg, #c4b5fd, #7c3aed); transition: height 0.4s ease; }
+.week-bars .perfect .bar > span { background: linear-gradient(180deg, #fde68a, #d4af37); }
+.week-bars .frozen .bar > span { background: linear-gradient(180deg, #bae6fd, #38bdf8); }
+.week-bars .today .bar { outline: 2px solid rgba(212, 175, 55, 0.6); outline-offset: 2px; }
+.week-bars .future .bar { opacity: 0.4; }
+.week-bars .day { font-size: 0.75rem; color: var(--color-text-muted); }
+.wa-follow { background: #25d366; color: #062e16; font-weight: 700; border: 0; }
+.wa-follow:hover, .wa-follow:focus { background: #1fb457; color: #062e16; }
+.wa-card { margin: 1.5rem auto 0; }
+.wa-card .wa-icon { font-size: 2.2rem; color: #25d366; }
+.invite-link { flex: 1 1 16rem; min-width: 0; border-color: var(--glass-border); }
+.quiet-row .form-control:disabled { opacity: 0.5; }
+@media (prefers-reduced-motion: reduce) { .week-bars .bar > span, .recap-banner { transition: none; } }

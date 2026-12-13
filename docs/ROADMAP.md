@@ -69,7 +69,7 @@ The current name "ZodiacSign" on `zodiac-ruddy.vercel.app` is too generic to tra
 
 ---
 
-## 5. What's already built (as of 10 Dec 2026)
+## 5. What's already built (as of 13 Dec 2026)
 
 **Foundation**
 - [x] Next.js 15 PWA, installable, with offline support in the visitor's language and per-language manifests.
@@ -80,7 +80,7 @@ The current name "ZodiacSign" on `zodiac-ruddy.vercel.app` is too generic to tra
 **Family wellness app**
 - [x] **Today:** greeting, member switcher, three activity rings (Move, Hydrate, Rest), streak, level and XP bar, a "Next up" nudge, an interactive checklist (steppers and check buttons with haptics and XP toasts), today's horoscope with a fun "cosmic health note", plan progress, a family summary, and calendar reminders.
 - [x] **Family:** up to 8 profiles. Collects only what the goals need: name, relation, date of birth, zodiac system, activity level, and optional height and weight. Age-appropriate goals for ages 1 to 65+. Health snapshot (BMI with the South Asian 23 cut-off note; children are referred to growth charts) and personal tips with three steps each and a one-tap plan. Backup, restore and delete-all.
-- [x] **Achievements:** 7 ranks (Stardust to Galaxy), 18 badges, a 4-week streak heatmap, a family leaderboard, and progress sharing.
+- [x] **Achievements:** 7 ranks (Stardust to Galaxy), 23 badges, a 4-week streak heatmap, a family leaderboard, and progress sharing.
 - [x] **Plans:** Step Up, Active Kid, Hydration, Calm Mind and Sleep Well. Each has stages; a stage is passed after 5 days at goal.
 - [x] Original 3D-style vector icon set, confetti, a celebration sheet, an iOS-style bottom tab bar, and reduced-motion support.
 - [x] Streak freeze: one automatic freeze per week.
@@ -88,11 +88,13 @@ The current name "ZodiacSign" on `zodiac-ruddy.vercel.app` is too generic to tra
 - [x] **Private family sharing** (12 Dec): invite link and QR code, end-to-end encrypted (AES-256, key only in the link), two-way sync between phones with conflict-free merging. Replaces the need for a login for families.
 - [x] **Country and state** in profiles (pre-filled from the timezone): season-aware tips (heat, monsoon, winter by region) and regional food ideas.
 - [x] **Share cards**: story (1080×1920) and post (1080×1080) images of level, streak, rings and badges, shared straight to WhatsApp or Instagram from the celebration pop-up or Achievements.
+- [x] **Sprint 1 growth loop** (13 Dec, see `docs/GROWTH.md`): weekly recap with a 7-day chart, a Sunday 19:00 push and a share card; streak milestone celebrations and cards at 7/30/100/365 days; quiet hours (22:00–07:00 by default) and "pause until tomorrow"; invite links with a random code and Ambassador badges at 1, 3 and 10 friends; a WhatsApp channel follow button and a ready-to-paste daily post; privacy-first usage counts (daily totals only, opt-out, Do Not Track respected).
 - [x] Engine with unit tests. XP, levels, streaks and badges are **derived from the logs**, so they can't drift or be double-awarded.
 
 **Still open from Phase 0**
 - [ ] Own domain and brand (section 4).
-- [ ] Privacy-friendly analytics and Search Console.
+- [x] Privacy-friendly analytics (13 Dec).
+- [ ] Search Console.
 - [ ] Native-speaker review of the Hindi and Bengali copy; legal review of Privacy and Terms.
 
 ---
@@ -114,10 +116,11 @@ The current name "ZodiacSign" on `zodiac-ruddy.vercel.app` is too generic to tra
 ### Phase 1: Habit loop (Dec 2026 – Jan 2027)
 - [x] **Real push notifications** *(built 11 Dec; goes live once secrets are set and the site is promoted)*: Web Push (VAPID), with subscriptions in Neon (Singapore) and a Neon scheduled trigger every 5 minutes calling the site's sender. Timezone-aware, localised, claim-before-send, and turning off deletes the data. Calendar files remain as the fallback. See `docs/PUSH.md`.
 - [x] **Streak freeze** *(done 10 Dec)*: one automatic freeze per week (Mon–Sun) covers a missed day. It earns no XP, shows as an icy day on the heatmap, and the next morning's nudge explains it. A second missed day in the same week still ends the streak.
-- **Sunday family recap:** a weekly summary card in the app, plus a shareable image.
-- **Shareable achievement cards** (1080×1920 for Stories, 1200×630 for WhatsApp) for level-ups, badges and plan completions.
+- [x] **Sunday recap** *(done 13 Dec)*: weekly summary on Awards, Sunday push, banner on Today, shareable image.
+- [x] **Shareable achievement cards** *(done 12–13 Dec)* for level-ups, badges, streak milestones and the weekly recap.
 - **Motion polish:** Lottie animations for level-ups, sound effects (off by default), and a home-screen-style "Today" widget card.
-- **Analytics** that respect privacy: event counts only, no personal data, with consent.
+- [x] **Analytics** that respect privacy *(done 13 Dec)*: daily event totals only, no personal data, opt-out and Do Not Track.
+- [ ] **WhatsApp channel**: create it, set `NEXT_PUBLIC_WHATSAPP_CHANNEL_URL`, post `/api/daily-post` daily (see `docs/GROWTH.md`).
 
 ### Phase 2: Accounts, social profiles and sync upgrades (Feb – Mar 2027)
 - **Google and Apple sign-in, optional,** for account recovery on a new phone. It would wrap the existing encrypted family key (the key stays end-to-end; the account only stores it encrypted with a passkey or recovery code).

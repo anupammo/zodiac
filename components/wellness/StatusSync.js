@@ -5,7 +5,7 @@
 import { useEffect } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { useWellness, actions } from '@/lib/wellness/store'
-import { dayKey, addDays, targetsFor, evaluateDay, memberStats, familyStreakDays, BADGES, TASKS } from '@/lib/wellness/engine'
+import { dayKey, addDays, targetsFor, evaluateDay, memberStats, familyStreakDays, BADGES, TASKS, weekRecap, weekKey } from '@/lib/wellness/engine'
 import { memberSign } from './shared'
 import { seasonFor, foodKeyFor } from '@/lib/wellness/regional'
 
@@ -104,6 +104,10 @@ export default function StatusSync() {
         : stats.streak > 0 && !ev.streakDay ? s('logRisk', { streak: stats.streak, left: Math.max(1, Math.min(3, ev.total) - ev.done) })
         : s('logProgress', { done: ev.done, total: ev.total })) + fam + nearLine,
     }
+    // Sunday recap: this week's numbers (the reminder fires on Sundays).
+    const wk = weekRecap(m, state, weekKey(today), stats)
+    lines.recap = wk.tasksDone ? s('recapLine', { active: wk.activeDays, perfect: wk.perfectDays, xp: wk.xp }) : s('recapEmpty')
+
     // If the app isn't opened tomorrow, these keep the streak message accurate.
     const tomorrow = ev.streakDay && stats.streak > 0 ? {
       morning: s('riskTomorrowMorning', { streak: stats.streak, name: m.name }),

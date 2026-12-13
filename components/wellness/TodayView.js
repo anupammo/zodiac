@@ -5,9 +5,11 @@ import { Link } from '@/i18n/navigation'
 import { useWellness, actions } from '@/lib/wellness/store'
 import {
   TASKS, dayKey, targetsFor, evaluateDay, rings, memberStats, familyStreakDays,
-  availablePlans, planDefs, XP_PER_TASK, XP_PERFECT_DAY, BADGES,
+  availablePlans, planDefs, XP_PER_TASK, XP_PERFECT_DAY, BADGES, STREAK_MILESTONES, weekRecap, recapWeekStart,
 } from '@/lib/wellness/engine'
-import { buildIcs, DEFAULT_REMINDERS } from '@/lib/wellness/ics'
+import { buildIcs, DEFAULT_REMINDERS, DEFAULT_QUIET } from '@/lib/wellness/ics'
+import { track } from '@/lib/analytics'
+import WhatsAppFollow from '@/components/WhatsAppFollow'
 import { getDailyHoroscope } from '@/lib/dailyHoroscope'
 import { absoluteUrl } from '@/lib/seo'
 import Icon3D from '@/components/Icon3D'
@@ -117,7 +119,14 @@ function Dashboard({ state }) {
     prevEv.current = ev
   }, [ev.done, ev.perfect]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const celebrate = !idle ? null : levelUp
+  // Streak milestones (7, 30, 100, 365 days) get their own sheet and card.
+  const milestone = [...STREAK_MILESTONES].reverse().find((n) => unseen.includes(`streak_${n}`))
+  const others = unseen.filter((b) => b !== `streak_${milestone}`)
+  const celebrate = !idle ? null : milestone
+    ? { icon: 'flame', tier: 'gold', milestone, title: t('milestoneTitle', { count: milestone }),
+        text: [t('milestoneText', { count: milestone, name: member.name }), ...(levelUp ? [t('levelUpTitle', { level: stats.level })] : []), ...others.map((b) => badgesT(`${b}.name`))].join(' · '),
+        id: [levelKey, ...unseen].join() }
+    : levelUp
     // A level-up and new badges from the same action share one sheet.
     ? { icon: 'rocket', tier: 'gold', title: t('levelUpTitle', { level: stats.level }),
         text: [t('levelUpText', { rank: ranksT(stats.rank) }), ...unseen.map((b) => badgesT(`${b}.name`))].join(' · '), id: [levelKey, ...unseen].join() }
@@ -160,7 +169,9 @@ function Dashboard({ state }) {
         <Celebration open icon={celebrate.icon} tier={celebrate.tier} title={celebrate.title} text={celebrate.text} cta={t('awesome')}
           shareLabel={cardT('shareNow')}
           onShare={() => setShareData({
-            name: member.name, emoji: sign?.emoji, color: member.color, headline: celebrate.title, sub: celebrate.text, rings: ring,
+            name: member.name, emoji: sign?.emoji, color: member.color, rings: ring,
+            headline: celebrate.milestone ? cardT('milestoneHeadline', { count: celebrate.milestone }) : celebrate.title,
+            sub: celebrate.milestone ? cardT('milestoneSub') : celebrate.text,
             stats: [[stats.streak, cardT('streak')], [stats.level, cardT('level')], [Object.keys(stats.badges).length, cardT('badges')]],
           })}
           onClose={() => actions.markBadgesSeen(member.id, levelUp ? [levelKey, ...unseen] : unseen)} />
@@ -178,6 +189,7 @@ function Dashboard({ state }) {
         </Link>
       </header>
 
+      <RecapBanner state={state} member={member} stats={stats} t={t} />
       <MemberStrip
         state={state}
         onSelect={(id) => actions.setActive(id)}
@@ -268,6 +280,7 @@ function Dashboard({ state }) {
               <Link href={`/signs/${sign.slug}`} className="btn btn-cosmic btn-sm px-4" onClick={() => 'horoscope' in targets && actions.log(member.id, 'horoscope', true)}>
                 <i className="fas fa-moon me-2" aria-hidden="true" />{t('readFull')}
               </Link>
+              <WhatsAppFollow compact />
             </div>
           </section>
         )}
@@ -286,6 +299,30 @@ function Dashboard({ state }) {
       </div>
       <Disclaimer />
     </AppShell>
+  )
+}
+
+// From Sunday evening to Wednesday: "your week is ready", until the recap is opened.
+function RecapBanner({ state, member, stats, t }) {
+  const fmt = useFormat()
+  const now = new Date()
+  const today = dayKey(now)
+  const dow = now.getDay()
+  const show = (dow === 0 && now.getHours() >= 17) || (dow >= 1 && dow <= 3)
+  const start = recapWeekStart(today)
+  const seen = (state.seenBadges[member.id] || []).includes(`recap:${start}`)
+  if (!show || seen) return null
+  const r = weekRecap(member, state, start, stats)
+  if (!r.tasksDone) return null
+  return (
+    <Link href="/achievements#week" className="recap-banner glass d-flex align-items-center gap-3 p-3 mb-3 text-decoration-none text-reset">
+      <Icon3D name="trophy" size={44} />
+      <span className="flex-grow-1">
+        <strong className="d-block">{t('recapReady')}</strong>
+        <span className="small muted">{t('recapLine', { active: r.activeDays, from: fmt.date(r.weekStart), to: fmt.date(r.weekEnd) })}</span>
+      </span>
+      <i className="fas fa-chevron-right" aria-hidden="true" />
+    </Link>
   )
 }
 
@@ -464,8 +501,29 @@ async function pushRegistration() {
   return reg || navigator.serviceWorker.ready
 }
 
+// Saved reminders plus any kinds added since (e.g. the weekly recap), in default order.
+function withDefaults(saved) {
+  if (!saved) return DEFAULT_REMINDERS
+  return DEFAULT_REMINDERS.map((d) => ({ ...d, ...(saved.find((r) => r.id === d.id) || {}) }))
+}
+
+// Start of tomorrow's quiet-hours end (or 07:00) as a Date, for "pause until tomorrow".
+function tomorrowMorning(end = '07:00') {
+  const [h, m] = end.split(':').map(Number)
+  const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(h, m, 0, 0)
+  return d
+}
+
+function inQuiet(time, q) {
+  if (!q?.on || !q.start || !q.end || q.start === q.end) return false
+  return q.start < q.end ? time >= q.start && time < q.end : time >= q.start || time < q.end
+}
+
 function Reminders({ state, t, remT, locale }) {
-  const [list, setList] = useState(state.reminders || DEFAULT_REMINDERS)
+  const [list, setList] = useState(() => withDefaults(state.reminders))
+  const [quiet, setQuiet] = useState(() => ({ ...DEFAULT_QUIET, ...(state.notify?.quiet || {}) }))
+  const pausedUntil = state.notify?.pausedUntil && new Date(state.notify.pausedUntil) > new Date() ? new Date(state.notify.pausedUntil) : null
+  const fmtTime = (d) => new Intl.DateTimeFormat(locale, { weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(d)
   const [saved, setSaved] = useState(false)
   const [push, setPush] = useState('checking') // checking | unsupported | ios | denied | off | on
   const [busy, setBusy] = useState(false)
@@ -486,6 +544,7 @@ function Reminders({ state, t, remT, locale }) {
     subscription: sub.toJSON(), locale,
     tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
     reminders: list.filter((r) => r.on).map((r) => ({ kind: r.id, time: r.time })),
+    quiet: quiet.on ? { start: quiet.start, end: quiet.end } : null,
   })
   const run = async (fn) => {
     setBusy(true); setMsg(null)
@@ -495,6 +554,8 @@ function Reminders({ state, t, remT, locale }) {
     const res = await fetch('/api/push/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload(sub)) })
     if (!res.ok) throw new Error(`subscribe ${res.status}`)
     actions.setReminders(list)
+    actions.setNotify({ quiet })
+    if (quiet.on) track('quiet_on')
   }
   const enable = () => run(async () => {
     const permission = await Notification.requestPermission()
@@ -503,6 +564,17 @@ function Reminders({ state, t, remT, locale }) {
     const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) })
     await post(sub)
     setPush('on'); setMsg({ ok: true, text: t('pushOn') }); haptic()
+    track('push_on')
+  })
+  const pause = (until) => run(async () => {
+    const sub = await (await pushRegistration()).pushManager.getSubscription()
+    if (!sub) { setPush('off'); return }
+    const res = await fetch('/api/push/pause', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint, until: until ? until.toISOString() : null }) })
+    if (res.status === 404) { await post(sub); throw new Error('resubscribed') }
+    if (!res.ok) throw new Error(`pause ${res.status}`)
+    actions.setNotify({ pausedUntil: until ? until.toISOString() : null })
+    if (until) track('pause')
+    setMsg({ ok: true, text: until ? t('pausedUntil', { time: fmtTime(until) }) : t('resumed') })
   })
   const save = () => run(async () => {
     const sub = await (await pushRegistration()).pushManager.getSubscription()
@@ -524,6 +596,7 @@ function Reminders({ state, t, remT, locale }) {
       await sub.unsubscribe()
     }
     setPush('off'); setMsg(null)
+    track('push_off')
   })
 
   const download = () => {
@@ -553,12 +626,29 @@ function Reminders({ state, t, remT, locale }) {
             <li key={r.id} className="col-md-6 col-xl-4">
               <div className={`task ${r.on ? 'done' : ''}`}>
                 <input type="checkbox" className="form-check-input m-0" id={`rem-${r.id}`} checked={r.on} onChange={(e) => update(r.id, { on: e.target.checked })} />
-                <label htmlFor={`rem-${r.id}`} className="task-body small" style={{ cursor: 'pointer' }}>{remT(`${r.id}.title`)}</label>
-                <input type="time" className="form-control form-control-sm bg-transparent text-reset" style={{ width: '6.5rem', borderColor: 'var(--glass-border)' }} value={r.time} aria-label={remT(`${r.id}.title`)} onChange={(e) => update(r.id, { time: e.target.value })} />
+                <label htmlFor={`rem-${r.id}`} className="task-body small" style={{ cursor: 'pointer' }}>
+                  {remT(`${r.id}.title`)}
+                  {r.weekly && <span className="d-block muted" style={{ fontSize: '0.75rem' }}>{t('sundays')}</span>}
+                  {r.on && pushAvailable && inQuiet(r.time, quiet) && <span className="d-block muted" style={{ fontSize: '0.75rem' }}><i className="fas fa-moon me-1" aria-hidden="true" />{t('mutedByQuiet')}</span>}
+                </label>
+                <input type="time" className="form-control form-control-sm bg-transparent text-reset" style={{ width: '7.6rem', borderColor: 'var(--glass-border)' }} value={r.time} aria-label={remT(`${r.id}.title`)} onChange={(e) => update(r.id, { time: e.target.value })} />
               </div>
             </li>
           ))}
         </ul>
+
+        {pushAvailable && (
+          <div className="quiet-row d-flex flex-wrap align-items-center gap-2 mb-3">
+            <div className="form-check form-switch m-0">
+              <input className="form-check-input" type="checkbox" role="switch" id="quiet-on" checked={quiet.on} onChange={(e) => setQuiet((q) => ({ ...q, on: e.target.checked }))} />
+              <label className="form-check-label small" htmlFor="quiet-on"><i className="fas fa-moon me-1" aria-hidden="true" />{t('quietHours')}</label>
+            </div>
+            <label className="small muted" htmlFor="quiet-start">{t('quietFrom')}</label>
+            <input id="quiet-start" type="time" className="form-control form-control-sm bg-transparent text-reset" style={{ width: '7.6rem', borderColor: 'var(--glass-border)' }} value={quiet.start} disabled={!quiet.on} onChange={(e) => setQuiet((q) => ({ ...q, start: e.target.value || q.start }))} />
+            <label className="small muted" htmlFor="quiet-end">{t('quietTo')}</label>
+            <input id="quiet-end" type="time" className="form-control form-control-sm bg-transparent text-reset" style={{ width: '7.6rem', borderColor: 'var(--glass-border)' }} value={quiet.end} disabled={!quiet.on} onChange={(e) => setQuiet((q) => ({ ...q, end: e.target.value || q.end }))} />
+          </div>
+        )}
 
         {/* Push notifications */}
         <div className="push-panel mb-3">
@@ -572,9 +662,13 @@ function Reminders({ state, t, remT, locale }) {
               <span className="push-on small"><i className="fas fa-circle-check me-1" aria-hidden="true" />{t('pushOn')}</span>
               <button type="button" className="btn btn-sm btn-cosmic" onClick={save} disabled={busy}>{t('pushSave')}</button>
               <button type="button" className="btn btn-sm btn-outline-cosmic" onClick={test} disabled={busy}>{t('pushTest')}</button>
+              {pausedUntil
+                ? <button type="button" className="btn btn-sm btn-outline-cosmic" onClick={() => pause(null)} disabled={busy}><i className="fas fa-play me-1" aria-hidden="true" />{t('resume')}</button>
+                : <button type="button" className="btn btn-sm btn-outline-cosmic" onClick={() => pause(tomorrowMorning(quiet.on ? quiet.end : '07:00'))} disabled={busy}><i className="fas fa-pause me-1" aria-hidden="true" />{t('pauseToday')}</button>}
               <button type="button" className="btn btn-sm btn-outline-secondary" onClick={disable} disabled={busy}>{t('pushDisable')}</button>
             </div>
           )}
+          {push === 'on' && pausedUntil && !msg && <p className="small mt-2 mb-0 muted" role="status">{t('pausedUntil', { time: fmtTime(pausedUntil) })}</p>}
           {push === 'denied' && <p className="small mb-0 text-warning">{t('pushDenied')}</p>}
           {push === 'ios' && <p className="small mb-0 muted">{t('pushIos')}</p>}
           {push === 'unsupported' && VAPID_PUBLIC_KEY && <p className="small mb-0 muted">{t('pushUnsupported')}</p>}

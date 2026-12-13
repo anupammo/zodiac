@@ -413,7 +413,23 @@
     "pushError": "Something went wrong. Please try again.",
     "pushCalendarAlt": "Prefer your calendar?",
     "pushWorking": "Working…",
-    "pushPrivacy": "To send reminders we store only this device's notification address, language, timezone and reminder times. Turning notifications off deletes them."
+    "pushPrivacy": "To send reminders we store only this device's notification address, language, timezone, reminder times and quiet hours. Turning notifications off deletes them.",
+    "sundays": "Sundays",
+    "mutedByQuiet": "Muted by quiet hours",
+    "quietHours": "Quiet hours",
+    "quietFrom": "from",
+    "quietTo": "to",
+    "pauseToday": "Pause until tomorrow",
+    "resume": "Resume reminders",
+    "pausedUntil": "Reminders paused until {time}.",
+    "resumed": "Reminders are back on.",
+    "milestoneTitle": "🔥 {count, number}-day streak!",
+    "milestoneText": "{name} has shown up {count, number} days in a row.",
+    "recapReady": "Your week in stars is ready",
+    "recapLine": "{active, number} of 7 active days · {from} – {to}",
+    "analyticsLabel": "Share anonymous usage counts",
+    "analyticsHelp": "Helps us see which features help. Only daily totals are sent, never your profiles, logs or identity.",
+    "analyticsBlocked": "Off because your browser asks sites not to track you."
   },
   "ranks": {
     "stardust": "Stardust",
@@ -548,6 +564,26 @@
     "level_10": {
       "name": "Supernova",
       "desc": "Reach level 10"
+    },
+    "streak_100": {
+      "name": "Century Flame",
+      "desc": "100-day streak"
+    },
+    "streak_365": {
+      "name": "Year of Stars",
+      "desc": "365-day streak"
+    },
+    "ambassador_1": {
+      "name": "Star Guide",
+      "desc": "1 friend joined through your link"
+    },
+    "ambassador_3": {
+      "name": "Constellation Builder",
+      "desc": "3 friends joined through your link"
+    },
+    "ambassador_10": {
+      "name": "Ambassador",
+      "desc": "10 friends joined through your link"
     }
   },
   "plans": {
@@ -600,6 +636,10 @@
     "water2": {
       "title": "Afternoon water break 💧",
       "body": "A glass now keeps your energy up."
+    },
+    "recap": {
+      "title": "Your week in stars ✨",
+      "body": "See your weekly recap and share it."
     }
   },
   "tips": {
@@ -694,7 +734,9 @@
     "actionWater": "+1 glass",
     "actionVeggies": "+1 portion",
     "logged": "Logged ✓",
-    "loggedBody": "Open ZodiacSign to see your rings."
+    "loggedBody": "Open ZodiacSign to see your rings.",
+    "recapLine": "{active, number} of 7 days active, {perfect, number} perfect, {xp, number} XP this week. Tap to see and share your recap.",
+    "recapEmpty": "A fresh week starts tomorrow. Three small wins a day keeps your streak alive."
   },
   "familySync": {
     "title": "Share with your family",
@@ -795,7 +837,9 @@
     "levelUp": "Level up!",
     "shareText": "My progress on ZodiacSign ✨",
     "preview": "Share card preview",
-    "shareNow": "Share"
+    "shareNow": "Share",
+    "milestoneHeadline": "{count, number}-day streak",
+    "milestoneSub": "Healthy habits, one day at a time"
   },
   "terms": {
     "elements": {
@@ -821,5 +865,44 @@
       "Neptune": "Neptune",
       "Pluto": "Pluto"
     }
+  },
+  "growth": {
+    "weekTitle": "Your week",
+    "lastWeek": "Last week",
+    "thisWeek": "This week",
+    "recapHeadline": "{active, number} of 7 days active",
+    "activeDays": "active days",
+    "perfectDays": "perfect days",
+    "tasksDone": "tasks done",
+    "glasses": "glasses of water",
+    "steps": "steps",
+    "better": "{count, plural, one {# more active day} other {# more active days}} than the week before",
+    "fewer": "{count, plural, one {# fewer active day} other {# fewer active days}} than the week before",
+    "same": "Same as the week before",
+    "firstWeek": "Your first recap",
+    "bestDay": "best day {day}",
+    "shareWeek": "Share my week",
+    "inviteTitle": "Invite friends",
+    "inviteText": "Friends who start through your link earn {name} Ambassador badges.",
+    "inviteLink": "Your invite link",
+    "share": "Share",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "joined": "{count, plural, =0 {No friends joined yet} one {# friend joined} other {# friends joined}}",
+    "nextTier": "{count, plural, one {# more} other {# more}} for {tier}",
+    "tier1": "Star Guide",
+    "tier3": "Constellation Builder",
+    "tier10": "Ambassador",
+    "allTiers": "All Ambassador badges earned!",
+    "invitePrivacy": "Your link holds a random code, not your name. We only count how many new phones opened it.",
+    "inviteMessage": "I track my family's daily habits and read my horoscope on ZodiacSign. Free, private, in English, Hindi and Bengali:"
+  },
+  "whatsapp": {
+    "follow": "Follow on WhatsApp",
+    "title": "Daily horoscope on WhatsApp",
+    "text": "One short message each morning for all 12 signs.",
+    "postTitle": "Today's horoscope",
+    "postMore": "Full readings",
+    "postApp": "Daily family health checklist"
   }
 }

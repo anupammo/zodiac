@@ -36,7 +36,7 @@
     ]
   },
   "privacy": {
-    "lead": "Short version: you do not need an account, we show no ads, and we use no analytics or tracking cookies.",
+    "lead": "Short version: you do not need an account, we show no ads, and we use no tracking cookies. We count anonymous daily totals (no user ids) and you can switch that off.",
     "sections": [
       {
         "h": "Your birth date",
@@ -71,7 +71,7 @@
       {
         "h": "Notifications (only if you turn them on)",
         "list": [
-          "If you turn on notifications on the Today page, we store on our server: your browser's notification address and its encryption keys (created by your browser's push service), your language, your timezone, and the reminder types and times you chose.",
+          "If you turn on notifications on the Today page, we store on our server: your browser's notification address and its encryption keys (created by your browser's push service), your language, your timezone, the reminder types and times you chose, your quiet hours, and a pause time if you pause reminders.",
           "We store no names, birth dates, family profiles or health logs on the server; those stay on your device.",
           "The database is hosted by Neon in Singapore; the website is hosted by Vercel. Notifications are delivered by your browser's push service (for example Google, Apple or Mozilla).",
           "Turning notifications off deletes this data immediately. If your browser tells us the address no longer works, we delete it automatically."
@@ -87,6 +87,22 @@
         ]
       },
       {
+        "h": "Invite links",
+        "list": [
+          "Each phone that uses the app gets a random 8-character invite code. Links you share from the app include it (for example ?ref=Ab3xK9pQ). It contains no name or contact details.",
+          "When a new phone opens such a link, it sends us the code and a random device number. We store the code, a one-way hash of the device number and the date, so each phone counts only once.",
+          "Your phone asks how many friends joined through its code, to award Ambassador badges. Nobody can see who joined."
+        ]
+      },
+      {
+        "h": "Anonymous usage counts",
+        "list": [
+          "To learn which features help, the app sends simple events such as \"app opened\", \"share card created\" or \"notifications turned on\", with the page language and a coarse bucket such as \"days since first use: 2–6\".",
+          "Our database (Neon, Singapore) keeps only daily totals per event. We store no user ids, cookies, IP addresses, names, profiles or health logs with them.",
+          "Counts are off if your browser sends Do Not Track or Global Privacy Control, and you can switch them off on the Family page under \"Your data\"."
+        ]
+      },
+      {
         "h": "Third-party services",
         "list": [
           "Hosting: the site is served by Vercel, whose servers keep standard technical logs (such as IP address and browser type) for security and reliability.",
@@ -97,13 +113,13 @@
       {
         "h": "Your choices",
         "p": [
-          "We keep no readable personal data about you. If you turn on notifications we keep only the notification details above; if you share with family we keep only an encrypted copy we cannot read. Turning notifications off, or deleting the shared copy, removes them."
+          "We keep no readable personal data about you. If you turn on notifications we keep only the notification details above; if you share with family we keep only an encrypted copy we cannot read; invite links and usage counts are anonymous. Turning notifications off, deleting the shared copy, or switching off usage counts stops each of them."
         ]
       },
       {
         "h": "Changes to this policy",
         "p": [
-          "If we ever add accounts, analytics or advertising, we will update this page before doing so. The date at the top of the page shows when it last changed."
+          "If we ever add accounts or advertising, we will update this page before doing so. The date at the top of the page shows when it last changed."
         ]
       }
     ]

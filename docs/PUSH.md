@@ -1,14 +1,16 @@
 # Push notifications: how it works
 
-Daily reminders (morning, water, move, log, wind-down) are delivered as Web Push
-notifications at the times each person chose, in their own timezone, even when
-the app is closed.
+Daily reminders (morning, water, lunch, afternoon water, move, log, wind-down) and a
+Sunday weekly recap are delivered as Web Push notifications at the times each person
+chose, in their own timezone, even when the app is closed. People can set quiet hours
+(default 22:00–07:00) and pause everything until tomorrow morning.
 
 ```
 Browser (Today page)                 Vercel (Next.js)                         Neon (Singapore)
  ─ Turn on notifications ─▶ POST /api/push/subscribe ─▶ push_subscriptions + push_reminders
  ─ Turn off ─────────────▶ DELETE /api/push/subscribe ─▶ rows deleted (cascade)
  ─ Send a test ──────────▶ POST /api/push/test ─────▶ web-push ─▶ browser push service ─▶ device
+ ─ Pause / resume ───────▶ POST /api/push/pause ────▶ push_subscriptions.paused_until
 
 Neon scheduled trigger (every 5 min, UTC) ─▶ Neon Function "pushtick"
    ─▶ POST /api/push/cron (Bearer CRON_SECRET) ─▶ sendDue(): claim due rows, advance next_at, send
@@ -20,7 +22,7 @@ Neon scheduled trigger (every 5 min, UTC) ─▶ Neon Function "pushtick"
 |---|---|
 | Scheduling maths (local time + IANA zone → UTC, DST-safe) | `lib/push/schedule.js` |
 | Storage, validation, sending, cron auth | `lib/push/server.js` |
-| API routes | `app/api/push/{subscribe,test,cron}/route.js` |
+| API routes | `app/api/push/{subscribe,test,pause,cron}/route.js` |
 | Service worker `push` / `notificationclick` handlers | `worker/index.js` (bundled into `/sw.js` by next-pwa) |
 | UI (Reminders card on Today) | `components/wellness/TodayView.js` → `Reminders` |
 | Scheduler tick | `neon/pushtick/index.mjs`, deployed as Neon Function `pushtick` |
@@ -28,8 +30,9 @@ Neon scheduled trigger (every 5 min, UTC) ─▶ Neon Function "pushtick"
 
 ## Data stored (and nothing else)
 
-`push_subscriptions`: endpoint, p256dh, auth, locale, timezone, timestamps.
+`push_subscriptions`: endpoint, p256dh, auth, locale, timezone, quiet hours (start/end), paused-until, timestamps.
 `push_reminders`: subscription id, kind, local time (HH:MM), next send time (UTC).
+Schema changes live in `neon/migrations/` (additive; safe to re-run).
 No names, birth dates, profiles or health data. Turning notifications off deletes
 the rows; a 404/410 from the push service deletes them automatically.
 
@@ -38,6 +41,9 @@ the rows; a 404/410 from the push service deletes them automatically.
 - Each due row is **claimed** (its `next_at` moved to the next day with a
   conditional `UPDATE`) **before** sending, so overlapping runs never double-send.
 - A reminder more than 30 minutes late (e.g. after an outage) is skipped, not sent.
+- `recap` is weekly (Sundays, local time); every other kind is daily (`WEEKLY` in `schedule.js`).
+- Inside the person's quiet hours, or while paused, a due reminder is skipped (counted as
+  `quiet` in the cron log) and its schedule moves on as usual.
 - Messages are localised (en / hi / bn) from `messages/*.json` → `reminders.*`.
 - TTL is 1 hour: a phone that is offline longer than that won't get stale reminders.
 
@@ -56,7 +62,7 @@ Changing env vars on Vercel takes effect on the **next deployment**.
 
 ## Operations
 
-- **Logs:** Vercel → project → Logs, filter `push cron` (prints `{due, sent, skipped, gone, failed}`).
+- **Logs:** Vercel → project → Logs, filter `push cron` (prints `{due, sent, skipped, quiet, gone, failed}`).
   Neon → Functions → `pushtick` → Logs (prints the HTTP status of each tick).
 - **Pause all reminders:** disable the Neon trigger `push-reminders-every-5-min`.
 - **Rotate the cron secret:** set a new `CRON_SECRET` in Vercel *and* the Neon function, redeploy Vercel.

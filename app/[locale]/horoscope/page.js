@@ -5,6 +5,7 @@ import Breadcrumbs from '@/components/Breadcrumbs'
 import PageDates from '@/components/PageDates'
 import JsonLd from '@/components/JsonLd'
 import ShareBar from '@/components/ShareBar'
+import WhatsAppFollow from '@/components/WhatsAppFollow'
 import { absoluteUrl } from '@/lib/seo'
 
 // Regenerate hourly so the server-rendered reading follows the calendar.
@@ -36,6 +37,7 @@ export default async function HoroscopePage({ params }) {
           </div>
         }
       />
+      <div className="container" style={{ maxWidth: 900 }}><WhatsAppFollow /></div>
       <ShareBar url={absoluteUrl(locale, '/horoscope')} title={meta('horoscopeTitle')} />
     </>
   )

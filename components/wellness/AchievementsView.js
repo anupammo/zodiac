@@ -1,9 +1,11 @@
 'use client'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import { useWellness, actions } from '@/lib/wellness/store'
-import { BADGES, dayKey, addDays, memberStats, familyStreakDays, rings, targetsFor } from '@/lib/wellness/engine'
+import { BADGES, dayKey, addDays, memberStats, familyStreakDays, rings, targetsFor, weekRecap, recapWeekStart, weekKey, AMBASSADOR_TIERS, ownerId } from '@/lib/wellness/engine'
+import { myCode, withRef, refreshJoins } from '@/lib/wellness/referral'
+import { track } from '@/lib/analytics'
 import { absoluteUrl } from '@/lib/seo'
 import Icon3D from '@/components/Icon3D'
 import ShareBar from '@/components/ShareBar'
@@ -130,6 +132,9 @@ function Awards({ state }) {
           </div>
         </section>
 
+        <WeekRecap state={state} member={member} stats={stats} onShare={setCard} />
+        <InviteFriends state={state} />
+
         <section className="col-12" aria-labelledby="badges-title">
           <div className="glass p-3 p-md-4">
             <div className="d-flex justify-content-between align-items-baseline flex-wrap gap-2 mb-3">
@@ -175,5 +180,133 @@ function Awards({ state }) {
         )}
       </div>
     </>
+  )
+}
+
+function WeekRecap({ state, member, stats, onShare }) {
+  const t = useTranslations('growth')
+  const cardT = useTranslations('shareCard')
+  const locale = useLocale()
+  const fmt = useFormat()
+  const today = dayKey()
+  const thisWeek = weekKey(today)
+  const [start, setStart] = useState(() => recapWeekStart(today))
+  const r = useMemo(() => weekRecap(member, state, start, stats), [member, state, start, stats])
+  const prev = useMemo(() => weekRecap(member, state, addDays(start, -7), stats), [member, state, start, stats])
+  const wd = new Intl.DateTimeFormat(locale, { weekday: 'short' })
+  const delta = r.activeDays - prev.activeDays
+
+  useEffect(() => {
+    if (window.location.hash === '#week') {
+      track('recap_open')
+      document.getElementById('week')?.scrollIntoView({ block: 'start' })
+    }
+  }, [])
+  useEffect(() => {
+    const key = `recap:${recapWeekStart(today)}`
+    if (!(state.seenBadges[member.id] || []).includes(key)) actions.markBadgesSeen(member.id, [key])
+  }, [member.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const share = () => onShare({
+    name: member.name, emoji: memberSign(member, locale)?.emoji, color: member.color, week: r.days,
+    headline: t('recapHeadline', { active: r.activeDays }),
+    sub: `${fmt.date(r.weekStart)} – ${fmt.date(r.weekEnd)}`,
+    stats: [[r.perfectDays, t('perfectDays')], [r.tasksDone, t('tasksDone')], [r.xp, 'XP']],
+  })
+
+  return (
+    <section id="week" className="col-12" aria-labelledby="week-title" style={{ scrollMarginTop: '5rem' }}>
+      <div className="glass p-3 p-md-4">
+        <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <div>
+            <h2 id="week-title" className="app-section-title m-0">{t('weekTitle')}</h2>
+            <span className="muted small">{fmt.date(r.weekStart)} – {fmt.date(r.weekEnd)}</span>
+          </div>
+          <div className="zodiac-toggle" role="group" aria-label={t('weekTitle')}>
+            <button type="button" className={start !== thisWeek ? 'active' : ''} aria-pressed={start !== thisWeek} onClick={() => setStart(addDays(thisWeek, -7))}>{t('lastWeek')}</button>
+            <button type="button" className={start === thisWeek ? 'active' : ''} aria-pressed={start === thisWeek} onClick={() => setStart(thisWeek)}>{t('thisWeek')}</button>
+          </div>
+        </div>
+        <div className="row g-3 align-items-end">
+          <div className="col-md-6">
+            <ol className="week-bars list-unstyled" aria-label={t('recapHeadline', { active: r.activeDays })}>
+              {r.days.map((d) => {
+                const [y, m, dd] = d.key.split('-').map(Number)
+                const v = d.total ? d.done / d.total : 0
+                const h = d.frozen && !d.done ? 25 : d.done ? Math.max(8, v * 100) : 0
+                return (
+                  <li key={d.key} className={`${d.perfect ? 'perfect' : ''} ${d.frozen && !d.done ? 'frozen' : ''} ${d.key === today ? 'today' : ''} ${d.key > today ? 'future' : ''}`}>
+                    <span className="bar" title={`${fmt.date(d.key)}: ${d.done}/${d.total}`}><span style={{ height: `${h}%` }} /></span>
+                    <span className="day">{wd.format(new Date(y, m - 1, dd))}</span>
+                  </li>
+                )
+              })}
+            </ol>
+          </div>
+          <div className="col-md-6">
+            <div className="row g-2">
+              <div className="col-6"><div className="stat-pill"><Icon3D name="flame" size={34} /><span><strong>{fmt.num(r.activeDays)}/{fmt.num(7)}</strong><small>{t('activeDays')}</small></span></div></div>
+              <div className="col-6"><div className="stat-pill"><Icon3D name="trophy" size={34} /><span><strong>{fmt.num(r.perfectDays)}</strong><small>{t('perfectDays')}</small></span></div></div>
+              {r.totals.water > 0 && <div className="col-6"><div className="stat-pill"><Icon3D name="water" size={34} /><span><strong>{fmt.num(r.totals.water)}</strong><small>{t('glasses')}</small></span></div></div>}
+              {r.totals.steps > 0 && <div className="col-6"><div className="stat-pill"><Icon3D name="steps" size={34} /><span><strong>{fmt.num(r.totals.steps)}</strong><small>{t('steps')}</small></span></div></div>}
+            </div>
+            <p className="small muted mt-2 mb-2">
+              {prev.tasksDone ? (delta > 0 ? t('better', { count: delta }) : delta < 0 ? t('fewer', { count: -delta }) : t('same')) : t('firstWeek')}
+              {r.best && <> · {t('bestDay', { day: fmt.date(r.best.key) })}</>}
+            </p>
+            <button type="button" className="btn btn-gold btn-sm px-3" style={{ color: '#1a0533' }} onClick={share} disabled={!r.tasksDone}>
+              <i className="fas fa-image me-2" aria-hidden="true" />{t('shareWeek')}
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function InviteFriends({ state }) {
+  const t = useTranslations('growth')
+  const locale = useLocale()
+  const [link, setLink] = useState('')
+  const [copied, setCopied] = useState(false)
+  const [canShare, setCanShare] = useState(false)
+  useEffect(() => {
+    setLink(withRef(absoluteUrl(locale, '').replace('https://zodiac-ruddy.vercel.app', window.location.origin), myCode()))
+    setCanShare(Boolean(navigator.share))
+    refreshJoins()
+  }, [locale])
+  const joins = (state.referral?.dates || []).length
+  const next = AMBASSADOR_TIERS.find((n) => joins < n)
+  const owner = state.members.find((m) => m.id === ownerId(state))
+  const message = t('inviteMessage')
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 2500); track('ref_share', 'copy') } catch { /* blocked */ }
+  }
+  const share = async () => { track('ref_share', 'native'); try { await navigator.share({ title: 'ZodiacSign', text: message, url: link }) } catch { /* cancelled */ } }
+  return (
+    <section className="col-12" aria-labelledby="invite-title">
+      <div className="glass p-3 p-md-4 invite-card">
+        <div className="d-flex align-items-center gap-3 mb-2">
+          <Icon3D name="family" size={52} tier={joins >= 10 ? 'gold' : joins >= 3 ? 'silver' : joins >= 1 ? 'bronze' : undefined} />
+          <div>
+            <h2 id="invite-title" className="app-section-title m-0">{t('inviteTitle')}</h2>
+            <span className="muted small">{t('inviteText', { name: owner?.name || '' })}</span>
+          </div>
+        </div>
+        <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
+          <input className="form-control form-control-sm bg-transparent text-reset invite-link" readOnly value={link} aria-label={t('inviteLink')} onFocus={(e) => e.target.select()} />
+          <a className="btn btn-sm wa-follow" href={link ? `https://wa.me/?text=${encodeURIComponent(`${message} ${link}`)}` : undefined} target="_blank" rel="noopener noreferrer" onClick={() => track('ref_share', 'whatsapp')}>
+            <i className="fab fa-whatsapp me-1" aria-hidden="true" />WhatsApp
+          </a>
+          {canShare && <button type="button" className="btn btn-sm btn-outline-cosmic" onClick={share}><i className="fas fa-share-nodes me-1" aria-hidden="true" />{t('share')}</button>}
+          <button type="button" className="btn btn-sm btn-outline-cosmic" onClick={copy}><i className={`fas ${copied ? 'fa-check' : 'fa-link'} me-1`} aria-hidden="true" />{copied ? t('copied') : t('copy')}</button>
+        </div>
+        <p className="small mb-0" role="status">
+          <strong>{t('joined', { count: joins })}</strong>
+          {next ? <span className="muted"> · {t('nextTier', { count: next - joins, tier: t(`tier${next}`) })}</span> : <span className="muted"> · {t('allTiers')}</span>}
+        </p>
+        <p className="muted mb-0 mt-1" style={{ fontSize: '0.75rem' }}>{t('invitePrivacy')}</p>
+      </div>
+    </section>
   )
 }

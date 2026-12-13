@@ -4,6 +4,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { absoluteUrl } from '@/lib/seo'
+import { withRef } from '@/lib/wellness/referral'
+import { track } from '@/lib/analytics'
 
 const FONTS = {
   en: { head: '"Cinzel", Georgia, serif', body: '"Nunito", system-ui, sans-serif' },
@@ -16,7 +18,7 @@ function fitText(ctx, text, maxWidth, size, weight, family) {
   do { ctx.font = `${weight} ${s}px ${family}`; s -= 4 } while (ctx.measureText(text).width > maxWidth && s > 24)
 }
 
-/** Draws the card. data: { name, emoji, color, headline, sub, rings: {move,hydrate,rest}, stats: [[value,label],...] } */
+/** Draws the card. data: { name, emoji, color, headline, sub, rings: {move,hydrate,rest} | week: [{key,done,total,perfect,frozen}], stats: [[value,label],...] } */
 export async function drawCard(canvas, data, { format, locale, labels, url }) {
   const W = 1080, H = format === 'story' ? 1920 : 1080
   canvas.width = W; canvas.height = H
@@ -61,9 +63,28 @@ export async function drawCard(canvas, data, { format, locale, labels, url }) {
   ctx.fillStyle = hg; fitText(ctx, data.headline, W - 120, format === 'story' ? 104 : 84, 800, f.head); ctx.fillText(data.headline, W / 2, hy)
   if (data.sub) { ctx.fillStyle = '#d8ccf5'; fitText(ctx, data.sub, W - 160, 44, 600, f.body); ctx.fillText(data.sub, W / 2, hy + (format === 'story' ? 90 : 72)) }
 
-  // Rings (story only)
+  // Week bars (recap) or rings, story only
   let y = hy + (format === 'story' ? 200 : 140)
-  if (format === 'story' && data.rings) {
+  if (format === 'story' && data.week) {
+    const bw = 96, gap = 34, bh = 330, x0 = (W - (7 * bw + 6 * gap)) / 2, base = y + 40 + bh
+    const wd = new Intl.DateTimeFormat(locale, { weekday: 'narrow' })
+    data.week.forEach((d, i) => {
+      const x = x0 + i * (bw + gap)
+      ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.beginPath(); ctx.roundRect(x, base - bh, bw, bh, 26); ctx.fill()
+      const v = d.total ? Math.min(1, d.done / d.total) : 0
+      if (v > 0 || d.frozen) {
+        const h = Math.max(34, bh * (d.frozen && !v ? 0.25 : v))
+        const bg = ctx.createLinearGradient(0, base - h, 0, base)
+        if (d.perfect) { bg.addColorStop(0, '#fde68a'); bg.addColorStop(1, '#d4af37') }
+        else if (d.frozen && !v) { bg.addColorStop(0, '#bae6fd'); bg.addColorStop(1, '#38bdf8') }
+        else { bg.addColorStop(0, '#c4b5fd'); bg.addColorStop(1, '#7c3aed') }
+        ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x, base - h, bw, h, 26); ctx.fill()
+      }
+      const [yy, mm, dd] = d.key.split('-').map(Number)
+      ctx.fillStyle = '#c9b8ee'; ctx.font = `700 34px ${f.body}`; ctx.fillText(wd.format(new Date(yy, mm - 1, dd)), x + bw / 2, base + 46)
+    })
+    y = base + 110
+  } else if (format === 'story' && data.rings) {
     const cx = W / 2, cy = y + 190
     ;[['move', 170, ['#fbbf24', '#f97316']], ['hydrate', 128, ['#67e8f9', '#0ea5e9']], ['rest', 86, ['#c4b5fd', '#8b5cf6']]].forEach(([k, r, [c1, c2]]) => {
       ctx.lineWidth = 34; ctx.lineCap = 'round'
@@ -101,7 +122,9 @@ export default function ShareCardSheet({ open, data, onClose }) {
   const canvasRef = useRef(null)
   const [format, setFormat] = useState('story')
   const [canShareFiles, setCanShareFiles] = useState(false)
-  const url = typeof window !== 'undefined' ? absoluteUrl(locale, '').replace('https://zodiac-ruddy.vercel.app', window.location.origin) : ''
+  const page = typeof window !== 'undefined' ? absoluteUrl(locale, '').replace('https://zodiac-ruddy.vercel.app', window.location.origin) : ''
+  const url = page
+  const link = typeof window !== 'undefined' && open ? withRef(page) : page
 
   useEffect(() => {
     const d = ref.current
@@ -112,6 +135,7 @@ export default function ShareCardSheet({ open, data, onClose }) {
 
   useEffect(() => {
     if (!open || !data || !canvasRef.current) return
+    if (format === 'story') track('card_open', data.week ? 'recap' : data.kind || 'progress')
     drawCard(canvasRef.current, data, { format, locale, labels: { cta: t('cta'), tagline: t('tagline') }, url })
     try {
       const probe = new File([new Blob(['x'], { type: 'image/png' })], 'x.png', { type: 'image/png' })
@@ -123,9 +147,11 @@ export default function ShareCardSheet({ open, data, onClose }) {
   const fileName = `zodiacsign-${format}.png`
   const share = async () => {
     const file = new File([await blob()], fileName, { type: 'image/png' })
-    try { await navigator.share({ files: [file], text: `${t('shareText')} ${url}`, title: 'ZodiacSign' }) } catch { /* cancelled */ }
+    track('card_share', format)
+    try { await navigator.share({ files: [file], text: `${t('shareText')} ${link}`, title: 'ZodiacSign' }) } catch { /* cancelled */ }
   }
   const download = async () => {
+    track('card_download', format)
     const href = URL.createObjectURL(await blob())
     const a = Object.assign(document.createElement('a'), { href, download: fileName })
     document.body.appendChild(a); a.click(); a.remove()

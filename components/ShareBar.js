@@ -1,17 +1,25 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
+import { getState } from '@/lib/wellness/store'
+import { withRef } from '@/lib/wellness/referral'
+import { track } from '@/lib/analytics'
 
 /**
  * The one share widget used on every content page.
  * Links are real <a href>s rendered on the server, so they work without JS;
  * the native share sheet (mobile) and copy-link are progressive enhancements.
  */
-export default function ShareBar({ url, title, text, variant = 'section', label }) {
+export default function ShareBar({ url: pageUrl, title, text, variant = 'section', label }) {
   const t = useTranslations('share')
   const [canShare, setCanShare] = useState(false)
   const [copied, setCopied] = useState(false)
-  useEffect(() => setCanShare(typeof navigator !== 'undefined' && !!navigator.share), [])
+  // People using the app share with their invite code, so friends who join count for them.
+  const [url, setUrl] = useState(pageUrl)
+  useEffect(() => {
+    setCanShare(typeof navigator !== 'undefined' && !!navigator.share)
+    try { setUrl(getState()?.members?.length ? withRef(pageUrl) : pageUrl) } catch { setUrl(pageUrl) }
+  }, [pageUrl])
 
   const message = text || title
   const u = encodeURIComponent(url)
@@ -25,11 +33,13 @@ export default function ShareBar({ url, title, text, variant = 'section', label 
   ]
 
   const nativeShare = async () => {
+    track('ref_share', 'native')
     try { await navigator.share({ title, text: message, url }) } catch { /* user cancelled */ }
   }
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url)
+      track('ref_share', 'copy')
       setCopied(true)
       setTimeout(() => setCopied(false), 2500)
     } catch { /* clipboard blocked */ }
@@ -46,7 +56,7 @@ export default function ShareBar({ url, title, text, variant = 'section', label 
       )}
       {targets.map(({ key, icon, href, color }) => (
         <li key={key}>
-          <a className="share-btn" href={href} target="_blank" rel="noopener noreferrer nofollow" aria-label={t(key)} title={t(key)} style={{ '--share-color': color }}>
+          <a className="share-btn" href={href} target="_blank" rel="noopener noreferrer nofollow" onClick={() => track('ref_share', key)} aria-label={t(key)} title={t(key)} style={{ '--share-color': color }}>
             <i className={`fab ${icon}`} aria-hidden="true" />
           </a>
         </li>
