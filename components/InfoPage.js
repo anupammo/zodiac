@@ -8,6 +8,8 @@ import Breadcrumbs from '@/components/Breadcrumbs'
 import PageDates from '@/components/PageDates'
 import JsonLd from '@/components/JsonLd'
 import ShareBar from '@/components/ShareBar'
+import { Link } from '@/i18n/navigation'
+import { supportEmail } from '@/lib/site'
 
 const content = { en, hi, bn }
 const PAGE_TYPES = { about: 'AboutPage', privacy: 'WebPage', terms: 'WebPage' }
@@ -27,6 +29,7 @@ export function infoPage(page) {
     setRequestLocale(locale)
     const meta = await getTranslations('meta')
     const nav = await getTranslations('nav')
+    const fb = await getTranslations('feedback')
     const body = (content[locale] || content.en)[page]
     const title = meta(`${page}Title`)
     const path = `/${page}`
@@ -59,6 +62,14 @@ export function infoPage(page) {
                   {(s.p || []).map((para, j) => <p key={j}>{para}</p>)}
                 </section>
               ))}
+              <aside className="contact-block" aria-labelledby={`${page}-contact`}>
+                <h2 id={`${page}-contact`} className="h5">{fb('contactTitle')}</h2>
+                <p className="mb-2">{fb('contactBody')}</p>
+                <p className="mb-0 d-flex flex-wrap gap-3 align-items-center">
+                  <Link href={`/feedback?from=${page}`} className="btn btn-cosmic btn-sm px-3"><i className="fas fa-comment-dots me-2" aria-hidden="true" />{fb('cta')}</Link>
+                  {supportEmail && <a href={`mailto:${supportEmail}`} className="footer-link"><i className="fas fa-envelope me-2" aria-hidden="true" />{supportEmail}</a>}
+                </p>
+              </aside>
             </div>
           </div>
         </article>

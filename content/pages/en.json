@@ -120,6 +120,13 @@
         ]
       },
       {
+        "h": "Feedback and abuse protection",
+        "list": [
+          "The feedback form keeps your message, rating, topic, language and which page you came from. Your email or phone is kept only if you type it, and only to reply to you.",
+          "To stop spam and abuse, the server counts requests per network for a few minutes. The network address is never stored: it is mixed with a secret and the date into a code that cannot be reversed and changes every day. These counts are deleted after one day."
+        ]
+      },
+      {
         "h": "Your choices",
         "p": [
           "We keep no readable personal data about you. If you turn on notifications we keep only the notification details above; if you share with family we keep only an encrypted copy we cannot read; invite links and usage counts are anonymous. Turning notifications off, deleting the shared copy, or switching off usage counts stops each of them."

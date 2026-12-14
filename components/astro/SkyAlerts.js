@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { retrogrades, eclipses } from '@/lib/astro'
+import { Link } from '@/i18n/navigation'
 import { useAstroFormat, usePlaceName } from './common'
 
 const DAY = 86400000
@@ -64,7 +65,7 @@ export default function SkyAlerts({ place, limit = 12 }) {
                 )
               })}
             </ol>
-            <p className="muted small mb-0">{t('skyHelp')} {t('eclipseSafety')}</p>
+            <p className="muted small mb-0">{t('skyHelp')} {t('eclipseSafety')} <Link href="/eclipse" className="footer-link">{t('eclipseMore')} →</Link></p>
           </>
         )}
       </div>

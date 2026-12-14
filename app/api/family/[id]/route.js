@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { limited } from '@/lib/ratelimit'
 import { vaultConfigured, validId, validBox, getVault, putVault, deleteVault, MAX_CT } from '@/lib/family/vault'
 
 export const runtime = 'nodejs'
@@ -16,6 +17,7 @@ async function readBody(request) {
 export async function GET(request, { params }) {
   const { id } = await params
   if (!vaultConfigured()) return json({ error: 'not configured' }, 503)
+  const over = await limited(request, 'family'); if (over) return over
   if (!validId(id)) return json({ error: 'bad id' }, 400)
   const vault = await getVault(id)
   if (!vault) return json({ error: 'not found' }, 404)
@@ -28,6 +30,7 @@ export async function GET(request, { params }) {
 export async function PUT(request, { params }) {
   const { id } = await params
   if (!vaultConfigured()) return json({ error: 'not configured' }, 503)
+  const over = await limited(request, 'family'); if (over) return over
   if (!validId(id)) return json({ error: 'bad id' }, 400)
   let b
   try { b = await readBody(request) } catch { return json({ error: 'bad request' }, 400) }
@@ -45,6 +48,7 @@ export async function PUT(request, { params }) {
 export async function DELETE(request, { params }) {
   const { id } = await params
   if (!vaultConfigured()) return json({ error: 'not configured' }, 503)
+  const over = await limited(request, 'family'); if (over) return over
   if (!validId(id)) return json({ error: 'bad id' }, 400)
   let b
   try { b = await readBody(request) } catch { return json({ error: 'bad request' }, 400) }

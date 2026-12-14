@@ -7,6 +7,7 @@ import { BADGES, dayKey, addDays, memberStats, familyStreakDays, rings, targetsF
 import { myCode, withRef, refreshJoins } from '@/lib/wellness/referral'
 import { track } from '@/lib/analytics'
 import { absoluteUrl } from '@/lib/seo'
+import { siteUrl } from '@/lib/site'
 import Icon3D from '@/components/Icon3D'
 import ShareBar from '@/components/ShareBar'
 import ShareCardSheet from './ShareCard'
@@ -186,6 +187,7 @@ function Awards({ state }) {
 function WeekRecap({ state, member, stats, onShare }) {
   const t = useTranslations('growth')
   const cardT = useTranslations('shareCard')
+  const fb = useTranslations('feedback')
   const locale = useLocale()
   const fmt = useFormat()
   const today = dayKey()
@@ -257,6 +259,7 @@ function WeekRecap({ state, member, stats, onShare }) {
             <button type="button" className="btn btn-gold btn-sm px-3" style={{ color: '#1a0533' }} onClick={share} disabled={!r.tasksDone}>
               <i className="fas fa-image me-2" aria-hidden="true" />{t('shareWeek')}
             </button>
+            <Link href="/feedback?from=recap" className="btn btn-link btn-sm muted ms-2">{fb('recapCta')}</Link>
           </div>
         </div>
       </div>
@@ -271,7 +274,7 @@ function InviteFriends({ state }) {
   const [copied, setCopied] = useState(false)
   const [canShare, setCanShare] = useState(false)
   useEffect(() => {
-    setLink(withRef(absoluteUrl(locale, '').replace('https://zodiac-ruddy.vercel.app', window.location.origin), myCode()))
+    setLink(withRef(absoluteUrl(locale, '').replace(siteUrl, window.location.origin), myCode()))
     setCanShare(Boolean(navigator.share))
     refreshJoins()
   }, [locale])

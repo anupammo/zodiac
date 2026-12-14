@@ -12,12 +12,17 @@ const withNextIntl = require('next-intl/plugin')('./i18n/request.js')
 
 const nextConfig = {
   reactStrictMode: true,
+  // Inline the CSS into the HTML: no render-blocking stylesheet requests on first load.
+  experimental: { inlineCss: true },
   images: {
     unoptimized: true,
   },
   // Apps installed before per-language manifests still check /manifest.json for updates.
   async rewrites() {
-    return [{ source: '/manifest.json', destination: '/manifests/en.webmanifest' }]
+    return [
+      { source: '/manifest.json', destination: '/manifests/en.webmanifest' },
+      { source: '/.well-known/assetlinks.json', destination: '/api/assetlinks' },
+    ]
   },
 }
 

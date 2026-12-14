@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { limited } from '@/lib/ratelimit'
 import { pushConfigured, parseSubscriptionRequest, saveSubscription, deleteSubscription } from '@/lib/push/server'
 
 export const runtime = 'nodejs'
@@ -14,6 +15,7 @@ async function readJson(request) {
 // Turn on notifications or update reminder times for this browser.
 export async function POST(request) {
   if (!pushConfigured()) return NextResponse.json({ error: 'push not configured' }, { status: 503 })
+  const over = await limited(request, 'push'); if (over) return over
   let body
   try { body = await readJson(request) } catch { return NextResponse.json({ error: 'bad request' }, { status: 400 }) }
   const { value, error } = parseSubscriptionRequest(body)
@@ -25,6 +27,7 @@ export async function POST(request) {
 // Turn off notifications: deletes everything stored for this browser.
 export async function DELETE(request) {
   if (!pushConfigured()) return NextResponse.json({ error: 'push not configured' }, { status: 503 })
+  const over = await limited(request, 'push'); if (over) return over
   let body
   try { body = await readJson(request) } catch { return NextResponse.json({ error: 'bad request' }, { status: 400 }) }
   if (typeof body?.endpoint !== 'string') return NextResponse.json({ error: 'bad request' }, { status: 400 })

@@ -4,13 +4,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { absoluteUrl } from '@/lib/seo'
+import { siteUrl } from '@/lib/site'
 import { withRef } from '@/lib/wellness/referral'
 import { track } from '@/lib/analytics'
 
-const FONTS = {
-  en: { head: '"Cinzel", Georgia, serif', body: '"Nunito", system-ui, sans-serif' },
-  hi: { head: '"Noto Sans Devanagari", system-ui, sans-serif', body: '"Noto Sans Devanagari", system-ui, sans-serif' },
-  bn: { head: '"Noto Sans Bengali", system-ui, sans-serif', body: '"Noto Sans Bengali", system-ui, sans-serif' },
+// Font families come from next/font (self-hosted, hashed names exposed as CSS variables).
+const cssVar = (name, fallback) => {
+  try { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback } catch { return fallback }
+}
+function fontsFor(locale) {
+  const cinzel = cssVar('--ff-cinzel', '"Cinzel"'), nunito = cssVar('--ff-nunito', '"Nunito"')
+  const script = locale === 'hi' ? cssVar('--ff-deva', '"Noto Sans Devanagari"') : locale === 'bn' ? cssVar('--ff-beng', '"Noto Sans Bengali"') : null
+  const en = { head: `${cinzel}, Georgia, serif`, body: `${nunito}, system-ui, sans-serif` }
+  return { en, cur: script ? { head: `${script}, system-ui, sans-serif`, body: `${script}, system-ui, sans-serif` } : en }
 }
 
 function fitText(ctx, text, maxWidth, size, weight, family) {
@@ -23,8 +29,14 @@ export async function drawCard(canvas, data, { format, locale, labels, url }) {
   const W = 1080, H = format === 'story' ? 1920 : 1080
   canvas.width = W; canvas.height = H
   const ctx = canvas.getContext('2d')
-  const f = FONTS[locale] || FONTS.en
-  try { await document.fonts.ready } catch { /* ignore */ }
+  const fonts = fontsFor(locale)
+  const f = fonts.cur
+  // Fonts are split by script, so make sure the ones the card uses are loaded.
+  try {
+    const sample = locale === 'hi' ? 'अ' : locale === 'bn' ? 'অ' : 'A'
+    await Promise.all([`700 48px ${fonts.en.head}`, `600 34px ${fonts.en.body}`, `700 48px ${f.head}`, `400 34px ${f.body}`].map((q) => document.fonts.load(q, sample === 'A' ? 'A' : sample + 'A')))
+    await document.fonts.ready
+  } catch { /* ignore */ }
 
   // Background: deep space gradient, glows and stars
   const g = ctx.createLinearGradient(0, 0, W, H)
@@ -43,7 +55,7 @@ export async function drawCard(canvas, data, { format, locale, labels, url }) {
   await new Promise((r) => { logo.onload = r; logo.onerror = r })
   const top = format === 'story' ? 120 : 70
   if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, W / 2 - 150, top - 8, 64, 64)
-  ctx.fillStyle = '#d4af37'; ctx.font = `700 48px ${FONTS.en.head}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'
+  ctx.fillStyle = '#d4af37'; ctx.font = `700 48px ${fonts.en.head}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'
   ctx.fillText('ZodiacSign', W / 2 - 70, top + 24)
 
   // Avatar
@@ -110,7 +122,7 @@ export async function drawCard(canvas, data, { format, locale, labels, url }) {
   const by = H - (format === 'story' ? 210 : 120)
   ctx.fillStyle = '#d4af37'; ctx.beginPath(); ctx.roundRect(W / 2 - 400, by - 60, 800, 120, 60); ctx.fill()
   ctx.fillStyle = '#1a0533'; fitText(ctx, labels.cta, 720, 46, 800, f.body); ctx.fillText(labels.cta, W / 2, by)
-  ctx.fillStyle = '#c9b8ee'; ctx.font = `600 34px ${FONTS.en.body}`; ctx.fillText(url.replace(/^https?:\/\//, '').replace(/\/$/, ''), W / 2, by + (format === 'story' ? 110 : 95))
+  ctx.fillStyle = '#c9b8ee'; ctx.font = `600 34px ${fonts.en.body}`; ctx.fillText(url.replace(/^https?:\/\//, '').replace(/\/$/, ''), W / 2, by + (format === 'story' ? 110 : 95))
   if (format === 'story') { ctx.fillStyle = '#a78bfa'; fitText(ctx, labels.tagline, W - 200, 36, 600, f.body); ctx.fillText(labels.tagline, W / 2, top + 100) }
 }
 
@@ -122,7 +134,7 @@ export default function ShareCardSheet({ open, data, onClose }) {
   const canvasRef = useRef(null)
   const [format, setFormat] = useState('story')
   const [canShareFiles, setCanShareFiles] = useState(false)
-  const page = typeof window !== 'undefined' ? absoluteUrl(locale, '').replace('https://zodiac-ruddy.vercel.app', window.location.origin) : ''
+  const page = typeof window !== 'undefined' ? absoluteUrl(locale, '').replace(siteUrl, window.location.origin) : ''
   const url = page
   const link = typeof window !== 'undefined' && open ? withRef(page) : page
 

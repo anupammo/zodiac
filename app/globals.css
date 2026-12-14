@@ -971,3 +971,22 @@ html.offline-page .tabbar { display: none !important; }
 .dasha-list ul { list-style: none; padding: 0.4rem 0 0 1rem; margin: 0; font-size: 0.85rem; }
 .moon-icon { flex: none; filter: drop-shadow(0 0 10px rgba(253, 230, 138, 0.25)); }
 @media (max-width: 575px) { .panchang-grid { grid-template-columns: 1fr; } .place-picker select { max-width: 100%; } }
+
+/* ── Feedback ─────────────────────────────────────────────────────────────── */
+.fb-face { width: 52px; height: 52px; border-radius: 16px; font-size: 1.6rem; line-height: 1; background: var(--glass-bg); border: 1px solid var(--glass-border); transition: transform 0.2s var(--spring), background 0.2s, border-color 0.2s; }
+.fb-face:hover { transform: translateY(-2px); }
+.fb-face.active { background: rgba(255, 215, 0, 0.18); border-color: #ffd700; transform: scale(1.08); }
+.fb-face:focus-visible { outline: 2px solid #ffd700; outline-offset: 2px; }
+.contact-block { margin-top: 2.5rem; padding: 1.25rem 1.5rem; border-radius: 20px; background: var(--glass-bg); border: 1px solid var(--glass-border); }
+
+/* ── Eclipses ─────────────────────────────────────────────────────────────── */
+.eclipse-next { padding: 0.85rem 1rem; border-radius: 16px; background: rgba(255, 215, 0, 0.1); border: 1px solid rgba(255, 215, 0, 0.35); color: var(--color-text-primary); }
+.eclipse-list { display: grid; gap: 0.6rem; }
+.eclipse-item { display: flex; align-items: center; gap: 0.85rem; padding: 0.8rem 0.9rem; border-radius: 16px; background: var(--glass-bg); border: 1px solid var(--glass-border); }
+.eclipse-item.visible { border-color: rgba(25, 135, 84, 0.6); }
+.eclipse-icon { flex: 0 0 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; }
+.eclipse-item.lunar .eclipse-icon { background: radial-gradient(circle at 35% 35%, #f3e3c3, #8a5a3c 70%); color: #2b1a0f; }
+.eclipse-item.solar .eclipse-icon { background: radial-gradient(circle, #111 55%, #ffd700 58%, #ff9f1a 75%, transparent 78%); color: transparent; }
+.faq-item { padding: 0.75rem 1rem; border-radius: 14px; background: var(--glass-bg); border: 1px solid var(--glass-border); margin-bottom: 0.6rem; }
+.faq-item summary { cursor: pointer; color: var(--color-text-primary); font-weight: 600; }
+.faq-item p { margin: 0.6rem 0 0; }

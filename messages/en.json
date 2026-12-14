@@ -32,7 +32,11 @@
     "panchangTitle": "Today’s Panchang – Tithi, Nakshatra, Rahu Kaal",
     "panchangDescription": "Free daily Panchang for your city: tithi, nakshatra, yoga, karana, sunrise, sunset, Rahu Kaal, Abhijit Muhurat, moon phase, retrogrades and eclipses.",
     "kundliTitle": "Free Kundli – Vedic Birth Chart Online",
-    "kundliDescription": "Make your free Vedic birth chart: Lagna, Rashi, Nakshatra, planets with degrees and Vimshottari dasha. Calculated privately on your device."
+    "kundliDescription": "Make your free Vedic birth chart: Lagna, Rashi, Nakshatra, planets with degrees and Vimshottari dasha. Calculated privately on your device.",
+    "feedbackTitle": "Send feedback",
+    "feedbackDescription": "Tell the ZodiacSign team what to improve: ideas, problems, translations or content.",
+    "eclipseTitle": "Eclipse dates 2027–2029 and visibility from your city",
+    "eclipseDescription": "Every solar and lunar eclipse for the next three years, whether you can see it from your city, how to watch safely and what Grahan and Sutak mean."
   },
   "nav": {
     "home": "Home",
@@ -50,7 +54,8 @@
     "awards": "Awards",
     "appNav": "App",
     "panchang": "Panchang",
-    "kundli": "Kundli"
+    "kundli": "Kundli",
+    "eclipse": "Eclipses"
   },
   "footer": {
     "about": "Explore your cosmic identity through ancient wisdom and modern insights. Discover your zodiac sign, daily horoscope, and compatibility.",
@@ -62,7 +67,8 @@
     "terms": "Terms of Service",
     "disclaimer": "Astrology content is for guidance and entertainment only.",
     "aboutLink": "About Us",
-    "info": "Information"
+    "info": "Information",
+    "feedback": "Send feedback"
   },
   "home": {
     "badge": "Ancient Wisdom · Modern Insight",
@@ -1225,6 +1231,79 @@
         "10": "Magha",
         "11": "Phalguna"
       }
-    }
+    },
+    "eclipseMore": "Eclipse guide"
+  },
+  "feedback": {
+    "title": "Send feedback",
+    "sub": "Ideas, problems, a wrong translation or a Panchang time that looks off: every message is read by the team.",
+    "ratingLabel": "How do you like ZodiacSign so far?",
+    "rating1": "Very unhappy",
+    "rating2": "Unhappy",
+    "rating3": "Okay",
+    "rating4": "Happy",
+    "rating5": "Love it",
+    "kindLabel": "What is it about?",
+    "kind": {
+      "idea": "An idea",
+      "problem": "Something is not working",
+      "content": "Horoscope, Panchang or Kundli content",
+      "language": "Hindi or Bengali translation",
+      "other": "Something else"
+    },
+    "messageLabel": "Your message",
+    "messagePlaceholder": "What happened, or what would you like to see?",
+    "contactLabel": "Email or phone (optional)",
+    "contactHint": "Only if you would like a reply. Leave it empty to stay anonymous.",
+    "send": "Send",
+    "sending": "Sending…",
+    "thanks": "Thank you!",
+    "thanksSub": "Your message has reached the team.",
+    "another": "Send another",
+    "error": "Could not send right now. Please try again in a minute.",
+    "busy": "Too many messages from this network. Please try again in a few minutes.",
+    "privacyNote": "We keep your message, the rating and the topic. Your contact is kept only if you type it, and only to reply.",
+    "orEmail": "Or write to us at",
+    "contactTitle": "Contact us",
+    "contactBody": "Questions, ideas or a correction? We read every message.",
+    "cta": "Send feedback",
+    "recapCta": "Tell us what you think"
+  },
+  "eclipse": {
+    "title": "Eclipses",
+    "sub": "Every solar and lunar eclipse for the next three years, and whether you can see it from where you are.",
+    "listTitle": "Upcoming eclipses",
+    "nextVisible": "Next one you can see from {place}: {what} on {date}, in {days} days.",
+    "duration": "{h} h {m} min in all",
+    "penumbralNote": "Penumbral: the Moon only dims slightly, which is hard to notice.",
+    "seen": "Visible here",
+    "notSeen": "Not visible here",
+    "listHelp": "Times are for {place}. “Visible” means the Moon or Sun is above the horizon at the eclipse’s peak.",
+    "lunarH": "What is a lunar eclipse?",
+    "lunarP": "A lunar eclipse (Chandra Grahan) happens at full moon, when the Earth passes between the Sun and the Moon and its shadow falls on the Moon. Anyone on the night side of the Earth can see it, so lunar eclipses are visible from a much wider area than solar ones.",
+    "lunarKinds": "In a total eclipse the whole Moon enters the Earth’s dark shadow and often turns copper-red. In a partial eclipse only part of it does. In a penumbral eclipse the Moon passes only through the faint outer shadow and dims slightly.",
+    "solarH": "What is a solar eclipse?",
+    "solarP": "A solar eclipse (Surya Grahan) happens at new moon, when the Moon passes between the Earth and the Sun. Its shadow is small, so each solar eclipse is seen only along a narrow track. A total eclipse covers the Sun completely; an annular one leaves a bright ring; a partial one takes a bite out of it.",
+    "watchH": "How to watch safely",
+    "watch1": "A lunar eclipse is completely safe to watch with your eyes, binoculars or a telescope.",
+    "watch2": "Never look at the Sun during a solar eclipse without certified eclipse glasses (ISO 12312-2), even when most of it is covered.",
+    "watch3": "Sunglasses, X-ray film, smoked glass and phone screens do not protect your eyes.",
+    "watch4": "A pinhole projector, or the gaps between leaves, shows the eclipse safely as a shadow on the ground.",
+    "watch5": "Do not point a camera, binoculars or telescope at the Sun without a proper solar filter in front.",
+    "tradH": "Grahan and Sutak in tradition",
+    "tradP": "In Hindu tradition an eclipse (Grahan) is a time for prayer, chanting and quiet. Many families observe Sutak, a period before the eclipse when cooking, eating and temple rituals pause: traditionally about 12 hours before a solar eclipse and about 9 hours before a lunar one. A bath and a fresh meal often follow the end of the eclipse.",
+    "tradP2": "Sutak is usually observed only where the eclipse is visible, and often not for a penumbral lunar eclipse. Customs vary between regions and families, so follow your own family’s practice or ask your priest. ZodiacSign shares these times for information, not to cause worry.",
+    "faqH": "Common questions",
+    "faq": {
+      "q1": "When is the next eclipse visible in India?",
+      "q1a": "A penumbral lunar eclipse on the night of 20–21 February 2027 is visible across India, and a partial solar eclipse on 2 August 2027 can be seen from most of the country. The list above shows the exact times for your city.",
+      "q2": "Is it safe for pregnant women to go outside during an eclipse?",
+      "q2a": "There is no scientific evidence that an eclipse harms a pregnancy. Many families still follow traditional precautions, which is a personal choice. The only real danger is looking at the Sun during a solar eclipse without eye protection.",
+      "q3": "Can I eat during an eclipse?",
+      "q3a": "Science sees no harm in eating during an eclipse. In tradition many people avoid food during Sutak and the eclipse, except children, older people and anyone unwell. Follow what your family practises.",
+      "q4": "Why does the Moon turn red in a total lunar eclipse?",
+      "q4a": "Sunlight bends through the Earth’s atmosphere, which scatters blue light and lets red light through, the same reason sunsets are red. That red light reaches the Moon inside the Earth’s shadow."
+    },
+    "panchangCta": "See today’s Panchang"
   }
 }

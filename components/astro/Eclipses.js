@@ -1,0 +1,66 @@
+'use client'
+import { useEffect, useState } from 'react'
+import { useTranslations } from 'next-intl'
+import { eclipses } from '@/lib/astro'
+import { track } from '@/lib/analytics'
+import { usePlace, usePlaceName, useAstroFormat, PlacePicker } from './common'
+import { eventText } from './SkyAlerts'
+
+const DAY = 86400000
+
+/** Every eclipse in the next three years, with whether it can be seen from the chosen place. */
+export default function EclipseView({ initialCity }) {
+  const t = useTranslations('astro')
+  const e = useTranslations('eclipse')
+  const { place, setPlace, locate, status } = usePlace(initialCity)
+  const placeName = usePlaceName()
+  const f = useAstroFormat(place.tz)
+  const [list, setList] = useState(null)
+
+  useEffect(() => { track('eclipse_open') }, [])
+  useEffect(() => {
+    setList(null)
+    const id = setTimeout(() => setList(eclipses(new Date(Date.now() - DAY / 4), 1100, place)), 30)
+    return () => clearTimeout(id)
+  }, [place])
+
+  const nextVisible = list?.find((x) => x.visible)
+
+  return (
+    <div className="glass p-3 p-md-4" id="list">
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 className="app-section-title mb-0">{e('listTitle')}</h2>
+        <PlacePicker place={place} setPlace={setPlace} locate={locate} status={status} id="e-place" />
+      </div>
+      {!list ? <p className="muted small" role="status">…</p> : (
+        <>
+          {nextVisible && (
+            <p className="eclipse-next">
+              <i className={`fas ${nextVisible.type === 'lunar' ? 'fa-moon' : 'fa-sun'} me-2`} aria-hidden="true" />
+              {e('nextVisible', { place: placeName(place), what: eventText(t, nextVisible), date: f.date(nextVisible.date), days: Math.max(0, Math.round((nextVisible.date - Date.now()) / DAY)) })}
+            </p>
+          )}
+          <ol className="eclipse-list list-unstyled mb-0">
+            {list.map((x) => (
+              <li key={`${x.type}-${+x.date}`} className={`eclipse-item ${x.type} ${x.visible ? 'visible' : ''}`}>
+                <span className="eclipse-icon" aria-hidden="true"><i className={`fas ${x.type === 'lunar' ? 'fa-moon' : 'fa-sun'}`} /></span>
+                <div className="flex-grow-1">
+                  <strong>{eventText(t, x)}</strong>
+                  <span className="d-block small muted">
+                    <time dateTime={x.date.toISOString()}>{f.date(x.date)}, {f.time(x.date)}</time>
+                    {x.type === 'lunar' && x.durationMin ? ` · ${e('duration', { h: Math.floor(x.durationMin / 60), m: x.durationMin % 60 })}` : ''}
+                  </span>
+                  {x.type === 'lunar' && x.kind === 'penumbral' && <span className="d-block small muted">{e('penumbralNote')}</span>}
+                </div>
+                <span className={`badge rounded-pill ${x.visible ? 'bg-success' : 'bg-secondary'}`}>
+                  {x.visible ? e('seen') : e('notSeen')}
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p className="small muted mt-3 mb-0">{e('listHelp', { place: placeName(place) })}</p>
+        </>
+      )}
+    </div>
+  )
+}

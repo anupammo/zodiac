@@ -47,6 +47,7 @@ export default function Footer() {
                 { href: '/compatibility', label: nav('compatibility') },
                 { href: '/panchang', label: nav('panchang') },
                 { href: '/kundli', label: nav('kundli') },
+                { href: '/eclipse', label: nav('eclipse') },
               ]}
             />
           </nav>
@@ -72,6 +73,7 @@ export default function Footer() {
                 { href: '/about', label: t('aboutLink') },
                 { href: '/privacy', label: t('privacy') },
                 { href: '/terms', label: t('terms') },
+                { href: '/feedback', label: t('feedback') },
               ]}
             />
           </nav>

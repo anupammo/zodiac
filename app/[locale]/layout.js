@@ -13,12 +13,22 @@ import StatusSync from '@/components/wellness/StatusSync'
 import FamilySync from '@/components/wellness/FamilySync'
 import Growth from '@/components/Growth'
 
-// Load only the script font the current language needs.
-const SCRIPT_FONTS = { hi: 'Noto+Sans+Devanagari', bn: 'Noto+Sans+Bengali' }
-const fontHref = (locale) =>
-  'https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Nunito:wght@300;400;600;700' +
-  (SCRIPT_FONTS[locale] ? `&family=${SCRIPT_FONTS[locale]}:wght@400;600;700` : '') +
-  '&display=swap'
+// Fonts are self-hosted (Fontsource), so there is no render-blocking request to
+// Google. Each file is split by unicode range: a page downloads only the scripts
+// it actually shows (Latin, Devanagari, Bengali).
+import '@fontsource/cinzel/400.css'
+import '@fontsource/cinzel/600.css'
+import '@fontsource/cinzel/700.css'
+import '@fontsource/nunito/300.css'
+import '@fontsource/nunito/400.css'
+import '@fontsource/nunito/600.css'
+import '@fontsource/nunito/700.css'
+import '@fontsource/noto-sans-devanagari/400.css'
+import '@fontsource/noto-sans-devanagari/600.css'
+import '@fontsource/noto-sans-devanagari/700.css'
+import '@fontsource/noto-sans-bengali/400.css'
+import '@fontsource/noto-sans-bengali/600.css'
+import '@fontsource/noto-sans-bengali/700.css'
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
@@ -85,12 +95,6 @@ export default async function LocaleLayout({ children, params }) {
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href={fontHref(locale)} rel="stylesheet" />
-        {/* Tiny subsets so the other languages' names render in the language menu */}
-        {locale !== 'hi' && <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari&text=%E0%A4%B9%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A6%E0%A5%80&display=swap" rel="stylesheet" />}
-        {locale !== 'bn' && <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali&text=%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE&display=swap" rel="stylesheet" />}
         <meta name="application-name" content="ZodiacSign" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="msapplication-TileColor" content="#6c3fc5" />

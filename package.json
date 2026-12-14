@@ -14,6 +14,10 @@
   },
   "dependencies": {
     "@ducanh2912/next-pwa": "^10.2.9",
+    "@fontsource/cinzel": "^5.2.6",
+    "@fontsource/noto-sans-bengali": "^5.2.6",
+    "@fontsource/noto-sans-devanagari": "^5.2.6",
+    "@fontsource/nunito": "^5.2.6",
     "@fortawesome/fontawesome-free": "^6.5.2",
     "@neondatabase/serverless": "^1.2.2",
     "astronomy-engine": "^2.1.19",

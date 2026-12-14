@@ -6,3 +6,12 @@ public/workbox-*.js
 public/fallback-*.js
 public/worker-*.js
 undefined/
+
+# Android signing keys and build output
+*.keystore
+*.jks
+android/app/
+android/build/
+android/*.aab
+android/*.apk
+android/.gradle/
