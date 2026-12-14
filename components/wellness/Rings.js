@@ -1,8 +1,13 @@
-// Three concentric progress rings: Move, Hydrate, Rest. Values are 0..1 (null = not tracked).
+// Three concentric progress rings: Know, Align, Spirit. Values are 0..1 (null = not tracked).
+export const RING_COLORS = {
+  know: ['#fde68a', '#d4af37'],
+  align: ['#f9a8d4', '#ec4899'],
+  spirit: ['#c4b5fd', '#8b5cf6'],
+}
 const RINGS = [
-  { key: 'move', colors: ['#fbbf24', '#f97316'], r: 52 },
-  { key: 'hydrate', colors: ['#67e8f9', '#0ea5e9'], r: 39 },
-  { key: 'rest', colors: ['#c4b5fd', '#8b5cf6'], r: 26 },
+  { key: 'know', colors: RING_COLORS.know, r: 52 },
+  { key: 'align', colors: RING_COLORS.align, r: 39 },
+  { key: 'spirit', colors: RING_COLORS.spirit, r: 26 },
 ]
 
 export default function Rings({ values, size = 132, label }) {

@@ -29,8 +29,9 @@ async function personalise(data) {
     if (fresh && st.lines?.[data.kind]) body = st.lines[data.kind]
     else if (fromYesterday && st.tomorrow?.[data.kind]) body = st.tomorrow[data.kind]
     if (fresh || fromYesterday) {
-      if ((data.kind === 'water' || data.kind === 'water2') && st.actions?.water) actions.push({ action: 'water', title: st.actions.water })
-      if (data.kind === 'meal' && st.actions?.veggies) actions.push({ action: 'veggies', title: st.actions.veggies })
+      // e.g. the evening mantra reminder gets a "Done ✓" button that ticks the ritual.
+      const a = st.actions?.[data.kind]
+      if (fresh && a?.task) actions.push({ action: `done:${a.task}`, title: a.title })
     }
   }
   return { body, actions }
@@ -53,18 +54,15 @@ self.addEventListener('push', (event) => {
   })())
 })
 
-// "+1 glass" / "+1 portion" straight from the notification: queue it for the
-// app to apply next time it opens, and confirm with a quiet notification.
+// "Done ✓" straight from the notification: queue it for the app to apply next
+// time it opens, and confirm with a quiet notification.
 async function quickLog(task, notification) {
   const st = await readJson(STATUS_KEY)
   if (!st?.memberId) return
   const ops = (await readJson(OPS_KEY)) || []
-  ops.push({ memberId: st.memberId, task, delta: 1, date: localDay() })
+  ops.push({ memberId: st.memberId, task, set: true, date: localDay() })
   await writeJson(OPS_KEY, ops)
-  const p = st.progress?.[task]
-  if (p && st.date === localDay()) { p.v += 1; await writeJson(STATUS_KEY, st) }
-  const tally = p && p.t ? ` ${p.v}/${p.t}` : ''
-  await self.registration.showNotification(`${st.labels?.logged || 'Logged ✓'}${tally}`, {
+  await self.registration.showNotification(st.labels?.logged || 'Done ✓', {
     body: st.labels?.loggedBody || '',
     icon: '/icons/icon-192.png', badge: '/icons/icon-192.png',
     tag: notification.tag, silent: true, data: notification.data,
@@ -74,8 +72,8 @@ async function quickLog(task, notification) {
 self.addEventListener('notificationclick', (event) => {
   const n = event.notification
   n.close()
-  if (event.action === 'water' || event.action === 'veggies') {
-    event.waitUntil(quickLog(event.action, n))
+  if (event.action?.startsWith('done:')) {
+    event.waitUntil(quickLog(event.action.slice(5), n))
     return
   }
   const url = new URL(n.data?.url || '/today', self.location.origin).href

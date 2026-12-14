@@ -13,7 +13,7 @@ import ShareBar from '@/components/ShareBar'
 import ShareCardSheet from './ShareCard'
 import { Avatar, MemberStrip, activeMember, memberSign, useFormat, Disclaimer } from './shared'
 
-const RANK_ICON = { stardust: 'spark', comet: 'rocket', moon: 'sleep', planet: 'medal', star: 'star', nebula: 'lotus', galaxy: 'crown' }
+const RANK_ICON = { stardust: 'spark', comet: 'rocket', moon: 'moon', planet: 'medal', star: 'star', nebula: 'lotus', galaxy: 'crown' }
 
 export default function AchievementsView() {
   const state = useWellness()
@@ -249,8 +249,9 @@ function WeekRecap({ state, member, stats, onShare }) {
             <div className="row g-2">
               <div className="col-6"><div className="stat-pill"><Icon3D name="flame" size={34} /><span><strong>{fmt.num(r.activeDays)}/{fmt.num(7)}</strong><small>{t('activeDays')}</small></span></div></div>
               <div className="col-6"><div className="stat-pill"><Icon3D name="trophy" size={34} /><span><strong>{fmt.num(r.perfectDays)}</strong><small>{t('perfectDays')}</small></span></div></div>
-              {r.totals.water > 0 && <div className="col-6"><div className="stat-pill"><Icon3D name="water" size={34} /><span><strong>{fmt.num(r.totals.water)}</strong><small>{t('glasses')}</small></span></div></div>}
-              {r.totals.steps > 0 && <div className="col-6"><div className="stat-pill"><Icon3D name="steps" size={34} /><span><strong>{fmt.num(r.totals.steps)}</strong><small>{t('steps')}</small></span></div></div>}
+              {r.totals.mantra > 0 && <div className="col-6"><div className="stat-pill"><Icon3D name="om" size={34} /><span><strong>{fmt.num(r.totals.mantra)}</strong><small>{t('mantraDays')}</small></span></div></div>}
+              {r.totals.color > 0 && <div className="col-6"><div className="stat-pill"><Icon3D name="palette" size={34} /><span><strong>{fmt.num(r.totals.color)}</strong><small>{t('colorDays')}</small></span></div></div>}
+              {r.totals.mood > 0 && <div className="col-6"><div className="stat-pill"><Icon3D name="moon" size={34} /><span><strong>{fmt.num(Math.round((r.totals.moodSum / r.totals.mood) * 10) / 10)}/5</strong><small>{t('avgMood')}</small></span></div></div>}
             </div>
             <p className="small muted mt-2 mb-2">
               {prev.tasksDone ? (delta > 0 ? t('better', { count: delta }) : delta < 0 ? t('fewer', { count: -delta }) : t('same')) : t('firstWeek')}

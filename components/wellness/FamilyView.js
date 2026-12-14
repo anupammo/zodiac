@@ -3,17 +3,19 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { Link, useRouter } from '@/i18n/navigation'
 import { useWellness, actions, MAX_MEMBERS } from '@/lib/wellness/store'
-import { ageOn, ageGroup, bmi, tipsFor, SLEEP_RANGE } from '@/lib/wellness/engine'
+import { ageOn, ownerId } from '@/lib/wellness/engine'
 import Icon3D from '@/components/Icon3D'
 import MemberSheet from './MemberSheet'
 import FamilyShare from './FamilyShare'
 import { Avatar, memberSign, Disclaimer } from './shared'
-import { seasonFor, stateName, countryName } from '@/lib/wellness/regional'
-import { analyticsAllowed, setAnalytics } from '@/lib/analytics'
+import { stateName, countryName } from '@/lib/wellness/regional'
+import { analyticsAllowed, setAnalytics, track } from '@/lib/analytics'
+import { absoluteUrl } from '@/lib/seo'
+import { useProfiles } from '@/components/cosmic/useCosmic'
+import { Stars, Swatch, ShareGuidance, dayAdvice, guidanceText, useFmt } from '@/components/cosmic/Guidance'
 
 const REL_KEY = { self: 'relSelf', partner: 'relPartner', child: 'relChild', parent: 'relParent', grandparent: 'relGrandparent', sibling: 'relSibling', other: 'relOther' }
-const TIP_ICON = { start: 'spark', sleep: 'sleep', water: 'water', steps: 'steps', active: 'run', veggies: 'apple', mindful: 'lotus', bmiLow: 'heart', bmiHigh: 'heart', great: 'trophy' }
-const BMI_KEY = { under: 'bmiUnder', healthy: 'bmiHealthy', over: 'bmiOver', obese: 'bmiObese' }
+const ELEMENTS = ['fire', 'earth', 'air', 'water']
 
 export default function FamilyView() {
   const state = useWellness()
@@ -21,6 +23,8 @@ export default function FamilyView() {
   const [sheet, setSheet] = useState({ open: false, member: null })
   const [msg, setMsg] = useState(null)
   const fileRef = useRef(null)
+  const profiles = useProfiles(state?.members || [])
+  const owner = state ? ownerId(state) : null
 
   const exportData = () => {
     const url = URL.createObjectURL(new Blob([actions.exportJson()], { type: 'application/json' }))
@@ -57,7 +61,7 @@ export default function FamilyView() {
           <>
             {!state.members.length && (
               <section className="glass empty-hero mb-4">
-                <div className="icon-cluster" aria-hidden="true">{['family', 'heart', 'star'].map((n) => <Icon3D key={n} name={n} size={56} />)}</div>
+                <div className="icon-cluster" aria-hidden="true">{['family', 'moon', 'star'].map((n) => <Icon3D key={n} name={n} size={56} />)}</div>
                 <h2 className="app-section-title">{t('emptyTitle')}</h2>
                 <p className="muted mx-auto" style={{ maxWidth: 520 }}>{t('emptyText')}</p>
                 <button type="button" className="btn btn-gold px-4" style={{ color: '#1a0533' }} onClick={() => setSheet({ open: true, member: null })}>{t('addFirst')}</button>
@@ -66,9 +70,13 @@ export default function FamilyView() {
 
             {state.members.length > 0 && <FamilyShare state={state} />}
 
+            <FamilyHarmony members={state.members} profiles={profiles} />
+
             <ul className="list-unstyled d-grid gap-3 mb-0">
               {state.members.map((m) => (
-                <MemberCard key={m.id} member={m} state={state} onEdit={() => setSheet({ open: true, member: m })} />
+                <MemberCard key={m.id} member={m} data={profiles?.[m.id]} loading={!profiles && Boolean(m.dob)}
+                  owner={m.id !== owner ? state.members.find((x) => x.id === owner) : null} ownerData={profiles?.[owner]}
+                  onEdit={() => setSheet({ open: true, member: m })} />
               ))}
             </ul>
             {state.members.length >= MAX_MEMBERS && <p className="muted small mt-2">{t('maxMembers', { max: MAX_MEMBERS })}</p>}
@@ -101,22 +109,23 @@ export default function FamilyView() {
   )
 }
 
-function MemberCard({ member, state, onEdit }) {
+function MemberCard({ member, data, loading, owner, ownerData, onEdit }) {
   const t = useTranslations('app')
-  const tipsT = useTranslations('tips')
-  const reg = useTranslations('regional')
-  const plansT = useTranslations('plans')
+  const c = useTranslations('cosmic')
+  const a = useTranslations('astro')
   const locale = useLocale()
   const router = useRouter()
+  const f = useFmt(data?.where?.tz || 'Asia/Kolkata')
   const sign = memberSign(member, locale)
   const age = ageOn(member.dob)
-  const group = ageGroup(age)
-  const b = bmi(member)
-  const sleep = SLEEP_RANGE[group]
-  const tips = tipsFor(member, state).slice(0, 3)
-  const season = seasonFor(member)
   const place = [stateName(member.country, member.state, locale), countryName(member.country, locale)].filter(Boolean).join(', ')
-  const activePlan = state.plans[member.id]?.id
+  const p = data?.profile
+  const day = data?.day
+  const advice = day ? dayAdvice(c, day, member, f) : null
+  const moonEl = p ? ELEMENTS[p.moonSign % 4] : null
+  const pair = p && ownerData?.profile ? data.C.harmony(data.C.SIGNS[ownerData.profile.moonSign], data.C.SIGNS[p.moonSign]) : null
+  const dateF = (d) => new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric' }).format(new Date(d))
+  const open = (href) => { actions.setActive(member.id); router.push(href) }
 
   return (
     <li>
@@ -126,7 +135,7 @@ function MemberCard({ member, state, onEdit }) {
           <div className="flex-grow-1">
             <h2 id={`m-${member.id}`} className="app-section-title m-0">{member.name}</h2>
             <span className="muted small">
-              {t(REL_KEY[member.relation] || 'relOther')} · {age != null && t('age', { age })}{sign && ` · ${sign.name}`}{place && ` · 📍 ${place}`}
+              {t(REL_KEY[member.relation] || 'relOther')}{age != null && ` · ${t('age', { age })}`}{sign && ` · ${sign.name}`}{place && ` · 📍 ${place}`}
             </span>
           </div>
           <div className="d-flex gap-2">
@@ -137,68 +146,132 @@ function MemberCard({ member, state, onEdit }) {
           </div>
         </header>
 
-        <div className="row g-3 mt-1">
-          <section className="col-md-4" aria-label={t('snapshot')}>
-            <h3 className="small text-uppercase muted mb-2" style={{ letterSpacing: '0.08em' }}>{t('snapshot')}</h3>
-            <div className="d-grid gap-2">
-              <div className="stat-pill">
-                <Icon3D name="heart" size={34} />
-                <span>
-                  {b ? (
-                    <><strong>{t('bmi', { value: b.value })}</strong><small>{t(BMI_KEY[b.category])}</small></>
-                  ) : (
-                    <small>{age != null && age < 20 ? t('bmiChild') : t('bmiMissing')}</small>
-                  )}
-                </span>
-              </div>
-              {b?.asianRisk || (b && b.value >= 23) ? <p className="small muted m-0">{t('bmiAsian')}</p> : null}
-              {sleep && (
-                <div className="stat-pill">
-                  <Icon3D name="sleep" size={34} />
-                  <small>{t('sleepRange', { min: sleep[0], max: sleep[1] })}</small>
+        {!member.dob && <p className="small muted mt-3 mb-0">{c('needDob')}</p>}
+        {loading && <p className="small muted mt-3 mb-0" role="status">{c('loading')}</p>}
+
+        {p && (
+          <div className="row g-3 mt-1">
+            <section className="col-lg-7" aria-labelledby={`prof-${member.id}`}>
+              <h3 id={`prof-${member.id}`} className="guide-h">{c('profileTitle')}</h3>
+              <dl className="profile-facts">
+                <div><dt>{c('sunSignL')}</dt><dd>{sign?.emoji} {sign?.name}</dd></div>
+                <div><dt>{c('moonSignL')}</dt><dd>{a(`rashi.${p.moonSign}`)}{p.moonSure ? '' : ' *'}</dd></div>
+                <div><dt>{c('nakshatraL')}</dt><dd>{a('padaValue', { nak: a(`names.nakshatra.${p.nakshatra}`), pada: p.pada })}</dd></div>
+                <div><dt>{c('lagnaL')}</dt><dd>{p.lagna != null ? a(`rashi.${p.lagna}`) : <span className="muted small">{c('lagnaUnknown')}</span>}</dd></div>
+                <div><dt>{c('lifePathL')}</dt><dd><strong className="luck-num">{p.lifePath}</strong> <span className="small muted">{c(`numTheme.${p.lifePath}`)}</span></dd></div>
+                {p.dasha && <div><dt>{c('dashaL')}</dt><dd>{c('dashaValue', { maha: a(`planets.${p.dasha.maha}`), sub: a(`planets.${p.dasha.sub || p.dasha.maha}`), until: dateF(p.dasha.subEnd || p.dasha.mahaEnd) })}</dd></div>}
+                <div><dt>{c('elementL')}</dt><dd>{c(`elements.${moonEl}`)}</dd></div>
+                <div><dt>{c('stoneL')}</dt><dd>{c(`stones.${p.remedy.stone}`)} · {c(`metals.${p.remedy.metal}`)}</dd></div>
+                <div className="wide" style={{ gridColumn: '1 / -1' }}><dt>{c('colorsL')}</dt><dd>{p.remedy.colors.map((k) => <Swatch key={k} color={k} label={c(`colors.${k}`)} />)}</dd></div>
+                <div className="wide" style={{ gridColumn: '1 / -1' }}><dt>{c('mantraL')}</dt><dd><span className="mantra">{c(`mantra.${p.remedy.planet}`)}</span></dd></div>
+              </dl>
+              {!p.moonSure && <p className="small muted mt-2 mb-0">* {c('moonUnsure')}</p>}
+              {sign?.traits && (
+                <div className="row g-2 mt-2">
+                  <div className="col-sm-6">
+                    <h4 className="small muted mb-1">{c('strengths')}</h4>
+                    <ul className="trait-chips">{sign.traits.positive.slice(0, 5).map((x) => <li key={x}>{x}</li>)}</ul>
+                  </div>
+                  <div className="col-sm-6">
+                    <h4 className="small muted mb-1">{c('watchFor')}</h4>
+                    <ul className="trait-chips watch">{sign.traits.negative.slice(0, 4).map((x) => <li key={x}>{x}</li>)}</ul>
+                  </div>
                 </div>
               )}
-            </div>
-          </section>
+            </section>
 
-          <section className="col-md-8" aria-labelledby={`tips-${member.id}`}>
-            <h3 id={`tips-${member.id}`} className="small text-uppercase muted mb-2" style={{ letterSpacing: '0.08em' }}>{t('tipsTitle', { name: member.name })}</h3>
-            <ul className="list-unstyled d-grid gap-2 mb-0">
-              {season && (
-                <li className="tip tip-season">
-                  <Icon3D name={season === 'heat' ? 'sun' : season === 'monsoon' ? 'water' : 'freeze'} size={40} />
-                  <div className="flex-grow-1">
-                    <strong className="d-block">{reg(`season.${season}.title`)}</strong>
-                    <span className="small muted">{reg(`season.${season}.body`)}</span>
-                    <ol>{['s1', 's2', 's3'].map((s) => <li key={s}>{reg(`season.${season}.${s}`)}</li>)}</ol>
+            <section className="col-lg-5 d-grid gap-2 align-content-start" aria-labelledby={`today-${member.id}`}>
+              <h3 id={`today-${member.id}`} className="guide-h">{c('todayFor', { name: member.name })}</h3>
+              <div className="d-flex flex-wrap align-items-center gap-2">
+                <Stars score={day.score} label={c('scoreLabel', { score: day.score })} />
+                <strong className="small">{c(`score.${day.score}`)}</strong>
+              </div>
+              {day.chandrashtama && <p className="guide-alert small mb-0">{c('chandrashtama')}</p>}
+              <p className="small mb-0"><i className="fas fa-circle-check me-1 text-success" aria-hidden="true" />{advice.mainDo}</p>
+              <p className="small mb-0">{c('luckyColor')}: {day.colors.map((k) => <Swatch key={k} color={k} label={c(`colors.${k}`)} />)}</p>
+              <div className="tip">
+                <Icon3D name="heart" size={34} />
+                <div>
+                  <strong className="d-block small" style={{ color: 'var(--color-gold)' }}>{c('understandTitle', { name: member.name })}</strong>
+                  <span className="small">{c(`understand.${moonEl}`)}</span>
+                </div>
+              </div>
+              {pair && owner && (
+                <div className="tip">
+                  <Icon3D name="family" size={34} />
+                  <div>
+                    <strong className="d-block small" style={{ color: 'var(--color-gold)' }}>{c('getAlongTitle', { a: owner.name, b: member.name })} · {c(`harmonyLevel.${pair.score}`)}</strong>
+                    <span className="small">{c(`getAlong.${pair.pair}`)} {c(`aspect.${pair.aspect}`)}</span>
                   </div>
-                </li>
+                </div>
               )}
-              {tips.map((tip) => (
-                <li key={tip.key} className="tip">
-                  <Icon3D name={TIP_ICON[tip.key]} size={40} />
-                  <div className="flex-grow-1">
-                    <strong className="d-block">{tipsT(`${tip.key}.title`, tip.params || {})}</strong>
-                    <span className="small muted">{tipsT(`${tip.key}.body`, tip.params || {})}</span>
-                    <ol>{['s1', 's2', 's3'].map((s) => <li key={s}>{tipsT(`${tip.key}.${s}`)}</li>)}</ol>
-                    {tip.plan && tip.plan !== activePlan && (
-                      <button type="button" className="btn btn-sm btn-cosmic mt-2" onClick={() => { actions.startPlan(member.id, tip.plan); actions.setActive(member.id); router.push('/today') }}>
-                        <i className="fas fa-flag-checkered me-2" aria-hidden="true" />{t('tryPlan')}: {plansT(`${tip.plan}.name`)}
-                      </button>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
-        <div className="mt-3">
-          <Link href="/today" className="btn btn-sm btn-outline-cosmic" onClick={() => actions.setActive(member.id)}>
+              <ShareGuidance label={c('shareFor', { name: member.name })}
+                text={guidanceText({ c, a, f, member, guide: day, advice, profile: p, url: absoluteUrl(locale, '/today') })}
+                onShare={() => track('guide_share')} />
+            </section>
+          </div>
+        )}
+
+        <div className="d-flex flex-wrap gap-2 mt-3">
+          <button type="button" className="btn btn-sm btn-outline-cosmic" onClick={() => open('/today')}>
             <i className="fas fa-circle-check me-2" aria-hidden="true" />{t('skipToChecklist')}
-          </Link>
+          </button>
+          {member.dob && (
+            <button type="button" className="btn btn-sm btn-outline-cosmic" onClick={() => open('/kundli')}>
+              <i className="fas fa-dharmachakra me-2" aria-hidden="true" />{c('openKundli')}
+            </button>
+          )}
         </div>
       </article>
     </li>
+  )
+}
+
+/** Who flows easily with whom: element harmony of each pair's Moon signs. */
+function FamilyHarmony({ members, profiles }) {
+  const c = useTranslations('cosmic')
+  if (!profiles) return null
+  const list = members.filter((m) => profiles[m.id])
+  if (list.length < 2) return null
+  const C = profiles[list[0].id].C
+  const h = (x, y) => C.harmony(C.SIGNS[profiles[x.id].profile.moonSign], C.SIGNS[profiles[y.id].profile.moonSign])
+  const pairs = []
+  list.forEach((x, i) => list.slice(i + 1).forEach((y) => pairs.push({ x, y, ...h(x, y) })))
+  pairs.sort((p, q) => q.score - p.score)
+  const best = pairs[0]
+  const hard = pairs.length > 1 && pairs.at(-1).score < best.score ? pairs.at(-1) : null
+  return (
+    <section className="glass p-3 p-md-4 mb-3" aria-labelledby="harmony-title">
+      <div className="d-flex align-items-center gap-3 mb-2">
+        <Icon3D name="heart" size={44} />
+        <div>
+          <h2 id="harmony-title" className="app-section-title m-0">{c('harmonyTitle')}</h2>
+          <span className="muted small">{c('harmonySub')}</span>
+        </div>
+      </div>
+      <div className="table-responsive">
+        <table className="harmony-table">
+          <thead><tr><td />{list.map((m) => <th key={m.id} scope="col">{m.name}</th>)}</tr></thead>
+          <tbody>
+            {list.map((x) => (
+              <tr key={x.id}>
+                <th scope="row">{x.name}</th>
+                {list.map((y) => {
+                  if (x.id === y.id) return <td key={y.id} className="self">—</td>
+                  const r = h(x, y)
+                  return <td key={y.id} className={`h-${r.score}`} title={c(`harmonyLevel.${r.score}`)}>{'♥'.repeat(r.score)}<span className="visually-hidden"> {c(`harmonyLevel.${r.score}`)}</span></td>
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul className="pair-list mt-3">
+        <li><strong>{c('bestPair', { a: best.x.name, b: best.y.name })}</strong><span className="d-block small">{c(`getAlong.${best.pair}`)}</span></li>
+        {hard && <li><strong>{c('frictionPair', { a: hard.x.name, b: hard.y.name })}</strong><span className="d-block small">{c(`getAlong.${hard.pair}`)} {c(`aspect.${hard.aspect}`)}</span></li>}
+      </ul>
+      <p className="muted mt-2 mb-0" style={{ fontSize: '0.75rem' }}>{c('harmonyNote')}</p>
+    </section>
   )
 }
 

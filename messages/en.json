@@ -23,10 +23,10 @@
     "privacyDescription": "How ZodiacSign handles your data: no accounts, no tracking cookies, birth dates stay in your browser.",
     "termsTitle": "Terms of Use",
     "termsDescription": "The terms for using ZodiacSign, including our entertainment-only disclaimer.",
-    "todayTitle": "Today – Daily Wellness Checklist",
-    "todayDescription": "A daily wellness checklist for you and your family: water, steps, sleep, fruit and veg and calm minutes, with streaks, XP and badges.",
-    "familyTitle": "Family Profiles & Health Tips",
-    "familyDescription": "Add family members to get age-appropriate daily goals, a health snapshot and step-by-step plans.",
+    "todayTitle": "Today – Daily Astrology Guide & Rituals",
+    "todayDescription": "Daily, weekly and monthly do’s and don’ts from your Moon sign, lucky colour and number, Rahu Kaal, mantras, gemstones and planet positions for you and your family.",
+    "familyTitle": "Family Cosmic Profiles & Compatibility",
+    "familyDescription": "Moon sign, nakshatra, ascendant, life path number, dasha, lucky stones and how each family member gets along, worked out on your phone.",
     "awardsTitle": "Achievements & Badges",
     "awardsDescription": "Your level, streaks and badges, and a family leaderboard.",
     "panchangTitle": "Today’s Panchang – Tithi, Nakshatra, Rahu Kaal",
@@ -94,9 +94,9 @@
     "ctaText": "The stars have guided humanity for millennia. Let them guide you today. Explore your horoscope and discover your cosmic compatibility.",
     "ctaHoroscope": "Read Horoscope",
     "ctaCompatibility": "Check Compatibility",
-    "teaserBadge": "New · Daily wellness",
+    "teaserBadge": "New · Daily cosmic guide",
     "teaserTitle": "Your family's daily cosmic checklist",
-    "teaserText": "Water, steps, sleep and calm: personal daily goals for everyone in your family, with streaks, XP and badges to keep you going. Everything stays on your device.",
+    "teaserText": "Do’s and don’ts for today, this week and this month, lucky colours, gemstones and mantras for everyone in your family, from each person’s own birth chart. Everything stays on your device.",
     "teaserCta": "Open Today"
   },
   "finder": {
@@ -301,7 +301,7 @@
     "offlineAvailable": "Pages you can open offline",
     "offlineNone": "Pages you visit while online will be available here next time.",
     "scToday": "Today",
-    "scTodayDesc": "Your family's daily checklist"
+    "scTodayDesc": "Your family's daily stars and rituals"
   },
   "app": {
     "greetingMorning": "Good morning, {name}",
@@ -309,14 +309,11 @@
     "greetingEvening": "Good evening, {name}",
     "todaySubtitle": "Here is today's plan.",
     "loading": "Loading…",
-    "emptyTitle": "Your family's daily wellness, written in the stars",
-    "emptyText": "Add yourself and your family to get personal daily goals, earn XP and badges, and build healthy streaks together. Everything stays on this device.",
+    "emptyTitle": "Your family's stars, every day",
+    "emptyText": "Add yourself and your family to get daily do’s and don’ts, lucky colours, numbers, gemstones and mantras from each person’s own chart. Everything stays on this device.",
     "addFirst": "Add your profile",
     "switchMember": "Choose a family member",
-    "ringMove": "Move",
-    "ringHydrate": "Hydrate",
-    "ringRest": "Rest",
-    "ringsLabel": "Move {move}%, Hydrate {hydrate}%, Rest {rest}%",
+    "ringsLabel": "Know {know}%, Align {align}%, Spirit {spirit}%",
     "checklist": "Today's checklist",
     "doneCount": "{done} of {total} done",
     "streak": "Day streak",
@@ -326,22 +323,15 @@
     "toNext": "{xp} XP to level {next}",
     "xpToast": "+{xp} XP",
     "perfectToast": "Perfect day! +{xp} XP",
-    "increase": "Add {step} to {task}",
-    "decrease": "Remove {step} from {task}",
     "markDone": "Mark {task} as done",
     "horoscopeTitle": "Today for {sign}",
     "readFull": "Read full horoscope",
-    "cosmicNote": "Cosmic health note",
-    "cosmicDisclaimer": "Just for fun: astrology doesn't replace real health advice.",
     "nudgeTitle": "Next up",
-    "nudgeWater": "Time for a glass of water: {left} to go today.",
-    "nudgeMove": "A short walk now fills your Move ring.",
-    "nudgeEvening": "Log last night's sleep and today's wins before bed.",
     "nudgeStreak": "Keep your {count}-day streak alive: complete {left} more today.",
     "nudgeDone": "Everything done for today. You're a star!",
     "planTitle": "Your plan",
-    "planNoneTitle": "Start a step-by-step plan",
-    "planNoneText": "Plans raise your goal a little at a time. Pass each stage by hitting it on {need} days.",
+    "planNoneTitle": "Start a sadhana",
+    "planNoneText": "A sadhana builds one ritual step by step. Pass each stage by doing it on {need} days.",
     "planStage": "Stage {stage} of {total}",
     "planTarget": "Today's goal: {target}",
     "planHits": "{hits} of {need} days done at this stage",
@@ -356,7 +346,7 @@
     "addToCalendar": "Add to my calendar",
     "remindersSaved": "Calendar file downloaded. Open it to add the reminders.",
     "familyTitle": "Family",
-    "familySubtitle": "Profiles, health snapshot and personal tips",
+    "familySubtitle": "Cosmic profiles, compatibility and daily guidance for everyone",
     "addMember": "Add family member",
     "editMember": "Edit profile",
     "save": "Save",
@@ -367,9 +357,6 @@
     "fieldName": "Name",
     "fieldRelation": "Relation",
     "fieldDob": "Date of birth",
-    "fieldHeight": "Height (cm)",
-    "fieldWeight": "Weight (kg)",
-    "fieldActivity": "How active are you most days?",
     "fieldColor": "Colour",
     "fieldTasks": "Daily checklist items",
     "optional": "optional",
@@ -381,23 +368,8 @@
     "relGrandparent": "Grandparent",
     "relSibling": "Sibling",
     "relOther": "Other",
-    "actLow": "Mostly sitting",
-    "actModerate": "On my feet some of the day",
-    "actHigh": "Very active",
-    "snapshot": "Health snapshot",
     "age": "{age, plural, one {# year} other {# years}}",
-    "bmi": "BMI {value}",
-    "bmiUnder": "Below healthy range",
-    "bmiHealthy": "Healthy range",
-    "bmiOver": "Above healthy range",
-    "bmiObese": "Well above healthy range",
-    "bmiAsian": "For South Asian adults, health risks start at a BMI of 23.",
-    "bmiChild": "Children's BMI needs age-specific growth charts; ask your paediatrician.",
-    "bmiMissing": "Add height and weight to see BMI.",
-    "sleepRange": "Recommended sleep: {min}–{max} h",
-    "tipsTitle": "Tips for {name}",
-    "tryPlan": "Try this plan",
-    "disclaimer": "General wellness guidance based on WHO, CDC and NHS recommendations. It isn't medical advice; talk to a doctor about any health concern.",
+    "disclaimer": "Astrology guidance is for reflection and fun. It isn’t medical, legal or financial advice.",
     "privacyNote": "Profiles and logs are stored only on this device.",
     "dataTitle": "Your data",
     "exportData": "Download a backup",
@@ -469,7 +441,20 @@
     "analyticsBlocked": "Off because your browser asks sites not to track you.",
     "fieldBirthTime": "Birth time",
     "fieldBirthCity": "Birth place",
-    "birthHint": "For the Kundli. Stays on this device."
+    "birthHint": "For the Kundli. Stays on this device.",
+    "ring": {
+      "know": "Know",
+      "align": "Align",
+      "spirit": "Spirit"
+    },
+    "nudgeCaution": "A sensitive Moon today: keep plans light, avoid arguments and chant your mantra.",
+    "nudgeColor": "Wear {color} today to align with the day’s planet.",
+    "nudgeMantra": "Evening is a good time for your mantra: {mantra}.",
+    "nudgeMood": "How did today feel? Log your mood to learn your Moon pattern.",
+    "nudgeGuide": "Read today’s do’s and don’ts below before you plan your day.",
+    "loveL": "Love:",
+    "careerL": "Career:",
+    "mondays": "Mondays"
   },
   "ranks": {
     "stardust": "Stardust",
@@ -481,55 +466,51 @@
     "galaxy": "Galaxy"
   },
   "tasks": {
-    "water": {
-      "name": "Drink water",
-      "progress": "{value} of {target} glasses",
-      "unit": "{n, plural, one {# glass} other {# glasses}}"
-    },
-    "steps": {
-      "name": "Walk",
-      "progress": "{value} of {target} steps",
-      "unit": "{n} steps"
-    },
-    "active": {
-      "name": "Active play",
-      "progress": "{value} of {target} minutes",
-      "unit": "{n} min"
-    },
-    "sleep": {
-      "name": "Sleep",
-      "progress": "{value} of {target} hours last night",
-      "unit": "{n} h"
-    },
-    "veggies": {
-      "name": "Fruit & veg",
-      "progress": "{value} of {target} portions",
-      "unit": "{n, plural, one {# portion} other {# portions}}"
-    },
-    "mindful": {
-      "name": "Mindful minutes",
-      "progress": "{value} of {target} minutes",
-      "unit": "{n} min"
-    },
-    "stretch": {
-      "name": "Stretch",
-      "progress": "5 minutes of gentle stretching",
-      "unit": ""
-    },
-    "balance": {
-      "name": "Balance exercise",
-      "progress": "Stand on one leg or walk heel-to-toe",
-      "unit": ""
-    },
-    "screenfree": {
-      "name": "Screen-free hour",
-      "progress": "No screens for an hour before bed",
-      "unit": ""
-    },
     "horoscope": {
       "name": "Read your horoscope",
-      "progress": "A minute with the stars",
-      "unit": ""
+      "meta": "A minute with the stars",
+      "unit": "{n, plural, one {# day} other {# days}}"
+    },
+    "panchang": {
+      "name": "Check the Panchang",
+      "meta": "Tithi, nakshatra and Rahu Kaal",
+      "metaLive": "{tithi} · Rahu Kaal {range}",
+      "unit": "{n, plural, one {# day} other {# days}}"
+    },
+    "color": {
+      "name": "Wear your lucky colour",
+      "meta": "Your colour for today",
+      "metaLive": "Today:",
+      "unit": "{n, plural, one {# day} other {# days}}"
+    },
+    "do": {
+      "name": "Follow today's do",
+      "meta": "One action the stars favour",
+      "unit": "{n, plural, one {# day} other {# days}}"
+    },
+    "mantra": {
+      "name": "Chant your mantra",
+      "meta": "Your planet’s mantra, 11 times",
+      "metaLive": "{mantra} · 11×",
+      "unit": "{n, plural, one {# day} other {# days}}"
+    },
+    "intention": {
+      "name": "Set an intention",
+      "meta": "One clear wish for today",
+      "metaLive": "Today’s number favours {theme}",
+      "unit": "{n, plural, one {# day} other {# days}}"
+    },
+    "mood": {
+      "name": "Log your mood",
+      "meta": "See how the Moon moves you",
+      "unit": "{n, plural, one {# day} other {# days}}",
+      "level": {
+        "1": "Low",
+        "2": "Down",
+        "3": "Okay",
+        "4": "Good",
+        "5": "Great"
+      }
     }
   },
   "badges": {
@@ -556,26 +537,6 @@
     "perfect_7": {
       "name": "Seven Wonders",
       "desc": "7 perfect days"
-    },
-    "hydration_7": {
-      "name": "Hydration Hero",
-      "desc": "Hit your water goal 7 times"
-    },
-    "steps_10k": {
-      "name": "10K Club",
-      "desc": "Walk 10,000 steps in a day"
-    },
-    "sleep_7": {
-      "name": "Dream Keeper",
-      "desc": "Hit your sleep goal 7 times"
-    },
-    "mindful_7": {
-      "name": "Inner Calm",
-      "desc": "Hit your mindful goal 7 times"
-    },
-    "veggies_7": {
-      "name": "Garden Glow",
-      "desc": "Eat 5 portions on 7 days"
     },
     "early_bird": {
       "name": "Early Bird",
@@ -624,58 +585,70 @@
     "ambassador_10": {
       "name": "Ambassador",
       "desc": "10 friends joined through your link"
+    },
+    "panchang_7": {
+      "name": "Panchang Keeper",
+      "desc": "Check the Panchang 7 times"
+    },
+    "color_7": {
+      "name": "Colour Aligned",
+      "desc": "Wear your lucky colour 7 times"
+    },
+    "mantra_21": {
+      "name": "Mantra Siddhi",
+      "desc": "Chant your mantra on 21 days"
+    },
+    "mood_7": {
+      "name": "Moon Watcher",
+      "desc": "Log your mood 7 times"
+    },
+    "intention_7": {
+      "name": "Sankalp",
+      "desc": "Set an intention 7 times"
+    },
+    "do_7": {
+      "name": "In Tune",
+      "desc": "Follow the day's do 7 times"
+    },
+    "birth_chart": {
+      "name": "Birth Chart",
+      "desc": "Add birth time and place to a profile"
+    },
+    "family_circle": {
+      "name": "Family Circle",
+      "desc": "Add 3 family members with birth dates"
     }
   },
   "plans": {
-    "stepUp": {
-      "name": "Step Up",
-      "desc": "From 4,000 to 10,000 steps a day, one stage at a time."
+    "mantra21": {
+      "name": "21-day mantra sadhana",
+      "desc": "Chant your planet’s mantra on 7, 14, then 21 days."
     },
-    "activeKid": {
-      "name": "Active Kid",
-      "desc": "Build up to 60 minutes of active play a day."
+    "intention40": {
+      "name": "40-day sankalp",
+      "desc": "Set a daily intention for 10, 20, then 40 days."
     },
-    "hydrate": {
-      "name": "Hydration",
-      "desc": "Build a steady water habit."
+    "moonDiary": {
+      "name": "Moon diary",
+      "desc": "Log your mood for a full lunar month (28 days)."
     },
-    "calm": {
-      "name": "Calm Mind",
-      "desc": "From 3 to 10 mindful minutes a day."
+    "panchang30": {
+      "name": "Panchang month",
+      "desc": "Check the Panchang for 7, 15, then 30 days."
     },
-    "sleepWell": {
-      "name": "Sleep Well",
-      "desc": "Ease towards your recommended sleep."
+    "colors9": {
+      "name": "Colour week",
+      "desc": "Wear your lucky colour on 3, 6, then 9 days."
     }
   },
   "reminders": {
     "morning": {
-      "title": "Good morning ✨ Read today's horoscope",
-      "body": "Your plan for today is ready in ZodiacSign."
-    },
-    "water": {
-      "title": "Time for water 💧",
-      "body": "Tick off a glass in your checklist."
-    },
-    "move": {
-      "title": "Time to move 👟",
-      "body": "A short walk fills your Move ring."
+      "title": "Good morning ✨ Your stars for today",
+      "body": "Lucky colour, number and today’s do’s and don’ts are ready."
     },
     "log": {
-      "title": "Log today's wins 🌙",
-      "body": "Finish your checklist to keep your streak."
-    },
-    "winddown": {
-      "title": "Wind down 😴",
-      "body": "Screens off: good sleep starts now."
-    },
-    "meal": {
-      "title": "Lunch time 🥗",
-      "body": "Add a fruit or vegetable portion to your plate."
-    },
-    "water2": {
-      "title": "Afternoon water break 💧",
-      "body": "A glass now keeps your energy up."
+      "title": "Evening check-in 🌙",
+      "body": "Log your mood and tick today’s rituals."
     },
     "recap": {
       "title": "Your week in stars ✨",
@@ -684,90 +657,19 @@
     "sky": {
       "title": "Sky alert ✨",
       "body": "Something is happening in the sky. Open today’s Panchang."
-    }
-  },
-  "tips": {
-    "start": {
-      "title": "Log a few days to unlock tips",
-      "body": "After three days of logging we'll spot patterns and suggest small, doable changes.",
-      "s1": "Fill in today's checklist.",
-      "s2": "Add last night's sleep each morning.",
-      "s3": "Come back tomorrow to keep your streak."
     },
-    "sleep": {
-      "title": "Sleep is below the recommended {target} h",
-      "body": "You've averaged {avg} h this week.",
-      "s1": "Keep the same bedtime and wake time, even at weekends.",
-      "s2": "Dim screens an hour before bed.",
-      "s3": "Skip caffeine after mid-afternoon."
+    "mantra": {
+      "title": "Mantra time 🕉️",
+      "body": "Chant your planet’s mantra 11 times."
     },
-    "water": {
-      "title": "Drink a little more water",
-      "body": "You're averaging {avg} of {target} glasses.",
-      "s1": "Keep a bottle within reach.",
-      "s2": "Have a glass with every meal.",
-      "s3": "Add the calendar reminders below."
-    },
-    "steps": {
-      "title": "Build up your daily steps",
-      "body": "You're averaging {avg} steps; the goal is {target}.",
-      "s1": "Add a 10-minute walk after meals.",
-      "s2": "Take the stairs and walk during calls.",
-      "s3": "The Step Up plan raises your goal gradually."
-    },
-    "active": {
-      "title": "More active play",
-      "body": "Averaging {avg} of {target} minutes a day.",
-      "s1": "Outdoor games, cycling and dancing all count.",
-      "s2": "Break it into 15-minute bursts.",
-      "s3": "Make it a family activity."
-    },
-    "veggies": {
-      "title": "Add more fruit and veg",
-      "body": "You're averaging {avg} of 5 portions.",
-      "s1": "Add a vegetable to every meal.",
-      "s2": "Keep cut fruit ready for snacks.",
-      "s3": "Swap one fried snack for fruit or salad."
-    },
-    "mindful": {
-      "title": "Make room for calm",
-      "body": "You're averaging {avg} of {target} minutes.",
-      "s1": "Try slow breathing: in for 4, out for 6.",
-      "s2": "Pair it with a habit, like after brushing your teeth.",
-      "s3": "The Calm Mind plan builds up slowly."
-    },
-    "bmiLow": {
-      "title": "BMI {bmi} is below the healthy range",
-      "body": "Being underweight can affect energy and immunity.",
-      "s1": "Eat regular meals with some protein in each.",
-      "s2": "Add nourishing foods like nuts, dairy and pulses.",
-      "s3": "See a doctor if weight loss is unexplained."
-    },
-    "bmiHigh": {
-      "title": "BMI {bmi}: small steps add up",
-      "body": "For South Asian adults, health risks begin at a BMI of 23.",
-      "s1": "Aim for 150 minutes of brisk activity a week.",
-      "s2": "Fill half your plate with vegetables.",
-      "s3": "A doctor can check blood pressure, sugar and cholesterol."
-    },
-    "great": {
-      "title": "Great week!",
-      "body": "You're meeting your goals. Keep the streak going.",
-      "s1": "Try a plan for an extra challenge.",
-      "s2": "Invite a family member to join you.",
-      "s3": "Celebrate: you've earned it."
+    "week": {
+      "title": "Your week ahead ✨",
+      "body": "Best days, careful days and the planets shaping your week."
     }
   },
   "smart": {
     "morning": "✨ Good morning, {name}! Your horoscope for {sign} is ready.",
     "morningStreak": "✨ Day {next, number} of your streak, {name}! Your horoscope for {sign} is ready.",
-    "waterLeft": "💧 {left, plural, one {# glass} other {# glasses}} to go today, {name}.",
-    "waterDone": "💧 Water goal done today! Next up: {next, number}.",
-    "mealLeft": "🥗 Add fruit or veg at lunch: {left, plural, one {# portion} other {# portions}} to go today.",
-    "mealDone": "🥗 5 a day done. Great eating today!",
-    "stepsLeft": "👟 {left, number} steps to go: a 10-minute walk covers about 1,000.",
-    "activeLeft": "👟 {left, number} minutes of active play to go today.",
-    "moveDone": "👟 Move goal done. Your ring is full!",
     "logPerfect": "🏆 Perfect day! Every task done.",
     "logRisk": "🔥 Your {streak, number}-day streak needs {left, plural, one {# more task} other {# more tasks}} today.",
     "logProgress": "🌙 {done, number} of {total, number} done today. Finish strong!",
@@ -775,12 +677,16 @@
     "badgeNear": "⭐ {left, plural, one {# more day} other {# more days}} to unlock {badge}.",
     "riskTomorrowMorning": "🔥 Keep your {streak, number}-day streak going today, {name}. Your horoscope is ready.",
     "riskTomorrowLog": "🔥 Your {streak, number}-day streak ends tonight unless you tick 3 tasks.",
-    "actionWater": "+1 glass",
-    "actionVeggies": "+1 portion",
     "logged": "Logged ✓",
     "loggedBody": "Open ZodiacSign to see your rings.",
     "recapLine": "{active, number} of 7 days active, {perfect, number} perfect, {xp, number} XP this week. Tap to see and share your recap.",
-    "recapEmpty": "A fresh week starts tomorrow. Three small wins a day keeps your streak alive."
+    "recapEmpty": "A fresh week starts tomorrow. Three small wins a day keeps your streak alive.",
+    "luckLine": "Lucky colour {color}, number {number, number}.",
+    "mantraLine": "🕉️ Chant {mantra} 11 times tonight.",
+    "mantraDone": "🕉️ Mantra done today. Beautiful consistency!",
+    "moodAsk": "How was your mood today?",
+    "weekLine": "✨ {name}, your week ahead is ready: best days, careful days and planet moves.",
+    "actionDone": "Done ✓"
   },
   "familySync": {
     "title": "Share with your family",
@@ -871,7 +777,7 @@
     "share": "Share image",
     "download": "Download",
     "cta": "Join me on ZodiacSign",
-    "tagline": "Daily stars & healthy habits",
+    "tagline": "Daily stars, rituals & lucky colours",
     "streak": "day streak",
     "level": "Level",
     "badges": "badges",
@@ -883,7 +789,7 @@
     "preview": "Share card preview",
     "shareNow": "Share",
     "milestoneHeadline": "{count, number}-day streak",
-    "milestoneSub": "Healthy habits, one day at a time"
+    "milestoneSub": "Aligned with the stars, one day at a time"
   },
   "terms": {
     "elements": {
@@ -918,8 +824,6 @@
     "activeDays": "active days",
     "perfectDays": "perfect days",
     "tasksDone": "tasks done",
-    "glasses": "glasses of water",
-    "steps": "steps",
     "better": "{count, plural, one {# more active day} other {# more active days}} than the week before",
     "fewer": "{count, plural, one {# fewer active day} other {# fewer active days}} than the week before",
     "same": "Same as the week before",
@@ -939,7 +843,10 @@
     "tier10": "Ambassador",
     "allTiers": "All Ambassador badges earned!",
     "invitePrivacy": "Your link holds a random code, not your name. We only count how many new phones opened it.",
-    "inviteMessage": "I track my family's daily habits and read my horoscope on ZodiacSign. Free, private, in English, Hindi and Bengali:"
+    "inviteMessage": "I get daily do’s and don’ts, lucky colours and mantras for my whole family on ZodiacSign. Free, private, in English, Hindi and Bengali:",
+    "mantraDays": "mantra days",
+    "colorDays": "lucky-colour days",
+    "avgMood": "average mood"
   },
   "whatsapp": {
     "follow": "Follow on WhatsApp",
@@ -947,7 +854,7 @@
     "text": "One short message each morning for all 12 signs.",
     "postTitle": "Today's horoscope",
     "postMore": "Full readings",
-    "postApp": "Daily family health checklist"
+    "postApp": "Daily family astrology guide"
   },
   "astro": {
     "panchangTitle": "Today's Panchang",
@@ -1305,5 +1212,438 @@
       "q4a": "Sunlight bends through the Earth’s atmosphere, which scatters blue light and lets red light through, the same reason sunsets are red. That red light reaches the Moon inside the Earth’s shadow."
     },
     "panchangCta": "See today’s Panchang"
+  },
+  "cosmic": {
+    "loading": "Reading the stars for today…",
+    "guideTitle": "{name}'s cosmic guide",
+    "tabDay": "Today",
+    "tabWeek": "This week",
+    "tabMonth": "This month",
+    "basedOn": "Based on your Moon sign {sign} and today’s planets.",
+    "basedOnApprox": "(Add a birth time in the profile for a more exact Moon sign.)",
+    "scoreLabel": "Day rating {score} of 5",
+    "score": {
+      "1": "Challenging day",
+      "2": "Mixed day",
+      "3": "Steady day",
+      "4": "Good day",
+      "5": "Excellent day"
+    },
+    "moonTheme": {
+      "1": "Moon on your sign: feelings and self-care in focus",
+      "2": "Moon in your 2nd: money, food and family talk",
+      "3": "Moon in your 3rd: courage, short trips, siblings",
+      "4": "Moon in your 4th: home, mother and comfort",
+      "5": "Moon in your 5th: creativity, children, romance",
+      "6": "Moon in your 6th: work, routine, beating rivals",
+      "7": "Moon in your 7th: partners and agreements",
+      "8": "Moon in your 8th: a sensitive day, go slow",
+      "9": "Moon in your 9th: luck, elders and learning",
+      "10": "Moon in your 10th: career and reputation",
+      "11": "Moon in your 11th: gains, friends and wishes",
+      "12": "Moon in your 12th: rest, spending and prayer"
+    },
+    "chandrashtama": "Chandrashtama today: the Moon is 8th from your Moon sign. Keep plans simple, avoid arguments and big decisions, and pray or meditate.",
+    "dos": "Do",
+    "donts": "Avoid",
+    "moonDo": {
+      "1": [
+        "Start something that matters to you personally",
+        "Wear your lucky colour and dress well"
+      ],
+      "2": [
+        "Plan your budget or savings",
+        "Share a meal and kind words with family"
+      ],
+      "3": [
+        "Make that call or send that message you’ve put off",
+        "Take a short trip or visit a sibling"
+      ],
+      "4": [
+        "Tidy and brighten your home",
+        "Spend time with your mother or an elder"
+      ],
+      "5": [
+        "Do something creative or playful",
+        "Give time to children or a hobby"
+      ],
+      "6": [
+        "Clear pending work and paperwork",
+        "Settle a dispute calmly; you have the edge"
+      ],
+      "7": [
+        "Meet partners, sign agreements",
+        "Plan something special with your spouse"
+      ],
+      "8": [
+        "Pray, meditate or read something spiritual",
+        "Finish old tasks rather than start new ones"
+      ],
+      "9": [
+        "Seek blessings from elders or a teacher",
+        "Learn, read, or visit a temple"
+      ],
+      "10": [
+        "Push a work goal forward",
+        "Speak to seniors and show your work"
+      ],
+      "11": [
+        "Network and meet friends",
+        "Ask for what you want: wishes are favoured"
+      ],
+      "12": [
+        "Rest and recharge early tonight",
+        "Give to charity or help someone quietly"
+      ]
+    },
+    "moonDont": {
+      "1": [
+        "Overreacting to small things",
+        "Neglecting your own needs"
+      ],
+      "2": [
+        "Harsh words with family",
+        "Impulse shopping"
+      ],
+      "3": [
+        "Hasty decisions on the road",
+        "Arguments with siblings or neighbours"
+      ],
+      "4": [
+        "Bringing work stress home",
+        "Big property moves without advice"
+      ],
+      "5": [
+        "Speculation and risky bets",
+        "Ignoring children’s feelings"
+      ],
+      "6": [
+        "Lending money",
+        "Getting drawn into office politics"
+      ],
+      "7": [
+        "Ego clashes with your partner",
+        "Signing without reading the fine print"
+      ],
+      "8": [
+        "Starting new ventures or investments",
+        "Arguments and risky travel"
+      ],
+      "9": [
+        "Disrespecting elders or teachers",
+        "Breaking promises"
+      ],
+      "10": [
+        "Shortcuts at work",
+        "Clashing with your boss"
+      ],
+      "11": [
+        "Overpromising to friends",
+        "Envy of others’ gains"
+      ],
+      "12": [
+        "Overspending",
+        "Staying up late and isolating yourself"
+      ]
+    },
+    "weekdayDo": {
+      "0": "Sunday: offer water to the rising Sun (Surya Arghya).",
+      "1": "Monday: offer water or milk to Shiva; stay calm.",
+      "2": "Tuesday: recite the Hanuman Chalisa; act with courage.",
+      "3": "Wednesday: good for study, writing and signing papers.",
+      "4": "Thursday: respect teachers; donate something yellow.",
+      "5": "Friday: wear something fresh; enjoy music or art.",
+      "6": "Saturday: help elders or workers; donate black sesame or mustard oil."
+    },
+    "tithi": {
+      "chaturthi": "Chaturthi: begin your day with a prayer to Ganesha.",
+      "ekadashi": "Ekadashi: a day for fasting or simple living and prayer to Vishnu, if you follow it.",
+      "pradosh": "Pradosh: pray to Shiva at twilight.",
+      "purnima": "Purnima (full Moon): good for gratitude, charity and puja.",
+      "amavasya": "Amavasya (new Moon): remember your ancestors; avoid new beginnings."
+    },
+    "rahuDont": "Starting new work during Rahu Kaal ({range})",
+    "luckyColor": "Lucky colour",
+    "luckyNumber": "Lucky number",
+    "luckyTime": "Best time (Abhijit)",
+    "dayLordL": "Day ruled by",
+    "powerDay": "your power day",
+    "numTheme": {
+      "1": "new starts, leadership",
+      "2": "cooperation, patience",
+      "3": "expression, joy",
+      "4": "hard work, order",
+      "5": "change, travel",
+      "6": "family, love, duty",
+      "7": "reflection, study",
+      "8": "money, discipline",
+      "9": "completion, kindness",
+      "11": "intuition, inspiration",
+      "22": "master builder: big practical goals",
+      "33": "master teacher: care and guidance"
+    },
+    "cautionShort": "Careful",
+    "goodShort": "Good",
+    "neutralShort": "Steady",
+    "moonIn": "Moon {ord}",
+    "bestDays": "Best days: {days}.",
+    "noBestDays": "A steady week with no standout days.",
+    "cautionDays": "Go slow on: {days}.",
+    "noCaution": "No Chandrashtama days this week.",
+    "weekFocus": "Planets shaping your week",
+    "inHouse": "{ord} house ({area})",
+    "planetAdvice": {
+      "Sun": {
+        "good": "confidence and recognition grow; speak up.",
+        "bad": "ego clashes with authority; stay humble."
+      },
+      "Moon": {
+        "good": "peace of mind and support from others.",
+        "bad": "mood swings; rest and avoid big decisions."
+      },
+      "Mars": {
+        "good": "energy to win and finish hard tasks.",
+        "bad": "anger and haste; count to ten before reacting."
+      },
+      "Mercury": {
+        "good": "sharp thinking; good for deals and study.",
+        "bad": "miscommunication; double-check messages."
+      },
+      "Jupiter": {
+        "good": "growth, blessings and wise advice.",
+        "bad": "overconfidence; don’t overcommit."
+      },
+      "Venus": {
+        "good": "love, comfort and pleasant times.",
+        "bad": "overindulgence; keep spending in check."
+      },
+      "Saturn": {
+        "good": "steady effort pays off.",
+        "bad": "delays and pressure; be patient and disciplined."
+      },
+      "Rahu": {
+        "good": "bold moves and unusual gains.",
+        "bad": "confusion and temptation; avoid shortcuts."
+      },
+      "Ketu": {
+        "good": "insight and letting go of what you don’t need.",
+        "bad": "detachment; stay present with family."
+      }
+    },
+    "houseOrd": {
+      "1": "1st",
+      "2": "2nd",
+      "3": "3rd",
+      "4": "4th",
+      "5": "5th",
+      "6": "6th",
+      "7": "7th",
+      "8": "8th",
+      "9": "9th",
+      "10": "10th",
+      "11": "11th",
+      "12": "12th"
+    },
+    "houseArea": {
+      "1": "self",
+      "2": "wealth, family",
+      "3": "courage, siblings",
+      "4": "home, mother",
+      "5": "children, creativity",
+      "6": "work, rivals",
+      "7": "partnership",
+      "8": "change, secrets",
+      "9": "luck, dharma",
+      "10": "career",
+      "11": "gains, friends",
+      "12": "expenses, rest"
+    },
+    "skyEvents": "Sky events",
+    "ingress": "{planet} enters {sign}",
+    "visible": "visible from your place",
+    "personalMonth": "Personal month {n}:",
+    "sadeSatiTitle": "Sade Sati, phase {phase} of 3",
+    "sadeSati": {
+      "1": "Saturn is in the 12th from your Moon: expenses and restless sleep are common. Cut waste, keep routines and pray on Saturdays.",
+      "2": "Saturn is on your Moon sign: the peak of Sade Sati. Work hard, stay patient and humble; results come slowly but last.",
+      "3": "Saturn is in the 2nd from your Moon: the last phase. Watch speech and family finances; relief is near."
+    },
+    "dhaiyaTitle": "Shani Dhaiya",
+    "dhaiya": "Saturn is 4th or 8th from your Moon: a 2½-year test of patience. Keep commitments, serve elders and avoid risks.",
+    "saturnNone": "No Sade Sati or Dhaiya for you now.",
+    "method": "Guidance uses Vedic (sidereal, Lahiri) transits counted from your Moon sign, numerology from your birth date and the day’s Panchang for your place. For reflection and fun; not a substitute for professional advice.",
+    "planetsTitle": "Planets today",
+    "planetsSub": "Counted from your Moon sign {sign}",
+    "planet": "Planet",
+    "signCol": "Sign",
+    "houseCol": "House",
+    "effectCol": "Effect",
+    "retro": "Retrograde",
+    "supportive": "Supportive",
+    "challenging": "Challenging",
+    "planetsHelp": "Houses are counted from your Moon sign (Gochar). ℞ = retrograde.",
+    "remediesTitle": "Your colours, stones and metals",
+    "remedyFrom": {
+      "lagna": "From your ascendant {sign}, ruled by {planet}",
+      "moon": "From your Moon sign {sign}, ruled by {planet}",
+      "sun": "From your Sun sign {sign}, ruled by {planet}"
+    },
+    "colorsL": "Colours",
+    "stoneL": "Gemstone",
+    "altL": "Affordable option",
+    "metalL": "Metal",
+    "dayL": "Best day",
+    "dirL": "Direction",
+    "numberL": "Number",
+    "mantraL": "Mantra",
+    "mantraHow": "11 or 108 times, especially on {vara}",
+    "gemCaution": "Gemstones are traditional remedies. Consult an experienced astrologer before wearing one, especially blue sapphire or hessonite.",
+    "colors": {
+      "red": "Red",
+      "orange": "Orange",
+      "gold": "Gold",
+      "white": "White",
+      "silver": "Silver",
+      "cream": "Cream",
+      "coral": "Coral",
+      "green": "Green",
+      "yellow": "Yellow",
+      "pink": "Pink",
+      "skyBlue": "Sky blue",
+      "black": "Black",
+      "navy": "Navy blue",
+      "grey": "Grey",
+      "brown": "Brown",
+      "purple": "Purple"
+    },
+    "stones": {
+      "ruby": "Ruby (Manik)",
+      "garnet": "Garnet",
+      "pearl": "Pearl (Moti)",
+      "moonstone": "Moonstone",
+      "redCoral": "Red coral (Moonga)",
+      "carnelian": "Carnelian",
+      "emerald": "Emerald (Panna)",
+      "peridot": "Peridot",
+      "yellowSapphire": "Yellow sapphire (Pukhraj)",
+      "citrine": "Citrine",
+      "diamond": "Diamond (Heera)",
+      "whiteZircon": "White zircon",
+      "blueSapphire": "Blue sapphire (Neelam)",
+      "amethyst": "Amethyst",
+      "hessonite": "Hessonite (Gomed)",
+      "orangeZircon": "Orange zircon",
+      "catsEye": "Cat’s eye (Lehsunia)",
+      "tigersEye": "Tiger’s eye"
+    },
+    "metals": {
+      "gold": "Gold",
+      "silver": "Silver",
+      "copper": "Copper",
+      "brass": "Brass",
+      "iron": "Iron",
+      "lead": "Lead (as an alloy)"
+    },
+    "dirs": {
+      "E": "East",
+      "W": "West",
+      "N": "North",
+      "S": "South",
+      "NE": "North-east",
+      "NW": "North-west",
+      "SE": "South-east",
+      "SW": "South-west"
+    },
+    "mantra": {
+      "Sun": "Om Suryaya Namah",
+      "Moon": "Om Chandraya Namah",
+      "Mars": "Om Mangalaya Namah",
+      "Mercury": "Om Budhaya Namah",
+      "Jupiter": "Om Gurave Namah",
+      "Venus": "Om Shukraya Namah",
+      "Saturn": "Om Shanaye Namah",
+      "Rahu": "Om Rahave Namah",
+      "Ketu": "Om Ketave Namah"
+    },
+    "moodTitle": "Your mood and the Moon",
+    "moodNeed": "Log your mood on {left, plural, one {# more day} other {# more days}} to see how the Moon affects you.",
+    "moodPhase": {
+      "waxing": "You feel better while the Moon is waxing (growing). Plan big things in Shukla Paksha.",
+      "waning": "You feel better while the Moon is waning. Use Krishna Paksha for focused work.",
+      "same": "Your mood stays steady through the Moon’s phases."
+    },
+    "moodBest": "Best moods when the Moon is in your {ord} house ({area}).",
+    "moodWorst": "Lowest moods when the Moon is in your {ord} house ({area}): plan lighter days then.",
+    "moodPrivacy": "Worked out on your phone from your own logs. Nothing is sent anywhere.",
+    "shareHead": "✨ {name}’s stars for {date}",
+    "shareFoot": "Free daily guidance for your family on ZodiacSign:",
+    "shareGuide": "Share today’s guidance",
+    "shareFor": "Send to {name}",
+    "shareMore": "More",
+    "copy": "Copy",
+    "copied": "Copied",
+    "needDob": "Add a date of birth to see this person’s cosmic profile.",
+    "profileTitle": "Cosmic profile",
+    "sunSignL": "Sun sign",
+    "moonSignL": "Moon sign (Rashi)",
+    "nakshatraL": "Birth star",
+    "lagnaL": "Ascendant (Lagna)",
+    "lagnaUnknown": "Add birth time",
+    "lifePathL": "Life path number",
+    "dashaL": "Running dasha",
+    "dashaValue": "{maha} – {sub} until {until}",
+    "elementL": "Moon element",
+    "elements": {
+      "fire": "Fire",
+      "earth": "Earth",
+      "air": "Air",
+      "water": "Water"
+    },
+    "moonUnsure": "The Moon was near a sign boundary on this day. Add a birth time for an exact Moon sign.",
+    "strengths": "Strengths",
+    "watchFor": "Watch for",
+    "todayFor": "Today for {name}",
+    "understandTitle": "Understanding {name}",
+    "understand": {
+      "fire": "A Fire Moon needs action and appreciation. Praise their effort, give them a challenge and don’t hold them back for long.",
+      "earth": "An Earth Moon needs stability. Keep promises, be practical and show love through help and routine.",
+      "air": "An Air Moon needs conversation and space. Talk ideas through, keep things light and don’t crowd them.",
+      "water": "A Water Moon needs emotional safety. Listen first, reassure often and never mock their feelings."
+    },
+    "getAlongTitle": "{a} and {b}",
+    "getAlong": {
+      "fire-fire": "Two fires: lots of energy. Take turns leading and cool down before arguing.",
+      "earth-earth": "Two earths: loyal and steady. Add some fun and surprise to avoid getting stuck.",
+      "air-air": "Two airs: great talk and ideas. Turn plans into action together.",
+      "water-water": "Two waters: deep empathy. Don’t let moods feed each other; lift each other up.",
+      "air-fire": "Air fans fire: a lively, inspiring pair. Keep promises as well as plans.",
+      "earth-water": "Earth holds water: a nurturing, secure bond. Say feelings out loud too.",
+      "earth-fire": "Fire rushes, earth waits. Agree on pace and respect each other’s way.",
+      "fire-water": "Fire and water: passion with friction. Speak gently and give space after a clash.",
+      "air-earth": "Air dreams, earth builds. Value both ideas and practicality.",
+      "air-water": "Head and heart. Listen to feelings before offering logic."
+    },
+    "aspect": {
+      "0": "Same sign: you understand each other instinctively.",
+      "1": "Neighbouring signs: different styles, learn from each other.",
+      "2": "A friendly sextile: easy cooperation.",
+      "3": "A square: you push each other; choose patience.",
+      "4": "A trine: natural harmony.",
+      "5": "The 6–8 pair: adjust and forgive small things.",
+      "6": "Opposite signs: you complete each other when you meet halfway."
+    },
+    "harmonyLevel": {
+      "1": "needs effort",
+      "2": "some friction",
+      "3": "balanced",
+      "4": "good harmony",
+      "5": "great harmony"
+    },
+    "harmonyTitle": "Family harmony",
+    "harmonySub": "How everyone’s Moon signs get along",
+    "bestPair": "Most in tune: {a} and {b}",
+    "frictionPair": "Most care needed: {a} and {b}",
+    "harmonyNote": "Based on the elements and positions of each person’s Moon sign. For understanding, not for judging anyone.",
+    "openKundli": "Birth chart"
   }
 }

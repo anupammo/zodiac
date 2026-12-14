@@ -101,12 +101,12 @@ export default async function HomePage({ params }) {
         </div>
       </section>
 
-      {/* ── Daily wellness teaser ───────────────────────────── */}
+      {/* ── Daily cosmic ritual teaser ───────────────────────────── */}
       <section className="section-dark pt-5" aria-labelledby="teaser-title">
         <div className="container">
           <div className="glass today-teaser">
             <div className="icon-cluster d-flex gap-2" aria-hidden="true">
-              {['water', 'steps', 'sleep', 'trophy'].map((n) => <Icon3D key={n} name={n} size={60} />)}
+              {['moon', 'palette', 'om', 'trophy'].map((n) => <Icon3D key={n} name={n} size={60} />)}
             </div>
             <div>
               <span className="badge-gold mb-2 d-inline-block">{t('teaserBadge')}</span>

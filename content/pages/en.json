@@ -9,7 +9,7 @@
           "Daily, weekly and monthly horoscopes for every sign.",
           "A compatibility calculator for love, friendship and work.",
           "A zodiac sign finder that supports both the Tropical (Western) and Sidereal (Vedic) systems.",
-          "A daily wellness checklist for the whole family, with age-appropriate goals, step-by-step plans, streaks, XP and badges. It runs entirely on your device."
+          "A daily astrology guide for the whole family: do’s and don’ts for the day, week and month from each person’s Moon sign, lucky colours, numbers, gemstones, metals and mantras, a ritual checklist with streaks and badges, and a family compatibility view. It runs entirely on your device."
         ]
       },
       {
@@ -56,9 +56,9 @@
         ]
       },
       {
-        "h": "Family profiles and wellness logs",
+        "h": "Family profiles and ritual logs",
         "list": [
-          "If you use Today, Family or Achievements, the profiles you create (name, relation, date of birth, and optionally height, weight, country and state) and your daily logs are saved in your browser's storage on this device only.",
+          "If you use Today, Family or Achievements, the profiles you create (name, relation, date of birth, and optionally birth time, birth place, country and state) and your daily ritual and mood logs are saved in your browser’s storage on this device only.",
           "They are never sent to us or to anyone else, and we cannot see them.",
           "You can download a backup file, restore it, or delete everything from the Family page. Clearing your browser data also deletes them.",
           "A backup file contains your family's information: keep it somewhere private.",
@@ -72,7 +72,7 @@
         "h": "Notifications (only if you turn them on)",
         "list": [
           "If you turn on notifications on the Today page, we store on our server: your browser's notification address and its encryption keys (created by your browser's push service), your language, your timezone, the reminder types and times you chose, your quiet hours, and a pause time if you pause reminders.",
-          "We store no names, birth dates, family profiles or health logs on the server; those stay on your device.",
+          "We store no names, birth dates, family profiles or ritual and mood logs on the server; those stay on your device.",
           "The database is hosted by Neon in Singapore; the website is hosted by Vercel. Notifications are delivered by your browser's push service (for example Google, Apple or Mozilla).",
           "Turning notifications off deletes this data immediately. If your browser tells us the address no longer works, we delete it automatically."
         ]
@@ -107,7 +107,7 @@
         "h": "Anonymous usage counts",
         "list": [
           "To learn which features help, the app sends simple events such as \"app opened\", \"share card created\" or \"notifications turned on\", with the page language and a coarse bucket such as \"days since first use: 2–6\".",
-          "Our database (Neon, Singapore) keeps only daily totals per event. We store no user ids, cookies, IP addresses, names, profiles or health logs with them.",
+          "Our database (Neon, Singapore) keeps only daily totals per event. We store no user ids, cookies, IP addresses, names, profiles or personal logs with them.",
           "Counts are off if your browser sends Do Not Track or Global Privacy Control, and you can switch them off on the Family page under \"Your data\"."
         ]
       },
@@ -150,9 +150,9 @@
         ]
       },
       {
-        "h": "Wellness features",
+        "h": "Astrology guidance",
         "p": [
-          "Daily goals and tips are general guidance based on public health recommendations (WHO, CDC and NHS). They are not a diagnosis or treatment plan. Talk to a doctor before changing your exercise or diet if you have a health condition, are pregnant, or are unsure. Profiles for children should be created and managed by a parent or guardian."
+          "Daily guidance, remedies, gemstones and compatibility notes follow traditional Vedic and Western astrology and numerology. They are for reflection and entertainment, not a prediction you should rely on, and not medical, legal or financial advice. Consult a qualified astrologer before wearing gemstones. Profiles for children should be created and managed by a parent or guardian."
         ]
       },
       {

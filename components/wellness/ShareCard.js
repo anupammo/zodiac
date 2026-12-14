@@ -7,6 +7,7 @@ import { absoluteUrl } from '@/lib/seo'
 import { siteUrl } from '@/lib/site'
 import { withRef } from '@/lib/wellness/referral'
 import { track } from '@/lib/analytics'
+import { RING_COLORS } from './Rings'
 
 // Font families come from next/font (self-hosted, hashed names exposed as CSS variables).
 const cssVar = (name, fallback) => {
@@ -24,7 +25,7 @@ function fitText(ctx, text, maxWidth, size, weight, family) {
   do { ctx.font = `${weight} ${s}px ${family}`; s -= 4 } while (ctx.measureText(text).width > maxWidth && s > 24)
 }
 
-/** Draws the card. data: { name, emoji, color, headline, sub, rings: {move,hydrate,rest} | week: [{key,done,total,perfect,frozen}], stats: [[value,label],...] } */
+/** Draws the card. data: { name, emoji, color, headline, sub, rings: {know,align,spirit} | week: [{key,done,total,perfect,frozen}], stats: [[value,label],...] } */
 export async function drawCard(canvas, data, { format, locale, labels, url }) {
   const W = 1080, H = format === 'story' ? 1920 : 1080
   canvas.width = W; canvas.height = H
@@ -98,7 +99,7 @@ export async function drawCard(canvas, data, { format, locale, labels, url }) {
     y = base + 110
   } else if (format === 'story' && data.rings) {
     const cx = W / 2, cy = y + 190
-    ;[['move', 170, ['#fbbf24', '#f97316']], ['hydrate', 128, ['#67e8f9', '#0ea5e9']], ['rest', 86, ['#c4b5fd', '#8b5cf6']]].forEach(([k, r, [c1, c2]]) => {
+    ;[['know', 170, RING_COLORS.know], ['align', 128, RING_COLORS.align], ['spirit', 86, RING_COLORS.spirit]].forEach(([k, r, [c1, c2]]) => {
       ctx.lineWidth = 34; ctx.lineCap = 'round'
       ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke()
       const v = Math.max(0.02, Math.min(1, data.rings[k] || 0))

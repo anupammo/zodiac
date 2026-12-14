@@ -990,3 +990,57 @@ html.offline-page .tabbar { display: none !important; }
 .faq-item { padding: 0.75rem 1rem; border-radius: 14px; background: var(--glass-bg); border: 1px solid var(--glass-border); margin-bottom: 0.6rem; }
 .faq-item summary { cursor: pointer; color: var(--color-text-primary); font-weight: 600; }
 .faq-item p { margin: 0.6rem 0 0; }
+
+/* ═══════════════ Cosmic guidance (Today / Family) ═══════════════ */
+.swatch-chip { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.1rem 0.55rem 0.1rem 0.2rem; margin: 0.1rem 0.25rem 0.1rem 0; border-radius: 999px; background: var(--glass-bg); border: 1px solid var(--glass-border); font-size: 0.82rem; white-space: nowrap; }
+.swatch-chip .dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.45); }
+.day-stars { color: var(--color-gold); letter-spacing: 0.1em; font-size: 1.05rem; }
+.day-stars .far { opacity: 0.45; }
+.guide-alert { background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.4); border-radius: 14px; padding: 0.6rem 0.85rem; font-size: 0.9rem; }
+.guide-h { font-family: var(--font-heading); font-size: 0.98rem; margin: 0 0 0.5rem; color: var(--color-gold); }
+.guide-h.do { color: #86efac; }
+.guide-h.dont { color: #fca5a5; }
+.guide-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; font-size: 0.92rem; }
+.guide-list > li { position: relative; padding-inline-start: 1rem; }
+.guide-list > li::before { content: '✦'; position: absolute; inset-inline-start: 0; color: var(--color-gold); font-size: 0.7rem; top: 0.25rem; }
+.luck-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; }
+.luck-grid > div { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 14px; padding: 0.55rem 0.75rem; min-width: 0; }
+.luck-grid > div.wide { grid-column: 1 / -1; }
+.luck-grid dt { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-text-muted); font-weight: 600; }
+.luck-grid dd { margin: 0.2rem 0 0; overflow-wrap: anywhere; }
+.luck-num { font-size: 1.3rem; color: var(--color-gold); }
+.mantra { font-weight: 700; color: var(--color-gold-light); }
+.week-moon { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.35rem; margin: 0 0 0.8rem; }
+.week-moon li { display: grid; gap: 0.1rem; text-align: center; padding: 0.45rem 0.2rem; border-radius: 12px; background: var(--glass-bg); border: 1px solid var(--glass-border); font-size: 0.8rem; min-width: 0; }
+.week-moon li.good { border-color: rgba(74, 222, 128, 0.45); background: rgba(34, 197, 94, 0.12); }
+.week-moon li.caution { border-color: rgba(248, 113, 113, 0.45); background: rgba(239, 68, 68, 0.12); }
+@media (max-width: 575.98px) { .week-moon { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.planets-table { --bs-table-bg: transparent; --bs-table-color: var(--color-text-primary); font-size: 0.88rem; }
+.planets-table th, .planets-table td { border-color: var(--glass-border); }
+.effect { font-size: 0.75rem; padding: 0.1rem 0.5rem; border-radius: 999px; white-space: nowrap; }
+.effect.good { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+.effect.bad { background: rgba(239, 68, 68, 0.14); color: #fca5a5; }
+.mood-scale { display: flex; gap: 0.3rem; margin-top: 0.4rem; flex-wrap: wrap; }
+.mood-scale button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--glass-border); background: var(--glass-bg); font-size: 1.25rem; line-height: 1; transition: transform 0.25s var(--spring), background 0.2s; }
+.mood-scale button.on { background: rgba(212, 175, 55, 0.28); border-color: var(--color-gold); transform: scale(1.12); }
+.mood-scale button:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+.btn-whatsapp { background: #25d366; color: #06290f; font-weight: 600; border: 0; }
+.btn-whatsapp:hover, .btn-whatsapp:focus-visible { background: #1ebe5b; color: #06290f; }
+.profile-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.5rem; margin: 0; }
+.profile-facts > div { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 12px; padding: 0.45rem 0.65rem; min-width: 0; }
+.profile-facts dt { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--color-text-muted); font-weight: 600; }
+.profile-facts dd { margin: 0.1rem 0 0; font-size: 0.92rem; overflow-wrap: anywhere; }
+.trait-chips { display: flex; flex-wrap: wrap; gap: 0.3rem; list-style: none; margin: 0; padding: 0; }
+.trait-chips li { font-size: 0.78rem; padding: 0.15rem 0.55rem; border-radius: 999px; background: rgba(134, 239, 172, 0.12); border: 1px solid rgba(134, 239, 172, 0.3); }
+.trait-chips.watch li { background: rgba(252, 165, 165, 0.1); border-color: rgba(252, 165, 165, 0.3); }
+.harmony-table { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: 0.82rem; }
+.harmony-table th { font-weight: 600; text-align: center; padding: 0.2rem; white-space: nowrap; }
+.harmony-table td { text-align: center; border-radius: 10px; padding: 0.35rem 0.2rem; }
+.harmony-table td.h-5 { background: rgba(34, 197, 94, 0.3); }
+.harmony-table td.h-4 { background: rgba(34, 197, 94, 0.16); }
+.harmony-table td.h-3 { background: rgba(255, 255, 255, 0.08); }
+.harmony-table td.h-2 { background: rgba(251, 191, 36, 0.16); }
+.harmony-table td.h-1 { background: rgba(239, 68, 68, 0.18); }
+.harmony-table td.self { background: transparent; color: var(--color-text-muted); }
+.pair-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+.pair-list li { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 14px; padding: 0.6rem 0.8rem; }

@@ -11,25 +11,30 @@ import { buildIcs, DEFAULT_REMINDERS, DEFAULT_QUIET } from '@/lib/wellness/ics'
 import { track } from '@/lib/analytics'
 import WhatsAppFollow from '@/components/WhatsAppFollow'
 import dynamic from 'next/dynamic'
+import { useCosmic } from '@/components/cosmic/useCosmic'
+import { GuidanceCard, PlanetsCard, RemediesCard, MoodCard, ShareGuidance, Swatch, dayAdvice, useFmt, guidanceText } from '@/components/cosmic/Guidance'
 
 // Astronomy code is ~110 kB: load it after the checklist.
 const PanchangCard = dynamic(() => import('@/components/astro/Panchang').then((m) => m.PanchangCard), { ssr: false })
 import { getDailyHoroscope } from '@/lib/dailyHoroscope'
 import { absoluteUrl } from '@/lib/seo'
 import Icon3D from '@/components/Icon3D'
-import Rings from './Rings'
+import Rings, { RING_COLORS } from './Rings'
 import Confetti from './Confetti'
 import Celebration from './Celebration'
 import ShareCardSheet from './ShareCard'
 import MemberSheet from './MemberSheet'
 import { Avatar, MemberStrip, activeMember, memberSign, haptic, useFormat, Disclaimer } from './shared'
-import { seasonFor, foodKeyFor, stateName, countryName } from '@/lib/wellness/regional'
 
-const TASK_ORDER = ['horoscope', 'water', 'steps', 'active', 'veggies', 'mindful', 'stretch', 'balance', 'screenfree', 'sleep']
-const BAR = {
-  move: 'linear-gradient(90deg, #fbbf24, #f97316)',
-  hydrate: 'linear-gradient(90deg, #67e8f9, #0ea5e9)',
-  rest: 'linear-gradient(90deg, #c4b5fd, #8b5cf6)',
+const TASK_ORDER = ['horoscope', 'panchang', 'color', 'do', 'mantra', 'intention', 'mood']
+const MOODS = ['😞', '😕', '😐', '🙂', '😄']
+const PLAN_ICON = { mantra: 'om', intention: 'eye', mood: 'moon', panchang: 'calendar', color: 'palette' }
+
+/** Tithi number 1–30 → key in astro.names.tithi and its paksha. */
+export function tithiName(a, n) {
+  if (!n) return null
+  const k = ((n - 1) % 15) + 1
+  return `${a(n <= 15 ? 'shukla' : 'krishna')} ${a(`names.tithi.${k === 15 ? (n === 15 ? 14 : 15) : k - 1}`)}`
 }
 
 export default function TodayView() {
@@ -44,7 +49,7 @@ export default function TodayView() {
       <AppShell>
         <section className="glass empty-hero" aria-labelledby="today-title">
           <div className="icon-cluster" aria-hidden="true">
-            {['water', 'steps', 'sleep', 'star', 'apple', 'trophy'].map((n) => <Icon3D key={n} name={n} size={56} />)}
+            {['star', 'moon', 'palette', 'gem', 'planet', 'om'].map((n) => <Icon3D key={n} name={n} size={56} />)}
           </div>
           <h1 id="today-title" className="app-title mb-3">{t('emptyTitle')}</h1>
           <p className="muted mx-auto mb-4" style={{ maxWidth: 520 }}>{t('emptyText')}</p>
@@ -72,10 +77,14 @@ function Dashboard({ state }) {
   const badgesT = useTranslations('badges')
   const remT = useTranslations('reminders')
   const cardT = useTranslations('shareCard')
+  const c = useTranslations('cosmic')
+  const a = useTranslations('astro')
   const [shareData, setShareData] = useState(null)
   const locale = useLocale()
   const fmt = useFormat()
   const member = activeMember(state)
+  const cosmic = useCosmic(member, 'all')
+  const f = useFmt(cosmic?.where?.tz || 'Asia/Kolkata')
   const today = dayKey()
   const logs = state.logs[member.id] || {}
   const day = logs[today] || {}
@@ -88,6 +97,9 @@ function Dashboard({ state }) {
   const sign = memberSign(member, locale)
   const horoscope = sign ? getDailyHoroscope(sign.slug, new Date(), locale) : null
   const taskIds = TASK_ORDER.filter((id) => id in targets)
+  const guide = cosmic?.day || null
+  const advice = guide ? dayAdvice(c, guide, member, f) : null
+  const remedy = cosmic?.profile?.remedy
 
   // Feedback: XP toast, confetti, celebration for new badges / level-ups.
   const [toast, setToast] = useState(null)
@@ -98,7 +110,7 @@ function Dashboard({ state }) {
   const levelKey = `level:${stats.level}`
   const levelUp = stats.level > 1 && !seen.includes(levelKey) && seen.some((s) => s.startsWith('level:'))
   const prevEv = useRef(ev)
-  // Hold celebrations until the person pauses, so a modal never interrupts typing.
+  // Hold celebrations until the person pauses, so a modal never interrupts a tap sequence.
   const [idle, setIdle] = useState(true)
   const idleTimer = useRef(null)
   const touch = () => {
@@ -118,7 +130,7 @@ function Dashboard({ state }) {
     if (before && ev.done > before.done) {
       const gained = (ev.done - before.done) * XP_PER_TASK + (ev.perfect && !before.perfect ? XP_PERFECT_DAY : 0)
       setToast({ key: Date.now(), text: ev.perfect && !before.perfect ? t('perfectToast', { xp: gained }) : t('xpToast', { xp: gained }) })
-      if (ev.perfect && !before.perfect) { setConfetti((c) => c + 1); haptic([20, 40, 20]) }
+      if (ev.perfect && !before.perfect) { setConfetti((n) => n + 1); haptic([20, 40, 20]) }
     }
     prevEv.current = ev
   }, [ev.done, ev.perfect]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -140,11 +152,11 @@ function Dashboard({ state }) {
         // Several badges at once (e.g. a perfect day): one celebration, not a queue of pop-ups.
         ? { icon: 'trophy', tier: 'gold', title: t('badgesUnlocked', { count: unseen.length }), text: unseen.map((b) => badgesT(`${b}.name`)).join(' · '), id: unseen.join() }
         : null
-  useEffect(() => { if (celebrate) setConfetti((c) => c + 1) }, [celebrate?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (celebrate) setConfetti((n) => n + 1) }, [celebrate?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const setValue = (id, value) => {
     touch()
-    actions.log(member.id, id, isNaN(value) ? 0 : value)
+    actions.log(member.id, id, value)
     haptic()
     setPopped(id)
     setTimeout(() => setPopped(null), 500)
@@ -154,16 +166,27 @@ function Dashboard({ state }) {
   const greeting = t(hour < 12 ? 'greetingMorning' : hour < 17 ? 'greetingAfternoon' : 'greetingEvening', { name: member.name })
   const pct = (v) => Math.round((v || 0) * 100)
 
+  // What each ritual means today, from the person's own chart where we have it.
+  const metaFor = (id) => {
+    if (id === 'panchang' && guide?.tithi) return tasksT('panchang.metaLive', { tithi: tithiName(a, guide.tithi), range: f.range(guide.rahuKaal) })
+    if (id === 'color' && guide) return <>{tasksT('color.metaLive')} {guide.colors.map((k) => <Swatch key={k} color={k} label={c(`colors.${k}`)} />)}</>
+    if (id === 'do' && advice?.mainDo) return advice.mainDo
+    if (id === 'mantra' && remedy) return tasksT('mantra.metaLive', { mantra: c(`mantra.${remedy.planet}`) })
+    if (id === 'intention' && guide?.number) return tasksT('intention.metaLive', { theme: c(`numTheme.${guide.number}`) })
+    return tasksT(`${id}.meta`)
+  }
+
   // Nudge: one helpful next step.
-  const left = ev.total - ev.done
   let nudge
   const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1)
   if (ev.perfect) nudge = { icon: 'trophy', text: t('nudgeDone') }
   else if (stats.frozenDays.includes(dayKey(yesterday)) && !ev.streakDay) nudge = { icon: 'freeze', text: t('nudgeFrozen') }
   else if (stats.streak > 0 && !ev.streakDay) nudge = { icon: 'flame', text: t('nudgeStreak', { count: stats.streak, left: Math.max(1, Math.min(3, ev.total) - ev.done) }) }
-  else if ('water' in targets && (day.water || 0) < targets.water && hour >= 10 && hour < 20) nudge = { icon: 'water', text: t('nudgeWater', { left: targets.water - (day.water || 0) }) }
-  else if (hour >= 20) nudge = { icon: 'sleep', text: t('nudgeEvening') }
-  else nudge = { icon: 'steps', text: t('nudgeMove') }
+  else if (guide?.chandrashtama) nudge = { icon: 'moon', text: t('nudgeCaution') }
+  else if ('color' in targets && day.color !== true && hour < 12 && guide) nudge = { icon: 'palette', text: t('nudgeColor', { color: c(`colors.${guide.luckyColor}`) }) }
+  else if ('mantra' in targets && day.mantra !== true && hour >= 17 && remedy) nudge = { icon: 'om', text: t('nudgeMantra', { mantra: c(`mantra.${remedy.planet}`) }) }
+  else if ('mood' in targets && typeof day.mood !== 'number' && hour >= 19) nudge = { icon: 'moon', text: t('nudgeMood') }
+  else nudge = { icon: 'star', text: t('nudgeGuide') }
 
   return (
     <AppShell>
@@ -206,11 +229,11 @@ function Dashboard({ state }) {
           <div className="glass p-3 p-md-4 h-100">
             <h2 id="progress-title" className="visually-hidden">{t('checklist')}</h2>
             <div className="d-flex align-items-center gap-3">
-              <Rings values={ring} label={t('ringsLabel', { move: pct(ring.move), hydrate: pct(ring.hydrate), rest: pct(ring.rest) })} />
+              <Rings values={ring} label={t('ringsLabel', { know: pct(ring.know), align: pct(ring.align), spirit: pct(ring.spirit) })} />
               <div className="ring-legend">
-                <span style={{ '--dot': '#f97316' }}>{t('ringMove')} {ring.move == null ? '–' : `${pct(ring.move)}%`}</span>
-                <span style={{ '--dot': '#0ea5e9' }}>{t('ringHydrate')} {ring.hydrate == null ? '–' : `${pct(ring.hydrate)}%`}</span>
-                <span style={{ '--dot': '#8b5cf6' }}>{t('ringRest')} {ring.rest == null ? '–' : `${pct(ring.rest)}%`}</span>
+                {['know', 'align', 'spirit'].map((k) => (
+                  <span key={k} style={{ '--dot': RING_COLORS[k][1] }}>{t(`ring.${k}`)} {ring[k] == null ? '–' : `${pct(ring[k])}%`}</span>
+                ))}
                 <strong className="mt-1">{t('doneCount', { done: ev.done, total: ev.total })}</strong>
               </div>
             </div>
@@ -244,7 +267,7 @@ function Dashboard({ state }) {
           </div>
         </section>
 
-        {/* Checklist */}
+        {/* Ritual checklist */}
         <section className="col-lg-7" aria-labelledby="checklist-title">
           <div className="glass p-3 p-md-4 h-100">
             <div className="d-flex justify-content-between align-items-center">
@@ -253,13 +276,19 @@ function Dashboard({ state }) {
             </div>
             <ul className="task-list">
               {taskIds.map((id) => (
-                <Task key={id} id={id} value={day[id]} target={targets[id]} done={ev.doneIds.includes(id)} popped={popped === id}
-                  name={tasksT(`${id}.name`)} meta={TASKS[id].kind === 'count' ? tasksT(`${id}.progress`, { value: day[id] || 0, target: targets[id] }) : tasksT(`${id}.progress`)}
+                <Task key={id} id={id} value={day[id]} done={ev.doneIds.includes(id)} popped={popped === id}
+                  name={tasksT(`${id}.name`)} meta={metaFor(id)} moodLabel={(n) => tasksT(`mood.level.${n}`)}
                   onChange={(v) => setValue(id, v)} t={t} />
               ))}
             </ul>
           </div>
         </section>
+
+        {/* Daily / weekly / monthly guidance from the person's Moon sign */}
+        {member.dob && !cosmic && <section className="col-12"><div className="glass p-3 p-md-4"><p className="muted mb-0" role="status">{c('loading')}</p></div></section>}
+        <GuidanceCard data={cosmic} member={member}>
+          {guide && advice && <ShareGuidance text={guidanceText({ c, a, f, member, guide, advice, profile: cosmic.profile, url: absoluteUrl(locale, '/today') })} onShare={() => track('guide_share')} />}
+        </GuidanceCard>
 
         {/* Horoscope */}
         {sign && horoscope && (
@@ -272,15 +301,11 @@ function Dashboard({ state }) {
                   <span className="muted small">{sign.dates[member.system || 'tropical']}</span>
                 </div>
               </div>
-              <p className="mb-3">{horoscope.daily.general}</p>
-              <div className="tip mb-3">
-                <Icon3D name="heart" size={32} />
-                <div>
-                  <strong className="d-block small" style={{ color: 'var(--color-gold)' }}>{t('cosmicNote')}</strong>
-                  <span className="small">{horoscope.daily.health}</span>
-                  <span className="d-block muted" style={{ fontSize: '0.72rem' }}>{t('cosmicDisclaimer')}</span>
-                </div>
-              </div>
+              <p className="mb-2">{horoscope.daily.general}</p>
+              <ul className="guide-list mb-3">
+                <li><strong>{t('loveL')}</strong> {horoscope.daily.love}</li>
+                <li><strong>{t('careerL')}</strong> {horoscope.daily.career}</li>
+              </ul>
               <Link href={`/signs/${sign.slug}`} className="btn btn-cosmic btn-sm px-4" onClick={() => 'horoscope' in targets && actions.log(member.id, 'horoscope', true)}>
                 <i className="fas fa-moon me-2" aria-hidden="true" />{t('readFull')}
               </Link>
@@ -292,8 +317,10 @@ function Dashboard({ state }) {
         {/* Panchang + moon */}
         <PanchangCard member={member} />
 
-        {/* Regional: season + food idea */}
-        <RegionalCard member={member} locale={locale} />
+        {/* Planets today, remedies, mood vs Moon */}
+        <PlanetsCard data={cosmic} />
+        <RemediesCard data={cosmic} />
+        {'mood' in targets && <MoodCard data={cosmic} logs={logs} />}
 
         {/* Plan */}
         <PlanCard member={member} stats={stats} t={t} plansT={plansT} tasksT={tasksT} />
@@ -333,64 +360,31 @@ function RecapBanner({ state, member, stats, t }) {
   )
 }
 
-function Task({ id, value, target, done, popped, name, meta, onChange, t }) {
+function Task({ id, value, done, popped, name, meta, moodLabel, onChange, t }) {
   const def = TASKS[id]
-  const isCheck = def.kind === 'check'
-  const v = typeof value === 'number' ? value : 0
   return (
-    <li className={`task ${done ? 'done' : ''} ${popped ? 'pop' : ''}`}>
+    <li className={`task ${done ? 'done' : ''} ${popped ? 'pop' : ''} ${def.kind === 'scale' ? 'task-scale' : ''}`}>
       <Icon3D name={def.icon} size={46} />
       <div className="task-body">
         <p className="task-name">{name}</p>
         <p className="task-meta">{meta}</p>
-        {!isCheck && <div className="task-progress"><span style={{ width: `${Math.min(100, (v / target) * 100)}%`, '--bar': BAR[def.ring] }} /></div>}
+        {def.kind === 'scale' && (
+          <div className="mood-scale" role="radiogroup" aria-label={name}>
+            {MOODS.map((emoji, i) => (
+              <button key={i} type="button" role="radio" aria-checked={value === i + 1} aria-label={moodLabel(i + 1)} title={moodLabel(i + 1)}
+                className={value === i + 1 ? 'on' : ''} onClick={() => onChange(value === i + 1 ? null : i + 1)}>
+                <span aria-hidden="true">{emoji}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
-      {isCheck ? (
+      {def.kind === 'check' && (
         <button type="button" className="check-btn" aria-pressed={value === true} aria-label={t('markDone', { task: name })} onClick={() => onChange(value !== true)}>
           <i className="fas fa-check" aria-hidden="true" />
         </button>
-      ) : (
-        <div className="stepper">
-          <button type="button" className="round-btn" aria-label={t('decrease', { step: def.step, task: name })} disabled={v <= 0} onClick={() => onChange(Math.max(0, +(v - def.step).toFixed(1)))}>
-            <i className="fas fa-minus" aria-hidden="true" />
-          </button>
-          <input
-            className="value-chip form-control form-control-sm bg-transparent border-0 text-reset p-0"
-            type="number" inputMode="decimal" min="0" step={def.step} value={v} aria-label={name}
-            onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))}
-            style={{ width: id === 'steps' ? '4.6rem' : '3rem' }}
-          />
-          <button type="button" className="round-btn primary" aria-label={t('increase', { step: def.step, task: name })} onClick={() => onChange(+(v + def.step).toFixed(1))}>
-            <i className="fas fa-plus" aria-hidden="true" />
-          </button>
-        </div>
       )}
     </li>
-  )
-}
-
-function RegionalCard({ member, locale }) {
-  const reg = useTranslations('regional')
-  const season = seasonFor(member)
-  const food = foodKeyFor(member)
-  if (!season && !food) return null
-  const place = stateName(member.country, member.state, locale) || countryName(member.country, locale)
-  return (
-    <section className="col-lg-6" aria-labelledby="reg-title">
-      <div className="glass p-3 p-md-4 h-100">
-        <div className="d-flex align-items-center gap-3 mb-2">
-          <Icon3D name={season === 'heat' ? 'sun' : season === 'monsoon' ? 'water' : season === 'cold' ? 'freeze' : 'apple'} size={48} />
-          <h2 id="reg-title" className="app-section-title m-0">{reg('cardTitle', { place })}</h2>
-        </div>
-        {season && (
-          <>
-            <p className="mb-1"><strong>{reg(`season.${season}.title`)}</strong></p>
-            <ol className="small muted mb-2 ps-3">{['s1', 's2', 's3'].map((s) => <li key={s}>{reg(`season.${season}.${s}`)}</li>)}</ol>
-          </>
-        )}
-        {food && <p className="small mb-0">🥗 {reg('foodLine', { idea: reg(`food.${food}`) })}</p>}
-      </div>
-    </section>
   )
 }
 
@@ -398,7 +392,7 @@ function PlanCard({ member, stats, t, plansT, tasksT }) {
   const plan = stats.plan
   const available = availablePlans(member)
   if (!available.length) return null
-  const defs = planDefs(member)
+  const defs = planDefs()
   return (
     <section className="col-lg-6" aria-labelledby="plan-title">
       <div className="glass p-3 p-md-4 h-100">
@@ -445,7 +439,7 @@ function PlanCard({ member, stats, t, plansT, tasksT }) {
             <ul className="list-unstyled d-grid gap-2 mb-0 mt-3">
               {available.map((p) => (
                 <li key={p} className="task">
-                  <Icon3D name={{ steps: 'steps', active: 'run', water: 'water', mindful: 'lotus', sleep: 'sleep' }[defs[p].task]} size={38} />
+                  <Icon3D name={PLAN_ICON[defs[p].task]} size={38} />
                   <div className="task-body"><p className="task-name">{plansT(`${p}.name`)}</p><p className="task-meta mb-0">{plansT(`${p}.desc`)}</p></div>
                   <button type="button" className="btn btn-sm btn-gold px-3" style={{ color: '#1a0533' }} onClick={() => { haptic(); actions.startPlan(member.id, p) }}>{t('startPlan')}</button>
                 </li>
@@ -511,7 +505,8 @@ async function pushRegistration() {
 // Saved reminders plus any kinds added since (e.g. the weekly recap), in default order.
 function withDefaults(saved) {
   if (!saved) return DEFAULT_REMINDERS
-  return DEFAULT_REMINDERS.map((d) => ({ ...d, ...(saved.find((r) => r.id === d.id) || {}) }))
+  // Only the person's choices (on/off, time) carry over; labels and schedules come from the defaults.
+  return DEFAULT_REMINDERS.map((d) => { const s = saved.find((r) => r.id === d.id); return s ? { ...d, on: s.on, time: s.time } : d })
 }
 
 // Start of tomorrow's quiet-hours end (or 07:00) as a Date, for "pause until tomorrow".
@@ -635,7 +630,7 @@ function Reminders({ state, t, remT, locale }) {
                 <input type="checkbox" className="form-check-input m-0" id={`rem-${r.id}`} checked={r.on} onChange={(e) => update(r.id, { on: e.target.checked })} />
                 <label htmlFor={`rem-${r.id}`} className="task-body small" style={{ cursor: 'pointer' }}>
                   {remT(`${r.id}.title`)}
-                  {r.weekly && <span className="d-block muted" style={{ fontSize: '0.75rem' }}>{t('sundays')}</span>}
+                  {r.weekly && <span className="d-block muted" style={{ fontSize: '0.75rem' }}>{t(r.weekly === 'mon' ? 'mondays' : 'sundays')}</span>}
                   {r.on && pushAvailable && inQuiet(r.time, quiet) && <span className="d-block muted" style={{ fontSize: '0.75rem' }}><i className="fas fa-moon me-1" aria-hidden="true" />{t('mutedByQuiet')}</span>}
                 </label>
                 <input type="time" className="form-control form-control-sm bg-transparent text-reset" style={{ width: '7.6rem', borderColor: 'var(--glass-border)' }} value={r.time} aria-label={remT(`${r.id}.title`)} onChange={(e) => update(r.id, { time: e.target.value })} />

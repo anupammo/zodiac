@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { actions } from '@/lib/wellness/store'
-import { ageOn, ageGroup, baseTargets, TASKS } from '@/lib/wellness/engine'
+import { baseTargets, TASKS } from '@/lib/wellness/engine'
 import Icon3D from '@/components/Icon3D'
 import { COLORS } from './shared'
 import { useWellness } from '@/lib/wellness/store'
@@ -14,7 +14,7 @@ const REL_KEY = { self: 'relSelf', partner: 'relPartner', child: 'relChild', par
 
 /**
  * Add / edit a family member in a native <dialog>.
- * Collects only what the daily goals need (data minimisation): no sex, no medical history.
+ * Collects only what the birth chart and daily guidance need (data minimisation).
  */
 export default function MemberSheet({ open, member, isFirst, onClose }) {
   const t = useTranslations('app')
@@ -24,7 +24,7 @@ export default function MemberSheet({ open, member, isFirst, onClose }) {
   const all = useWellness()
   const locale = useLocale()
   const ref = useRef(null)
-  const blank = { name: '', relation: isFirst ? 'self' : 'child', dob: '', system: locale === 'en' ? 'tropical' : 'sidereal', activity: 'moderate', heightCm: '', weightKg: '', color: COLORS[0], hidden: [], country: '', state: '', birthTime: '', birthCity: '' }
+  const blank = { name: '', relation: isFirst ? 'self' : 'child', dob: '', system: locale === 'en' ? 'tropical' : 'sidereal', color: COLORS[0], hidden: [], country: '', state: '', birthTime: '', birthCity: '' }
   const [form, setForm] = useState(blank)
 
   useEffect(() => {
@@ -33,7 +33,7 @@ export default function MemberSheet({ open, member, isFirst, onClose }) {
     if (open) {
       // New profiles inherit the family's location, else a guess from the phone's timezone.
       const first = all?.members?.[0]
-      setForm(member ? { ...blank, ...member, heightCm: member.heightCm ?? '', weightKg: member.weightKg ?? '', country: member.country || '', state: member.state || '', birthTime: member.birthTime || '', birthCity: member.birthCity || '' }
+      setForm(member ? { ...blank, ...member, country: member.country || '', state: member.state || '', birthTime: member.birthTime || '', birthCity: member.birthCity || '' }
         : { ...blank, color: COLORS[Math.floor(Math.random() * COLORS.length)], country: first?.country || guessCountry(), state: first?.state || '' })
       if (!d.open) d.showModal()
     } else if (d.open) d.close()
@@ -41,8 +41,6 @@ export default function MemberSheet({ open, member, isFirst, onClose }) {
   }, [open, member])
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
-  const age = form.dob ? ageOn(form.dob) : null
-  const group = ageGroup(age)
   const applicable = form.dob ? Object.keys(baseTargets({ ...form, hidden: [] })) : []
   const today = new Date()
   const maxDob = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
@@ -51,9 +49,8 @@ export default function MemberSheet({ open, member, isFirst, onClose }) {
     e.preventDefault()
     const data = {
       name: form.name.trim(), relation: form.relation, dob: form.dob, system: form.system, color: form.color,
-      activity: form.activity, hidden: form.hidden.filter((id) => applicable.includes(id)),
+      hidden: form.hidden.filter((id) => applicable.includes(id)),
       country: form.country || null, state: STATES[form.country] ? form.state || null : null,
-      heightCm: form.heightCm ? Number(form.heightCm) : null, weightKg: form.weightKg ? Number(form.weightKg) : null,
       birthTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(form.birthTime) ? form.birthTime : null, birthCity: form.birthCity || null,
     }
     if (member) actions.updateMember(member.id, data)
@@ -109,17 +106,6 @@ export default function MemberSheet({ open, member, isFirst, onClose }) {
           </div>
           <small id="m-birth-hint" className="muted col-12 mt-1">{t('birthHint')}</small>
 
-          {(group === 'adult' || group === 'senior') && (
-            <div className="col-12">
-              <label htmlFor="m-act">{t('fieldActivity')}</label>
-              <select id="m-act" className="form-select" value={form.activity} onChange={set('activity')}>
-                <option value="low">{t('actLow')}</option>
-                <option value="moderate">{t('actModerate')}</option>
-                <option value="high">{t('actHigh')}</option>
-              </select>
-            </div>
-          )}
-
           <div className="col-sm-6">
             <label htmlFor="m-country">{reg('fieldCountry')} <span className="muted">({t('optional')})</span></label>
             <select id="m-country" className="form-select" value={form.country} onChange={(e) => setForm((f) => ({ ...f, country: e.target.value, state: '' }))} aria-describedby="m-loc-hint">
@@ -137,15 +123,6 @@ export default function MemberSheet({ open, member, isFirst, onClose }) {
             </div>
           )}
           <small id="m-loc-hint" className="muted col-12 mt-1">{reg('locationHint')}</small>
-
-          <div className="col-6">
-            <label htmlFor="m-h">{t('fieldHeight')} <span className="muted">({t('optional')})</span></label>
-            <input id="m-h" type="number" inputMode="decimal" min="40" max="250" step="0.5" className="form-control" value={form.heightCm} onChange={set('heightCm')} />
-          </div>
-          <div className="col-6">
-            <label htmlFor="m-w">{t('fieldWeight')} <span className="muted">({t('optional')})</span></label>
-            <input id="m-w" type="number" inputMode="decimal" min="2" max="300" step="0.1" className="form-control" value={form.weightKg} onChange={set('weightKg')} />
-          </div>
 
           <fieldset className="col-12">
             <legend className="form-legend">{t('fieldColor')}</legend>

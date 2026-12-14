@@ -26,6 +26,14 @@ const PALETTE = {
   heart:   ['#fda4af', '#e11d48'],
   calendar:['#93c5fd', '#2563eb'],
   freeze:  ['#e0f2fe', '#38bdf8'],
+  moon:    ['#e0e7ff', '#6366f1'],
+  palette: ['#fbcfe8', '#c026d3'],
+  gem:     ['#a5f3fc', '#0891b2'],
+  planet:  ['#fed7aa', '#c2410c'],
+  om:      ['#fdba74', '#c2410c'],
+  scroll:  ['#fef3c7', '#b45309'],
+  eye:     ['#bbf7d0', '#15803d'],
+  numbers: ['#ddd6fe', '#6d28d9'],
 }
 
 // Glyphs on a 64×64 grid, centred in the tile.
@@ -128,6 +136,39 @@ const GLYPHS = {
       ))}
     </g>
   ),
+  moon: <path d="M40 11a21 21 0 1 0 13 33A17 17 0 0 1 40 11z" />,
+  palette: (
+    <g>
+      <path d="M32 11c-12 0-21 8.5-21 20 0 10 8 17 16 17 4 0 4-3 2.5-5.5S29 37 33 37h6c7 0 14-4 14-11 0-9-9-15-21-15z" />
+      <circle cx="22" cy="28" r="3.2" className="i3d-dark" /><circle cx="29" cy="20" r="3.2" className="i3d-dark" /><circle cx="39" cy="20" r="3.2" className="i3d-dark" /><circle cx="45" cy="28" r="3.2" className="i3d-dark" />
+    </g>
+  ),
+  gem: (
+    <g>
+      <path d="M21 14h22l9 12-20 25-20-25z" />
+      <path d="M12 26h40M24 14l-3 12 11 25 11-25-3-12" fill="none" strokeWidth="2.4" strokeLinejoin="round" className="i3d-stroke-dark" />
+    </g>
+  ),
+  planet: (
+    <g>
+      <circle cx="32" cy="32" r="13" />
+      <ellipse cx="32" cy="32" rx="25" ry="8" transform="rotate(-20 32 32)" fill="none" strokeWidth="3.4" className="i3d-stroke" />
+    </g>
+  ),
+  om: <text x="32" y="47" textAnchor="middle" fontSize="40" fontWeight="700" fontFamily="'Noto Sans Devanagari', system-ui, sans-serif">ॐ</text>,
+  scroll: (
+    <g>
+      <path d="M18 12h26a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6V16a4 4 0 0 1 4-4z" />
+      <path d="M22 23h20M22 31h20M22 39h13" fill="none" strokeWidth="3" strokeLinecap="round" className="i3d-stroke-dark" />
+    </g>
+  ),
+  eye: (
+    <g>
+      <path d="M8 32s9-15 24-15 24 15 24 15-9 15-24 15S8 32 8 32z" />
+      <circle cx="32" cy="32" r="8" className="i3d-dark" /><circle cx="35" cy="29" r="2.5" />
+    </g>
+  ),
+  numbers: <text x="32" y="45" textAnchor="middle" fontSize="30" fontWeight="800" fontFamily="system-ui, sans-serif">123</text>,
   calendar: (
     <g>
       <rect x="12" y="15" width="40" height="36" rx="6" />
