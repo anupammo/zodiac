@@ -147,7 +147,7 @@ export default async function SignPage({ params }) {
               {/* Traits */}
               <section className="mb-5" aria-labelledby="traits">
                 <h2 id="traits" style={{ fontFamily: 'var(--font-heading)', fontSize: '1.6rem', marginBottom: '0.5rem' }}>
-                  <i className="fas fa-sparkles me-2" style={{ color: 'var(--color-gold)' }} aria-hidden="true" />
+                  <i className="fas fa-wand-magic-sparkles me-2" style={{ color: 'var(--color-gold)' }} aria-hidden="true" />
                   {t('traits')}
                 </h2>
                 <div className="section-divider" style={{ margin: '0.5rem 0 1.5rem' }} />
@@ -268,16 +268,16 @@ export default async function SignPage({ params }) {
                 {[
                   { label: t('luckyNumbers'), value: sign.luckyNumbers.join(', '), icon: 'fa-hashtag' },
                   { label: t('luckyDay'), value: sign.luckyDay, icon: 'fa-calendar-check' },
-                  { label: t('luckyColor'), value: sign.color, icon: 'fa-palette', isColor: true },
+                  { label: t('luckyColor'), value: t(`colorNames.${slug}`), swatch: sign.color, icon: 'fa-palette' },
                   { label: t('birthstone'), value: sign.stone, icon: 'fa-gem' },
-                ].map(({ label, value, icon, isColor }) => (
+                ].map(({ label, value, icon, swatch }) => (
                   <div key={label} className="d-flex align-items-center gap-3 mb-3">
                     <i className={`fas ${icon}`} style={{ color: 'var(--color-gold)', width: 16, textAlign: 'center' }} aria-hidden="true" />
                     <div>
                       <div className="fact-label">{label}</div>
                       <div style={{ color: 'var(--color-text-primary)', fontWeight: 600, fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: 6 }}>
-                        {isColor && <span style={{ display: 'inline-block', width: 12, height: 12, borderRadius: '50%', background: value, border: '1px solid rgba(255,255,255,0.2)' }} />}
-                        {isColor ? value : value}
+                        {swatch && <span aria-hidden="true" style={{ display: 'inline-block', width: 12, height: 12, borderRadius: '50%', background: swatch, border: '1px solid rgba(255,255,255,0.2)' }} />}
+                        {value}
                       </div>
                     </div>
                   </div>

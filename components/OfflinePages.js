@@ -11,8 +11,27 @@ export function offlineLang(pathname) {
   return m ? m[1] : 'en'
 }
 
+// The inline script in the offline page marks <html> with the visitor's language
+// before anything paints. Mark it again after React starts (in case anything
+// re-rendered the root) and clear the mark when the visitor moves on, so the next
+// page gets its header, footer and tab bar back.
+function useOfflineMark() {
+  useEffect(() => {
+    const d = document.documentElement
+    const lang = offlineLang(window.location.pathname)
+    d.lang = lang
+    d.setAttribute('data-offline-lang', lang)
+    d.classList.add('offline-page')
+    return () => {
+      d.removeAttribute('data-offline-lang')
+      d.classList.remove('offline-page')
+    }
+  }, [])
+}
+
 export default function OfflinePages({ labels }) {
   const [state, setState] = useState(null)
+  useOfflineMark()
 
   useEffect(() => {
     const lang = offlineLang(window.location.pathname)

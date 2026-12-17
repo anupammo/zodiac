@@ -9,6 +9,7 @@ import { track } from '@/lib/analytics'
 import { scrollBehavior } from '@/lib/motion'
 import { useAnnounce } from '@/components/LiveRegion'
 import { intlLocale } from '@/i18n/routing'
+import { Link } from '@/i18n/navigation'
 
 const KEY = 'zs.kundli'
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
@@ -92,7 +93,7 @@ export default function KundliView() {
   // With no saved chart, start from the active family member (or "self") once profiles load.
   useEffect(() => {
     if (restoredRef.current || form.memberId || form.date) return
-    const m = members.find((x) => x.id === state?.activeId && x.dob) || members.find((x) => x.id === 'self' && x.dob) || members.find((x) => x.dob)
+    const m = members.find((x) => x.id === state?.activeId && x.dob) || members.find((x) => x.relation === 'self' && x.dob) || members.find((x) => x.dob)
     if (m) fill(m.id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [members.length, state?.activeId])
@@ -145,15 +146,24 @@ export default function KundliView() {
     <div className="kundli-view">
       <form className="glass p-3 p-md-4 mb-3" onSubmit={submit}>
         <div className="row g-3">
-          {members.length > 0 && (
-            <div className="col-12">
-              <label htmlFor="k-member">{t('fromFamily')}</label>
-              <select id="k-member" className="form-select" value={form.memberId} onChange={(e) => fill(e.target.value)}>
-                {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-                <option value="">{t('someoneElse')}</option>
-              </select>
-            </div>
-          )}
+          {/* Always one row of the same height (saved profiles load after the first
+              paint), so the form never jumps when they arrive. */}
+          <div className="col-12 k-member-row">
+            {members.length > 0 ? (
+              <>
+                <label htmlFor="k-member">{t('fromFamily')}</label>
+                <select id="k-member" className="form-select" value={form.memberId} onChange={(e) => fill(e.target.value)}>
+                  {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+                  <option value="">{t('someoneElse')}</option>
+                </select>
+              </>
+            ) : state && (
+              <p className="small muted m-0">
+                <i className="fas fa-people-roof me-2" aria-hidden="true" />
+                {t('fromFamilyNone')} <Link href="/family">{t('fromFamilyAdd')}</Link>
+              </p>
+            )}
+          </div>
           <div className="col-md-6">
             <label htmlFor="k-name">{t('name')}</label>
             <input id="k-name" className="form-control" maxLength={40} value={form.name} onChange={set('name')} autoComplete="off" />

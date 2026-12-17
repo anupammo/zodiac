@@ -1,3 +1,4 @@
+import { NextResponse } from 'next/server'
 import createMiddleware from 'next-intl/middleware'
 import { routing } from './i18n/routing'
 
@@ -5,6 +6,13 @@ const intl = createMiddleware(routing)
 const prefixed = new RegExp(`^/(${routing.locales.join('|')})(?=/|$)`)
 
 export default function middleware(request) {
+  // The service worker precaches /offline once and shows it for every page that
+  // can't load. It carries all three languages and picks one from the address
+  // bar, so it must not follow the language cookie or Accept-Language (that made
+  // the stored copy whatever language the visitor had at install time).
+  if (request.nextUrl.pathname === '/offline') {
+    return NextResponse.rewrite(new URL(`/${routing.defaultLocale}/offline`, request.url))
+  }
   const response = intl(request)
   // A page asked for with an explicit language prefix (/en/…, /hi/…, /bn/…) is a
   // choice of language, so remember it. next-intl only does this for requests

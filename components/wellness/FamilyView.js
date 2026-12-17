@@ -79,7 +79,7 @@ export default function FamilyView() {
                 <div className="icon-cluster" aria-hidden="true">{['family', 'moon', 'star'].map((n) => <Icon3D key={n} name={n} size={56} />)}</div>
                 <h2 className="app-section-title">{t('emptyTitle')}</h2>
                 <p className="muted mx-auto" style={{ maxWidth: 520 }}>{t('emptyText')}</p>
-                <button type="button" className="btn btn-gold px-4" style={{ color: '#1a0533' }} onClick={() => setSheet({ open: true, member: null })}>{t('addFirst')}</button>
+                <button type="button" className="btn btn-gold px-4" onClick={() => setSheet({ open: true, member: null })}>{t('addFirst')}</button>
               </section>
             )}
 
@@ -307,11 +307,15 @@ function AnalyticsSwitch({ t }) {
   }, [])
   if (on === null) return null
   return (
-    <div className="form-check form-switch mt-3 mb-0">
-      <input className="form-check-input" type="checkbox" role="switch" id="analytics-on" checked={on} disabled={blocked}
-        onChange={(e) => { setAnalytics(e.target.checked); setOn(e.target.checked) }} />
-      <label className="form-check-label small" htmlFor="analytics-on">{t('analyticsLabel')}</label>
-      <span className="d-block muted" style={{ fontSize: '0.75rem' }}>{blocked ? t('analyticsBlocked') : t('analyticsHelp')}</span>
+    <div className="mt-3 mb-0">
+      {/* One 44pt label row, like the reminder switches on Today. */}
+      <label className="form-check form-switch reminder-switch m-0" htmlFor="analytics-on">
+        <input className="form-check-input" type="checkbox" role="switch" id="analytics-on" checked={on} disabled={blocked}
+          aria-describedby="analytics-help"
+          onChange={(e) => { setAnalytics(e.target.checked); setOn(e.target.checked) }} />
+        <span className="small">{t('analyticsLabel')}</span>
+      </label>
+      <span id="analytics-help" className="d-block muted" style={{ fontSize: '0.75rem' }}>{blocked ? t('analyticsBlocked') : t('analyticsHelp')}</span>
     </div>
   )
 }

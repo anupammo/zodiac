@@ -28,7 +28,7 @@ import ShareCardSheet from './ShareCard'
 import MemberSheet from './MemberSheet'
 import BackupCard from '@/components/account/BackupCard'
 import { Avatar, MemberStrip, activeMember, memberSign, haptic, useFormat, Disclaimer, SaveNotice } from './shared'
-import { intlLocale } from '@/i18n/routing'
+import { intlLocale, timeOptions } from '@/i18n/routing'
 import Skeleton from '@/components/Skeleton'
 import { useAnnounce } from '@/components/LiveRegion'
 
@@ -83,7 +83,6 @@ function Dashboard({ state }) {
   const badgesT = useTranslations('badges')
   const remT = useTranslations('reminders')
   const cardT = useTranslations('shareCard')
-  const common = useTranslations('common')
   const c = useTranslations('cosmic')
   const a = useTranslations('astro')
   const [shareData, setShareData] = useState(null)
@@ -256,7 +255,7 @@ function Dashboard({ state }) {
           <Icon3D name={waiting.icon} tier={waiting.tier} size={40} />
           <strong className="flex-grow-1 small">{bannerText}</strong>
           <button type="button" className="btn btn-sm btn-outline-cosmic icon-btn px-3" onClick={() => setViewArrival(true)}>{t('view')}</button>
-          <button type="button" className="btn btn-link text-reset icon-btn p-0" aria-label={common('close')}
+          <button type="button" className="btn btn-link text-reset icon-btn p-0" aria-label={t('dismissBadgeBanner')}
             onClick={() => actions.markBadgesSeen(member.id, waiting.seenIds)}>
             <i className="fas fa-xmark" aria-hidden="true" />
           </button>
@@ -416,7 +415,7 @@ function Task({ id, value, done, popped, name, meta, moodLabel, onChange, onClea
     // The whole row is the toggle: name and details are its label and description.
     return (
       <li className={cls}>
-        <button type="button" className="task-row" aria-pressed={value === true} aria-labelledby={`task-${id}-name`} aria-describedby={`task-${id}-meta`} onClick={() => onChange(value !== true)}>
+        <button type="button" className="task-row" aria-pressed={value === true} aria-labelledby={`task-${id}-name task-${id}-meta`} onClick={() => onChange(value !== true)}>
           <Icon3D name={def.icon} size={46} />
           <span className="task-body">
             <span id={`task-${id}-name`} className="task-name d-block">{name}</span>
@@ -546,7 +545,7 @@ function FamilyToday({ state, today, t }) {
         <ul className="list-unstyled d-grid gap-2 mb-0">
           {rows.map(({ m, ev }) => (
             <li key={m.id}>
-              <button type="button" className="w-100 d-flex align-items-center gap-2 bg-transparent border-0 text-reset p-0 text-start" onClick={() => { actions.setActive(m.id); window.scrollTo({ top: 0, behavior: scrollBehavior() }) }}>
+              <button type="button" className="w-100 d-flex align-items-center gap-2 bg-transparent border-0 text-reset p-0 text-start" style={{ minHeight: 44 }} onClick={() => { actions.setActive(m.id); window.scrollTo({ top: 0, behavior: scrollBehavior() }) }}>
                 <Avatar member={m} />
                 <span className="flex-grow-1">
                   <span className="d-flex justify-content-between small"><strong>{m.name}</strong><span className="muted">{fmt.num(ev.done)}/{fmt.num(ev.total)}</span></span>
@@ -598,7 +597,7 @@ function Reminders({ state, t, remT, locale }) {
   const [list, setList] = useState(() => withDefaults(state.reminders))
   const [quiet, setQuiet] = useState(() => ({ ...DEFAULT_QUIET, ...(state.notify?.quiet || {}) }))
   const pausedUntil = state.notify?.pausedUntil && new Date(state.notify.pausedUntil) > new Date() ? new Date(state.notify.pausedUntil) : null
-  const fmtTime = (d) => new Intl.DateTimeFormat(intlLocale(locale), { weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(d)
+  const fmtTime = (d) => new Intl.DateTimeFormat(intlLocale(locale), { weekday: 'short', ...timeOptions(locale) }).format(d)
   const [saved, setSaved] = useState(false)
   const [push, setPush] = useState('checking') // checking | unsupported | ios | denied | off | on
   const [busy, setBusy] = useState(false)

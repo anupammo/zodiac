@@ -74,8 +74,12 @@ export default function EclipseView({ initialCity }) {
                     {x.type === 'lunar' && x.durationMin ? ` · ${e('duration', { h: Math.floor(x.durationMin / 60), m: x.durationMin % 60 })}` : ''}
                   </span>
                   {x.type === 'lunar' && x.kind === 'penumbral' && <span className="d-block small muted">{e('penumbralNote')}</span>}
+                  {/* Phones: the visibility pill sits under the text so the title keeps the full width. */}
+                  <span className={`badge rounded-pill mt-1 d-sm-none ${x.visible ? 'bg-success text-dark' : 'bg-secondary'}`}>
+                    {x.visible ? e('seen') : e('notSeen')}
+                  </span>
                 </div>
-                <span className={`badge rounded-pill ${x.visible ? 'bg-success text-dark' : 'bg-secondary'}`}>
+                <span className={`badge rounded-pill d-none d-sm-inline-block ${x.visible ? 'bg-success text-dark' : 'bg-secondary'}`}>
                   {x.visible ? e('seen') : e('notSeen')}
                 </span>
               </li>

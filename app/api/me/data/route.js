@@ -1,15 +1,16 @@
 import { limited } from '@/lib/ratelimit'
 import { currentUser, sameOrigin, json, noStore } from '@/lib/auth/session'
 import { getData, putData, MAX_BYTES } from '@/lib/account/server'
-import { validateMember } from '@/lib/wellness/sync'
+import { cleanMembers } from '@/lib/wellness/sync'
 import { NextResponse } from 'next/server'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-// Same member shape the app checks before it renders or merges (lib/wellness/sync.js).
+// Members are cleaned with the app's own rules (lib/wellness/sync.js) rather than
+// rejected: an older open tab may still send an empty birth date or no colour, and
+// failing the whole save would leave that phone's sync stuck in 'error'.
 const validShared = (d) => d && typeof d === 'object' && Array.isArray(d.members) && d.members.length <= 8 &&
-  d.members.every(validateMember) &&
   ['logs', 'plans', 'pastPlans', 'deleted'].every((k) => d[k] === undefined || (d[k] !== null && typeof d[k] === 'object' && !Array.isArray(d[k])))
 
 // The account's synced data. ?v=<version> returns 204 if unchanged.
@@ -35,6 +36,7 @@ export async function PUT(request) {
   let b
   try { b = JSON.parse(text) } catch { return json({ error: 'bad request' }, 400) }
   if (!Number.isInteger(b?.baseVersion) || b.baseVersion < 0 || !validShared(b.data)) return json({ error: 'bad request' }, 400)
+  b.data = { ...b.data, members: cleanMembers(b.data.members) }
   const r = await putData(user.id, { baseVersion: b.baseVersion, data: b.data })
   if (r.status === 200) return json({ version: r.version })
   if (r.status === 409) return json({ current: r.current }, 409)

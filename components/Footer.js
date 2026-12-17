@@ -53,7 +53,8 @@ export default function Footer() {
             />
           </nav>
 
-          <nav className="col-6 col-lg-3" aria-labelledby="footer-signs">
+          {/* Phones: the sign list takes the full width (after Info) so names never break. */}
+          <nav className="col-12 col-sm-6 col-lg-3 order-last order-lg-0" aria-labelledby="footer-signs">
             <h2 id="footer-signs" className="footer-heading">{t('zodiacSigns')}</h2>
             <ul className="row g-1 list-unstyled mb-0">
               {signs.map((sign) => (
@@ -67,7 +68,7 @@ export default function Footer() {
             </ul>
           </nav>
 
-          <nav className="col-lg-3" aria-labelledby="footer-info">
+          <nav className="col-6 col-lg-3" aria-labelledby="footer-info">
             <h2 id="footer-info" className="footer-heading">{t('info')}</h2>
             <FooterLinks
               links={[

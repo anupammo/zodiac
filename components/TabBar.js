@@ -1,10 +1,11 @@
 'use client'
 import { useLinkStatus } from 'next/link'
 import { useTranslations } from 'next-intl'
-import { Link, usePathname } from '@/i18n/navigation'
+import { Link } from '@/i18n/navigation'
+import useChromePath from '@/components/useChromePath'
 
 // Explore groups the astrology pages; its tab stays lit on each of them.
-const EXPLORE = ['/explore', '/signs', '/compatibility', '/panchang', '/kundli', '/eclipse']
+const EXPLORE = ['/explore', '/signs', '/compatibility', '/panchang', '/kundli', '/eclipse', '/achievements']
 const under = (pathname, href) => pathname === href || pathname.startsWith(href + '/')
 
 // Lives inside the Link so it can read that link's navigation state: the icon
@@ -22,7 +23,7 @@ function TabLinkInner({ icon, label }) {
 // iOS-style bottom tab bar on phones and tablets (hidden on large screens).
 export default function TabBar() {
   const t = useTranslations('nav')
-  const pathname = usePathname() || '/'
+  const pathname = useChromePath()
   const tabs = [
     { href: '/', icon: 'fa-house', label: t('home'), active: pathname === '/' },
     { href: '/today', icon: 'fa-circle-check', label: t('today') },

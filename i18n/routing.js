@@ -16,3 +16,7 @@ export const routing = defineRouting({
 
 // Locale for Intl formatters: Indian English (day before month) and the -IN regional forms.
 export const intlLocale = (l) => ({ en: 'en-IN', hi: 'hi-IN', bn: 'bn-IN' })[l] || l
+
+// Clock times. Hindi and Bengali name the part of the day in their own words
+// (सुबह 7:00, ৭:০০ সকাল) instead of a Latin am/pm.
+export const timeOptions = (l) => (l === 'hi' || l === 'bn' ? { hour: 'numeric', minute: '2-digit', dayPeriod: 'short' } : { hour: 'numeric', minute: '2-digit' })

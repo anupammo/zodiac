@@ -15,9 +15,16 @@ export default function ErrorPage({ error, reset }) {
 
   useEffect(() => {
     // A deploy replaced the scripts this open tab was built with: reload once to get the new ones.
-    if (CHUNK_RE.test(`${error?.name} ${error?.message}`)) {
+    // (Offline, a reload can't fetch them either, so only online.)
+    if (CHUNK_RE.test(`${error?.name} ${error?.message}`) && navigator.onLine !== false) {
       let first = false
-      try { first = !window.sessionStorage.getItem(RELOAD_FLAG); if (first) window.sessionStorage.setItem(RELOAD_FLAG, '1') } catch { /* storage blocked */ }
+      // At most one automatic reload a minute, so a tab can recover from each later deploy
+      // too, but never loops if the reload itself fails the same way.
+      try {
+        const last = Number(window.sessionStorage.getItem(RELOAD_FLAG)) || 0
+        first = Date.now() - last > 60_000
+        if (first) window.sessionStorage.setItem(RELOAD_FLAG, String(Date.now()))
+      } catch { /* storage blocked */ }
       if (first) { window.location.reload(); return }
     }
     reportClientError(error, pathname)

@@ -6,7 +6,8 @@ import { Link } from '@/i18n/navigation'
 export default function Breadcrumbs({ crumbs }) {
   const t = useTranslations('breadcrumb')
   return (
-    <nav aria-label={t('label')} className="mb-3">
+    // Phones show the top bar's back link instead, so the trail is desktop only (V7).
+    <nav aria-label={t('label')} className="mb-3 d-none d-lg-block">
       <ol className="breadcrumb breadcrumb-cosmic">
         {crumbs.map((c, i) => {
           const last = i === crumbs.length - 1

@@ -43,8 +43,22 @@ import '@fontsource/noto-sans-bengali/700.css'
 // The two Latin faces the first screen needs (body text and the wordmark), so
 // they arrive with the HTML instead of after the CSS. Same hashed files the
 // stylesheets point to (see the woff2 rule in next.config.js).
+import nunitoLatin400 from '@fontsource/nunito/files/nunito-latin-400-normal.woff2'
 import nunitoLatin600 from '@fontsource/nunito/files/nunito-latin-600-normal.woff2'
 import cinzelLatin700 from '@fontsource/cinzel/files/cinzel-latin-700-normal.woff2'
+import devanagari400 from '@fontsource/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-400-normal.woff2'
+import devanagari700 from '@fontsource/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-700-normal.woff2'
+import bengali400 from '@fontsource/noto-sans-bengali/files/noto-sans-bengali-bengali-400-normal.woff2'
+import bengali700 from '@fontsource/noto-sans-bengali/files/noto-sans-bengali-bengali-700-normal.woff2'
+
+// Preloaded per language: the faces the first screen actually paints. Hindi and
+// Bengali pages set body text and headings in Noto, so Latin Nunito can wait there;
+// the Cinzel wordmark is on every page.
+const PRELOAD = {
+  en: [nunitoLatin400, nunitoLatin600, cinzelLatin700],
+  hi: [devanagari400, devanagari700, cinzelLatin700],
+  bn: [bengali400, bengali700, cinzelLatin700],
+}
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
@@ -109,8 +123,7 @@ export default async function LocaleLayout({ children, params }) {
   return (
     <html lang={locale} data-bs-theme="dark" suppressHydrationWarning>
       <head>
-        <link rel="preload" href={nunitoLatin600} as="font" type="font/woff2" crossOrigin="anonymous" />
-        <link rel="preload" href={cinzelLatin700} as="font" type="font/woff2" crossOrigin="anonymous" />
+        {(PRELOAD[locale] || PRELOAD.en).map((href) => <link key={href} rel="preload" href={href} as="font" type="font/woff2" crossOrigin="anonymous" />)}
         <meta name="application-name" content="ZodiacSign" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="msapplication-TileColor" content="#0d0221" />

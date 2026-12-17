@@ -81,7 +81,9 @@ const withPWA = require('@ducanh2912/next-pwa').default({
     maximumFileSizeToCacheInBytes: 300 * 1024,
     // next-pwa's defaults, plus the .woff/.ttf font fallbacks: every browser with
     // service workers uses the .woff2 files, so the others would never render.
-    exclude: [/\/_next\/static\/.*(?<!\.p)\.woff2/, /\.map$/, /^manifest.*\.js$/, /\.(?:woff|ttf)$/],
+    exclude: [/\/_next\/static\/.*(?<!\.p)\.woff2/, /\.map$/, /^manifest.*\.js$/, /\.(?:woff|ttf)$/,
+      // Server route handlers (api/**) get client chunk stubs the browser never asks for.
+      /\/chunks\/app\/api\//],
     runtimeCaching,
   },
 })

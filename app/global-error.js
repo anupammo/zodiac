@@ -2,7 +2,7 @@
 // Last-resort error screen, used only when the root layout itself fails.
 // No providers or stylesheets are available here, so styles and copy are inline
 // (English, Hindi and Bengali, the same words as messages/*.json "errors").
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { reportClientError } from '@/components/ErrorReporter'
 
 const COPY = [
@@ -17,15 +17,17 @@ const btn = { minHeight: 44, padding: '10px 22px', borderRadius: 999, fontSize: 
 const gold = { ...btn, border: 0, background: '#d4af37', color: '#1a0533' }
 const outline = { ...btn, border: '1px solid rgba(255,255,255,0.35)', background: 'transparent', color: '#f3eefe' }
 
+// English first (the same on server and client, so hydration matches), then the
+// language in the address bar once the screen is running.
 function pick() {
-  if (typeof window === 'undefined') return COPY[0]
   const seg = window.location.pathname.split('/')[1]
   return COPY.find((c) => c.lang === seg) || COPY[0]
 }
 
 export default function GlobalError({ error, reset }) {
   useEffect(() => { reportClientError(error) }, [error])
-  const main = pick()
+  const [main, setMain] = useState(COPY[0])
+  useEffect(() => { setMain(pick()) }, [])
   const others = COPY.filter((c) => c !== main)
   return (
     <html lang={main.lang}>

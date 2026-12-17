@@ -1,7 +1,8 @@
 'use client'
 import { useState, useEffect, useRef, useCallback, useSyncExternalStore } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
-import { Link, usePathname } from '@/i18n/navigation'
+import { Link } from '@/i18n/navigation'
+import useChromePath from '@/components/useChromePath'
 import { accountsEnabled, accountStore } from '@/lib/account/client'
 import { locales, localeNames, localeShort } from '@/i18n/routing'
 import { usePageChrome } from '@/components/PageChrome'
@@ -65,14 +66,17 @@ function routeChrome(pathname, t) {
     if (first === 'family') return { title: t('familySync.joinTitle'), back: { href: '/family', label: t('nav.family') } }
     return { title: '' }
   }
-  return { title: titles[first] || '', back: EXPLORE.includes('/' + first) ? explore : undefined }
+  // Pages reached from Explore or Account › More get a way back on phones too.
+  const more = { href: '/account', label: t('nav.account') }
+  const backs = { achievements: explore, about: more, privacy: more, terms: more, feedback: more }
+  return { title: titles[first] || '', back: EXPLORE.includes('/' + first) ? explore : backs[first] }
 }
 
 export default function Navbar() {
   const t = useTranslations('nav')
   const tAll = useTranslations()
   const locale = useLocale()
-  const pathname = usePathname() || '/'
+  const pathname = useChromePath()
   const override = usePageChrome()
   const [scrolled, setScrolled] = useState(false)
   const [openMenu, setOpenMenu] = useState(null) // desktop: 'tools' | 'lang' | 'account'
@@ -89,7 +93,9 @@ export default function Navbar() {
   }, [])
   useEffect(() => { setOpenMenu(null); closeSheet() }, [pathname, locale])
 
-  const accountLabel = account.meta.user ? t('account') : t('signIn')
+  // Without accounts, /account is still the phone hub (About, Privacy, Achievements…),
+  // so it must not promise a sign-in that isn't there.
+  const accountLabel = accountsEnabled && !account.meta.user ? t('signIn') : t('account')
   const main = [
     { href: '/today', label: t('today'), icon: 'fa-circle-check' },
     { href: '/horoscope', label: t('horoscope'), icon: 'fa-moon' },
@@ -219,8 +225,9 @@ export default function Navbar() {
           >
             {locales.map((l) => (
               <li key={l}>
-                <Link href={pathname} locale={l} hrefLang={l} lang={l} aria-current={l === locale ? 'true' : undefined}>
-                  {localeNames[l]}
+                <Link href={pathname} locale={l} hrefLang={l} lang={l} className="nav-lang-option" aria-current={l === locale ? 'true' : undefined}>
+                  <span>{localeNames[l]}</span>
+                  {l === locale && <i className="fas fa-check ms-auto" aria-hidden="true" />}
                 </Link>
               </li>
             ))}

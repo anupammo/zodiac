@@ -6,7 +6,7 @@ import { localePath } from '@/lib/site'
 // Once the service worker controls the page, quietly fetch the main app screens
 // in the visitor's language so they open offline (the SW stores them in 'pages').
 // Skipped on Data Saver and for pages already cached.
-const PATHS = ['', '/today', '/explore', '/kundli', '/panchang', '/signs', '/family', '/achievements']
+const PATHS = ['', '/today', '/horoscope', '/explore', '/kundli', '/panchang', '/signs', '/family', '/achievements']
 
 export default function OfflineWarm() {
   const locale = useLocale()
@@ -19,7 +19,18 @@ export default function OfflineWarm() {
     const idleCall = window.requestIdleCallback || ((cb) => setTimeout(cb, 2000))
     const cancelIdle = window.cancelIdleCallback || clearTimeout
 
+    // next-pwa stores pages opened through in-app links straight into 'pages',
+    // without the route rules; account screens must never be kept.
+    const dropAccount = async () => {
+      if (!(await caches.has('pages'))) return
+      const cache = await caches.open('pages')
+      for (const req of await cache.keys()) {
+        if (/^\/(?:(?:hi|bn)\/)?account(?:\/|$)/.test(new URL(req.url).pathname)) await cache.delete(req)
+      }
+    }
+
     const warm = async () => {
+      dropAccount().catch(() => {})
       if (cancelled || !navigator.onLine || !navigator.serviceWorker.controller) return
       try {
         const cached = async (url) => {

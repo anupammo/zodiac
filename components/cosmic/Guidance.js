@@ -6,12 +6,12 @@ import { useAnnounce } from '@/components/LiveRegion'
 import { COLOR_HEX } from '@/lib/cosmic/data'
 import { pickFor } from './useCosmic'
 import { runAstro } from '@/lib/astro/run'
-import { intlLocale } from '@/i18n/routing'
+import { intlLocale, timeOptions } from '@/i18n/routing'
 
 // Formatting helpers fixed to the guidance place's timezone.
 export function useFmt(tz) {
   const locale = useLocale()
-  const time = new Intl.DateTimeFormat(intlLocale(locale), { hour: 'numeric', minute: '2-digit', timeZone: tz })
+  const time = new Intl.DateTimeFormat(intlLocale(locale), { ...timeOptions(locale), timeZone: tz })
   const day = new Intl.DateTimeFormat(intlLocale(locale), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
   const date = new Intl.DateTimeFormat(intlLocale(locale), { day: 'numeric', month: 'short', timeZone: tz })
   const num = new Intl.NumberFormat(intlLocale(locale))
