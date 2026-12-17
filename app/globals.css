@@ -99,26 +99,86 @@ h1, h2, h3, h4, h5, h6,
 }
 
 /* ── Starfield Background ──────────────────────────────────── */
+/* Static: one element, painted once (plan 5.8). Two densities. */
 .starfield {
   position: absolute;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
+  background-repeat: no-repeat;
+}
+.starfield--sparse {
+  background-image:
+    radial-gradient(1px 1px at 32.7% 15.8%, rgba(255, 255, 255, 0.39), transparent),
+    radial-gradient(1px 1px at 53.5% 36.8%, rgba(255, 255, 255, 0.85), transparent),
+    radial-gradient(2px 2px at 22.0% 9.4%, rgba(255, 255, 255, 0.39), transparent),
+    radial-gradient(1px 1px at 9.9% 42.6%, rgba(255, 255, 255, 0.87), transparent),
+    radial-gradient(1px 1px at 62.8% 58.1%, rgba(255, 255, 255, 0.67), transparent),
+    radial-gradient(1px 1px at 39.9% 96.7%, rgba(255, 255, 255, 0.66), transparent),
+    radial-gradient(1px 1px at 14.1% 42.1%, rgba(255, 255, 255, 0.66), transparent),
+    radial-gradient(1px 1px at 55.9% 67.8%, rgba(255, 255, 255, 0.67), transparent),
+    radial-gradient(1px 1px at 63.6% 37.5%, rgba(255, 255, 255, 0.66), transparent),
+    radial-gradient(2px 2px at 61.7% 49.6%, rgba(255, 255, 255, 0.78), transparent),
+    radial-gradient(1.5px 1.5px at 46.6% 91.5%, rgba(255, 255, 255, 0.51), transparent),
+    radial-gradient(1px 1px at 78.8% 69.5%, rgba(255, 255, 255, 0.4), transparent),
+    radial-gradient(1.5px 1.5px at 30.4% 49.5%, rgba(255, 255, 255, 0.75), transparent),
+    radial-gradient(1px 1px at 29.2% 97.1%, rgba(255, 255, 255, 0.63), transparent),
+    radial-gradient(2px 2px at 17.2% 34.5%, rgba(255, 255, 255, 0.58), transparent),
+    radial-gradient(1.5px 1.5px at 95.3% 8.6%, rgba(255, 255, 255, 0.54), transparent),
+    radial-gradient(2px 2px at 35.3% 49.7%, rgba(255, 255, 255, 0.39), transparent),
+    radial-gradient(1px 1px at 10.2% 27.5%, rgba(255, 255, 255, 0.38), transparent);
+}
+.starfield--dense {
+  background-image:
+    radial-gradient(1px 1px at 32.7% 15.8%, rgba(255, 255, 255, 0.39), transparent),
+    radial-gradient(1px 1px at 53.5% 36.8%, rgba(255, 255, 255, 0.85), transparent),
+    radial-gradient(2px 2px at 22.0% 9.4%, rgba(255, 255, 255, 0.39), transparent),
+    radial-gradient(1px 1px at 9.9% 42.6%, rgba(255, 255, 255, 0.87), transparent),
+    radial-gradient(1px 1px at 62.8% 58.1%, rgba(255, 255, 255, 0.67), transparent),
+    radial-gradient(1px 1px at 39.9% 96.7%, rgba(255, 255, 255, 0.66), transparent),
+    radial-gradient(1px 1px at 14.1% 42.1%, rgba(255, 255, 255, 0.66), transparent),
+    radial-gradient(1px 1px at 55.9% 67.8%, rgba(255, 255, 255, 0.67), transparent),
+    radial-gradient(1px 1px at 63.6% 37.5%, rgba(255, 255, 255, 0.66), transparent),
+    radial-gradient(2px 2px at 61.7% 49.6%, rgba(255, 255, 255, 0.78), transparent),
+    radial-gradient(1.5px 1.5px at 46.6% 91.5%, rgba(255, 255, 255, 0.51), transparent),
+    radial-gradient(1px 1px at 78.8% 69.5%, rgba(255, 255, 255, 0.4), transparent),
+    radial-gradient(1.5px 1.5px at 30.4% 49.5%, rgba(255, 255, 255, 0.75), transparent),
+    radial-gradient(1px 1px at 29.2% 97.1%, rgba(255, 255, 255, 0.63), transparent),
+    radial-gradient(2px 2px at 17.2% 34.5%, rgba(255, 255, 255, 0.58), transparent),
+    radial-gradient(1.5px 1.5px at 95.3% 8.6%, rgba(255, 255, 255, 0.54), transparent),
+    radial-gradient(2px 2px at 35.3% 49.7%, rgba(255, 255, 255, 0.39), transparent),
+    radial-gradient(1px 1px at 10.2% 27.5%, rgba(255, 255, 255, 0.38), transparent),
+    radial-gradient(2px 2px at 69.7% 64.4%, rgba(255, 255, 255, 0.51), transparent),
+    radial-gradient(1px 1px at 38.8% 66.5%, rgba(255, 255, 255, 0.87), transparent),
+    radial-gradient(2px 2px at 35.8% 60.9%, rgba(255, 255, 255, 0.38), transparent),
+    radial-gradient(1px 1px at 76.3% 13.7%, rgba(255, 255, 255, 0.57), transparent),
+    radial-gradient(1px 1px at 90.8% 49.7%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(2px 2px at 54.8% 87.6%, rgba(255, 255, 255, 0.83), transparent),
+    radial-gradient(1.5px 1.5px at 28.3% 41.7%, rgba(255, 255, 255, 0.73), transparent),
+    radial-gradient(1px 1px at 38.3% 23.6%, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(2px 2px at 23.7% 23.9%, rgba(255, 255, 255, 0.81), transparent),
+    radial-gradient(1px 1px at 18.9% 28.6%, rgba(255, 255, 255, 0.58), transparent);
+}
+/* A few twinkling stars, desktop only and only when motion is welcome. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 992px) {
+  .starfield::before, .starfield::after {
+    content: '';
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    background: #fff;
+    opacity: 0.2;
+    animation: star-twinkle 4.5s ease-in-out infinite;
+  }
+  .starfield::before { top: 18%; left: 22%; box-shadow: 41vw 9vh 0 rgba(255, 255, 255, 0.9), 63vw 31vh 0 rgba(255, 255, 255, 0.8); }
+  .starfield::after { top: 46%; left: 8%; box-shadow: 30vw -22vh 0 rgba(255, 255, 255, 0.85), 74vw 12vh 0 rgba(255, 255, 255, 0.9); animation-duration: 6s; animation-delay: 2s; }
 }
 
-.star {
-  position: absolute;
-  background: #fff;
-  border-radius: 50%;
-  animation: twinkle var(--duration, 3s) ease-in-out infinite;
-  animation-delay: var(--delay, 0s);
-  opacity: 0;
-}
-
-@keyframes twinkle {
-  0%, 100% { opacity: 0; transform: scale(1); }
-  50% { opacity: var(--max-opacity, 0.8); transform: scale(1.3); }
+@keyframes star-twinkle {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.9; }
 }
 
 /* ── Animations ────────────────────────────────────────────── */
@@ -153,9 +213,13 @@ h1, h2, h3, h4, h5, h6,
   100% { background-position: 0% 50%; }
 }
 
-.animate-float { animation: float 4s ease-in-out infinite; }
-.animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
-.animate-spin-slow { animation: spin-slow 20s linear infinite; }
+/* Ambient loops run only on desktop (plan 5.8: phones stay still and smooth while scrolling). */
+@media (min-width: 992px) {
+  .animate-float { animation: float 4s ease-in-out infinite; }
+  .animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+  .animate-spin-slow { animation: spin-slow 20s linear infinite; }
+  .shimmer-text { animation: shimmer 3s linear infinite; }
+}
 .animate-fade-in-up { animation: fade-in-up 0.6s ease forwards; }
 
 .shimmer-text {
@@ -164,7 +228,6 @@ h1, h2, h3, h4, h5, h6,
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  animation: shimmer 3s linear infinite;
 }
 
 /* ── Navbar ────────────────────────────────────────────────── */
@@ -1036,6 +1099,7 @@ html.offline-page .tabbar { display: none !important; }
 .k-first { fill: rgba(212, 175, 55, 0.14); }
 .k-sign { fill: var(--color-text-muted); font-size: 11px; text-anchor: middle; }
 .k-planet { fill: var(--color-text-primary, #fff); font-size: 12.5px; font-weight: 600; text-anchor: middle; }
+.k-planet.k-dense { font-size: 11.5px; }
 .k-table { --bs-table-bg: transparent; --bs-table-color: inherit; font-size: 0.88rem; }
 .k-table th, .k-table td { border-color: var(--glass-border); white-space: nowrap; }
 .retro-tag { color: #fca5a5; text-decoration: none; font-size: 0.75rem; }
@@ -1062,6 +1126,14 @@ input:focus-visible + .fb-face { outline: 2px solid var(--color-gold); outline-o
 .eclipse-list { display: grid; gap: 0.6rem; }
 .eclipse-item { display: flex; align-items: center; gap: 0.85rem; padding: 0.8rem 0.9rem; border-radius: 16px; background: var(--glass-bg); border: 1px solid var(--glass-border); }
 .eclipse-item.visible { border-color: rgba(25, 135, 84, 0.6); }
+.eclipse-item .badge.bg-success.text-dark { background-color: var(--success) !important; }
+/* Static placeholders while the eclipse list is computed; same row height as a real row. */
+.skeleton-line { display: block; height: 1rem; margin: 0.3rem 0 0.4rem; border-radius: 6px; background: rgba(255, 255, 255, 0.08); }
+.skeleton-line-sm { height: 0.8rem; margin: 0.5rem 0 0.3rem; }
+.skeleton-block { background: rgba(255, 255, 255, 0.08) !important; }
+.skeleton-pill { flex: 0 0 4.5rem; height: 1.4rem; border-radius: 999px; background: rgba(255, 255, 255, 0.08); }
+.eclipse-item.is-skeleton { min-height: 4.95rem; }
+.eclipse-next.is-skeleton { background: rgba(255, 255, 255, 0.04); border-color: var(--glass-border); }
 .eclipse-icon { flex: 0 0 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; }
 .eclipse-item.lunar .eclipse-icon { background: radial-gradient(circle at 35% 35%, #f3e3c3, #8a5a3c 70%); color: #2b1a0f; }
 .eclipse-item.solar .eclipse-icon { background: radial-gradient(circle, #111 55%, #ffd700 58%, #ff9f1a 75%, transparent 78%); color: transparent; }
@@ -1194,7 +1266,6 @@ html:is([lang='hi'], [lang='bn']) :is(.nav-link, .form-label-cosmic, .element-ba
     transition-duration: 0.001ms !important;
   }
   .animate-float, .animate-pulse-glow, .animate-spin-slow, .zodiac-wheel, .shimmer-text { animation: none !important; }
-  .star { animation: none !important; opacity: calc(var(--max-opacity, 0.8) * 0.6); }
   :is(.btn, .share-btn, .check-btn, .choice, .task-toggle, .fb-face, .swatch, .sign-card, .cosmic-card):active { transform: none !important; }
 }
 

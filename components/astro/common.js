@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { CITIES, cityById, cityName, cityIdFor, guessCityId, deviceTimeZone } from '@/lib/astro/places'
 import { dateKey, localDate } from '@/lib/astro'
+import { intlLocale } from '@/i18n/routing'
 
 const KEY = 'zs.place'
 
@@ -64,10 +65,10 @@ export const todayAt = (place, now = Date.now()) => dateKey(localDate(now, place
 /** Time and date formatters fixed to the place's timezone (identical on server and client). */
 export function useAstroFormat(tz) {
   const locale = useLocale()
-  const time = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone: tz })
-  const dayTime = new Intl.DateTimeFormat(locale, { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: tz })
-  const date = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: tz })
-  const longDate = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: tz })
+  const time = new Intl.DateTimeFormat(intlLocale(locale), { hour: 'numeric', minute: '2-digit', timeZone: tz })
+  const dayTime = new Intl.DateTimeFormat(intlLocale(locale), { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: tz })
+  const date = new Intl.DateTimeFormat(intlLocale(locale), { day: 'numeric', month: 'short', year: 'numeric', timeZone: tz })
+  const longDate = new Intl.DateTimeFormat(intlLocale(locale), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: tz })
   const dayKeyOf = (d) => dateKey(localDate(d.getTime(), tz))
   return {
     time: (d) => (d ? time.format(d) : '—'),

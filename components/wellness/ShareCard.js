@@ -8,6 +8,7 @@ import { siteUrl } from '@/lib/site'
 import { withRef } from '@/lib/wellness/referral'
 import { track } from '@/lib/analytics'
 import { RING_COLORS } from './Rings'
+import { intlLocale } from '@/i18n/routing'
 
 // Font families come from next/font (self-hosted, hashed names exposed as CSS variables).
 const cssVar = (name, fallback) => {
@@ -80,7 +81,7 @@ export async function drawCard(canvas, data, { format, locale, labels, url }) {
   let y = hy + (format === 'story' ? 200 : 140)
   if (format === 'story' && data.week) {
     const bw = 96, gap = 34, bh = 330, x0 = (W - (7 * bw + 6 * gap)) / 2, base = y + 40 + bh
-    const wd = new Intl.DateTimeFormat(locale, { weekday: 'narrow' })
+    const wd = new Intl.DateTimeFormat(intlLocale(locale), { weekday: 'narrow' })
     data.week.forEach((d, i) => {
       const x = x0 + i * (bw + gap)
       ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.beginPath(); ctx.roundRect(x, base - bh, bw, bh, 26); ctx.fill()
@@ -115,7 +116,7 @@ export async function drawCard(canvas, data, { format, locale, labels, url }) {
     const x = px0 + i * (pw + gap)
     ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.strokeStyle = 'rgba(212,175,55,0.35)'; ctx.lineWidth = 2
     ctx.beginPath(); ctx.roundRect(x, y, pw, 170, 36); ctx.fill(); ctx.stroke()
-    ctx.fillStyle = '#ffffff'; ctx.font = `800 64px ${f.body}`; ctx.fillText(typeof value === 'number' ? new Intl.NumberFormat(locale).format(value) : String(value), x + pw / 2, y + 70)
+    ctx.fillStyle = '#ffffff'; ctx.font = `800 64px ${f.body}`; ctx.fillText(typeof value === 'number' ? new Intl.NumberFormat(intlLocale(locale)).format(value) : String(value), x + pw / 2, y + 70)
     ctx.fillStyle = '#c9b8ee'; fitText(ctx, label, pw - 30, 32, 600, f.body); ctx.fillText(label, x + pw / 2, y + 128)
   })
 

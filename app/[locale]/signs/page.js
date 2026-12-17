@@ -46,7 +46,7 @@ export default async function SignsPage({ params }) {
         eyebrowIcon="fa-star"
         title={<>{t('titleStart')} <span className="shimmer-text">{t('titleHighlight')}</span></>}
         subtitle={t('subtitle')}
-        stars={50}
+        stars="dense"
       />
 
       {/* Signs by element */}

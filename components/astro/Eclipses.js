@@ -7,6 +7,8 @@ import { usePlace, usePlaceName, useAstroFormat, PlacePicker } from './common'
 import { eventText } from './SkyAlerts'
 
 const DAY = 86400000
+// About as many rows as three years of eclipses (usually 15-17), so the list does not jump when it arrives.
+const SKELETON_ROWS = 16
 
 /** Every eclipse in the next three years, with whether it can be seen from the chosen place. */
 export default function EclipseView({ initialCity }) {
@@ -35,7 +37,25 @@ export default function EclipseView({ initialCity }) {
         <h2 className="app-section-title mb-0">{e('listTitle')}</h2>
         <PlacePicker place={place} setPlace={setPlace} locate={locate} status={status} id="e-place" />
       </div>
-      {!list ? <p className="muted small" role="status">…</p> : (
+      {!list ? (
+        <div aria-busy="true">
+          <span className="visually-hidden" role="status">{e('loading')}</span>
+          <p className="eclipse-next is-skeleton" aria-hidden="true"><span className="skeleton-line w-75" /></p>
+          <ol className="eclipse-list list-unstyled mb-0" aria-hidden="true">
+            {Array.from({ length: SKELETON_ROWS }, (_, i) => (
+              <li key={i} className="eclipse-item is-skeleton">
+                <span className="eclipse-icon skeleton-block" />
+                <div className="flex-grow-1">
+                  <span className="skeleton-line w-50" />
+                  <span className="skeleton-line skeleton-line-sm w-75" />
+                </div>
+                <span className="skeleton-pill" />
+              </li>
+            ))}
+          </ol>
+          <p className="small mt-3 mb-0" aria-hidden="true"><span className="skeleton-line skeleton-line-sm w-75" /></p>
+        </div>
+      ) : (
         <>
           {nextVisible && (
             <p className="eclipse-next">
@@ -55,7 +75,7 @@ export default function EclipseView({ initialCity }) {
                   </span>
                   {x.type === 'lunar' && x.kind === 'penumbral' && <span className="d-block small muted">{e('penumbralNote')}</span>}
                 </div>
-                <span className={`badge rounded-pill ${x.visible ? 'bg-success' : 'bg-secondary'}`}>
+                <span className={`badge rounded-pill ${x.visible ? 'bg-success text-dark' : 'bg-secondary'}`}>
                   {x.visible ? e('seen') : e('notSeen')}
                 </span>
               </li>

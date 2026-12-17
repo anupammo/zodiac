@@ -3,6 +3,7 @@ import { useTranslations, useLocale } from 'next-intl'
 import { getZodiacSign } from '@/lib/zodiacLogic'
 import { getSignBySlug } from '@/lib/zodiacData'
 import SignGlyph from '@/components/SignGlyph'
+import { intlLocale } from '@/i18n/routing'
 
 export const COLORS = ['#7c3aed', '#db2777', '#ea580c', '#d4a017', '#16a34a', '#0891b2', '#2563eb', '#475569']
 
@@ -48,8 +49,8 @@ export function MemberStrip({ state, onSelect, trailing }) {
 
 export function useFormat() {
   const locale = useLocale()
-  const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
-  const df = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' })
+  const nf = new Intl.NumberFormat(intlLocale(locale), { maximumFractionDigits: 1 })
+  const df = new Intl.DateTimeFormat(intlLocale(locale), { day: 'numeric', month: 'short', year: 'numeric' })
   return {
     num: (n) => nf.format(n),
     date: (key) => { const [y, m, d] = key.split('-').map(Number); return df.format(new Date(y, m - 1, d)) },

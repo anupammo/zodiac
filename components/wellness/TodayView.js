@@ -28,6 +28,7 @@ import ShareCardSheet from './ShareCard'
 import MemberSheet from './MemberSheet'
 import BackupCard from '@/components/account/BackupCard'
 import { Avatar, MemberStrip, activeMember, memberSign, haptic, useFormat, Disclaimer } from './shared'
+import { intlLocale } from '@/i18n/routing'
 
 const TASK_ORDER = ['horoscope', 'panchang', 'color', 'do', 'mantra', 'intention', 'mood']
 const MOODS = ['😞', '😕', '😐', '🙂', '😄']
@@ -531,7 +532,7 @@ function Reminders({ state, t, remT, locale }) {
   const [list, setList] = useState(() => withDefaults(state.reminders))
   const [quiet, setQuiet] = useState(() => ({ ...DEFAULT_QUIET, ...(state.notify?.quiet || {}) }))
   const pausedUntil = state.notify?.pausedUntil && new Date(state.notify.pausedUntil) > new Date() ? new Date(state.notify.pausedUntil) : null
-  const fmtTime = (d) => new Intl.DateTimeFormat(locale, { weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(d)
+  const fmtTime = (d) => new Intl.DateTimeFormat(intlLocale(locale), { weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(d)
   const [saved, setSaved] = useState(false)
   const [push, setPush] = useState('checking') // checking | unsupported | ios | denied | off | on
   const [busy, setBusy] = useState(false)

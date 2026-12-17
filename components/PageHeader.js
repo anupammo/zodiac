@@ -8,10 +8,11 @@ import PageDates from '@/components/PageDates'
 //   size="large"   marketing pages (Signs, Compatibility): big, centred, shimmer allowed
 //   size="compact" tool and reading pages: smaller, start-aligned, no shimmer
 //   band={false}   no starry band, for headers inside an .app-shell screen
+//   stars          starfield density for the band: 'sparse' (default) or 'dense'
 //   dates          only on article-like pages (signs/[slug], eclipse, legal pages)
 export default function PageHeader({
   crumbs, eyebrow, eyebrowIcon, title, subtitle, dates,
-  size = 'compact', align, band = true, width, stars = 40, id, as: Tag = 'header', children,
+  size = 'compact', align, band = true, width, stars = 'sparse', id, as: Tag = 'header', children,
 }) {
   const center = (align || (size === 'large' ? 'center' : 'start')) === 'center'
   const cls = ['page-header', `page-header-${size}`, center && 'is-center', !band && 'is-plain'].filter(Boolean).join(' ')
@@ -33,7 +34,7 @@ export default function PageHeader({
   if (!band) return <Tag className={cls}>{inner}</Tag>
   return (
     <Tag className={cls}>
-      <StarField count={stars} />
+      <StarField density={stars} />
       <div className="container" style={width ? { maxWidth: width } : undefined}>{inner}</div>
     </Tag>
   )

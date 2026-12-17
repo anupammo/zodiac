@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { kundli, currentDasha, parseKey } from '@/lib/astro'
 import { zonedToUtc } from '@/lib/push/schedule'
@@ -7,6 +7,8 @@ import { CITIES, cityById, cityName, cityIdFor, guessCityId } from '@/lib/astro/
 import { useWellness, actions } from '@/lib/wellness/store'
 import { track } from '@/lib/analytics'
 import { scrollBehavior } from '@/lib/motion'
+import { useAnnounce } from '@/components/LiveRegion'
+import { intlLocale } from '@/i18n/routing'
 
 const KEY = 'zs.kundli'
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
@@ -14,9 +16,13 @@ const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
 // Label centres of the 12 houses in a 300 × 300 North Indian chart (house 1 at the top).
 const CENTRES = [[150, 78], [75, 28], [27, 75], [75, 150], [27, 225], [75, 272], [150, 222], [225, 272], [273, 225], [225, 150], [273, 75], [225, 28]]
 
+// Houses drawn as corner triangles (all but 1, 4, 7, 10), and the ones whose long edge is the left or right side.
+const TRIANGLE = new Set([1, 2, 4, 5, 7, 8, 10, 11])
+const SIDE = new Set([2, 4, 8, 10])
+
 function ChartSvg({ first, planets, title, t, highlight }) {
   const locale = useLocale()
-  const nf = new Intl.NumberFormat(locale)
+  const nf = new Intl.NumberFormat(intlLocale(locale))
   const houses = CENTRES.map((_, i) => {
     const sign = (first + i) % 12
     const items = planets.filter((p) => p.sign === sign)
@@ -32,14 +38,22 @@ function ChartSvg({ first, planets, title, t, highlight }) {
         {highlight && <path d="M150 0 L225 75 L150 150 L75 75 Z" className="k-first" />}
         <path d="M0 0 L300 300 M300 0 L0 300 M150 0 L300 150 L150 300 L0 150 Z" className="k-lines" />
         {houses.map((h, i) => {
-          const [x, y] = CENTRES[i]
+          const [cx, y] = CENTRES[i]
+          // Corner triangles are smaller than the four diamonds: crowded ones get a
+          // smaller size, and the left/right ones two names per line, nudged outward.
+          const crowded = TRIANGLE.has(i) && h.items.length >= 3
+          const side = SIDE.has(i)
+          const per = crowded && side ? 2 : 3
+          const pitch = crowded ? 13 : 14
+          const x = crowded && side ? cx + (cx < 150 ? -4 : 4) : cx
           const lines = []
-          for (let j = 0; j < h.items.length; j += 3) lines.push(h.items.slice(j, j + 3).map(label).join(' '))
-          const top = y - (lines.length * 11) / 2
+          for (let j = 0; j < h.items.length; j += per) lines.push(h.items.slice(j, j + per).map(label).join(' '))
+          // Keep the house number and the last line inside the frame.
+          const top = Math.min(Math.max(y - (lines.length * pitch) / 2 + 1, 14), 294 - 12 - (lines.length - 1) * pitch)
           return (
             <g key={h.house} aria-hidden="true">
               <text x={x} y={top - 2} className="k-sign">{nf.format(h.sign + 1)}</text>
-              {lines.map((l, k) => <text key={k} x={x} y={top + 11 + k * 12} className="k-planet">{l}</text>)}
+              {lines.map((l, k) => <text key={k} x={x} y={top + 12 + k * pitch} className={crowded ? 'k-planet k-dense' : 'k-planet'}>{l}</text>)}
             </g>
           )
         })}
@@ -50,8 +64,8 @@ function ChartSvg({ first, planets, title, t, highlight }) {
 
 function useDegree() {
   const locale = useLocale()
-  const nf = new Intl.NumberFormat(locale, { minimumIntegerDigits: 2 })
-  const n1 = new Intl.NumberFormat(locale)
+  const nf = new Intl.NumberFormat(intlLocale(locale), { minimumIntegerDigits: 2 })
+  const n1 = new Intl.NumberFormat(intlLocale(locale))
   return (d) => `${n1.format(Math.floor(d))}°${nf.format(Math.floor((d % 1) * 60))}′`
 }
 
@@ -63,16 +77,25 @@ export default function KundliView() {
   const [form, setForm] = useState({ name: '', date: '', time: '', unknown: false, city: 'delhi', memberId: '' })
   const [birth, setBirth] = useState(null)
   const [saved, setSaved] = useState(false)
+  const restoredRef = useRef(false)
+  const announce = useAnnounce()
 
   useEffect(() => {
     try {
       const v = JSON.parse(localStorage.getItem(KEY) || 'null')
-      if (v?.date) { setForm((f) => ({ ...f, ...v })); setBirth(v); return }
+      if (v?.date) { restoredRef.current = true; setForm((f) => ({ ...f, ...v })); setBirth(v); return }
     } catch { /* ignore */ }
     setForm((f) => ({ ...f, city: guessCityId() }))
   }, [])
 
   const members = state?.members || []
+  // With no saved chart, start from the active family member (or "self") once profiles load.
+  useEffect(() => {
+    if (restoredRef.current || form.memberId || form.date) return
+    const m = members.find((x) => x.id === state?.activeId && x.dob) || members.find((x) => x.id === 'self' && x.dob) || members.find((x) => x.dob)
+    if (m) fill(m.id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [members.length, state?.activeId])
   const fill = (id) => {
     const m = members.find((x) => x.id === id)
     if (!m) { setForm((f) => ({ ...f, memberId: '' })); return }
@@ -88,7 +111,7 @@ export default function KundliView() {
     setBirth(b)
     try { localStorage.setItem(KEY, JSON.stringify(b)) } catch { /* ignore */ }
     track('kundli_make', b.time ? 'time' : 'notime')
-    requestAnimationFrame(() => document.getElementById('k-result')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }))
+    setPending(true)
   }
 
   const chart = useMemo(() => {
@@ -101,7 +124,19 @@ export default function KundliView() {
     return { city, ...kundli({ date: when, lat: city.lat, lon: city.lon, timeKnown: known }) }
   }, [birth])
 
-  const df = new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric' })
+  // After a new chart renders: move focus to its heading and announce a one-line summary.
+  const [pending, setPending] = useState(false)
+  useEffect(() => {
+    if (!pending || !chart) return
+    setPending(false)
+    const h = document.getElementById('k-sum')
+    h?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
+    h?.focus({ preventScroll: true })
+    const parts = { rashi: t(`rashi.${chart.moonSign}`), nak: t(`names.nakshatra.${chart.nakshatra}`) }
+    announce(chart.lagna ? t('madeSummaryLagna', { ...parts, lagna: t(`rashi.${chart.lagna.sign}`) }) : t('madeSummary', parts))
+  }, [pending, chart]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const df = new Intl.DateTimeFormat(intlLocale(locale), { month: 'short', year: 'numeric' })
   const now = currentDasha(chart?.dasha || [], new Date())
   const member = members.find((m) => m.id === form.memberId)
   const canSave = Boolean(member && birth && ((member.birthTime || '') !== (birth.time || '') || (member.birthCity || '') !== birth.city))
@@ -114,8 +149,8 @@ export default function KundliView() {
             <div className="col-12">
               <label htmlFor="k-member">{t('fromFamily')}</label>
               <select id="k-member" className="form-select" value={form.memberId} onChange={(e) => fill(e.target.value)}>
-                <option value="">—</option>
                 {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+                <option value="">{t('someoneElse')}</option>
               </select>
             </div>
           )}
@@ -146,10 +181,10 @@ export default function KundliView() {
       </form>
 
       {chart && (
-        <div id="k-result" className="row g-3" aria-live="polite">
+        <div id="k-result" className="row g-3">
           <section className="col-12" aria-labelledby="k-sum">
             <div className="glass p-3 p-md-4">
-              <h2 id="k-sum" className="app-section-title">{birth.name ? t('chartFor', { name: birth.name }) : t('summaryTitle')}</h2>
+              <h2 id="k-sum" className="app-section-title" tabIndex={-1}>{birth.name ? t('chartFor', { name: birth.name }) : t('summaryTitle')}</h2>
               <div className="row g-2">
                 {chart.lagna && <div className="col-md-4"><div className="stat-pill"><span><small>{t('lagna')}</small><strong>{t(`rashi.${chart.lagna.sign}`)} {deg(chart.lagna.deg)}</strong></span></div></div>}
                 <div className="col-md-4"><div className="stat-pill"><span><small>{t('rashiLabel')}</small><strong>{t(`rashi.${chart.moonSign}`)}</strong></span></div></div>
@@ -187,7 +222,7 @@ export default function KundliView() {
                         <td>{t(`rashi.${p.sign}`)}</td>
                         <td>{deg(p.deg)}</td>
                         <td>{t('padaValue', { nak: t(`names.nakshatra.${p.nakshatra}`), pada: p.pada })}</td>
-                        {chart.lagna && <td>{new Intl.NumberFormat(locale).format(p.house)}</td>}
+                        {chart.lagna && <td>{new Intl.NumberFormat(intlLocale(locale)).format(p.house)}</td>}
                       </tr>
                     ))}
                   </tbody>

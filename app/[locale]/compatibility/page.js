@@ -42,7 +42,7 @@ export default async function CompatibilityPage({ params }) {
         eyebrowIcon="fa-heart"
         title={<>{t('titleStart')} <span className="shimmer-text">{t('titleHighlight')}</span></>}
         subtitle={t('subtitle')}
-        stars={60}
+        stars="dense"
       />
 
       {/* Checker */}

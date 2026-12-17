@@ -19,7 +19,7 @@ export default async function InvitePage({ params }) {
   const t = await getTranslations('compatibility')
   return (
     <section className="astro-hero" style={{ minHeight: '100vh' }}>
-      <StarField count={50} />
+      <StarField />
       <div className="container py-5" style={{ position: 'relative', zIndex: 2, maxWidth: 760 }}>
         <h1 className="visually-hidden">{t('inviteMetaTitle')}</h1>
         <InviteMatch />

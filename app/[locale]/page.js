@@ -60,7 +60,7 @@ export default async function HomePage({ params }) {
       <JsonLd data={graph} />
       {/* ── Hero ──────────────────────────────────────────── */}
       <section className="hero-section" id="finder" aria-labelledby="home-title">
-        <StarField count={80} />
+        <StarField density="dense" />
         <div className="container py-5" style={{ position: 'relative', zIndex: 2 }}>
           <div className="row align-items-center g-5">
             <div className="col-lg-6 hero-content animate-fade-in-up">

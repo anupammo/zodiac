@@ -13,3 +13,6 @@ export const routing = defineRouting({
   // English keeps today's URLs (/signs/leo); other languages get a prefix (/hi/signs/leo).
   localePrefix: 'as-needed',
 })
+
+// Locale for Intl formatters: Indian English (day before month) and the -IN regional forms.
+export const intlLocale = (l) => ({ en: 'en-IN', hi: 'hi-IN', bn: 'bn-IN' })[l] || l

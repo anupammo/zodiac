@@ -14,6 +14,7 @@ import { analyticsAllowed, setAnalytics, track } from '@/lib/analytics'
 import { absoluteUrl } from '@/lib/seo'
 import { useProfiles } from '@/components/cosmic/useCosmic'
 import { Stars, Swatch, ShareGuidance, dayAdvice, guidanceText, useFmt } from '@/components/cosmic/Guidance'
+import { intlLocale } from '@/i18n/routing'
 
 const REL_KEY = { self: 'relSelf', partner: 'relPartner', child: 'relChild', parent: 'relParent', grandparent: 'relGrandparent', sibling: 'relSibling', other: 'relOther' }
 const ELEMENTS = ['fire', 'earth', 'air', 'water']
@@ -125,7 +126,7 @@ function MemberCard({ member, data, loading, owner, ownerData, onEdit }) {
   const advice = day ? dayAdvice(c, day, member, f) : null
   const moonEl = p ? ELEMENTS[p.moonSign % 4] : null
   const pair = p && ownerData?.profile ? data.C.harmony(data.C.SIGNS[ownerData.profile.moonSign], data.C.SIGNS[p.moonSign]) : null
-  const dateF = (d) => new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric' }).format(new Date(d))
+  const dateF = (d) => new Intl.DateTimeFormat(intlLocale(locale), { month: 'short', year: 'numeric' }).format(new Date(d))
   const open = (href) => { actions.setActive(member.id); router.push(href) }
 
   return (

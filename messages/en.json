@@ -1152,7 +1152,10 @@
         "11": "Phalguna"
       }
     },
-    "eclipseMore": "Eclipse guide"
+    "eclipseMore": "Eclipse guide",
+    "someoneElse": "Someone else",
+    "madeSummary": "Chart ready. Moon sign {rashi}, birth star {nak}.",
+    "madeSummaryLagna": "Chart ready. Ascendant {lagna}, Moon sign {rashi}, birth star {nak}."
   },
   "feedback": {
     "title": "Send feedback",
@@ -1225,7 +1228,8 @@
       "q4": "Why does the Moon turn red in a total lunar eclipse?",
       "q4a": "Sunlight bends through the Earth’s atmosphere, which scatters blue light and lets red light through, the same reason sunsets are red. That red light reaches the Moon inside the Earth’s shadow."
     },
-    "panchangCta": "See today’s Panchang"
+    "panchangCta": "See today’s Panchang",
+    "loading": "Finding eclipses…"
   },
   "cosmic": {
     "loading": "Reading the stars for today…",

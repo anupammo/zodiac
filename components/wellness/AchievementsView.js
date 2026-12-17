@@ -12,6 +12,7 @@ import Icon3D from '@/components/Icon3D'
 import ShareBar from '@/components/ShareBar'
 import ShareCardSheet from './ShareCard'
 import { Avatar, MemberStrip, activeMember, memberSign, useFormat, Disclaimer } from './shared'
+import { intlLocale } from '@/i18n/routing'
 
 const RANK_ICON = { stardust: 'spark', comet: 'rocket', moon: 'moon', planet: 'medal', star: 'star', nebula: 'lotus', galaxy: 'crown' }
 
@@ -195,7 +196,7 @@ function WeekRecap({ state, member, stats, onShare }) {
   const [start, setStart] = useState(() => recapWeekStart(today))
   const r = useMemo(() => weekRecap(member, state, start, stats), [member, state, start, stats])
   const prev = useMemo(() => weekRecap(member, state, addDays(start, -7), stats), [member, state, start, stats])
-  const wd = new Intl.DateTimeFormat(locale, { weekday: 'short' })
+  const wd = new Intl.DateTimeFormat(intlLocale(locale), { weekday: 'short' })
   const delta = r.activeDays - prev.activeDays
 
   useEffect(() => {

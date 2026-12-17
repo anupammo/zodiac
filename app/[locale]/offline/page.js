@@ -43,7 +43,7 @@ export default async function OfflinePage({ params }) {
   return (
     <section className="hero-section offline-hero" style={{ minHeight: '100vh', background: 'var(--gradient-hero)' }}>
       <script dangerouslySetInnerHTML={{ __html: pickLanguage }} />
-      <StarField count={60} />
+      <StarField />
       <div className="container text-center py-5" style={{ position: 'relative', zIndex: 2 }}>
         <div className="animate-float mb-4" style={{ fontSize: '5rem' }} aria-hidden="true">🌌</div>
         {blocks.map(({ l, t }) => (

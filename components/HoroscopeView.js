@@ -7,6 +7,7 @@ import { getDailyHoroscope } from '@/lib/dailyHoroscope'
 import { absoluteUrl } from '@/lib/seo'
 import ShareBar from '@/components/ShareBar'
 import SignGlyph from '@/components/SignGlyph'
+import { intlLocale } from '@/i18n/routing'
 
 // `initialDate` (YYYY-MM-DD) comes from the server so the first HTML already
 // contains a real reading for search engines; the browser then switches to the
@@ -24,7 +25,7 @@ export default function HoroscopeView({ initialDate }) {
   const [today, setToday] = useState(() => new Date(`${initialDate}T12:00:00`))
   useEffect(() => { setToday(new Date()) }, [])
   const horoscope = getDailyHoroscope(selectedSign, today, locale)
-  const dateLabel = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(today)
+  const dateLabel = new Intl.DateTimeFormat(intlLocale(locale), { day: 'numeric', month: 'long', year: 'numeric' }).format(today)
 
   const periods = [
     { id: 'daily', label: t('daily'), icon: 'fa-sun' },

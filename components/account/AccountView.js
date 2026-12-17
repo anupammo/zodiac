@@ -7,13 +7,14 @@ import GoogleButton from './GoogleButton'
 import ListRows from '@/components/ListRows'
 import { useWellness } from '@/lib/wellness/store'
 import { accountsEnabled, accountStore, syncNow, signOutHere, signOutEverywhere, deleteAccount, refresh } from '@/lib/account/client'
+import { intlLocale } from '@/i18n/routing'
 
 function useAccount() { return useSyncExternalStore(accountStore.subscribe, accountStore.get, accountStore.server) }
 
 function ago(locale, at) {
   if (!at) return ''
   const s = Math.round((Date.now() - at) / 1000)
-  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
+  const rtf = new Intl.RelativeTimeFormat(intlLocale(locale), { numeric: 'auto' })
   if (s < 60) return rtf.format(0, 'second')
   if (s < 3600) return rtf.format(-Math.round(s / 60), 'minute')
   return rtf.format(-Math.round(s / 3600), 'hour')

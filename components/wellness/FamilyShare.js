@@ -4,6 +4,7 @@ import { useTranslations, useLocale } from 'next-intl'
 import QRCode from 'qrcode'
 import Icon3D from '@/components/Icon3D'
 import { createFamily, syncNow, syncStatus, inviteUrl, leaveFamily, deleteSharedCopy } from '@/lib/wellness/familyClient'
+import { intlLocale } from '@/i18n/routing'
 
 function useSyncStatus() {
   return useSyncExternalStore(syncStatus.subscribe, syncStatus.get, syncStatus.get)
@@ -11,7 +12,7 @@ function useSyncStatus() {
 
 function ago(ms, locale) {
   const s = Math.round((ms - Date.now()) / 1000)
-  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
+  const rtf = new Intl.RelativeTimeFormat(intlLocale(locale), { numeric: 'auto' })
   if (Math.abs(s) < 60) return rtf.format(s, 'second')
   if (Math.abs(s) < 3600) return rtf.format(Math.round(s / 60), 'minute')
   return rtf.format(Math.round(s / 3600), 'hour')

@@ -6,7 +6,7 @@ export default function NotFound() {
   const t = useTranslations('notFound')
   return (
     <section className="hero-section" style={{ minHeight: '80vh' }}>
-      <StarField count={50} />
+      <StarField />
       <div className="container text-center py-5" style={{ position: 'relative', zIndex: 2 }}>
         <div className="animate-float mb-4" style={{ fontSize: '4rem' }}>🪐</div>
         <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 'clamp(1.8rem, 4vw, 3rem)', marginBottom: '1rem' }}>

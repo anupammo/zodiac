@@ -15,6 +15,7 @@ import { NavMeta } from '@/components/PageChrome'
 const ogImage = (slug) => `${siteUrl}/og/${slug}.png`
 import StarField from '@/components/StarField'
 import ZodiacCard from '@/components/ZodiacCard'
+import { intlLocale } from '@/i18n/routing'
 
 // Regenerate hourly so "Today's Horoscope" follows the calendar.
 export const revalidate = 3600
@@ -82,7 +83,7 @@ export default async function SignPage({ params }) {
         className="page-header page-header-article"
         style={{ background: `linear-gradient(135deg, #0d0221 0%, #1a0533 40%, ${sign.color}33 100%)` }}
       >
-        <StarField count={60} />
+        <StarField density="dense" />
         <div className="container">
           <div className="row align-items-center g-4">
             <div className="col-lg-7">
@@ -215,7 +216,7 @@ export default async function SignPage({ params }) {
                   <div className="cosmic-card p-4">
                     <p style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem', marginBottom: '0.5rem' }}>
                       <time dateTime={horoscope.date}>
-                        {new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${horoscope.date}T00:00:00Z`))}
+                        {new Intl.DateTimeFormat(intlLocale(locale), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${horoscope.date}T00:00:00Z`))}
                       </time>
                     </p>
                     <p style={{ color: 'var(--color-text-body)', lineHeight: 1.9, marginBottom: '1.5rem' }}>
