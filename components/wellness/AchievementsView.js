@@ -85,7 +85,7 @@ function Awards({ state }) {
             </div>
             <div className="flex-grow-1 w-100">
               <h2 id="lvl-title" className="app-title" style={{ fontSize: '1.8rem' }}>{t('level', { level: stats.level })} · {ranksT(stats.rank)}</h2>
-              <p className="muted mb-2">{t('xp', { xp: fmt.num(stats.xp) })} · {t('toNext', { xp: fmt.num(stats.levelCeil - stats.xp), next: stats.level + 1 })}</p>
+              <p className="muted mb-2">{t('xp', { xp: stats.xp })} · {t('toNext', { xp: stats.levelCeil - stats.xp, next: stats.level + 1 })}</p>
               <div className="xp-bar mb-3" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} aria-label={t('level', { level: stats.level })}>
                 <span style={{ width: `${progress * 100}%` }} />
               </div>
@@ -99,7 +99,7 @@ function Awards({ state }) {
                 setCard({
                   name: member.name, emoji: memberSign(member, locale)?.emoji, color: member.color,
                   headline: `${t('level', { level: stats.level })} · ${ranksT(stats.rank)}`,
-                  sub: stats.streak > 0 ? `🔥 ${t('days', { count: stats.streak })}` : t('xp', { xp: fmt.num(stats.xp) }),
+                  sub: stats.streak > 0 ? `🔥 ${t('days', { count: stats.streak })}` : t('xp', { xp: stats.xp }),
                   rings: rings(day, day._t || targetsFor(member, state.plans[member.id], logs, today)),
                   stats: [[stats.streak, cardT('streak')], [stats.level, cardT('level')], [earned.length, cardT('badges')]],
                 })
@@ -173,7 +173,7 @@ function Awards({ state }) {
                     <span className="fw-bold" style={{ width: '1.6rem', color: i === 0 ? 'var(--color-gold)' : undefined }}>{i + 1}</span>
                     <Avatar member={m} />
                     <span className="task-body"><span className="task-name d-block">{m.name}</span><span className="task-meta d-block mb-0">{t('level', { level: s.level })} · {ranksT(s.rank)}</span></span>
-                    <span className="text-end small"><strong className="d-block">{t('xp', { xp: fmt.num(s.xp) })}</strong><span className="muted">🔥 {s.streak}</span></span>
+                    <span className="text-end small"><strong className="d-block">{t('xp', { xp: s.xp })}</strong><span className="muted">🔥 {s.streak}</span></span>
                   </li>
                 ))}
               </ol>

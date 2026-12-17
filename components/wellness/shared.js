@@ -6,6 +6,8 @@ import SignGlyph from '@/components/SignGlyph'
 import { intlLocale } from '@/i18n/routing'
 
 export const COLORS = ['#7c3aed', '#db2777', '#ea580c', '#d4a017', '#16a34a', '#0891b2', '#2563eb', '#475569']
+// Names for COLORS, in the same order (keys under app.colors).
+export const COLOR_NAMES = ['violet', 'pink', 'orange', 'gold', 'green', 'teal', 'blue', 'slate']
 
 export function memberSign(member, locale) {
   const slug = getZodiacSign(member.dob, member.system || 'tropical')

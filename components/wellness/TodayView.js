@@ -29,6 +29,8 @@ import MemberSheet from './MemberSheet'
 import BackupCard from '@/components/account/BackupCard'
 import { Avatar, MemberStrip, activeMember, memberSign, haptic, useFormat, Disclaimer } from './shared'
 import { intlLocale } from '@/i18n/routing'
+import Skeleton from '@/components/Skeleton'
+import { useAnnounce } from '@/components/LiveRegion'
 
 const TASK_ORDER = ['horoscope', 'panchang', 'color', 'do', 'mantra', 'intention', 'mood']
 const MOODS = ['😞', '😕', '😐', '🙂', '😄']
@@ -46,7 +48,7 @@ export default function TodayView() {
   const t = useTranslations('app')
   const [sheet, setSheet] = useState(false)
 
-  if (!state) return <AppShell><p className="muted" role="status">{t('loading')}</p></AppShell>
+  if (!state) return <AppShell><Skeleton variant="today" /></AppShell>
 
   if (!state.members.length) {
     return (
@@ -86,6 +88,8 @@ function Dashboard({ state }) {
   const [shareData, setShareData] = useState(null)
   const locale = useLocale()
   const fmt = useFormat()
+  const announce = useAnnounce()
+  const pctFmt = useMemo(() => new Intl.NumberFormat(intlLocale(locale), { style: 'percent', maximumFractionDigits: 0 }), [locale])
   const member = activeMember(state)
   const cosmic = useCosmic(member, 'all')
   const f = useFmt(cosmic?.where?.tz || 'Asia/Kolkata')
@@ -133,7 +137,9 @@ function Dashboard({ state }) {
     const before = prevEv.current
     if (before && ev.done > before.done) {
       const gained = (ev.done - before.done) * XP_PER_TASK + (ev.perfect && !before.perfect ? XP_PERFECT_DAY : 0)
-      setToast({ key: Date.now(), text: ev.perfect && !before.perfect ? t('perfectToast', { xp: gained }) : t('xpToast', { xp: gained }) })
+      const text = ev.perfect && !before.perfect ? t('perfectToast', { xp: gained }) : t('xpToast', { xp: gained })
+      setToast({ key: Date.now(), text })
+      announce(text)
       if (ev.perfect && !before.perfect) { setConfetti((n) => n + 1); haptic([20, 40, 20]) }
     }
     prevEv.current = ev
@@ -168,7 +174,7 @@ function Dashboard({ state }) {
 
   const hour = new Date().getHours()
   const greeting = t(hour < 12 ? 'greetingMorning' : hour < 17 ? 'greetingAfternoon' : 'greetingEvening', { name: member.name })
-  const pct = (v) => Math.round((v || 0) * 100)
+  const pct = (v) => pctFmt.format(v || 0)
 
   // What each ritual means today, from the person's own chart where we have it.
   const metaFor = (id) => {
@@ -195,7 +201,8 @@ function Dashboard({ state }) {
   return (
     <AppShell>
       <Confetti fire={confetti} />
-      {toast && <div key={toast.key} className="xp-toast" role="status">{toast.text}</div>}
+      {/* Visual only: the shared live region announces the same text. */}
+      {toast && <div key={toast.key} className="xp-toast" aria-hidden="true">{toast.text}</div>}
       {celebrate && (
         <Celebration open icon={celebrate.icon} tier={celebrate.tier} title={celebrate.title} text={celebrate.text} cta={t('awesome')}
           shareLabel={cardT('shareNow')}
@@ -216,7 +223,7 @@ function Dashboard({ state }) {
         </div>
         <Link href="/achievements" className="stat-pill text-decoration-none text-reset">
           <Icon3D name="rocket" size={34} />
-          <span><strong>{t('level', { level: stats.level })}</strong><small>{ranksT(stats.rank)} · {t('xp', { xp: fmt.num(stats.xp) })}</small></span>
+          <span><strong>{t('level', { level: stats.level })}</strong><small>{ranksT(stats.rank)} · {t('xp', { xp: stats.xp })}</small></span>
         </Link>
       </header>
 
@@ -231,12 +238,12 @@ function Dashboard({ state }) {
         {/* Rings + stats */}
         <section className="col-lg-5" aria-labelledby="progress-title">
           <div className="glass p-3 p-md-4 h-100">
-            <h2 id="progress-title" className="visually-hidden">{t('checklist')}</h2>
+            <h2 id="progress-title" className="visually-hidden">{t('progressTitle')}</h2>
             <div className="d-flex align-items-center gap-3">
               <Rings values={ring} label={t('ringsLabel', { know: pct(ring.know), align: pct(ring.align), spirit: pct(ring.spirit) })} />
               <div className="ring-legend">
                 {['know', 'align', 'spirit'].map((k) => (
-                  <span key={k} style={{ '--dot': RING_COLORS[k][1] }}>{t(`ring.${k}`)} {ring[k] == null ? '–' : `${pct(ring[k])}%`}</span>
+                  <span key={k} style={{ '--dot': RING_COLORS[k][1] }}>{t(`ring.${k}`)} {ring[k] == null ? '–' : pct(ring[k])}</span>
                 ))}
                 <strong className="mt-1">{t('doneCount', { done: ev.done, total: ev.total })}</strong>
               </div>
@@ -246,19 +253,19 @@ function Dashboard({ state }) {
                 <div className="stat-pill"><Icon3D name="flame" size={36} /><span><strong>{t('days', { count: stats.streak })}</strong><small>{t('streak')}</small></span></div>
               </div>
               <div className="col-6">
-                <div className="stat-pill"><Icon3D name="medal" size={36} /><span><strong>{Object.keys(stats.badges).length}</strong><small>{t('badgesTitle')}</small></span></div>
+                <div className="stat-pill"><Icon3D name="medal" size={36} /><span><strong>{fmt.num(Object.keys(stats.badges).length)}</strong><small>{t('badgesTitle')}</small></span></div>
               </div>
               <div className="col-12">
-                <p className={`freeze-status small mb-0 ${stats.freezesLeft > 0 ? 'ready' : ''}`} title={t('freezeHelp')}>
-                  {stats.freezesLeft > 0 ? t('freezeReady') : t('freezeUsed')}
-                  <span className="visually-hidden">. {t('freezeHelp')}</span>
+                <p className={`freeze-status small mb-0 d-flex align-items-center gap-2 ${stats.freezesLeft > 0 ? 'ready' : ''}`} title={t('freezeHelp')}>
+                  <Icon3D name="freeze" size={18} />
+                  <span>{stats.freezesLeft > 0 ? t('freezeReady') : t('freezeUsed')}<span className="visually-hidden">. {t('freezeHelp')}</span></span>
                 </p>
               </div>
             </div>
             <div className="mt-3">
               <div className="d-flex justify-content-between small muted mb-1">
                 <span>{t('level', { level: stats.level })}</span>
-                <span>{t('toNext', { xp: fmt.num(stats.levelCeil - stats.xp), next: stats.level + 1 })}</span>
+                <span>{t('toNext', { xp: stats.levelCeil - stats.xp, next: stats.level + 1 })}</span>
               </div>
               <div className="xp-bar" role="progressbar" aria-valuemin={stats.levelFloor} aria-valuemax={stats.levelCeil} aria-valuenow={stats.xp} aria-label={t('xp', { xp: stats.xp })}>
                 <span style={{ width: `${((stats.xp - stats.levelFloor) / (stats.levelCeil - stats.levelFloor)) * 100}%` }} />
@@ -282,14 +289,14 @@ function Dashboard({ state }) {
               {taskIds.map((id) => (
                 <Task key={id} id={id} value={day[id]} done={ev.doneIds.includes(id)} popped={popped === id}
                   name={tasksT(`${id}.name`)} meta={metaFor(id)} moodLabel={(n) => tasksT(`mood.level.${n}`)}
-                  onChange={(v) => setValue(id, v)} t={t} />
+                  onChange={(v) => setValue(id, v)} onClear={() => { setValue(id, null); announce(t('moodCleared')) }} t={t} />
               ))}
             </ul>
           </div>
         </section>
 
         {/* Daily / weekly / monthly guidance from the person's Moon sign */}
-        {member.dob && !cosmic && <section className="col-12"><div className="glass p-3 p-md-4"><p className="muted mb-0" role="status">{c('loading')}</p></div></section>}
+        {member.dob && !cosmic && <section className="col-12"><div className="glass p-3 p-md-4"><Skeleton variant="card" label={c('loading')} /></div></section>}
         <GuidanceCard data={cosmic} member={member}>
           {guide && advice && <ShareGuidance text={guidanceText({ c, a, f, member, guide, advice, profile: cosmic.profile, url: absoluteUrl(locale, '/today') })} onShare={() => track('guide_share')} />}
         </GuidanceCard>
@@ -367,30 +374,52 @@ function RecapBanner({ state, member, stats, t }) {
   )
 }
 
-function Task({ id, value, done, popped, name, meta, moodLabel, onChange, t }) {
+function Task({ id, value, done, popped, name, meta, moodLabel, onChange, onClear, t }) {
   const def = TASKS[id]
+  const cls = `task ${done ? 'done' : ''} ${popped ? 'pop' : ''} ${def.kind === 'scale' ? 'task-scale' : ''}`
+  if (def.kind === 'check') {
+    // The whole row is the toggle: name and details are its label and description.
+    return (
+      <li className={cls}>
+        <button type="button" className="task-row" aria-pressed={value === true} aria-labelledby={`task-${id}-name`} aria-describedby={`task-${id}-meta`} onClick={() => onChange(value !== true)}>
+          <Icon3D name={def.icon} size={46} />
+          <span className="task-body">
+            <span id={`task-${id}-name`} className="task-name d-block">{name}</span>
+            <span id={`task-${id}-meta`} className="task-meta d-block">{meta}</span>
+          </span>
+          <span className="check-btn" aria-hidden="true"><i className="fas fa-check" /></span>
+        </button>
+      </li>
+    )
+  }
   return (
-    <li className={`task ${done ? 'done' : ''} ${popped ? 'pop' : ''} ${def.kind === 'scale' ? 'task-scale' : ''}`}>
+    <li className={cls}>
       <Icon3D name={def.icon} size={46} />
       <div className="task-body">
-        <p className="task-name">{name}</p>
-        <p className="task-meta">{meta}</p>
+        <span className="task-name d-block">{name}</span>
+        <span className="task-meta d-block">{meta}</span>
         {def.kind === 'scale' && (
-          <div className="mood-scale" role="radiogroup" aria-label={name}>
-            {MOODS.map((emoji, i) => (
-              <button key={i} type="button" role="radio" aria-checked={value === i + 1} aria-label={moodLabel(i + 1)} title={moodLabel(i + 1)}
-                className={value === i + 1 ? 'on' : ''} onClick={() => onChange(value === i + 1 ? null : i + 1)}>
-                <span aria-hidden="true">{emoji}</span>
-              </button>
-            ))}
+          // Native radios: one Tab stop, arrow keys move the choice; "Clear" removes it.
+          <div className="d-flex flex-wrap align-items-center gap-2">
+            <fieldset className="mood-scale">
+              <legend className="visually-hidden">{name}</legend>
+              {MOODS.map((emoji, i) => (
+                <span key={i}>
+                  <input type="radio" className="visually-hidden" name={id} id={`${id}-${i + 1}`} value={i + 1}
+                    checked={value === i + 1} onChange={() => onChange(i + 1)} />
+                  <label htmlFor={`${id}-${i + 1}`} className="mood-opt" title={moodLabel(i + 1)}>
+                    <span aria-hidden="true">{emoji}</span>
+                    <span className="visually-hidden">{moodLabel(i + 1)}</span>
+                  </label>
+                </span>
+              ))}
+            </fieldset>
+            {typeof value === 'number' && (
+              <button type="button" className="btn btn-link btn-sm mood-clear p-0" onClick={onClear}>{t('moodClear')}</button>
+            )}
           </div>
         )}
       </div>
-      {def.kind === 'check' && (
-        <button type="button" className="check-btn" aria-pressed={value === true} aria-label={t('markDone', { task: name })} onClick={() => onChange(value !== true)}>
-          <i className="fas fa-check" aria-hidden="true" />
-        </button>
-      )}
     </li>
   )
 }
@@ -444,11 +473,12 @@ function PlanCard({ member, stats, t, plansT, tasksT }) {
               </div>
             </div>
             <ul className="list-unstyled d-grid gap-2 mb-0 mt-3">
-              {available.map((p) => (
+              {available.map((p, i) => (
                 <li key={p} className="task">
                   <Icon3D name={PLAN_ICON[defs[p].task]} size={38} />
-                  <div className="task-body"><p className="task-name">{plansT(`${p}.name`)}</p><p className="task-meta mb-0">{plansT(`${p}.desc`)}</p></div>
-                  <button type="button" className="btn btn-sm btn-gold px-3" style={{ color: '#1a0533' }} onClick={() => { haptic(); actions.startPlan(member.id, p) }}>{t('startPlan')}</button>
+                  <div className="task-body"><span id={`plan-${p}-name`} className="task-name d-block">{plansT(`${p}.name`)}</span><span className="task-meta d-block mb-0">{plansT(`${p}.desc`)}</span></div>
+                  {/* Only the first (recommended) plan is the gold primary action. */}
+                  <button type="button" className={`btn btn-sm px-3 ${i === 0 ? 'btn-gold' : 'btn-outline-cosmic'}`} aria-describedby={`plan-${p}-name`} onClick={() => { haptic(); actions.startPlan(member.id, p) }}>{t('startPlan')}</button>
                 </li>
               ))}
             </ul>
@@ -460,6 +490,7 @@ function PlanCard({ member, stats, t, plansT, tasksT }) {
 }
 
 function FamilyToday({ state, today, t }) {
+  const fmt = useFormat()
   const rows = state.members.map((m) => {
     const logs = state.logs[m.id] || {}
     const targets = logs[today]?._t || targetsFor(m, state.plans[m.id], logs, today)
@@ -483,7 +514,7 @@ function FamilyToday({ state, today, t }) {
               <button type="button" className="w-100 d-flex align-items-center gap-2 bg-transparent border-0 text-reset p-0 text-start" onClick={() => { actions.setActive(m.id); window.scrollTo({ top: 0, behavior: scrollBehavior() }) }}>
                 <Avatar member={m} />
                 <span className="flex-grow-1">
-                  <span className="d-flex justify-content-between small"><strong>{m.name}</strong><span className="muted">{ev.done}/{ev.total}</span></span>
+                  <span className="d-flex justify-content-between small"><strong>{m.name}</strong><span className="muted">{fmt.num(ev.done)}/{fmt.num(ev.total)}</span></span>
                   <span className="task-progress d-block mt-1"><span style={{ width: `${ev.total ? (ev.done / ev.total) * 100 : 0}%`, '--bar': 'linear-gradient(90deg,#d4af37,#f472b6)' }} /></span>
                 </span>
               </button>
@@ -538,6 +569,9 @@ function Reminders({ state, t, remT, locale }) {
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState(null)
   const update = (id, patch) => setList((l) => l.map((r) => (r.id === id ? { ...r, ...patch } : r)))
+  // Status lines are visual; the shared live region speaks them.
+  const announce = useAnnounce()
+  useEffect(() => { if (msg?.text) announce(msg.text) }, [msg]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!VAPID_PUBLIC_KEY) { setPush('unsupported'); return }
@@ -617,6 +651,7 @@ function Reminders({ state, t, remT, locale }) {
     document.body.appendChild(a); a.click(); a.remove()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
     setSaved(true)
+    announce(t('remindersSaved'))
   }
   const pushAvailable = push === 'on' || push === 'off'
 
@@ -633,14 +668,17 @@ function Reminders({ state, t, remT, locale }) {
         <ul className="list-unstyled row g-2 mb-3">
           {list.map((r) => (
             <li key={r.id} className="col-md-6 col-xl-4">
-              <div className={`task ${r.on ? 'done' : ''}`}>
-                <input type="checkbox" className="form-check-input m-0" id={`rem-${r.id}`} checked={r.on} onChange={(e) => update(r.id, { on: e.target.checked })} />
-                <label htmlFor={`rem-${r.id}`} className="task-body small" style={{ cursor: 'pointer' }}>
-                  {remT(`${r.id}.title`)}
-                  {r.weekly && <span className="d-block muted" style={{ fontSize: '0.75rem' }}>{t(r.weekly === 'mon' ? 'mondays' : 'sundays')}</span>}
-                  {r.on && pushAvailable && inQuiet(r.time, quiet) && <span className="d-block muted" style={{ fontSize: '0.75rem' }}><i className="fas fa-moon me-1" aria-hidden="true" />{t('mutedByQuiet')}</span>}
+              <div className={`task reminder-row ${r.on ? 'done' : ''}`}>
+                {/* Switch and title are one label row, so the whole row toggles. */}
+                <label htmlFor={`rem-${r.id}`} className="form-check form-switch reminder-switch m-0">
+                  <input type="checkbox" role="switch" className="form-check-input" id={`rem-${r.id}`} checked={r.on} onChange={(e) => update(r.id, { on: e.target.checked })} />
+                  <span className="task-body small">
+                    <span className="d-block">{remT(`${r.id}.title`)}</span>
+                    {r.weekly && <span className="d-block muted" style={{ fontSize: 'var(--fs-footnote)' }}>{t(r.weekly === 'mon' ? 'mondays' : 'sundays')}</span>}
+                    {r.on && pushAvailable && inQuiet(r.time, quiet) && <span className="d-block muted" style={{ fontSize: 'var(--fs-footnote)' }}><i className="fas fa-moon me-1" aria-hidden="true" />{t('mutedByQuiet')}</span>}
+                  </span>
                 </label>
-                <input type="time" className="form-control form-control-sm bg-transparent text-reset" style={{ width: '7.6rem', borderColor: 'var(--glass-border)' }} value={r.time} aria-label={remT(`${r.id}.title`)} onChange={(e) => update(r.id, { time: e.target.value })} />
+                <input type="time" className="form-control reminder-time" value={r.time} aria-label={remT(`${r.id}.title`)} onChange={(e) => update(r.id, { time: e.target.value })} />
               </div>
             </li>
           ))}
@@ -648,14 +686,14 @@ function Reminders({ state, t, remT, locale }) {
 
         {pushAvailable && (
           <div className="quiet-row d-flex flex-wrap align-items-center gap-2 mb-3">
-            <div className="form-check form-switch m-0">
+            <label className="form-check form-switch reminder-switch m-0" htmlFor="quiet-on">
               <input className="form-check-input" type="checkbox" role="switch" id="quiet-on" checked={quiet.on} onChange={(e) => setQuiet((q) => ({ ...q, on: e.target.checked }))} />
-              <label className="form-check-label small" htmlFor="quiet-on"><i className="fas fa-moon me-1" aria-hidden="true" />{t('quietHours')}</label>
-            </div>
+              <span className="small"><i className="fas fa-moon me-1" aria-hidden="true" />{t('quietHours')}</span>
+            </label>
             <label className="small muted" htmlFor="quiet-start">{t('quietFrom')}</label>
-            <input id="quiet-start" type="time" className="form-control form-control-sm bg-transparent text-reset" style={{ width: '7.6rem', borderColor: 'var(--glass-border)' }} value={quiet.start} disabled={!quiet.on} onChange={(e) => setQuiet((q) => ({ ...q, start: e.target.value || q.start }))} />
+            <input id="quiet-start" type="time" className="form-control reminder-time" value={quiet.start} disabled={!quiet.on} onChange={(e) => setQuiet((q) => ({ ...q, start: e.target.value || q.start }))} />
             <label className="small muted" htmlFor="quiet-end">{t('quietTo')}</label>
-            <input id="quiet-end" type="time" className="form-control form-control-sm bg-transparent text-reset" style={{ width: '7.6rem', borderColor: 'var(--glass-border)' }} value={quiet.end} disabled={!quiet.on} onChange={(e) => setQuiet((q) => ({ ...q, end: e.target.value || q.end }))} />
+            <input id="quiet-end" type="time" className="form-control reminder-time" value={quiet.end} disabled={!quiet.on} onChange={(e) => setQuiet((q) => ({ ...q, end: e.target.value || q.end }))} />
           </div>
         )}
 
@@ -677,11 +715,11 @@ function Reminders({ state, t, remT, locale }) {
               <button type="button" className="btn btn-sm btn-outline-secondary" onClick={disable} disabled={busy}>{t('pushDisable')}</button>
             </div>
           )}
-          {push === 'on' && pausedUntil && !msg && <p className="small mt-2 mb-0 muted" role="status">{t('pausedUntil', { time: fmtTime(pausedUntil) })}</p>}
+          {push === 'on' && pausedUntil && !msg && <p className="small mt-2 mb-0 muted">{t('pausedUntil', { time: fmtTime(pausedUntil) })}</p>}
           {push === 'denied' && <p className="small mb-0 text-warning">{t('pushDenied')}</p>}
           {push === 'ios' && <p className="small mb-0 muted">{t('pushIos')}</p>}
           {push === 'unsupported' && VAPID_PUBLIC_KEY && <p className="small mb-0 muted">{t('pushUnsupported')}</p>}
-          {msg && <p className="small mt-2 mb-0" role="status" style={{ color: msg.ok ? '#86efac' : '#fca5a5' }}>{msg.text}</p>}
+          {msg && <p className="small mt-2 mb-0" style={{ color: msg.ok ? '#86efac' : '#fca5a5' }}>{msg.text}</p>}
           {pushAvailable && <p className="muted mt-2 mb-0" style={{ fontSize: '0.75rem' }}>{t('pushPrivacy')}</p>}
         </div>
 
@@ -691,7 +729,7 @@ function Reminders({ state, t, remT, locale }) {
             <i className="fas fa-calendar-plus me-2" aria-hidden="true" />{t('addToCalendar')}
           </button>
         </div>
-        {saved && <p className="small mt-2 mb-0" role="status" style={{ color: '#86efac' }}>{t('remindersSaved')}</p>}
+        {saved && <p className="small mt-2 mb-0" style={{ color: '#86efac' }}>{t('remindersSaved')}</p>}
       </div>
     </section>
   )

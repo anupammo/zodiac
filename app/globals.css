@@ -928,7 +928,20 @@ html[data-offline-lang='bn'] { --font-heading: 'Noto Sans Bengali', system-ui, s
   width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.3); background: transparent; color: transparent;
   display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: transform var(--dur-3) var(--spring), background-color var(--dur-3), border-color var(--dur-3), box-shadow var(--dur-3), color var(--dur-3); font-size: 1.1rem;
 }
-.check-btn[aria-pressed='true'] { background: linear-gradient(135deg, #4ade80, #16a34a); border-color: transparent; color: #fff; transform: scale(1.05); box-shadow: 0 6px 16px rgba(22, 163, 74, 0.45); }
+.check-btn[aria-pressed='true'], .task-row[aria-pressed='true'] .check-btn { background: linear-gradient(135deg, #4ade80, #16a34a); border-color: transparent; color: #fff; transform: scale(1.05); box-shadow: 0 6px 16px rgba(22, 163, 74, 0.45); }
+/* Checklist row: the whole row is one toggle button. */
+.task-row { display: flex; align-items: center; gap: inherit; width: 100%; text-align: start; background: none; border: 0; color: inherit; padding: 0; margin: 0; font: inherit; cursor: pointer; border-radius: 14px; }
+.task-row .check-btn { flex: 0 0 auto; }
+.task-row:active .check-btn { transform: scale(0.9); }
+.task:has(> .task-row) { padding: 0; }
+.task:has(> .task-row) > .task-row { padding: 0.75rem 0.85rem; border-radius: 20px; }
+.task-row:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+/* Reminder rows: switch + title is one label, at least 44px tall. */
+.reminder-row { flex-wrap: wrap; }
+.reminder-switch { display: flex; align-items: center; gap: 0.75rem; flex: 1 1 10rem; min-height: 44px; padding-left: 0; cursor: pointer; }
+.reminder-switch .form-check-input { float: none; flex: 0 0 auto; width: 2.75rem; height: 1.5rem; margin: 0; cursor: pointer; }
+.reminder-time { width: 8.5rem; flex: 0 0 auto; }
+.reminder-switch .form-check-input:checked { background-color: var(--color-gold); border-color: var(--color-gold); background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%230d0221'/%3e%3c/svg%3e"); }
 .value-chip { min-width: 3.4rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* Plan stepper */
@@ -962,8 +975,9 @@ html[data-offline-lang='bn'] { --font-heading: 'Noto Sans Bengali', system-ui, s
 .sheet::backdrop { background: rgba(5, 0, 15, 0.7); backdrop-filter: blur(4px); }
 .sheet label { font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 0.3rem; display: block; }
 .swatches { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-.swatch { width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
-.swatch[aria-checked='true'] { border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,0.25); }
+.swatch { display: inline-block; width: 32px; height: 32px; margin: 0; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+input:checked + .swatch { border-color: #fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.35); }
+input:focus-visible + .swatch { outline: 2px solid var(--color-gold); outline-offset: 2px; }
 
 /* Modal dialogs: the global `* { margin: 0 }` reset removes the UA `margin: auto`
    that centres a modal <dialog>; restore it and keep clear of notches / system bars. */
@@ -1132,6 +1146,15 @@ input:focus-visible + .fb-face { outline: 2px solid var(--color-gold); outline-o
 .skeleton-line-sm { height: 0.8rem; margin: 0.5rem 0 0.3rem; }
 .skeleton-block { background: rgba(255, 255, 255, 0.08) !important; }
 .skeleton-pill { flex: 0 0 4.5rem; height: 1.4rem; border-radius: 999px; background: rgba(255, 255, 255, 0.08); }
+/* Skeleton component: static shapes with a soft pulse that stops under Reduce Motion. */
+.skeleton .skeleton-line, .skeleton .skeleton-block, .skeleton .skeleton-pill { animation: skeleton-pulse 1.6s ease-in-out infinite; }
+@keyframes skeleton-pulse { 50% { opacity: 0.55; } }
+.skeleton-line-lg { height: 1.5rem; }
+.skeleton-pill-lg { flex: 0 0 9rem; height: 3.2rem; border-radius: 18px; display: block; }
+.skeleton-ring { flex: 0 0 116px; height: 116px; border-radius: 50%; display: block; }
+.skeleton-tile { display: block; height: 3.6rem; border-radius: 18px; }
+.skeleton-icon { flex: 0 0 46px; height: 46px; border-radius: 14px; display: block; }
+.skeleton-check { flex: 0 0 44px; height: 44px; border-radius: 50%; display: block; }
 .eclipse-item.is-skeleton { min-height: 4.95rem; }
 .eclipse-next.is-skeleton { background: rgba(255, 255, 255, 0.04); border-color: var(--glass-border); }
 .eclipse-icon { flex: 0 0 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; }
@@ -1170,10 +1193,11 @@ input:focus-visible + .fb-face { outline: 2px solid var(--color-gold); outline-o
 .effect { font-size: 0.75rem; padding: 0.1rem 0.5rem; border-radius: var(--r-pill); white-space: nowrap; }
 .effect.good { background: rgba(34, 197, 94, 0.16); color: #86efac; }
 .effect.bad { background: rgba(239, 68, 68, 0.14); color: #fca5a5; }
-.mood-scale { display: flex; gap: 0.3rem; margin-top: 0.4rem; flex-wrap: wrap; }
-.mood-scale button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--glass-border); background: var(--glass-bg); font-size: 1.25rem; line-height: 1; transition: transform 0.25s var(--spring), background 0.2s; }
-.mood-scale button.on { background: rgba(212, 175, 55, 0.28); border-color: var(--color-gold); transform: scale(1.12); }
-.mood-scale button:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+.mood-scale { display: flex; gap: 0.3rem; margin: 0.4rem 0 0; padding: 0; border: 0; min-width: 0; flex-wrap: wrap; }
+.mood-opt { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin: 0; border-radius: 50%; border: 1px solid var(--glass-border); background: var(--glass-bg); font-size: 1.25rem; line-height: 1; cursor: pointer; transition: transform 0.25s var(--spring), background 0.2s; }
+input:checked + .mood-opt { background: rgba(212, 175, 55, 0.28); border-color: var(--color-gold); transform: scale(1.12); }
+input:focus-visible + .mood-opt { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+.mood-clear { margin-top: 0.4rem; min-height: 44px; color: var(--color-gold); text-decoration: none; }
 .btn-whatsapp { background: #25d366; color: #06290f; font-weight: 600; border: 0; }
 .btn-whatsapp:hover, .btn-whatsapp:focus-visible { background: #1ebe5b; color: #06290f; }
 .profile-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.5rem; margin: 0; }
@@ -1218,7 +1242,7 @@ input:focus-visible + .fb-face { outline: 2px solid var(--color-gold); outline-o
 .check-btn:focus-visible, .round-btn:focus-visible, .sign-card:focus-visible,
 .share-btn:focus-visible, .swatch:focus-visible, .tabbar a:focus-visible,
 .mood-opt:focus-visible, input:focus-visible + label.mood-opt,
-.mood-scale button:focus-visible, .fb-face:focus-visible, .zodiac-toggle button:focus-visible,
+.fb-face:focus-visible, .zodiac-toggle button:focus-visible,
 .choice:has(:focus-visible) {
   outline: 2px solid var(--color-gold) !important; outline-offset: 3px; box-shadow: none;
 }
@@ -1241,7 +1265,7 @@ html { -webkit-tap-highlight-color: transparent; }
   .btn, .form-control, .form-select { min-height: 44px; }
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4em; }
   .btn-sm { padding-block: 0.5rem; }
-  .share-inline .share-btn, .mood-opt, .mood-scale button { width: 44px; height: 44px; }
+  .share-inline .share-btn, .mood-opt { width: 44px; height: 44px; }
   .navbar-toggler, .zodiac-toggle button { min-height: 44px; }
 }
 .icon-btn { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
@@ -1266,6 +1290,7 @@ html:is([lang='hi'], [lang='bn']) :is(.nav-link, .form-label-cosmic, .element-ba
     transition-duration: 0.001ms !important;
   }
   .animate-float, .animate-pulse-glow, .animate-spin-slow, .zodiac-wheel, .shimmer-text { animation: none !important; }
+  .skeleton * { animation: none !important; }
   :is(.btn, .share-btn, .check-btn, .choice, .task-toggle, .fb-face, .swatch, .sign-card, .cosmic-card):active { transform: none !important; }
 }
 

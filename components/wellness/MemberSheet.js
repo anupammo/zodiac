@@ -4,7 +4,7 @@ import { useTranslations, useLocale } from 'next-intl'
 import { actions } from '@/lib/wellness/store'
 import { baseTargets, TASKS } from '@/lib/wellness/engine'
 import Icon3D from '@/components/Icon3D'
-import { COLORS } from './shared'
+import { COLORS, COLOR_NAMES } from './shared'
 import { useWellness } from '@/lib/wellness/store'
 import { COUNTRIES, STATES, countryName, guessCountry } from '@/lib/wellness/regional'
 import { CITIES, cityName } from '@/lib/astro/places'
@@ -126,9 +126,16 @@ export default function MemberSheet({ open, member, isFirst, onClose }) {
 
           <fieldset className="col-12">
             <legend className="form-legend">{t('fieldColor')}</legend>
-            <div className="swatches" role="radiogroup">
-              {COLORS.map((c) => (
-                <button key={c} type="button" role="radio" aria-checked={form.color === c} aria-label={c} className="swatch" style={{ background: c }} onClick={() => setForm((f) => ({ ...f, color: c }))} />
+            {/* Native radios: one Tab stop, arrow keys move the choice, each named by its colour. */}
+            <div className="swatches">
+              {COLORS.map((c, i) => (
+                <span key={c}>
+                  <input type="radio" className="visually-hidden" name="m-color" id={`m-color-${i}`} value={c}
+                    checked={form.color === c} onChange={() => setForm((f) => ({ ...f, color: c }))} />
+                  <label htmlFor={`m-color-${i}`} className="swatch" style={{ background: c }} title={t(`colors.${COLOR_NAMES[i]}`)}>
+                    <span className="visually-hidden">{t(`colors.${COLOR_NAMES[i]}`)}</span>
+                  </label>
+                </span>
               ))}
             </div>
           </fieldset>
