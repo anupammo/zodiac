@@ -1,3 +1,6 @@
+// Vendor CSS first (purged of unused rules at build time), then the app's own.
+import 'bootstrap/dist/css/bootstrap.min.css'
+import '@fortawesome/fontawesome-free/css/all.min.css'
 import '../globals.css'
 import { notFound } from 'next/navigation'
 import { NextIntlClientProvider, hasLocale } from 'next-intl'
