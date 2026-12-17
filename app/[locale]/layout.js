@@ -11,6 +11,7 @@ import { buildMetadata } from '@/lib/seo'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import InstallPrompt from '@/components/InstallPrompt'
+import OfflineWarm from '@/components/OfflineWarm'
 import TabBar from '@/components/TabBar'
 import StatusSync from '@/components/wellness/StatusSync'
 import FamilySync from '@/components/wellness/FamilySync'
@@ -121,6 +122,7 @@ export default async function LocaleLayout({ children, params }) {
           <AccountSync />
           <Growth />
           <InstallPrompt />
+          <OfflineWarm />
         </NextIntlClientProvider>
       </body>
     </html>

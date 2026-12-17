@@ -6,6 +6,7 @@ public/sw.js
 public/workbox-*.js
 public/fallback-*.js
 public/worker-*.js
+public/swe-worker-*.js
 undefined/
 
 # Android signing keys and build output

@@ -4,7 +4,7 @@
 // seconds after edits. Does nothing (no requests) for guests.
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { useWellness } from '@/lib/wellness/store'
-import { accountsEnabled, accountStore, refresh, syncNow, hasLocalChanges } from '@/lib/account/client'
+import { accountsEnabled, accountStore, refresh, syncNow, hasLocalChanges, dropApiCache } from '@/lib/account/client'
 
 export default function AccountSync() {
   const state = useWellness()
@@ -14,6 +14,7 @@ export default function AccountSync() {
 
   // Coming back from Google, or a returning signed-in user: confirm the session, then sync.
   useEffect(() => {
+    dropApiCache() // older installs cached /api/* responses; this build never stores them
     if (!accountsEnabled) return
     const url = new URL(window.location.href)
     const back = url.searchParams.has('signedin')

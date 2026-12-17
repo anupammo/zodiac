@@ -1,4 +1,56 @@
 /** @type {import('next').NextConfig} */
+
+// ── Service worker caching ──────────────────────────────────────────────────
+// These routes are checked BEFORE next-pwa's defaults. A route that reuses a
+// default cacheName replaces that default ('apis', 'pages', 'pages-rsc').
+// urlPattern functions are copied into sw.js as source text, so each one must
+// be self-contained (no outside variables).
+const WEEK = 7 * 24 * 60 * 60
+const runtimeCaching = [
+  // Personal data: never store /api/* responses (sign-in state, family data, exports).
+  {
+    urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/api/'),
+    handler: 'NetworkOnly',
+    method: 'GET',
+    options: { cacheName: 'apis' },
+  },
+  {
+    urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/api/'),
+    handler: 'NetworkOnly',
+    method: 'POST',
+    options: { cacheName: 'apis' },
+  },
+  // Account screens always come from the network (offline they show /offline).
+  {
+    urlPattern: ({ url, sameOrigin }) => sameOrigin && /^\/(?:(?:hi|bn)\/)?account(?:\/|$)/.test(url.pathname),
+    handler: 'NetworkOnly',
+    options: { cacheName: 'account' },
+  },
+  // Client-side navigations (RSC payloads). Give up on a stalled network after 4 s.
+  {
+    urlPattern: ({ request, url, sameOrigin }) =>
+      sameOrigin && request.headers.get('RSC') === '1' && !request.headers.get('Next-Router-Prefetch') && !url.pathname.startsWith('/api/'),
+    handler: 'NetworkFirst',
+    options: { cacheName: 'pages-rsc', networkTimeoutSeconds: 4, expiration: { maxEntries: 64, maxAgeSeconds: WEEK } },
+  },
+  // Full page loads (and the offline warm-up fetches, which ask for text/html).
+  // Same as the default 'pages' rule, but limited to HTML because it now runs
+  // before the default image/font/script rules.
+  {
+    urlPattern: ({ request, url, sameOrigin }) =>
+      sameOrigin && !url.pathname.startsWith('/api/') && request.headers.get('RSC') !== '1' &&
+      (request.mode === 'navigate' || (request.headers.get('Accept') || '').includes('text/html')),
+    handler: 'NetworkFirst',
+    options: {
+      cacheName: 'pages',
+      networkTimeoutSeconds: 4,
+      expiration: { maxEntries: 64, maxAgeSeconds: WEEK },
+      // Installed app opens /?source=pwa; serve the cached page whatever the query string.
+      matchOptions: { ignoreSearch: true },
+    },
+  },
+]
+
 const withPWA = require('@ducanh2912/next-pwa').default({
   dest: 'public',
   register: true,
@@ -7,15 +59,67 @@ const withPWA = require('@ducanh2912/next-pwa').default({
   fallbacks: {
     document: '/offline',
   },
+  // Precache only what the app renders. Large artwork, store screenshots and
+  // legacy icon sets stay on the server and load only when a page asks for them.
+  publicExcludes: [
+    '!noprecache/**/*',
+    '!signs/*.png',
+    '!planets/**/*',
+    '!res/**/*',
+    '!screenshot*',
+    '!screenshots/**/*',
+    '!android-icon-*',
+    '!apple-icon-*',
+    '!ms-icon-*',
+    '!maskable_icon*.png',
+  ],
+  // Keep pages the visitor opens via the in-app links (tab bar, menus) for offline use.
+  cacheOnFrontEndNav: true,
+  aggressiveFrontEndNavCaching: true,
+  extendDefaultRuntimeCaching: true,
+  workboxOptions: {
+    maximumFileSizeToCacheInBytes: 300 * 1024,
+    // next-pwa's defaults, plus the .woff/.ttf font fallbacks: every browser with
+    // service workers uses the .woff2 files, so the others would never render.
+    exclude: [/\/_next\/static\/.*(?<!\.p)\.woff2/, /\.map$/, /^manifest.*\.js$/, /\.(?:woff|ttf)$/],
+    runtimeCaching,
+  },
 })
 const withNextIntl = require('next-intl/plugin')('./i18n/request.js')
 
+// Content-Security-Policy ships as Report-Only first: violations show in the
+// console but nothing is blocked. Switch to enforcing once it is clean.
+const csp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://lh3.googleusercontent.com",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  "worker-src 'self'",
+  "manifest-src 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self' https://accounts.google.com",
+  "object-src 'none'",
+].join('; ')
+
+const securityHeaders = [
+  { key: 'Content-Security-Policy-Report-Only', value: csp },
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  // Panchang's "Use my location" needs geolocation on this site.
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(self)' },
+]
+// Sign art and icons are not content-hashed: cache for a week, then revalidate.
+const weekCache = [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }]
+
 const nextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
   // Lets a second build run beside a running one (local checks only).
   distDir: process.env.NEXT_DIST_DIR || '.next',
-  // Inline the CSS into the HTML: no render-blocking stylesheet requests on first load.
-  experimental: { inlineCss: true },
   // One CSS chunk for the browser, so the cascade always follows import order
   // (Bootstrap, Font Awesome, then ours). Split chunks can be emitted in any order,
   // which once let Bootstrap's defaults override the theme.
@@ -34,6 +138,13 @@ const nextConfig = {
   },
   images: {
     unoptimized: true,
+  },
+  async headers() {
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      { source: '/signs/:file*', headers: weekCache },
+      { source: '/icons/:file*', headers: weekCache },
+    ]
   },
   // Apps installed before per-language manifests still check /manifest.json for updates.
   async rewrites() {
