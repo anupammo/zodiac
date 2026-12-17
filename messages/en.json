@@ -434,7 +434,7 @@
     "pushError": "Something went wrong. Please try again.",
     "pushCalendarAlt": "Prefer your calendar?",
     "pushWorking": "Working…",
-    "pushPrivacy": "To send reminders we store only this device's notification address, language, timezone, reminder times and quiet hours. Turning notifications off deletes them.",
+    "pushPrivacy": "To send reminders we store only this device's notification address, language, timezone, reminder times and quiet hours, plus when the app was last opened and how many reminders went unopened, so we can send fewer when you're busy. Turning notifications off deletes them.",
     "sundays": "Sundays",
     "mutedByQuiet": "Muted by quiet hours",
     "quietHours": "Quiet hours",
@@ -716,6 +716,28 @@
       "title": "Your month ahead is ready ✨",
       "body": "Good days, careful days and the planets shaping your month."
     }
+  },
+  "pushAsk": {
+    "title": "Get your horoscope at {time} each morning?",
+    "text": "One short notification with your lucky colour and number. On special sky days we add one alert. Nothing else, and you can change it any time.",
+    "previewLabel": "Preview of your morning notification",
+    "now": "now",
+    "timeLabel": "Time",
+    "yes": "Turn on",
+    "later": "Not now",
+    "fine": "Your browser will ask for permission next.",
+    "laterDone": "No problem. You can turn reminders on any time under Daily reminders.",
+    "done": "All set. Your horoscope will arrive at {time} each morning.",
+    "iosTitle": "Morning horoscope on your iPhone",
+    "iosText": "On iPhone and iPad, notifications work from the Home Screen app. It takes a few seconds:",
+    "iosStep1": "Tap the Share button in Safari.",
+    "iosStep2": "Choose “Add to Home Screen”.",
+    "iosStep3": "Open ZodiacSign from your Home Screen and turn on reminders.",
+    "gotIt": "Not now",
+    "hintText": "You usually open the app around {usual}. Move your morning reminder?",
+    "hintApply": "Move to {time}",
+    "hintKeep": "Keep {time}",
+    "hintMoved": "Done. Your morning reminder now arrives at {time}."
   },
   "smart": {
     "morning": "✨ Good morning, {name}! Your horoscope for {sign} is ready.",

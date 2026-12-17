@@ -19,6 +19,7 @@ import InstallPrompt from '@/components/InstallPrompt'
 import OfflineWarm from '@/components/OfflineWarm'
 import TabBar from '@/components/TabBar'
 import StatusSync from '@/components/wellness/StatusSync'
+import PushPresence from '@/components/wellness/PushPresence'
 import FamilySync from '@/components/wellness/FamilySync'
 import AccountSync from '@/components/account/AccountSync'
 import Growth from '@/components/Growth'
@@ -145,6 +146,7 @@ export default async function LocaleLayout({ children, params }) {
             <SiteFooter><Footer /></SiteFooter>
             <TabBar />
             <Quiet><StatusSync /></Quiet>
+            <Quiet><PushPresence /></Quiet>
             <Quiet><FamilySync /></Quiet>
             <Quiet><AccountSync /></Quiet>
             <Quiet><Growth /></Quiet>

@@ -23,8 +23,15 @@ async function writeCache(key, value) {
   try { await (await caches.open(CACHE)).put(key, new Response(JSON.stringify(value), { headers: { 'content-type': 'application/json' } })) } catch { /* no Cache API */ }
 }
 
+/** The personalised morning notification line (also previewed by the soft ask on Today). */
+export function morningLine({ s, c, member, signName = '', key, streak = 0 }) {
+  const number = personalNumbers(member.dob, key)?.day
+  const luck = number ? ` ${s('luckLine', { color: c(`colors.${WEEKDAY_COLORS[dowOf(key)][0]}`), number })}` : ''
+  return `${streak > 0 ? s('morningStreak', { next: streak, name: member.name, sign: signName }) : s('morning', { name: member.name, sign: signName })}${luck}`
+}
+
 // The device owner gets the notifications: their own profile, else the active one.
-function ownerOf(state) {
+export function ownerOf(state) {
   return state.members.find((m) => m.relation === 'self') || state.members.find((m) => m.id === state.activeId) || state.members[0]
 }
 
@@ -95,7 +102,7 @@ export default function StatusSync() {
       fam = ` ${s('familyLine', { done, total })}`
     }
 
-    const morningFor = (key, streak) => `${streak > 0 ? s('morningStreak', { next: streak, name: m.name, sign: sign?.name || '' }) : s('morning', { name: m.name, sign: sign?.name || '' })}${luckLine(key)}`
+    const morningFor = (key, streak) => morningLine({ s, c, member: m, signName: sign?.name || '', key, streak })
     const lines = {
       morning: morningFor(today, stats.streak > 0 ? streakNext : 0),
       mantra: 'mantra' in targets ? (day.mantra ? s('mantraDone') : s('mantraLine', { mantra })) : null,

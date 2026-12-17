@@ -108,6 +108,37 @@ Push options per kind: TTL `morning` until 11:00 local (30 min – 4 h), `sky`/`
 `mantra`/`log`/test 1 h, win-back 24 h; urgency `low` for `week`/`recap`/win-back, else `normal`;
 `Topic: zs-<kind>` so an offline phone receives only the newest of each kind.
 
+## On the device (client)
+
+- **Defaults** (`lib/wellness/ics.js`): new people start with morning 07:30, week
+  ahead (Mon 08:00) and sky alerts on; mantra, evening check-in and Sunday recap are
+  opt-in. `withDefaults()` keeps every saved choice exactly; only kinds never saved
+  take the defaults.
+- **Soft ask** (`components/wellness/PushAsk.js`): an inline card below the Today
+  checklist, shown only after a value moment (first profile saved, first ritual ticked,
+  Today opened on a second day, or rituals logged on an earlier day), never on the
+  first load. It previews the real morning line for the device owner, has a time
+  picker, and only *Turn on* calls `Notification.requestPermission()`. *Not now* hides
+  it for 14 days, the second time for good; a block or a subscription ends it. Only
+  browsers whose permission is still `default` are asked. iPhone/iPad outside the
+  Home Screen app get the Add to Home Screen steps instead. State lives in
+  localStorage (`zs.push.ask`).
+- **Presence** (`components/wellness/PushPresence.js`, in the layout): on every
+  visible open it clears the app badge, records the first open time of the day
+  (`zs.push.opens`, last 14 days, never sent) and, if this device is subscribed,
+  posts `{ endpoint }` to `/api/push/seen` at most once an hour (`zs.push.seen`).
+- **Timing hint** (Reminders card): when the median first open is more than 45
+  minutes from the morning reminder (at least 5 days of data, clamped to 05:00–11:00,
+  rounded to 5 minutes), one tap moves it and re-saves the subscription; *Keep*
+  remembers the choice (`zs.push.hint`).
+- **Service worker** (`worker/index.js`, parsing in `worker/payload.js`): accepts the
+  declarative shape and the flat one, keeps links on our origin, sets the app badge
+  for morning and sky (from `app_badge` at the top level or inside `notification`),
+  posts `{ kind, endpoint, locale }` to `/api/push/opened` on a tap and `{ kind, locale }`
+  to `/api/push/closed` on a dismiss, without delaying navigation.
+- **Counters** from the app: `push_soft_ask` (`shown`, `yes`, `later`, plus
+  `shown-ios` / `later-ios`), `push_perm` (`granted`, `denied`, `dismissed`).
+
 ## Environment variables
 
 | Name | Where | Secret? |

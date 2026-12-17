@@ -1585,3 +1585,30 @@ a.nav-icon-btn { text-decoration: none; }
 @media (max-width: 991.98px) {
   .hero-section { padding-top: calc(var(--nav-h) + env(safe-area-inset-top) + 1rem); align-items: flex-start; }
 }
+
+/* ── Notification soft ask (Today) ───────────────────────────────────────
+   One card material (.glass), one gold primary, 44pt targets. It appears
+   below the checklist after a value moment, so nothing moves under a tap. */
+.push-ask { border-color: rgba(212, 175, 55, 0.35); }
+@media (prefers-reduced-motion: no-preference) {
+  .push-ask { animation: push-ask-in var(--dur-3) var(--ease-out) both; }
+}
+@keyframes push-ask-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.push-ask-icon, .push-ask-ok { color: var(--color-gold); font-size: 1.4rem; margin-top: 0.15rem; }
+.push-ask-ok { color: var(--success); margin-top: 0; }
+.push-preview {
+  display: flex; gap: 0.75rem; align-items: flex-start; margin: 0; max-width: 30rem;
+  padding: 0.75rem 0.85rem; border-radius: var(--r-sm);
+  background: rgba(255, 255, 255, 0.10); border: 1px solid var(--glass-border);
+  font-size: var(--fs-footnote); line-height: 1.4; color: var(--color-text-primary);
+}
+.push-preview-icon { border-radius: var(--r-xs); flex: 0 0 auto; }
+.push-preview-text { min-width: 0; }
+.push-preview-head { display: flex; justify-content: space-between; gap: 0.5rem; color: var(--color-text-muted); font-size: var(--fs-caption); margin-bottom: 0.1rem; }
+.push-ask-row { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.push-ask-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.push-ask-btn { min-height: 44px; padding-inline: 1.5rem; display: inline-flex; align-items: center; justify-content: center; }
+@media (max-width: 575.98px) { .push-ask-actions .push-ask-btn { flex: 1 1 10rem; } }
+.push-ask-steps { list-style: none; padding: 0; display: grid; gap: 0.4rem; }
+.push-ask-steps i { color: var(--color-gold); width: 1.1rem; text-align: center; }
+.push-ask .form-control { min-height: 44px; }

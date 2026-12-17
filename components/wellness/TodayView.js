@@ -9,7 +9,7 @@ import {
   TASKS, dayKey, targetsFor, evaluateDay, rings, memberStats, familyStreakDays,
   availablePlans, planDefs, XP_PER_TASK, XP_PERFECT_DAY, BADGES, STREAK_MILESTONES, weekRecap, recapWeekStart,
 } from '@/lib/wellness/engine'
-import { buildIcs, DEFAULT_REMINDERS, DEFAULT_QUIET } from '@/lib/wellness/ics'
+import { buildIcs, withDefaults, DEFAULT_QUIET } from '@/lib/wellness/ics'
 import { track } from '@/lib/analytics'
 import WhatsAppFollow from '@/components/WhatsAppFollow'
 import dynamic from 'next/dynamic'
@@ -31,6 +31,8 @@ import { Avatar, MemberStrip, activeMember, memberSign, haptic, useFormat, Discl
 import { intlLocale, timeOptions } from '@/i18n/routing'
 import Skeleton from '@/components/Skeleton'
 import { useAnnounce } from '@/components/LiveRegion'
+import PushAsk, { clockLabel } from './PushAsk'
+import { VAPID_PUBLIC_KEY, pushRegistration, pushStatus, requestSubscription, postSubscription, readOpens, suggestMorning, readHint, writeHint, updateAsk, earn } from '@/lib/push/device'
 
 const TASK_ORDER = ['horoscope', 'panchang', 'color', 'do', 'mantra', 'intention', 'mood']
 const MOODS = ['😞', '😕', '😐', '🙂', '😄']
@@ -186,8 +188,10 @@ function Dashboard({ state }) {
   useEffect(() => { if (!waiting) setViewArrival(false) }, [Boolean(waiting)]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (celebrate) setConfetti((n) => n + 1) }, [celebrate?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const [remKey, setRemKey] = useState(0)
   const setValue = (id, value) => {
     touch()
+    if (value != null && value !== false) updateAsk(earn) // first ritual ticked: a moment to offer reminders
     actions.log(member.id, id, value)
     haptic()
     setPopped(id)
@@ -316,7 +320,7 @@ function Dashboard({ state }) {
         <section className="col-lg-7" aria-labelledby="checklist-title">
           <div className="glass p-3 p-md-4 h-100">
             <div className="d-flex justify-content-between align-items-center">
-              <h2 id="checklist-title" className="app-section-title">{t('checklist')}</h2>
+              <h2 id="checklist-title" className="app-section-title" tabIndex={-1}>{t('checklist')}</h2>
               <span className="muted small">{fmt.date(today)}</span>
             </div>
             <ul className="task-list">
@@ -328,6 +332,9 @@ function Dashboard({ state }) {
             </ul>
           </div>
         </section>
+
+        {/* Soft ask for the morning notification (after a value moment; below the checklist so nothing moves under a tap) */}
+        <PushAsk state={state} onSubscribed={() => setRemKey((k) => k + 1)} />
 
         {/* Daily / weekly / monthly guidance from the person's Moon sign */}
         {member.dob && !cosmic && <section className="col-12"><div className="glass p-3 p-md-4"><Skeleton variant="card" label={c('loading')} /></div></section>}
@@ -377,7 +384,7 @@ function Dashboard({ state }) {
         <BackupCard members={state.members.length} />
 
         {/* Reminders */}
-        <Reminders state={state} t={t} remT={remT} locale={locale} />
+        <Reminders key={remKey} state={state} t={t} remT={remT} locale={locale} />
       </div>
       <Disclaimer />
     </AppShell>
@@ -560,27 +567,6 @@ function FamilyToday({ state, today, t }) {
   )
 }
 
-const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || ''
-
-function urlBase64ToUint8Array(base64) {
-  const pad = '='.repeat((4 - (base64.length % 4)) % 4)
-  const raw = atob((base64 + pad).replace(/-/g, '+').replace(/_/g, '/'))
-  return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)))
-}
-
-async function pushRegistration() {
-  // getRegistration (not .ready) so this never hangs where no service worker is installed.
-  const reg = await navigator.serviceWorker.getRegistration()
-  return reg || navigator.serviceWorker.ready
-}
-
-// Saved reminders plus any kinds added since (e.g. the weekly recap), in default order.
-function withDefaults(saved) {
-  if (!saved) return DEFAULT_REMINDERS
-  // Only the person's choices (on/off, time) carry over; labels and schedules come from the defaults.
-  return DEFAULT_REMINDERS.map((d) => { const s = saved.find((r) => r.id === d.id); return s ? { ...d, on: s.on, time: s.time } : d })
-}
-
 // Start of tomorrow's quiet-hours end (or 07:00) as a Date, for "pause until tomorrow".
 function tomorrowMorning(end = '07:00') {
   const [h, m] = end.split(':').map(Number)
@@ -594,6 +580,7 @@ function inQuiet(time, q) {
 }
 
 function Reminders({ state, t, remT, locale }) {
+  const askT = useTranslations('pushAsk')
   const [list, setList] = useState(() => withDefaults(state.reminders))
   const [quiet, setQuiet] = useState(() => ({ ...DEFAULT_QUIET, ...(state.notify?.quiet || {}) }))
   const pausedUntil = state.notify?.pausedUntil && new Date(state.notify.pausedUntil) > new Date() ? new Date(state.notify.pausedUntil) : null
@@ -608,41 +595,46 @@ function Reminders({ state, t, remT, locale }) {
   useEffect(() => { if (msg?.text) announce(msg.text) }, [msg]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (!VAPID_PUBLIC_KEY) { setPush('unsupported'); return }
-    const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
-    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-    const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone
-    if (!supported) { setPush(ios && !standalone ? 'ios' : 'unsupported'); return }
-    if (Notification.permission === 'denied') { setPush('denied'); return }
-    pushRegistration().then((reg) => reg?.pushManager.getSubscription()).then((sub) => setPush(sub ? 'on' : 'off')).catch(() => setPush('off'))
+    pushStatus().then(setPush).catch(() => setPush('off'))
   }, [])
 
-  const payload = (sub) => ({
-    subscription: sub.toJSON(), locale,
-    tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    reminders: list.filter((r) => r.on).map((r) => ({ kind: r.id, time: r.time })),
-    quiet: quiet.on ? { start: quiet.start, end: quiet.end } : null,
-  })
+  // Timing hint (on device only): the person usually opens the app well away from the morning reminder.
+  const [hint, setHint] = useState(null)
+  const savedMorning = withDefaults(state.reminders).find((r) => r.id === 'morning')
+  useEffect(() => {
+    setHint(push === 'on' && savedMorning?.on ? suggestMorning(readOpens(), savedMorning.time, { dismissed: readHint() }) : null)
+  }, [push, savedMorning?.on, savedMorning?.time])
+
   const run = async (fn) => {
     setBusy(true); setMsg(null)
     try { await fn() } catch { setMsg({ ok: false, text: t('pushError') }) } finally { setBusy(false) }
   }
-  const post = async (sub) => {
-    const res = await fetch('/api/push/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload(sub)) })
-    if (!res.ok) throw new Error(`subscribe ${res.status}`)
-    actions.setReminders(list)
+  const post = async (sub, items = list) => {
+    await postSubscription(sub, { list: items, quiet, locale })
+    actions.setReminders(items)
     actions.setNotify({ quiet })
     if (quiet.on) track('quiet_on')
   }
   const enable = () => run(async () => {
-    const permission = await Notification.requestPermission()
-    if (permission !== 'granted') { setPush(permission === 'denied' ? 'denied' : 'off'); return }
-    const reg = await pushRegistration()
-    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) })
+    const { permission, sub } = await requestSubscription()
+    track('push_perm', permission === 'default' ? 'dismissed' : permission)
+    if (!sub) { setPush(permission === 'denied' ? 'denied' : 'off'); return }
     await post(sub)
+    updateAsk((a) => ({ ...a, done: true }))
     setPush('on'); setMsg({ ok: true, text: t('pushOn') }); haptic()
     track('push_on')
   })
+  const applyHint = () => run(async () => {
+    const sub = await (await pushRegistration()).pushManager.getSubscription()
+    if (!sub) { setPush('off'); return }
+    // Only the morning time changes; other unsaved edits in the list stay as they were saved.
+    const items = withDefaults(state.reminders).map((r) => (r.id === 'morning' ? { ...r, time: hint } : r))
+    await post(sub, items)
+    setList((l) => l.map((r) => (r.id === 'morning' ? { ...r, time: hint } : r)))
+    setMsg({ ok: true, text: askT('hintMoved', { time: clockLabel(locale, hint) }) })
+    setHint(null)
+  })
+  const keepTime = () => { writeHint(hint); setHint(null) }
   const pause = (until) => run(async () => {
     const sub = await (await pushRegistration()).pushManager.getSubscription()
     if (!sub) { setPush('off'); return }
@@ -728,6 +720,19 @@ function Reminders({ state, t, remT, locale }) {
             <input id="quiet-start" type="time" className="form-control reminder-time" value={quiet.start} disabled={!quiet.on} onChange={(e) => setQuiet((q) => ({ ...q, start: e.target.value || q.start }))} />
             <label className="small muted" htmlFor="quiet-end">{t('quietTo')}</label>
             <input id="quiet-end" type="time" className="form-control reminder-time" value={quiet.end} disabled={!quiet.on} onChange={(e) => setQuiet((q) => ({ ...q, end: e.target.value || q.end }))} />
+          </div>
+        )}
+
+        {hint && (
+          <div className="tip mb-3" role="note">
+            <i className="fas fa-clock mt-1" aria-hidden="true" style={{ color: 'var(--color-gold)' }} />
+            <div className="flex-grow-1">
+              <p className="small mb-2">{askT('hintText', { usual: clockLabel(locale, hint) })}</p>
+              <div className="d-flex flex-wrap gap-2">
+                <button type="button" className="btn btn-sm btn-outline-cosmic" onClick={applyHint} disabled={busy}>{askT('hintApply', { time: clockLabel(locale, hint) })}</button>
+                <button type="button" className="btn btn-sm btn-link text-reset" onClick={keepTime}>{askT('hintKeep', { time: clockLabel(locale, savedMorning.time) })}</button>
+              </div>
+            </div>
           </div>
         )}
 
