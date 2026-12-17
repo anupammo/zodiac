@@ -1,9 +1,12 @@
 # Push notifications: how it works
 
-Daily reminders (morning, water, lunch, afternoon water, move, log, wind-down) and a
-Sunday weekly recap are delivered as Web Push notifications at the times each person
-chose, in their own timezone, even when the app is closed. People can set quiet hours
-(default 22:00–07:00) and pause everything until tomorrow morning.
+Reminders (morning horoscope, sky and festival alerts, Monday week ahead, Sunday recap,
+evening mantra and check-in) are delivered as Web Push notifications at the times each
+person chose, in their own timezone, even when the app is closed. People can set quiet
+hours (default 22:00–07:00) and pause everything until tomorrow morning.
+
+The product rules (few messages, caps, fatigue tiers, measuring) are in
+[`PUSH_STRATEGY.md`](PUSH_STRATEGY.md); this page is how they are built.
 
 ```
 Browser (Today page)                 Vercel (Next.js)                         Neon (Singapore)
@@ -11,9 +14,13 @@ Browser (Today page)                 Vercel (Next.js)                         Ne
  ─ Turn off ─────────────▶ DELETE /api/push/subscribe ─▶ rows deleted (cascade)
  ─ Send a test ──────────▶ POST /api/push/test ─────▶ web-push ─▶ browser push service ─▶ device
  ─ Pause / resume ───────▶ POST /api/push/pause ────▶ push_subscriptions.paused_until
+ ─ App open (≤ 1/hour) ──▶ POST /api/push/seen ─────▶ last_open_at = now, unopened = 0
+Service worker
+ ─ Notification tapped ──▶ POST /api/push/opened ───▶ unopened = 0 + daily_counts push_open/<kind>
+ ─ Notification closed ──▶ POST /api/push/closed ───▶ daily_counts push_close/<kind>
 
 Neon scheduled trigger (every 5 min, UTC) ─▶ Neon Function "pushtick"
-   ─▶ POST /api/push/cron (Bearer CRON_SECRET) ─▶ sendDue(): claim due rows, advance next_at, send
+   ─▶ POST /api/push/cron (Bearer CRON_SECRET) ─▶ sendDue(): claim due rows in bulk, decide, write back, send
 ```
 
 ## Pieces
@@ -21,8 +28,10 @@ Neon scheduled trigger (every 5 min, UTC) ─▶ Neon Function "pushtick"
 | Piece | Where |
 |---|---|
 | Scheduling maths (local time + IANA zone → UTC, DST-safe) | `lib/push/schedule.js` |
-| Storage, validation, sending, cron auth | `lib/push/server.js` |
-| API routes | `app/api/push/{subscribe,test,pause,cron}/route.js` |
+| Send-or-skip rules: caps, tiers, merge, TTL/urgency/topic, jitter (pure) | `lib/push/policy.js` |
+| Storage, validation, sending, counters, cron auth | `lib/push/server.js` |
+| Sky and festival days (stations, eclipses, Ekadashi, Purnima, Amavasya, Sankranti) | `lib/astro` → `alertsOn`, `festivalsOn` |
+| API routes | `app/api/push/{subscribe,test,pause,cron,seen,opened,closed}/route.js` |
 | Service worker `push` / `notificationclick` handlers | `worker/index.js` (bundled into `/sw.js` by next-pwa) |
 | UI (Reminders card on Today) | `components/wellness/TodayView.js` → `Reminders` |
 | Scheduler tick | `neon/pushtick/index.mjs`, deployed as Neon Function `pushtick` |
@@ -30,23 +39,74 @@ Neon scheduled trigger (every 5 min, UTC) ─▶ Neon Function "pushtick"
 
 ## Data stored (and nothing else)
 
-`push_subscriptions`: endpoint, p256dh, auth, locale, timezone, quiet hours (start/end), paused-until, timestamps.
-`push_reminders`: subscription id, kind, local time (HH:MM), next send time (UTC).
+`push_subscriptions`: endpoint, p256dh, auth, locale, timezone, quiet hours (start/end), paused-until, timestamps,
+and (migration `007_push_strategy.sql`) the delivery counters: `last_open_at`, `unopened` (notifications in a row
+not tapped), `sent_day` + `sent_count` (sent on the device's local date), `last_push_at`, `winback_at`, and
+`jitter_s` (stable 0–240 s offset, filled from a hash of the endpoint by an insert trigger).
+`push_reminders`: subscription id, kind, local time (HH:MM), next send time (UTC, including the jitter),
+`last_sent_at` (only when really sent, or when the morning notification carried the sky alert).
+`daily_counts` (no ids): `push_sent`, `push_open`, `push_close` by kind, `push_skip` by `<reason>-<kind>`
+(reasons `cap`, `seen`, `tier`, `quiet`, `stale`, `merged`); `push_soft_ask` and `push_perm` come from the app.
 Schema changes live in `neon/migrations/` (additive; safe to re-run).
 No names, birth dates, profiles or health data. Turning notifications off deletes
 the rows; a 404/410 from the push service deletes them automatically.
 
 ## Delivery rules
 
-- Each due row is **claimed** (its `next_at` moved to the next day with a
-  conditional `UPDATE`) **before** sending, so overlapping runs never double-send.
-- A reminder more than 30 minutes late (e.g. after an outage) is skipped, not sent.
-- `recap` is weekly (Sundays, local time); every other kind is daily (`WEEKLY` in `schedule.js`).
-- `sky` (08:15 by default) is checked daily but only sent on days with a retrograde station or an eclipse (`skyEventsOn` in `lib/astro`); other days count as `skipped`. Migration `003_sky.sql` adds the kind.
-- Inside the person's quiet hours, or while paused, a due reminder is skipped (counted as
-  `quiet` in the cron log) and its schedule moves on as usual.
-- Messages are localised (en / hi / bn) from `messages/*.json` → `reminders.*`.
-- TTL is 1 hour: a phone that is offline longer than that won't get stale reminders.
+Order of checks for each due reminder (`decide()` in `lib/push/policy.js`):
+
+1. Retired health kinds are never sent. `sky` with nothing on today stays silent (not counted).
+   `sky` is skipped as `merged` if the morning notification already carried it today.
+2. More than 30 minutes late (e.g. after an outage): `stale`.
+3. Paused, or inside the person's quiet hours (windows may cross midnight): `quiet`.
+4. Fatigue tier (from `last_open_at` and `unopened`):
+   active → everything; cooling (`unopened` ≥ 5 or no open for 7 days) → `morning` on even local
+   day numbers only, `sky`, `week`; dormant (21 days) → `sky`, `week`, at most one a week;
+   win-back (28 days, once per absence) → the due reminder becomes the single "Your month ahead"
+   message; asleep (45 days) → nothing. Opening the app or tapping a notification resets it.
+5. Already came: `morning` if the app was opened since 04:00 local today; `mantra` / `log` if opened
+   in the last 3 hours: `seen`.
+6. Caps: 2 a local day; 1 between 18:00 and quiet hours; 90 minutes between notifications.
+   A daytime reminder blocked only by the 90-minute gap waits for it (same day, before 18:00, at most
+   3 hours after its chosen time; counted as `deferred` in the cron log); otherwise `cap`.
+7. On a sky or festival day the morning notification leads with the sky line (`merged: 'sky'`),
+   and the sky reminder is then marked as done for the day.
+
+Reminders due in the same tick for one device are decided together (`decideGroup()`), in priority
+order `sky` > `morning` > `week` > `recap` > `mantra` > `log` (a due morning goes first when sky is
+also due, so both arrive as one notification).
+
+Throughput and safety (`sendDue()` in `lib/push/server.js`):
+
+- **Claim** up to 1000 due rows in one statement (`UPDATE … FROM (SELECT … ORDER BY next_at LIMIT 1000
+  FOR UPDATE SKIP LOCKED)`), moving `next_at` 10 minutes ahead as a lease and returning each row with
+  its device. Overlapping runs never take the same row.
+- Decide in JS, then write back in two `unnest` statements: device counters first, with a
+  compare-and-set on `last_push_at` (if another run reached the device meanwhile, ours is dropped as
+  `cap`), then every row's real `next_at` (= next local time + `jitter_s`) and `last_sent_at`.
+  Writing back before sending means a crash can miss a reminder but never repeats one.
+- Send with a pool of 64 concurrent requests; 404/410 deletes the subscription (one statement per batch).
+- Loop until nothing is due or ~45 s have passed; counters go to `daily_counts` in one upsert per run.
+- Messages are localised (en / hi / bn) from `messages/*.json` → `reminders.*` and `astro.push.*`.
+
+Sky and festival days (`alertsOn(now, tz)` in `lib/astro`): retrograde stations and eclipses on the
+local day first, then Ekadashi (Shukla and Krishna), Purnima and Amavasya by the tithi at 06:00 local
+time in the device's zone (a tithi spanning two 06:00s counts once; one that starts and ends between
+them counts on that day), and Sankranti when the Sun enters a sidereal sign (that day if before 18:00
+local, else the next day; Makar Sankranti gets its own text).
+
+Payload (declarative Web Push, Safari 18.4+, with the old flat fields kept for older service workers):
+
+```json
+{ "web_push": 8030, "mutable": true,
+  "notification": { "title": "…", "body": "…", "navigate": "https://…/hi/today?source=push-morning", "lang": "hi", "tag": "zodiacsign-morning", "silent": false },
+  "app_badge": 1, "kind": "morning", "merged": "sky", "title": "…", "body": "…", "url": "/hi/today?source=push-morning", "tag": "zodiacsign-morning", "lang": "hi" }
+```
+
+`app_badge` only for `morning` and `sky`; `merged` only when the morning carries the sky line.
+Push options per kind: TTL `morning` until 11:00 local (30 min – 4 h), `sky`/`week`/`recap` 6 h,
+`mantra`/`log`/test 1 h, win-back 24 h; urgency `low` for `week`/`recap`/win-back, else `normal`;
+`Topic: zs-<kind>` so an offline phone receives only the newest of each kind.
 
 ## Environment variables
 
@@ -63,7 +123,9 @@ Changing env vars on Vercel takes effect on the **next deployment**.
 
 ## Operations
 
-- **Logs:** Vercel → project → Logs, filter `push cron` (prints `{due, sent, skipped, quiet, gone, failed}`).
+- **Logs:** Vercel → project → Logs, filter `push cron` (prints `{due, sent, skipped, quiet, deferred, gone, failed, batches, reasons}`).
+- **Health:** `GET /api/stats` (owner only) → `daily_counts`: open rate per kind = `push_open` / `push_sent`;
+  watch `push_skip` reasons and `push_off` (weekly opt-out target below 1 %).
   Neon → Functions → `pushtick` → Logs (prints the HTTP status of each tick).
 - **Pause all reminders:** disable the Neon trigger `push-reminders-every-5-min`.
 - **Rotate the cron secret:** set a new `CRON_SECRET` in Vercel *and* the Neon function, redeploy Vercel.
@@ -75,4 +137,7 @@ Changing env vars on Vercel takes effect on the **next deployment**.
 
 - iPhone/iPad: Web Push works only when the site is **added to the Home Screen** (iOS 16.4+).
   The UI explains this.
-- The Neon scheduler fires every 5 minutes, so a reminder can arrive up to ~5 minutes after its time.
+- The Neon scheduler fires every 5 minutes, plus the 0–4 minute per-device jitter, so a reminder can
+  arrive up to ~9 minutes after its time.
+- Endpoints for `seen` / `opened` / `closed` are same-origin only, rate-limited (`pushping`, 30 a minute
+  per address hash) and accept `navigator.sendBeacon` (text/plain JSON). They reply 204.

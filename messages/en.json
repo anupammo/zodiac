@@ -711,6 +711,10 @@
     "week": {
       "title": "Your week ahead ✨",
       "body": "Best days, careful days and the planets shaping your week."
+    },
+    "winback": {
+      "title": "Your month ahead is ready ✨",
+      "body": "Good days, careful days and the planets shaping your month."
     }
   },
   "smart": {
@@ -1074,7 +1078,13 @@
       "today": "today",
       "tomorrow": "tomorrow",
       "body": "Tap for timings and today’s Panchang.",
-      "visible": "Visible from {place}."
+      "visible": "Visible from {place}.",
+      "ekadashi": "{name} {when} 🙏",
+      "purnima": "{name} {when}: full Moon 🌕",
+      "amavasya": "{name} {when}: new Moon 🌑",
+      "sankranti": "{sign} Sankranti {when} ☀️",
+      "makar": "Makar Sankranti {when} 🪁",
+      "festivalBody": "Tap for today’s tithi, timings and Panchang."
     },
     "skyReminder": "Sky alerts (retrogrades, eclipses)",
     "names": {
