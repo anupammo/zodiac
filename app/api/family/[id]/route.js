@@ -7,9 +7,10 @@ export const dynamic = 'force-dynamic'
 const noStore = { 'cache-control': 'no-store' }
 const json = (body, status = 200) => NextResponse.json(body, { status, headers: noStore })
 
+const TOO_LARGE = 'too large'
 async function readBody(request) {
   const text = await request.text()
-  if (text.length > MAX_CT + 2000) throw new Error('too large')
+  if (text.length > MAX_CT + 2000) throw new Error(TOO_LARGE)
   return JSON.parse(text)
 }
 
@@ -33,8 +34,10 @@ export async function PUT(request, { params }) {
   const over = await limited(request, 'family'); if (over) return over
   if (!validId(id)) return json({ error: 'bad id' }, 400)
   let b
-  try { b = await readBody(request) } catch { return json({ error: 'bad request' }, 400) }
-  if (typeof b.writeToken !== 'string' || b.writeToken.length < 40 || b.writeToken.length > 64 ||
+  try { b = await readBody(request) } catch (e) { return e.message === TOO_LARGE ? json({ error: TOO_LARGE }, 413) : json({ error: 'bad request' }, 400) }
+  // The app shows "too large to back up in full" for 413 (lib/wellness/sync.js syncError).
+  if (typeof b?.ct === 'string' && b.ct.length > MAX_CT) return json({ error: TOO_LARGE }, 413)
+  if (typeof b?.writeToken !== 'string' || b.writeToken.length < 40 || b.writeToken.length > 64 ||
       !Number.isInteger(b.baseVersion) || b.baseVersion < 0 || !validBox(b)) {
     return json({ error: 'bad request' }, 400)
   }

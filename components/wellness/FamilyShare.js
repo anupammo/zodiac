@@ -45,7 +45,8 @@ export default function FamilyShare({ state }) {
   const copy = async () => { try { await navigator.clipboard.writeText(url); setCopied(true); announce(t('copied')); setTimeout(() => setCopied(false), 2500) } catch { /* blocked */ } }
   const nativeShare = async () => { try { await navigator.share({ title: t('title'), text: t('inviteText'), url }) } catch { /* cancelled */ } }
   const statusText = st.state === 'syncing' ? t('syncing')
-    : st.state === 'error' ? t('syncError')
+    : st.state === 'retrying' ? t('retrying')
+    : st.state === 'error' ? (st.error === 'too-large' ? app('syncTooLarge') : t('syncError'))
     : st.state === 'gone' ? t('gone')
     : st.at ? t('synced', { time: ago(st.at, locale) }) : t('syncedNever')
   // Speak only what needs attention (a failed or ended sync) and the result of a tap on "Sync now";
@@ -96,7 +97,7 @@ export default function FamilyShare({ state }) {
               <span className={`sync-dot ${st.state}`} aria-hidden="true" /> {statusText} · {t('shared', { count: state.members.length })}
             </p>
             <div className="d-flex flex-wrap gap-2">
-              <button type="button" className="btn btn-sm btn-outline-cosmic" onClick={() => { asked.current = true; syncNow() }} disabled={st.state === 'syncing'}><i className="fas fa-rotate me-1" aria-hidden="true" />{t('syncNow')}</button>
+              <button type="button" className="btn btn-sm btn-outline-cosmic" onClick={() => { asked.current = true; syncNow({ force: true }) }} disabled={st.state === 'syncing'}><i className="fas fa-rotate me-1" aria-hidden="true" />{t('syncNow')}</button>
               <button type="button" className="btn btn-sm btn-outline-cosmic" onClick={() => setConfirm('leave')}>{t('leave')}</button>
               <button type="button" className="btn btn-sm btn-danger-soft" onClick={() => setConfirm('delete')}>{t('deleteShared')}</button>
             </div>

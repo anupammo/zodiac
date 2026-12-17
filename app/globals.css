@@ -1073,7 +1073,7 @@ html.offline-page .tabbar { display: none !important; }
 .e2e-pill { display: inline-flex; align-items: center; font-size: 0.72rem; color: #86efac; background: rgba(34,197,94,0.12); border: 1px solid rgba(74,222,128,0.35); border-radius: var(--r-pill); padding: 0.1rem 0.55rem; }
 .qr-code { background: #fff; padding: 8px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.35); }
 .sync-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; vertical-align: middle; }
-.sync-dot.ok { background: #4ade80; } .sync-dot.syncing { background: #fbbf24; } .sync-dot.error, .sync-dot.gone { background: #f87171; }
+.sync-dot.ok { background: #4ade80; } .sync-dot.syncing, .sync-dot.retrying { background: #fbbf24; } .sync-dot.error, .sync-dot.gone { background: #f87171; }
 
 /* Share cards */
 .share-sheet { width: min(460px, calc(100vw - 24px)); }

@@ -1,13 +1,16 @@
 import { limited } from '@/lib/ratelimit'
 import { currentUser, sameOrigin, json, noStore } from '@/lib/auth/session'
 import { getData, putData, MAX_BYTES } from '@/lib/account/server'
+import { validateMember } from '@/lib/wellness/sync'
 import { NextResponse } from 'next/server'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
+// Same member shape the app checks before it renders or merges (lib/wellness/sync.js).
 const validShared = (d) => d && typeof d === 'object' && Array.isArray(d.members) && d.members.length <= 8 &&
-  ['logs', 'plans', 'pastPlans', 'deleted'].every((k) => d[k] === undefined || (typeof d[k] === 'object' && !Array.isArray(d[k])))
+  d.members.every(validateMember) &&
+  ['logs', 'plans', 'pastPlans', 'deleted'].every((k) => d[k] === undefined || (d[k] !== null && typeof d[k] === 'object' && !Array.isArray(d[k])))
 
 // The account's synced data. ?v=<version> returns 204 if unchanged.
 export async function GET(request) {

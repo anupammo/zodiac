@@ -498,7 +498,8 @@
     "saveFailed": "Couldn't save on this phone. Sign in to back up, or free up space.",
     "importShared": "Shared with your family on next sync.",
     "memberRemoved": "{name} removed.",
-    "resetText": "This can't be undone."
+    "resetText": "This can't be undone.",
+    "syncTooLarge": "Your history is too large to back up in full. Older days stay on this phone."
   },
   "ranks": {
     "stardust": "Stardust",
@@ -770,7 +771,8 @@
     "e2e": "End-to-end encrypted",
     "goToFamily": "Go to Family",
     "leaveText": "Your data stays here and with your family.",
-    "deleteText": "Each phone keeps its own data, but nothing will sync any more."
+    "deleteText": "Each phone keeps its own data, but nothing will sync any more.",
+    "retrying": "The server is busy. Trying again in a few minutes."
   },
   "regional": {
     "fieldCountry": "Country",
@@ -1758,5 +1760,11 @@
   },
   "common": {
     "close": "Close"
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "body": "Your data is safe on this phone. Please try again.",
+    "retry": "Try again",
+    "reload": "Reload"
   }
 }

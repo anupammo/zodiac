@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation'
 import { NextIntlClientProvider, hasLocale } from 'next-intl'
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server'
 import { routing } from '@/i18n/routing'
+import { pickMessages } from '@/i18n/clientNamespaces'
 import { siteUrl, alternatesFor } from '@/lib/site'
 import { buildMetadata } from '@/lib/seo'
 import Navbar from '@/components/Navbar'
@@ -21,6 +22,7 @@ import StatusSync from '@/components/wellness/StatusSync'
 import FamilySync from '@/components/wellness/FamilySync'
 import AccountSync from '@/components/account/AccountSync'
 import Growth from '@/components/Growth'
+import ErrorReporter, { Quiet } from '@/components/ErrorReporter'
 
 // Fonts are self-hosted (Fontsource), so there is no render-blocking request to
 // Google. Each file is split by unicode range: a page downloads only the scripts
@@ -118,7 +120,7 @@ export default async function LocaleLayout({ children, params }) {
         <meta name="apple-mobile-web-app-title" content="ZodiacSign" />
       </head>
       <body>
-        <NextIntlClientProvider locale={locale} messages={messages}>
+        <NextIntlClientProvider locale={locale} messages={pickMessages(messages)}>
           <AnnounceProvider>
           <PageChromeProvider>
             <LocaleCookieSync />
@@ -129,12 +131,13 @@ export default async function LocaleLayout({ children, params }) {
             <main id="main" tabIndex={-1}>{children}</main>
             <SiteFooter><Footer /></SiteFooter>
             <TabBar />
-            <StatusSync />
-            <FamilySync />
-            <AccountSync />
-            <Growth />
-            <InstallPrompt />
-            <OfflineWarm />
+            <Quiet><StatusSync /></Quiet>
+            <Quiet><FamilySync /></Quiet>
+            <Quiet><AccountSync /></Quiet>
+            <Quiet><Growth /></Quiet>
+            <ErrorReporter />
+            <Quiet><InstallPrompt /></Quiet>
+            <Quiet><OfflineWarm /></Quiet>
           </PageChromeProvider>
           </AnnounceProvider>
         </NextIntlClientProvider>

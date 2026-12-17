@@ -24,6 +24,7 @@ export default function AccountView() {
   const t = useTranslations('account')
   const nav = useTranslations('nav')
   const foot = useTranslations('footer')
+  const app = useTranslations('app')
   const locale = useLocale()
   const state = useWellness()
   const { meta, status } = useAccount()
@@ -100,7 +101,7 @@ export default function AccountView() {
               <div className="account-sync mt-3" role="status" aria-live="polite">
                 <i className={`fas ${status.state === 'error' ? 'fa-triangle-exclamation' : status.state === 'syncing' ? 'fa-rotate fa-spin' : status.state === 'offline' ? 'fa-wifi' : 'fa-cloud'} me-2`} aria-hidden="true" />
                 {status.state === 'syncing' ? t('syncing')
-                  : status.state === 'error' ? t('syncError')
+                  : status.state === 'error' ? (status.error === 'too-large' ? app('syncTooLarge') : t('syncError'))
                   : status.state === 'offline' ? t('offline')
                   : status.at ? t('synced', { when: ago(locale, status.at) }) : t('notSyncedYet')}
                 <span className="d-block small muted">{t('backedUp', { count: members })}</span>

@@ -4,14 +4,25 @@ import { neon } from '@neondatabase/serverless'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
+// The database answer is reused for 30 seconds per server instance, so frequent
+// polling doesn't keep waking the autosuspending database.
+const PROBE_MS = 30_000
+let probe = { at: 0, db: 'off' }
+
+async function dbState() {
+  if (!process.env.DATABASE_URL) return 'off'
+  if (Date.now() - probe.at < PROBE_MS) return probe.db
+  let db
+  try { await neon(process.env.DATABASE_URL)`SELECT 1`; db = 'ok' } catch { db = 'down' }
+  probe = { at: Date.now(), db }
+  return db
+}
+
 // For uptime monitors (UptimeRobot, Better Stack, Vercel checks): 200 when the
 // site and database answer, 503 otherwise. No personal data.
 export async function GET() {
   const started = Date.now()
-  let db = 'off'
-  if (process.env.DATABASE_URL) {
-    try { await neon(process.env.DATABASE_URL)`SELECT 1`; db = 'ok' } catch { db = 'down' }
-  }
+  const db = await dbState()
   const body = {
     ok: db !== 'down',
     db,
