@@ -1,5 +1,8 @@
 'use client'
+import { useEffect } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
+import { useSaveStatus } from '@/lib/wellness/store'
+import { useAnnounce } from '@/components/LiveRegion'
 import { getZodiacSign } from '@/lib/zodiacLogic'
 import { getSignBySlug } from '@/lib/zodiacData'
 import SignGlyph from '@/components/SignGlyph'
@@ -65,6 +68,21 @@ export function Disclaimer() {
     <p className="muted small mt-4 mb-0 d-flex gap-2">
       <i className="fas fa-circle-info mt-1" aria-hidden="true" />
       <span>{t('disclaimer')} {t('privacyNote')}</span>
+    </p>
+  )
+}
+
+/** Non-blocking notice while saves to this phone fail; spoken once through the shared live region. */
+export function SaveNotice() {
+  const failed = useSaveStatus()
+  const t = useTranslations('app')
+  const announce = useAnnounce()
+  useEffect(() => { if (failed) announce(t('saveFailed')) }, [failed]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (!failed) return null
+  return (
+    <p className="save-notice small d-flex align-items-start gap-2 mb-3">
+      <i className="fas fa-triangle-exclamation mt-1" aria-hidden="true" />
+      <span>{t('saveFailed')}</span>
     </p>
   )
 }

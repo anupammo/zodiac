@@ -992,7 +992,25 @@ dialog:modal {
 /* Celebration dialog */
 .celebration { border: none; border-radius: 32px; padding: 2.2rem 1.8rem 1.6rem; width: min(380px, calc(100vw - 32px)); text-align: center; color: #fff; background: radial-gradient(circle at 50% 0%, #4c1d95, #1a0533 70%); box-shadow: 0 30px 90px rgba(139, 92, 246, 0.45); overflow: hidden auto; }
 .celebration::backdrop { background: rgba(5, 0, 15, 0.75); backdrop-filter: blur(6px); }
-.celebration[open] { animation: sheet-in 0.55s var(--spring); }
+/* 6.6 Fades and slides in on open and out on close (Safari before 18 closes instantly). */
+.celebration {
+  opacity: 0; transform: translateY(30px) scale(0.92);
+  transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out),
+    overlay var(--dur-3) allow-discrete, display var(--dur-3) allow-discrete;
+}
+.celebration[open] {
+  opacity: 1; transform: none;
+  transition: opacity var(--dur-3) var(--ease-out), transform 0.55s var(--spring),
+    overlay var(--dur-3) allow-discrete, display var(--dur-3) allow-discrete;
+}
+@starting-style { .celebration[open] { opacity: 0; transform: translateY(30px) scale(0.92); } }
+.celebration::backdrop { opacity: 0; transition: opacity var(--dur-3), overlay var(--dur-3) allow-discrete, display var(--dur-3) allow-discrete; }
+.celebration[open]::backdrop { opacity: 1; }
+@starting-style { .celebration[open]::backdrop { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .celebration, .celebration[open] { transform: none; transition: none; }
+  .celebration::backdrop { transition: none; }
+}
 @keyframes sheet-in { from { transform: translateY(30px) scale(0.92); opacity: 0; } to { transform: none; opacity: 1; } }
 .celebration h2 { font-family: var(--font-heading); font-size: 1.5rem; margin: 1rem 0 0.4rem; }
 .celebration p { color: #d8ccf5; margin-bottom: 1.2rem; }
@@ -1466,3 +1484,67 @@ a.nav-icon-btn { text-decoration: none; }
 .list-row-chevron { flex: none; color: var(--color-text-muted); font-size: 0.8rem; }
 .list-row-check { flex: none; color: var(--color-gold); }
 .list-row[aria-current] .list-row-title { color: var(--color-gold); }
+
+/* ── HIG batch 6 (part 2): family, sheets, rewards, saves ─────────────── */
+.min-w-0 { min-width: 0; }
+.icon-btn-round { width: 44px; height: 44px; padding: 0; border-radius: 50%; flex: none; }
+
+/* 6.4 Confirmation sheet (replaces window.confirm). */
+.confirm-sheet { max-width: 420px; }
+.confirm-title { font-family: var(--font-body); font-size: 1.15rem; font-weight: 700; margin: 0 0 0.5rem; text-transform: none; letter-spacing: normal; }
+.confirm-text { color: var(--color-text-muted); margin-bottom: 1.25rem; }
+.confirm-sheet .btn { min-height: 44px; }
+
+/* 6.4 Placeholders hold the space of what replaces them (no layout shift). */
+.skeleton-avatar { flex: 0 0 64px; height: 64px; border-radius: 50%; display: block; }
+.harmony-skeleton { min-height: 360px; }
+.member-profile-skeleton { min-height: 560px; }
+@media (min-width: 992px) { .member-profile-skeleton { min-height: 420px; } }
+
+/* 6.5 Member sheet: sticky Cancel / title / Save header; a bottom sheet on phones. */
+.sheet-header {
+  position: sticky; top: -1.5rem; z-index: 1; margin: -1.5rem -1.5rem 1rem; padding: 0.75rem 1rem;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.5rem;
+  background: #1a0b33; border-bottom: 1px solid var(--glass-border);
+}
+.sheet-title { margin: 0; font-size: 1.05rem; font-weight: 700; text-align: center; font-family: var(--font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sheet-title:focus { outline: none; }
+.sheet-title:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; border-radius: 6px; }
+.sheet-header-btn {
+  min-height: 44px; min-width: 44px; padding: 0 0.5rem; border: 0; background: none; border-radius: var(--r-xs);
+  color: var(--color-gold); font-size: var(--fs-body); white-space: nowrap;
+}
+.sheet-header-save { font-weight: 700; }
+.sheet-header-btn:active { background: rgba(255, 255, 255, 0.08); }
+.sheet-header-btn:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 0; }
+.sheet-remove-row {
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 48px; margin-top: 1.5rem;
+  border: 1px solid rgba(239, 68, 68, 0.35); border-radius: var(--r-sm); background: rgba(239, 68, 68, 0.06);
+  color: #fca5a5; font-weight: 600;
+}
+.sheet-remove-row:active { background: rgba(239, 68, 68, 0.18); }
+@media (hover: hover) { .sheet-remove-row:hover { background: rgba(239, 68, 68, 0.14); } }
+.sheet-remove-row:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+@media (max-width: 575.98px) {
+  dialog.sheet:not(.lang-sheet):modal {
+    margin: auto 0 0; width: 100vw; max-width: 100vw; max-height: 92dvh; border-radius: 28px 28px 0 0; border-bottom: 0;
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  }
+  dialog.sheet:not(.lang-sheet)[open] { animation: sheet-up 0.4s var(--ease-out); }
+  .sheet-header { padding-top: 1rem; border-radius: 28px 28px 0 0; }
+  .sheet-header::before {
+    content: ''; position: absolute; top: 6px; left: 50%; width: 36px; height: 5px; margin-left: -18px;
+    border-radius: 3px; background: rgba(255, 255, 255, 0.3);
+  }
+}
+@keyframes sheet-up { from { transform: translateY(40%); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { dialog.sheet:not(.lang-sheet)[open] { animation: none; } }
+
+/* 6.6 Rewards earned before opening Today wait here instead of a modal. */
+.reward-banner { border: 1px solid rgba(212, 175, 55, 0.45); }
+
+/* 6.9 Saves to this phone failed. */
+.save-notice {
+  padding: 0.6rem 0.85rem; border-radius: var(--r-sm); color: #fde68a;
+  background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.4);
+}

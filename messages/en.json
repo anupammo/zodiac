@@ -364,7 +364,7 @@
     "save": "Save",
     "cancel": "Cancel",
     "remove": "Remove",
-    "removeConfirm": "Remove {name} and all of their history? This can't be undone.",
+    "removeConfirm": "Their checklist history, streaks and badges go too. This can't be undone.",
     "maxMembers": "You can add up to {max} family members.",
     "fieldName": "Name",
     "fieldRelation": "Relation",
@@ -389,7 +389,7 @@
     "importError": "That file isn't a valid ZodiacSign backup.",
     "importDone": "Backup restored.",
     "resetData": "Delete all family data",
-    "resetConfirm": "Delete every profile, log and badge on this device? This can't be undone.",
+    "resetConfirm": "Delete every profile, log and badge on this device?",
     "awardsTitle": "Achievements",
     "awardsSubtitle": "Levels, streaks and badges",
     "longest": "Longest streak",
@@ -479,7 +479,26 @@
       "teal": "Teal",
       "blue": "Blue",
       "slate": "Slate"
-    }
+    },
+    "editMemberNamed": "Edit profile for {name}",
+    "checklistNamed": "Go to checklist for {name}",
+    "chartNamed": "{name}'s birth chart",
+    "removeAction": "Remove",
+    "removeTitle": "Remove {name}?",
+    "removeRow": "Remove from family",
+    "removeSelfConfirm": "This is your own profile. Removing it deletes your checklist history, streaks and badges on this phone, and on family phones at the next sync. This can't be undone.",
+    "deleteAllAction": "Delete all",
+    "leaveAction": "Stop syncing",
+    "discardTitle": "Discard changes?",
+    "discardText": "The changes you made to this profile won't be saved.",
+    "discard": "Discard",
+    "keepEditing": "Keep editing",
+    "newBadge": "New badge: {name}",
+    "view": "View",
+    "saveFailed": "Couldn't save on this phone. Sign in to back up, or free up space.",
+    "importShared": "Shared with your family on next sync.",
+    "memberRemoved": "{name} removed.",
+    "resetText": "This can't be undone."
   },
   "ranks": {
     "stardust": "Stardust",
@@ -734,9 +753,9 @@
     "syncNow": "Sync now",
     "shared": "{count, plural, one {# profile} other {# profiles}} shared with your family",
     "leave": "Stop syncing on this phone",
-    "leaveConfirm": "Stop syncing on this phone? Your data stays here and with your family.",
+    "leaveConfirm": "Stop syncing on this phone?",
     "deleteShared": "Delete shared copy for everyone",
-    "deleteConfirm": "Delete the shared copy for everyone? Each phone keeps its own data, but nothing will sync any more.",
+    "deleteConfirm": "Delete the shared copy for everyone?",
     "joinTitle": "Join a family",
     "joinLoading": "Opening invite…",
     "joinPreview": "You've been invited to join this family:",
@@ -749,7 +768,9 @@
     "joinReplace": "This phone is already in a family. Joining will switch it to this one.",
     "joinDone": "You're in! Everyone's updates will appear on this phone.",
     "e2e": "End-to-end encrypted",
-    "goToFamily": "Go to Family"
+    "goToFamily": "Go to Family",
+    "leaveText": "Your data stays here and with your family.",
+    "deleteText": "Each phone keeps its own data, but nothing will sync any more."
   },
   "regional": {
     "fieldCountry": "Country",
@@ -1675,7 +1696,8 @@
     "bestPair": "Most in tune: {a} and {b}",
     "frictionPair": "Most care needed: {a} and {b}",
     "harmonyNote": "Based on the elements and positions of each person’s Moon sign. For understanding, not for judging anyone.",
-    "openKundli": "Birth chart"
+    "openKundli": "Birth chart",
+    "copyFor": "Copy for {name}"
   },
   "account": {
     "title": "Your account",
@@ -1733,5 +1755,8 @@
     "eclipse": "Coming eclipses from your city",
     "progress": "Your progress",
     "achievements": "Level, streaks and badges"
+  },
+  "common": {
+    "close": "Close"
   }
 }

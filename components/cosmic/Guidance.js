@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import Icon3D from '@/components/Icon3D'
+import { useAnnounce } from '@/components/LiveRegion'
 import { COLOR_HEX } from '@/lib/cosmic/data'
 import { pickFor } from './useCosmic'
 import { runAstro } from '@/lib/astro/run'
@@ -63,13 +64,14 @@ export function guidanceText({ c, a, f, member, guide, advice, profile, url }) {
 }
 
 /** WhatsApp, the phone's share sheet and copy, for any text. */
-export function ShareGuidance({ text, onShare, label }) {
+export function ShareGuidance({ text, onShare, label, subject }) {
   const c = useTranslations('cosmic')
+  const announce = useAnnounce()
   const [canShare, setCanShare] = useState(false)
   const [copied, setCopied] = useState(false)
   useEffect(() => { setCanShare(typeof navigator !== 'undefined' && Boolean(navigator.share)) }, [])
   const share = async () => { onShare?.('native'); try { await navigator.share({ text }) } catch { /* cancelled */ } }
-  const copy = async () => { try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); onShare?.('copy') } catch { /* blocked */ } }
+  const copy = async () => { try { await navigator.clipboard.writeText(text); setCopied(true); announce(c('copied')); setTimeout(() => setCopied(false), 2000); onShare?.('copy') } catch { /* blocked */ } }
   return (
     <div className="share-guide d-flex flex-wrap align-items-center gap-2">
       <span className="small muted me-1">{label || c('shareGuide')}</span>
@@ -77,7 +79,7 @@ export function ShareGuidance({ text, onShare, label }) {
         <i className="fab fa-whatsapp me-1" aria-hidden="true" />WhatsApp
       </a>
       {canShare && <button type="button" className="btn btn-sm btn-outline-cosmic" onClick={share}><i className="fas fa-share-nodes me-1" aria-hidden="true" />{c('shareMore')}</button>}
-      <button type="button" className="btn btn-sm btn-outline-cosmic" onClick={copy}><i className={`fas ${copied ? 'fa-check' : 'fa-copy'} me-1`} aria-hidden="true" />{copied ? c('copied') : c('copy')}</button>
+      <button type="button" className="btn btn-sm btn-outline-cosmic" aria-label={subject ? c('copyFor', { name: subject }) : undefined} onClick={copy}><i className={`fas ${copied ? 'fa-check' : 'fa-copy'} me-1`} aria-hidden="true" />{copied ? c('copied') : c('copy')}</button>
     </div>
   )
 }

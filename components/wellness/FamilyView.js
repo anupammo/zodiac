@@ -8,7 +8,10 @@ import Icon3D from '@/components/Icon3D'
 import SignGlyph from '@/components/SignGlyph'
 import MemberSheet from './MemberSheet'
 import FamilyShare from './FamilyShare'
-import { Avatar, memberSign, Disclaimer } from './shared'
+import { Avatar, memberSign, Disclaimer, SaveNotice } from './shared'
+import ConfirmSheet from '@/components/ConfirmSheet'
+import Skeleton from '@/components/Skeleton'
+import { useAnnounce } from '@/components/LiveRegion'
 import { stateName, countryName } from '@/lib/wellness/regional'
 import { analyticsAllowed, setAnalytics, track } from '@/lib/analytics'
 import { absoluteUrl } from '@/lib/seo'
@@ -24,7 +27,9 @@ export default function FamilyView() {
   const t = useTranslations('app')
   const [sheet, setSheet] = useState({ open: false, member: null })
   const [msg, setMsg] = useState(null)
+  const [resetOpen, setResetOpen] = useState(false)
   const fileRef = useRef(null)
+  const announce = useAnnounce()
   const profiles = useProfiles(state?.members || [])
   const owner = state ? ownerId(state) : null
 
@@ -37,30 +42,38 @@ export default function FamilyView() {
   const importData = async (e) => {
     const file = e.target.files?.[0]
     if (!file) return
-    try { actions.importJson(await file.text()); setMsg({ ok: true, text: t('importDone') }) } catch { setMsg({ ok: false, text: t('importError') }) }
+    let next
+    try {
+      actions.importJson(await file.text())
+      // In a family, the restored profiles reach everyone's phones at the next sync: say so.
+      next = { ok: true, text: state?.family ? `${t('importDone')} ${t('importShared')}` : t('importDone') }
+    } catch { next = { ok: false, text: t('importError') } }
+    setMsg(next)
+    announce(next.text)
     e.target.value = ''
   }
 
   return (
     <div className="app-shell">
       <div className="container" style={{ maxWidth: 1100 }}>
-        <header className="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
-          <div className="d-flex align-items-center gap-3">
+        <header className="d-flex align-items-center justify-content-between gap-3 mb-4">
+          <div className="d-flex align-items-center gap-3 min-w-0">
             <Icon3D name="family" size={60} />
             <div>
               <h1 className="app-title">{t('familyTitle')}</h1>
               <p className="app-subtitle">{t('familySubtitle')}</p>
             </div>
           </div>
-          {state && state.members.length < MAX_MEMBERS && (
-            <button type="button" className="btn btn-gold px-4" style={{ color: '#1a0533' }} onClick={() => setSheet({ open: true, member: null })}>
-              <i className="fas fa-user-plus me-2" aria-hidden="true" />{t('addMember')}
+          {state && state.members.length > 0 && state.members.length < MAX_MEMBERS && (
+            <button type="button" className="btn btn-cosmic icon-btn icon-btn-round" aria-label={t('addMember')} title={t('addMember')} onClick={() => setSheet({ open: true, member: null })}>
+              <i className="fas fa-plus" aria-hidden="true" />
             </button>
           )}
         </header>
 
-        {!state ? <p className="muted" role="status">{t('loading')}</p> : (
+        {!state ? <Skeleton variant="family" /> : (
           <>
+            <SaveNotice />
             {!state.members.length && (
               <section className="glass empty-hero mb-4">
                 <div className="icon-cluster" aria-hidden="true">{['family', 'moon', 'star'].map((n) => <Icon3D key={n} name={n} size={56} />)}</div>
@@ -95,11 +108,12 @@ export default function FamilyView() {
                 <button type="button" className="btn btn-outline-cosmic btn-sm" onClick={exportData} disabled={!state.members.length}><i className="fas fa-download me-2" aria-hidden="true" />{t('exportData')}</button>
                 <button type="button" className="btn btn-outline-cosmic btn-sm" onClick={() => fileRef.current?.click()}><i className="fas fa-upload me-2" aria-hidden="true" />{t('importData')}</button>
                 <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={importData} aria-label={t('importData')} />
-                <button type="button" className="btn btn-sm btn-outline-danger" disabled={!state.members.length} onClick={() => { if (window.confirm(t('resetConfirm'))) actions.resetAll() }}>
+                <button type="button" className="btn btn-sm btn-danger-soft" disabled={!state.members.length} onClick={() => setResetOpen(true)}>
                   <i className="fas fa-trash me-2" aria-hidden="true" />{t('resetData')}
                 </button>
               </div>
-              {msg && <p role="status" className="small mt-2 mb-0" style={{ color: msg.ok ? '#86efac' : '#fca5a5' }}>{msg.text}</p>}
+              {/* Visual only: announce() speaks the same text through the shared live region. */}
+              {msg && <p className="small mt-2 mb-0" style={{ color: msg.ok ? '#86efac' : '#fca5a5' }}>{msg.text}</p>}
               <AnalyticsSwitch t={t} />
             </section>
             <Disclaimer />
@@ -107,6 +121,8 @@ export default function FamilyView() {
         )}
       </div>
       <MemberSheet open={sheet.open} member={sheet.member} isFirst={!state?.members.length} onClose={() => setSheet({ open: false, member: null })} />
+      <ConfirmSheet open={resetOpen} title={t('resetConfirm')} message={t('resetText')} confirmLabel={t('deleteAllAction')}
+        onConfirm={() => actions.resetAll()} onClose={() => setResetOpen(false)} />
     </div>
   )
 }
@@ -131,29 +147,27 @@ function MemberCard({ member, data, loading, owner, ownerData, onEdit }) {
 
   return (
     <li>
-      <article className="glass p-3 p-md-4" aria-labelledby={`m-${member.id}`}>
+      <article className="glass p-3 p-md-4" aria-labelledby={`member-name-${member.id}`}>
         <header className="d-flex flex-wrap align-items-center gap-3">
           <Avatar member={member} size="lg" />
           <div className="flex-grow-1">
-            <h2 id={`m-${member.id}`} className="app-section-title m-0">{member.name}</h2>
+            <h2 id={`member-name-${member.id}`} className="app-section-title m-0">{member.name}</h2>
             <span className="muted small">
               {t(REL_KEY[member.relation] || 'relOther')}{age != null && ` · ${t('age', { age })}`}{sign && ` · ${sign.name}`}{place && ` · 📍 ${place}`}
             </span>
           </div>
-          <div className="d-flex gap-2">
-            <button type="button" className="btn btn-sm btn-outline-cosmic" onClick={onEdit}><i className="fas fa-pen me-1" aria-hidden="true" />{t('editMember')}</button>
-            <button type="button" className="btn btn-sm btn-outline-danger" aria-label={`${t('remove')} ${member.name}`} onClick={() => { if (window.confirm(t('removeConfirm', { name: member.name }))) actions.removeMember(member.id) }}>
-              <i className="fas fa-trash" aria-hidden="true" />
-            </button>
-          </div>
+          <button type="button" className="btn btn-sm btn-outline-cosmic" aria-label={t('editMemberNamed', { name: member.name })} onClick={onEdit}>
+            <i className="fas fa-pen me-1" aria-hidden="true" />{t('editMember')}
+          </button>
         </header>
 
         {!member.dob && <p className="small muted mt-3 mb-0">{c('needDob')}</p>}
-        {loading && <p className="small muted mt-3 mb-0" role="status">{c('loading')}</p>}
+        {/* Holds the space the profile will take, so the page does not jump when it arrives. */}
+        {loading && <div className="member-profile-skeleton mt-3"><Skeleton variant="card" label={c('loading')} /></div>}
 
         {p && (
           <div className="row g-3 mt-1">
-            <section className="col-lg-7" aria-labelledby={`prof-${member.id}`}>
+            <section className="col-lg-7" aria-labelledby={`member-name-${member.id} prof-${member.id}`}>
               <h3 id={`prof-${member.id}`} className="guide-h">{c('profileTitle')}</h3>
               <dl className="profile-facts">
                 <div><dt>{c('sunSignL')}</dt><dd className="d-flex align-items-center gap-2">{sign && <SignGlyph sign={sign} size={28} />}{sign?.name}</dd></div>
@@ -207,7 +221,7 @@ function MemberCard({ member, data, loading, owner, ownerData, onEdit }) {
                   </div>
                 </div>
               )}
-              <ShareGuidance label={c('shareFor', { name: member.name })}
+              <ShareGuidance label={c('shareFor', { name: member.name })} subject={member.name}
                 text={guidanceText({ c, a, f, member, guide: day, advice, profile: p, url: absoluteUrl(locale, '/today') })}
                 onShare={() => track('guide_share')} />
             </section>
@@ -215,11 +229,11 @@ function MemberCard({ member, data, loading, owner, ownerData, onEdit }) {
         )}
 
         <div className="d-flex flex-wrap gap-2 mt-3">
-          <button type="button" className="btn btn-sm btn-outline-cosmic" onClick={() => open('/today')}>
+          <button type="button" className="btn btn-sm btn-outline-cosmic" aria-label={t('checklistNamed', { name: member.name })} onClick={() => open('/today')}>
             <i className="fas fa-circle-check me-2" aria-hidden="true" />{t('skipToChecklist')}
           </button>
           {member.dob && (
-            <button type="button" className="btn btn-sm btn-outline-cosmic" onClick={() => open('/kundli')}>
+            <button type="button" className="btn btn-sm btn-outline-cosmic" aria-label={t('chartNamed', { name: member.name })} onClick={() => open('/kundli')}>
               <i className="fas fa-dharmachakra me-2" aria-hidden="true" />{c('openKundli')}
             </button>
           )}
@@ -232,7 +246,12 @@ function MemberCard({ member, data, loading, owner, ownerData, onEdit }) {
 /** Who flows easily with whom: element harmony of each pair's Moon signs. */
 function FamilyHarmony({ members, profiles }) {
   const c = useTranslations('cosmic')
-  if (!profiles) return null
+  if (!profiles) {
+    // Same footprint as the card that replaces it (only shown when it will appear).
+    return members.filter((m) => m.dob).length >= 2
+      ? <div className="glass p-3 p-md-4 mb-3 harmony-skeleton"><Skeleton variant="card" label={c('loading')} /></div>
+      : null
+  }
   const list = members.filter((m) => profiles[m.id])
   if (list.length < 2) return null
   const C = profiles[list[0].id].C
@@ -261,7 +280,7 @@ function FamilyHarmony({ members, profiles }) {
                 {list.map((y) => {
                   if (x.id === y.id) return <td key={y.id} className="self">—</td>
                   const r = h(x, y)
-                  return <td key={y.id} className={`h-${r.score}`} title={c(`harmonyLevel.${r.score}`)}>{'♥'.repeat(r.score)}<span className="visually-hidden"> {c(`harmonyLevel.${r.score}`)}</span></td>
+                  return <td key={y.id} className={`h-${r.score}`} title={c(`harmonyLevel.${r.score}`)}><span aria-hidden="true">{'♥'.repeat(r.score)}</span><span className="visually-hidden"> {c(`harmonyLevel.${r.score}`)}</span></td>
                 })}
               </tr>
             ))}

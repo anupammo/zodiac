@@ -131,6 +131,7 @@ export async function drawCard(canvas, data, { format, locale, labels, url }) {
 /** Dialog with preview, format switch, native share and download. */
 export default function ShareCardSheet({ open, data, onClose }) {
   const t = useTranslations('shareCard')
+  const common = useTranslations('common')
   const locale = useLocale()
   const ref = useRef(null)
   const canvasRef = useRef(null)
@@ -186,7 +187,7 @@ export default function ShareCardSheet({ open, data, onClose }) {
       <div className="d-flex flex-wrap gap-2 justify-content-center mt-3">
         {canShareFiles && <button type="button" className="btn btn-gold px-4" style={{ color: '#1a0533' }} onClick={share}><i className="fas fa-share-nodes me-2" aria-hidden="true" />{t('share')}</button>}
         <button type="button" className={`btn ${canShareFiles ? 'btn-outline-cosmic' : 'btn-gold'} px-4`} style={canShareFiles ? undefined : { color: '#1a0533' }} onClick={download}><i className="fas fa-download me-2" aria-hidden="true" />{t('download')}</button>
-        <form method="dialog"><button className="btn btn-outline-secondary px-3" aria-label="Close">✕</button></form>
+        <form method="dialog"><button className="btn btn-outline-secondary px-3" aria-label={common('close')}><span aria-hidden="true">✕</span></button></form>
       </div>
     </dialog>
   )

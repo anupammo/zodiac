@@ -1,3 +1,6 @@
+'use client'
+import { useEffect, useState } from 'react'
+
 // Three concentric progress rings: Know, Align, Spirit. Values are 0..1 (null = not tracked).
 export const RING_COLORS = {
   know: ['#fde68a', '#d4af37'],
@@ -11,6 +14,9 @@ const RINGS = [
 ]
 
 export default function Rings({ values, size = 132, label }) {
+  // Start empty and fill on the next frame, so the arcs draw in (instantly under Reduce Motion).
+  const [drawn, setDrawn] = useState(false)
+  useEffect(() => { const f = requestAnimationFrame(() => setDrawn(true)); return () => cancelAnimationFrame(f) }, [])
   return (
     <svg width={size} height={size} viewBox="0 0 120 120" className="rings" role="img" aria-label={label}>
       <defs>
@@ -28,7 +34,7 @@ export default function Rings({ values, size = 132, label }) {
             <circle cx="60" cy="60" r={r} fill="none" stroke={`url(#ring-${key})`} strokeOpacity="0.18" strokeWidth="10" />
             <circle
               cx="60" cy="60" r={r} fill="none" stroke={`url(#ring-${key})`} strokeWidth="10" strokeLinecap="round"
-              strokeDasharray={c} strokeDashoffset={c * (1 - Math.min(1, v || 0))} className="ring-arc"
+              strokeDasharray={c} strokeDashoffset={drawn ? c * (1 - Math.min(1, v || 0)) : c} className="ring-arc"
             />
           </g>
         )

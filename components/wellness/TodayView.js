@@ -27,7 +27,7 @@ import Celebration from './Celebration'
 import ShareCardSheet from './ShareCard'
 import MemberSheet from './MemberSheet'
 import BackupCard from '@/components/account/BackupCard'
-import { Avatar, MemberStrip, activeMember, memberSign, haptic, useFormat, Disclaimer } from './shared'
+import { Avatar, MemberStrip, activeMember, memberSign, haptic, useFormat, Disclaimer, SaveNotice } from './shared'
 import { intlLocale } from '@/i18n/routing'
 import Skeleton from '@/components/Skeleton'
 import { useAnnounce } from '@/components/LiveRegion'
@@ -83,6 +83,7 @@ function Dashboard({ state }) {
   const badgesT = useTranslations('badges')
   const remT = useTranslations('reminders')
   const cardT = useTranslations('shareCard')
+  const common = useTranslations('common')
   const c = useTranslations('cosmic')
   const a = useTranslations('astro')
   const [shareData, setShareData] = useState(null)
@@ -145,23 +146,45 @@ function Dashboard({ state }) {
     prevEv.current = ev
   }, [ev.done, ev.perfect]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Streak milestones (7, 30, 100, 365 days) get their own sheet and card.
-  const milestone = [...STREAK_MILESTONES].reverse().find((n) => unseen.includes(`streak_${n}`))
-  const others = unseen.filter((b) => b !== `streak_${milestone}`)
-  const celebrate = !idle ? null : milestone
-    ? { icon: 'flame', tier: 'gold', milestone, title: t('milestoneTitle', { count: milestone }),
-        text: [t('milestoneText', { count: milestone, name: member.name }), ...(levelUp ? [t('levelUpTitle', { level: stats.level })] : []), ...others.map((b) => badgesT(`${b}.name`))].join(' · '),
-        id: [levelKey, ...unseen].join() }
-    : levelUp
-    // A level-up and new badges from the same action share one sheet.
-    ? { icon: 'rocket', tier: 'gold', title: t('levelUpTitle', { level: stats.level }),
-        text: [t('levelUpText', { rank: ranksT(stats.rank) }), ...unseen.map((b) => badgesT(`${b}.name`))].join(' · '), id: [levelKey, ...unseen].join() }
-    : unseen.length === 1
-      ? { icon: BADGES[unseen[0]].icon, tier: BADGES[unseen[0]].tier, title: `${t('badgeTitle')}: ${badgesT(`${unseen[0]}.name`)}`, text: badgesT(`${unseen[0]}.desc`), id: unseen.join() }
-      : unseen.length > 1
-        // Several badges at once (e.g. a perfect day): one celebration, not a queue of pop-ups.
-        ? { icon: 'trophy', tier: 'gold', title: t('badgesUnlocked', { count: unseen.length }), text: unseen.map((b) => badgesT(`${b}.name`)).join(' · '), id: unseen.join() }
-        : null
+  // Rewards earned before this screen opened (e.g. for an edit on /family) wait in a quiet banner
+  // instead of a modal on arrival; anything earned here, on this screen, still celebrates at once.
+  const arrival = useRef({})
+  if (!arrival.current[member.id]) arrival.current[member.id] = new Set([...unseen, ...(levelUp ? [levelKey] : [])])
+  const before = arrival.current[member.id]
+  const [viewArrival, setViewArrival] = useState(false)
+  const pending = unseen.filter((b) => before.has(b))
+  const pendingLevel = levelUp && before.has(levelKey)
+  const fresh = unseen.filter((b) => !before.has(b))
+  const freshLevel = levelUp && !before.has(levelKey)
+
+  const build = (list, lvl) => {
+    // Streak milestones (7, 30, 100, 365 days) get their own sheet and card.
+    const milestone = [...STREAK_MILESTONES].reverse().find((n) => list.includes(`streak_${n}`))
+    const others = list.filter((b) => b !== `streak_${milestone}`)
+    const seenIds = lvl ? [levelKey, ...list] : list
+    return milestone
+      ? { icon: 'flame', tier: 'gold', milestone, title: t('milestoneTitle', { count: milestone }),
+          text: [t('milestoneText', { count: milestone, name: member.name }), ...(lvl ? [t('levelUpTitle', { level: stats.level })] : []), ...others.map((b) => badgesT(`${b}.name`))].join(' · '),
+          id: seenIds.join(), seenIds }
+      : lvl
+      // A level-up and new badges from the same action share one sheet.
+      ? { icon: 'rocket', tier: 'gold', title: t('levelUpTitle', { level: stats.level }),
+          text: [t('levelUpText', { rank: ranksT(stats.rank) }), ...list.map((b) => badgesT(`${b}.name`))].join(' · '), id: seenIds.join(), seenIds }
+      : list.length === 1
+        ? { icon: BADGES[list[0]].icon, tier: BADGES[list[0]].tier, title: `${t('badgeTitle')}: ${badgesT(`${list[0]}.name`)}`, text: badgesT(`${list[0]}.desc`), id: list.join(), seenIds }
+        : list.length > 1
+          // Several badges at once (e.g. a perfect day): one celebration, not a queue of pop-ups.
+          ? { icon: 'trophy', tier: 'gold', title: t('badgesUnlocked', { count: list.length }), text: list.map((b) => badgesT(`${b}.name`)).join(' · '), id: list.join(), seenIds }
+          : null
+  }
+  const waiting = build(pending, pendingLevel)
+  // One short line for the banner: "Level 2! · New badge: First Step".
+  const bannerText = waiting && (waiting.milestone ? waiting.title : [
+    pendingLevel && t('levelUpTitle', { level: stats.level }),
+    pending.length === 1 ? t('newBadge', { name: badgesT(`${pending[0]}.name`) }) : pending.length > 1 ? t('badgesUnlocked', { count: pending.length }) : null,
+  ].filter(Boolean).join(' · '))
+  const celebrate = viewArrival && waiting ? waiting : idle ? build(fresh, freshLevel) : null
+  useEffect(() => { if (!waiting) setViewArrival(false) }, [Boolean(waiting)]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (celebrate) setConfetti((n) => n + 1) }, [celebrate?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const setValue = (id, value) => {
@@ -212,7 +235,7 @@ function Dashboard({ state }) {
             sub: celebrate.milestone ? cardT('milestoneSub') : celebrate.text,
             stats: [[stats.streak, cardT('streak')], [stats.level, cardT('level')], [Object.keys(stats.badges).length, cardT('badges')]],
           })}
-          onClose={() => actions.markBadgesSeen(member.id, levelUp ? [levelKey, ...unseen] : unseen)} />
+          onClose={() => { actions.markBadgesSeen(member.id, celebrate.seenIds); setViewArrival(false) }} />
       )}
 
       <ShareCardSheet open={Boolean(shareData)} data={shareData} onClose={() => setShareData(null)} />
@@ -227,6 +250,18 @@ function Dashboard({ state }) {
         </Link>
       </header>
 
+      <SaveNotice />
+      {waiting && !viewArrival && (
+        <div className="reward-banner glass d-flex align-items-center gap-2 p-2 ps-3 mb-3">
+          <Icon3D name={waiting.icon} tier={waiting.tier} size={40} />
+          <strong className="flex-grow-1 small">{bannerText}</strong>
+          <button type="button" className="btn btn-sm btn-outline-cosmic icon-btn px-3" onClick={() => setViewArrival(true)}>{t('view')}</button>
+          <button type="button" className="btn btn-link text-reset icon-btn p-0" aria-label={common('close')}
+            onClick={() => actions.markBadgesSeen(member.id, waiting.seenIds)}>
+            <i className="fas fa-xmark" aria-hidden="true" />
+          </button>
+        </div>
+      )}
       <RecapBanner state={state} member={member} stats={stats} t={t} />
       <MemberStrip
         state={state}
@@ -240,7 +275,7 @@ function Dashboard({ state }) {
           <div className="glass p-3 p-md-4 h-100">
             <h2 id="progress-title" className="visually-hidden">{t('progressTitle')}</h2>
             <div className="d-flex align-items-center gap-3">
-              <Rings values={ring} label={t('ringsLabel', { know: pct(ring.know), align: pct(ring.align), spirit: pct(ring.spirit) })} />
+              <Rings key={member.id} values={ring} label={t('ringsLabel', { know: pct(ring.know), align: pct(ring.align), spirit: pct(ring.spirit) })} />
               <div className="ring-legend">
                 {['know', 'align', 'spirit'].map((k) => (
                   <span key={k} style={{ '--dot': RING_COLORS[k][1] }}>{t(`ring.${k}`)} {ring[k] == null ? '–' : pct(ring[k])}</span>

@@ -4,6 +4,8 @@ import { useTranslations, useLocale } from 'next-intl'
 import { actions } from '@/lib/wellness/store'
 import { baseTargets, TASKS } from '@/lib/wellness/engine'
 import Icon3D from '@/components/Icon3D'
+import ConfirmSheet from '@/components/ConfirmSheet'
+import { useAnnounce } from '@/components/LiveRegion'
 import { COLORS, COLOR_NAMES } from './shared'
 import { useWellness } from '@/lib/wellness/store'
 import { COUNTRIES, STATES, countryName, guessCountry } from '@/lib/wellness/regional'
@@ -23,9 +25,14 @@ export default function MemberSheet({ open, member, isFirst, onClose }) {
   const reg = useTranslations('regional')
   const all = useWellness()
   const locale = useLocale()
+  const announce = useAnnounce()
   const ref = useRef(null)
+  const headingRef = useRef(null)
+  const nameRef = useRef(null)
+  const initial = useRef(null)
   const blank = { name: '', relation: isFirst ? 'self' : 'child', dob: '', system: locale === 'en' ? 'tropical' : 'sidereal', color: COLORS[0], hidden: [], country: '', state: '', birthTime: '', birthCity: '' }
   const [form, setForm] = useState(blank)
+  const [confirm, setConfirm] = useState(null) // 'discard' | 'remove' | null
 
   useEffect(() => {
     const d = ref.current
@@ -33,12 +40,32 @@ export default function MemberSheet({ open, member, isFirst, onClose }) {
     if (open) {
       // New profiles inherit the family's location, else a guess from the phone's timezone.
       const first = all?.members?.[0]
-      setForm(member ? { ...blank, ...member, country: member.country || '', state: member.state || '', birthTime: member.birthTime || '', birthCity: member.birthCity || '' }
-        : { ...blank, color: COLORS[Math.floor(Math.random() * COLORS.length)], country: first?.country || guessCountry(), state: first?.state || '' })
-      if (!d.open) d.showModal()
+      const init = member ? { ...blank, ...member, country: member.country || '', state: member.state || '', birthTime: member.birthTime || '', birthCity: member.birthCity || '' }
+        : { ...blank, color: COLORS[Math.floor(Math.random() * COLORS.length)], country: first?.country || guessCountry(), state: first?.state || '' }
+      initial.current = init
+      setForm(init)
+      if (!d.open) {
+        d.showModal()
+        // Editing starts at the title (nothing to retype); adding starts in Name, but only where
+        // there is a keyboard, so a phone does not cover half the sheet with one straight away.
+        if (member) headingRef.current?.focus()
+        else if (window.matchMedia('(pointer: fine)').matches) nameRef.current?.focus()
+        else headingRef.current?.focus()
+      }
     } else if (d.open) d.close()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, member])
+
+  const dirty = open && initial.current !== null && JSON.stringify(form) !== JSON.stringify(initial.current)
+  // Cancel, Escape and a tap outside all come here: a clean sheet closes, an edited one asks first.
+  const requestClose = () => { if (dirty) setConfirm('discard'); else onClose?.(false) }
+  const onCancel = (e) => { if (dirty) { e.preventDefault(); setConfirm('discard') } }
+  const onBackdrop = (e) => {
+    const d = ref.current
+    if (e.target !== d) return
+    const r = d.getBoundingClientRect()
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) requestClose()
+  }
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
   const applicable = form.dob ? Object.keys(baseTargets({ ...form, hidden: [] })) : []
@@ -55,21 +82,30 @@ export default function MemberSheet({ open, member, isFirst, onClose }) {
     }
     if (member) actions.updateMember(member.id, data)
     else { const id = actions.addMember(data); if (id) actions.setActive(id) }
+    initial.current = form
     onClose?.(true)
   }
+  const remove = () => {
+    actions.removeMember(member.id)
+    announce(t('memberRemoved', { name: member.name }))
+    initial.current = null
+    onClose?.(true)
+  }
+  const title = member ? t('editMember') : t('addMember')
 
   return (
-    <dialog ref={ref} className="sheet" onClose={() => onClose?.(false)} aria-labelledby="member-sheet-title">
-      <form onSubmit={submit}>
-        <div className="d-flex align-items-center gap-3 mb-3">
-          <Icon3D name="family" size={48} />
-          <h2 id="member-sheet-title" className="app-section-title m-0">{member ? t('editMember') : t('addMember')}</h2>
-        </div>
-
+    <>
+    <dialog ref={ref} className="sheet member-sheet" onClose={() => onClose?.(false)} onCancel={onCancel} onClick={onBackdrop} aria-labelledby="member-sheet-title">
+      <header className="sheet-header">
+        <button type="button" className="sheet-header-btn" onClick={requestClose}>{t('cancel')}</button>
+        <h2 id="member-sheet-title" ref={headingRef} tabIndex={-1} className="sheet-title">{title}</h2>
+        <button type="submit" form="member-form" className="sheet-header-btn sheet-header-save">{t('save')}</button>
+      </header>
+      <form id="member-form" onSubmit={submit}>
         <div className="row g-3">
           <div className="col-sm-7">
             <label htmlFor="m-name">{t('fieldName')}</label>
-            <input id="m-name" className="form-control" required maxLength={40} value={form.name} onChange={set('name')} autoComplete="off" />
+            <input id="m-name" ref={nameRef} className="form-control" required maxLength={40} value={form.name} onChange={set('name')} autoComplete="off" />
           </div>
           <div className="col-sm-5">
             <label htmlFor="m-rel">{t('fieldRelation')}</label>
@@ -158,11 +194,21 @@ export default function MemberSheet({ open, member, isFirst, onClose }) {
           )}
         </div>
 
-        <div className="d-flex justify-content-end gap-2 mt-4">
-          <button type="button" className="btn btn-outline-cosmic px-4" onClick={() => onClose?.(false)}>{t('cancel')}</button>
-          <button type="submit" className="btn btn-gold px-4">{t('save')}</button>
-        </div>
+        {member && (
+          <button type="button" className="sheet-remove-row" onClick={() => setConfirm('remove')}>
+            <i className="fas fa-trash" aria-hidden="true" />{t('removeRow')}
+          </button>
+        )}
       </form>
     </dialog>
+    <ConfirmSheet open={confirm === 'discard'} title={t('discardTitle')} message={t('discardText')}
+      confirmLabel={t('discard')} cancelLabel={t('keepEditing')}
+      onConfirm={() => { initial.current = null; onClose?.(false) }} onClose={() => setConfirm(null)} />
+    {member && (
+      <ConfirmSheet open={confirm === 'remove'} title={t('removeTitle', { name: member.name })}
+        message={member.relation === 'self' ? t('removeSelfConfirm') : t('removeConfirm')}
+        confirmLabel={t('removeAction')} onConfirm={remove} onClose={() => setConfirm(null)} />
+    )}
+    </>
   )
 }

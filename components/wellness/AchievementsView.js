@@ -9,6 +9,8 @@ import { track } from '@/lib/analytics'
 import { absoluteUrl } from '@/lib/seo'
 import { siteUrl } from '@/lib/site'
 import Icon3D from '@/components/Icon3D'
+import Skeleton from '@/components/Skeleton'
+import { useAnnounce } from '@/components/LiveRegion'
 import ShareBar from '@/components/ShareBar'
 import ShareCardSheet from './ShareCard'
 import { Avatar, MemberStrip, activeMember, memberSign, useFormat, Disclaimer } from './shared'
@@ -22,7 +24,7 @@ export default function AchievementsView() {
   return (
     <div className="app-shell">
       <div className="container" style={{ maxWidth: 1100 }}>
-        {!state ? <p className="muted" role="status">{t('loading')}</p>
+        {!state ? <Skeleton variant="card" />
           : !state.members.length ? (
             <section className="glass empty-hero">
               <div className="icon-cluster" aria-hidden="true">{['trophy', 'crown', 'flame', 'medal'].map((n) => <Icon3D key={n} name={n} size={56} />)}</div>
@@ -173,7 +175,7 @@ function Awards({ state }) {
                     <span className="fw-bold" style={{ width: '1.6rem', color: i === 0 ? 'var(--color-gold)' : undefined }}>{i + 1}</span>
                     <Avatar member={m} />
                     <span className="task-body"><span className="task-name d-block">{m.name}</span><span className="task-meta d-block mb-0">{t('level', { level: s.level })} · {ranksT(s.rank)}</span></span>
-                    <span className="text-end small"><strong className="d-block">{t('xp', { xp: s.xp })}</strong><span className="muted">🔥 {s.streak}</span></span>
+                    <span className="text-end small"><strong className="d-block">{t('xp', { xp: s.xp })}</strong><span className="muted"><i className="fas fa-fire me-1" style={{ color: 'var(--warning)' }} aria-hidden="true" />{fmt.num(s.streak)}<span className="visually-hidden"> {t('streak')}</span></span></span>
                   </li>
                 ))}
               </ol>
@@ -274,6 +276,7 @@ function InviteFriends({ state }) {
   const locale = useLocale()
   const [link, setLink] = useState('')
   const [copied, setCopied] = useState(false)
+  const announce = useAnnounce()
   const [canShare, setCanShare] = useState(false)
   useEffect(() => {
     setLink(withRef(absoluteUrl(locale, '').replace(siteUrl, window.location.origin), myCode()))
@@ -285,7 +288,7 @@ function InviteFriends({ state }) {
   const owner = state.members.find((m) => m.id === ownerId(state))
   const message = t('inviteMessage')
   const copy = async () => {
-    try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 2500); track('ref_share', 'copy') } catch { /* blocked */ }
+    try { await navigator.clipboard.writeText(link); setCopied(true); announce(t('copied')); setTimeout(() => setCopied(false), 2500); track('ref_share', 'copy') } catch { /* blocked */ }
   }
   const share = async () => { track('ref_share', 'native'); try { await navigator.share({ title: 'ZodiacSign', text: message, url: link }) } catch { /* cancelled */ } }
   return (

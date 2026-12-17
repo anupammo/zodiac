@@ -8,6 +8,7 @@ import { localePath } from '@/lib/site'
 import { useWellness } from '@/lib/wellness/store'
 import { activeMember, memberSign } from '@/components/wellness/shared'
 import { track } from '@/lib/analytics'
+import { useAnnounce } from '@/components/LiveRegion'
 
 /** "Check with your partner": makes a link that carries your first name and sign. */
 export default function CompatInvite() {
@@ -19,6 +20,7 @@ export default function CompatInvite() {
   const [sign, setSign] = useState('')
   const [link, setLink] = useState('')
   const [copied, setCopied] = useState(false)
+  const announce = useAnnounce()
 
   useEffect(() => {
     // Pre-fill from the active family profile, if there is one.
@@ -33,6 +35,7 @@ export default function CompatInvite() {
     const url = withRef(`${window.location.origin}${localePath(locale, '/compatibility/invite')}`)
     setLink(`${url}#${encodeInvite({ name, sign })}`)
     setCopied(false)
+    announce(t('inviteReady'))
     track('invite_create')
   }
   const text = t('inviteShareText', { name: cleanName(name) || '💫' })
@@ -40,7 +43,7 @@ export default function CompatInvite() {
     try { await navigator.share({ title: t('inviteTitle'), text, url: link }); track('ref_share', 'invite') } catch { /* cancelled */ }
   }
   const copy = async () => {
-    try { await navigator.clipboard.writeText(link); setCopied(true) } catch { /* ignore */ }
+    try { await navigator.clipboard.writeText(link); setCopied(true); announce(t('copied')) } catch { /* ignore */ }
   }
 
   return (
@@ -70,7 +73,7 @@ export default function CompatInvite() {
         </div>
       </form>
       {link && (
-        <div className="mt-3" role="status">
+        <div className="mt-3">
           <p className="mb-2"><strong>{t('inviteReady')}</strong></p>
           <input className="form-control form-control-cosmic mb-2 invite-link" readOnly value={link} aria-label={t('inviteReady')} onFocus={(e) => e.target.select()} />
           <div className="d-flex flex-wrap gap-2">

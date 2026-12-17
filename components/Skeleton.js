@@ -12,7 +12,7 @@ export default function Skeleton({ variant = 'today', label }) {
   return (
     <div className="skeleton" data-variant={variant}>
       <p className="visually-hidden" role="status">{label || t('loading')}</p>
-      {variant === 'today' ? <TodaySkeleton /> : <CardSkeleton />}
+      {variant === 'today' ? <TodaySkeleton /> : variant === 'family' ? <FamilySkeleton /> : <CardSkeleton />}
     </div>
   )
 }
@@ -24,6 +24,26 @@ function CardSkeleton() {
       <span className="skeleton-line w-75" />
       <span className="skeleton-line w-100" />
       <span className="skeleton-line skeleton-line-sm w-50" />
+    </div>
+  )
+}
+
+function FamilySkeleton() {
+  return (
+    <div aria-hidden="true" className="d-grid gap-3">
+      {[0, 1].map((i) => (
+        <div key={i} className="glass p-3 p-md-4">
+          <div className="d-flex align-items-center gap-3">
+            <span className="skeleton-avatar skeleton-block" />
+            <div className="flex-grow-1">
+              <span className="skeleton-line skeleton-line-lg w-50" />
+              <span className="skeleton-line skeleton-line-sm w-75" />
+            </div>
+          </div>
+          <span className="skeleton-line w-100 mt-3" />
+          <span className="skeleton-line w-75" />
+        </div>
+      ))}
     </div>
   )
 }
