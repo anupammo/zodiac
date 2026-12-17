@@ -1,0 +1,145 @@
+'use client'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useTranslations, useLocale } from 'next-intl'
+import Icon3D from '@/components/Icon3D'
+import { Link } from '@/i18n/navigation'
+import GoogleButton from './GoogleButton'
+import { useWellness } from '@/lib/wellness/store'
+import { accountsEnabled, accountStore, syncNow, signOutHere, signOutEverywhere, deleteAccount, refresh } from '@/lib/account/client'
+
+function useAccount() { return useSyncExternalStore(accountStore.subscribe, accountStore.get, accountStore.server) }
+
+function ago(locale, at) {
+  if (!at) return ''
+  const s = Math.round((Date.now() - at) / 1000)
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
+  if (s < 60) return rtf.format(0, 'second')
+  if (s < 3600) return rtf.format(-Math.round(s / 60), 'minute')
+  return rtf.format(-Math.round(s / 3600), 'hour')
+}
+
+export default function AccountView() {
+  const t = useTranslations('account')
+  const locale = useLocale()
+  const state = useWellness()
+  const { meta, status } = useAccount()
+  const [checking, setChecking] = useState(true)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState('')
+  const dlg = useRef(null)
+  const [, tick] = useState(0)
+
+  // Confirm the session when the page opens, and surface sign-in errors from Google.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    if (q.get('error')) setError(t('errorSignIn'))
+    if (!accountsEnabled) { setChecking(false); return }
+    refresh().catch(() => {}).finally(() => setChecking(false))
+    const id = setInterval(() => tick((n) => n + 1), 30_000)
+    return () => clearInterval(id)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const run = (name, fn) => async () => {
+    setBusy(name); setError('')
+    try { await fn() } catch { setError(t('errorGeneric')) } finally { setBusy('') }
+  }
+  const members = state?.members?.length || 0
+  const user = meta.user
+
+  return (
+    <div className="app-shell">
+      <div className="container" style={{ maxWidth: 760 }}>
+        <header className="d-flex align-items-center gap-3 mb-4">
+          <Icon3D name="star" size={60} />
+          <div>
+            <h1 className="app-title">{t('title')}</h1>
+            <p className="app-subtitle">{user ? t('subtitleIn') : t('subtitleOut')}</p>
+          </div>
+        </header>
+
+        {error && <div className="alert alert-cosmic mb-3" role="alert">{error}</div>}
+
+        {!accountsEnabled ? (
+          <section className="glass p-3 p-md-4"><p className="mb-0">{t('comingSoon')}</p></section>
+        ) : checking && !user ? (
+          <section className="glass p-3 p-md-4" aria-busy="true"><p className="muted mb-0" role="status">{t('checking')}</p></section>
+        ) : !user ? (
+          <section className="glass p-3 p-md-4" aria-labelledby="why-title">
+            <h2 id="why-title" className="app-section-title">{t('whyTitle')}</h2>
+            <ul className="guide-list mb-4">
+              {t.raw('why').map((x) => <li key={x}>{x}</li>)}
+            </ul>
+            <GoogleButton className="w-100 mb-3" />
+            <p className="small muted mb-1">{t('guestNote')}</p>
+            <p className="small muted mb-0">{t.rich('privacyNote', { a: (c) => <Link href="/privacy" className="text-gold">{c}</Link> })}</p>
+          </section>
+        ) : (
+          <>
+            <section className="glass p-3 p-md-4 mb-3" aria-labelledby="who-title">
+              <div className="d-flex align-items-center gap-3">
+                {user.image
+                  ? <img src={user.image} alt="" width={56} height={56} className="account-avatar" referrerPolicy="no-referrer" />
+                  : <span className="account-avatar account-avatar-letter" aria-hidden="true">{(user.name || user.email || '?').slice(0, 1).toUpperCase()}</span>}
+                <div className="flex-grow-1" style={{ minWidth: 0 }}>
+                  <h2 id="who-title" className="app-section-title m-0 text-truncate">{user.name || t('you')}</h2>
+                  <p className="muted small mb-0 text-truncate">{user.email}</p>
+                </div>
+              </div>
+              <div className="account-sync mt-3" role="status" aria-live="polite">
+                <i className={`fas ${status.state === 'error' ? 'fa-triangle-exclamation' : status.state === 'syncing' ? 'fa-rotate fa-spin' : status.state === 'offline' ? 'fa-wifi' : 'fa-cloud'} me-2`} aria-hidden="true" />
+                {status.state === 'syncing' ? t('syncing')
+                  : status.state === 'error' ? t('syncError')
+                  : status.state === 'offline' ? t('offline')
+                  : status.at ? t('synced', { when: ago(locale, status.at) }) : t('notSyncedYet')}
+                <span className="d-block small muted">{t('backedUp', { count: members })}</span>
+              </div>
+              <button type="button" className="btn btn-outline-cosmic mt-3" onClick={run('sync', syncNow)} disabled={busy === 'sync' || status.state === 'syncing'}>
+                <i className="fas fa-rotate me-2" aria-hidden="true" />{t('syncNow')}
+              </button>
+            </section>
+
+            <section className="glass p-3 p-md-4 mb-3" aria-labelledby="data-title">
+              <h2 id="data-title" className="app-section-title">{t('dataTitle')}</h2>
+              <p className="small muted">{t('dataText')}</p>
+              <div className="d-flex flex-wrap gap-2">
+                <a className="btn btn-outline-cosmic" href="/api/me/export" download>
+                  <i className="fas fa-download me-2" aria-hidden="true" />{t('export')}
+                </a>
+              </div>
+            </section>
+
+            <section className="glass p-3 p-md-4" aria-labelledby="signout-title">
+              <h2 id="signout-title" className="app-section-title">{t('signOutTitle')}</h2>
+              <p className="small muted">{t('signOutText')}</p>
+              <div className="d-flex flex-wrap gap-2 mb-4">
+                <button type="button" className="btn btn-outline-cosmic" onClick={run('out', signOutHere)} disabled={Boolean(busy)}>
+                  <i className="fas fa-right-from-bracket me-2" aria-hidden="true" />{t('signOut')}
+                </button>
+                <button type="button" className="btn btn-outline-cosmic" onClick={run('all', signOutEverywhere)} disabled={Boolean(busy)}>
+                  <i className="fas fa-mobile-screen me-2" aria-hidden="true" />{t('signOutAll')}
+                </button>
+              </div>
+              <h3 className="h6 text-danger-soft">{t('deleteTitle')}</h3>
+              <p className="small muted">{t('deleteText')}</p>
+              <button type="button" className="btn btn-danger-soft" onClick={() => dlg.current?.showModal()} disabled={Boolean(busy)}>
+                <i className="fas fa-trash me-2" aria-hidden="true" />{t('delete')}
+              </button>
+            </section>
+
+            <dialog ref={dlg} className="sheet" aria-labelledby="del-title" style={{ maxWidth: 440 }}>
+              <h2 id="del-title" className="app-section-title">{t('deleteConfirmTitle')}</h2>
+              <p>{t('deleteConfirmText')}</p>
+              <form method="dialog" className="d-flex flex-wrap justify-content-end gap-2">
+                <button className="btn btn-outline-cosmic" autoFocus>{t('cancel')}</button>
+                <button type="button" className="btn btn-danger-soft" disabled={busy === 'del'}
+                  onClick={run('del', async () => { await deleteAccount(); dlg.current?.close() })}>
+                  {t('deleteConfirm')}
+                </button>
+              </form>
+            </dialog>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}

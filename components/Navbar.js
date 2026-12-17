@@ -1,7 +1,8 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useSyncExternalStore } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { Link, usePathname } from '@/i18n/navigation'
+import { accountsEnabled, accountStore } from '@/lib/account/client'
 import { locales, localeNames } from '@/i18n/routing'
 
 export default function Navbar() {
@@ -10,6 +11,7 @@ export default function Navbar() {
   const pathname = usePathname()
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const account = useSyncExternalStore(accountStore.subscribe, accountStore.get, accountStore.server)
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 30)
@@ -26,6 +28,7 @@ export default function Navbar() {
     { href: '/compatibility', label: t('compatibility'), icon: 'fa-heart' },
     { href: '/family', label: t('family'), icon: 'fa-people-roof' },
   ]
+  if (accountsEnabled) links.push({ href: '/account', label: account.meta.user ? t('account') : t('signIn'), icon: 'fa-circle-user' })
 
   return (
     <nav

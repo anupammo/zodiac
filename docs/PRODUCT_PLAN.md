@@ -207,7 +207,7 @@ These are the rules every release must meet. Each standard has a check, so "prof
 | Performance | Lighthouse mobile ≥ 90; JS per route ≤ 200 kB; heavy maths in a Web Worker; CSS trimmed and inlined | Worker and CSS done; 74–80 now |
 | Offline | Service worker caches the app shell and pages; offline page in each language | Done |
 | Security | HTTPS and HSTS; rate limits on every write endpoint; input validation; no secrets in code; encrypted family sync | Done |
-| Privacy | No tracking cookies; aggregate counts only; export and delete once accounts exist | Done; export and delete come with accounts |
+| Privacy | No tracking cookies; aggregate counts only; accounts optional, with export and delete | Done |
 | Reliability | Health endpoint; Neon backup branch; rollback by promoting the previous Vercel deployment | Done; rollback drill open (p13) |
 | Observability | Error alerts on server errors; weekly review of push delivery and costs | Open (p13) |
 | Data | Versioned on-device store with migrations; database changes as numbered SQL files, tried on a Neon branch first | Done |
@@ -266,15 +266,17 @@ These are the rules every release must meet. Each standard has a check, so "prof
 - [ ] ~~Health review of daily goals~~: no longer needed (health features removed)
 
 ### Accounts (Google sign-in), Dec 2026 – Jan 2027
-- [ ] Decide who can read stored data (server-readable or end-to-end): You
-- [ ] Create the Google OAuth client and add its keys in Vercel: You
-- [ ] Set up auth and tables on a Neon test branch: Claude
-- [ ] Sign-in button, account menu, Account page in three languages: Claude
-- [ ] First sign-in upload, merge and background sync: Claude
-- [ ] Push subscriptions linked to the account: Claude
-- [ ] Export data, delete account, sign out everywhere: Claude
-- [ ] Privacy and Terms updated for accounts: Claude, then Reviewer
-- [ ] Two-phone test and release: Claude and You
+- [x] Decide who can read stored data: server-readable (option A), chosen 17 Dec
+- [ ] Create the Google OAuth client and add its keys in Vercel: You (the sign-in button stays hidden until then)
+- [x] Auth (NextAuth, JWT sessions) and tables (migration 006), tested on a Neon test branch: Claude
+- [x] Sign-in button, account menu, Account page in three languages: Claude
+- [x] First sign-in upload, merge and background sync; conflict-safe versions: Claude
+- [x] Push subscriptions linked to the account: Claude
+- [x] Export data, delete account, sign out everywhere: Claude
+- [x] Privacy and Terms updated for accounts: Claude (Reviewer still to check, p9)
+- [x] End-to-end test (two devices, account switch, 401/403/409, delete): Claude
+- [ ] Two real phones with real Google sign-in, then release: Claude and You
+- [ ] Monthly job: email, then delete accounts unused for 3 years (as the privacy policy says): Claude
 
 ### Soft launch (28 Dec 2026 – 14 Jan 2027)
 - [ ] Invite 50–100 friends and family through the app's invite links: You

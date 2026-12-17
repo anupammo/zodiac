@@ -24,6 +24,7 @@ import Confetti from './Confetti'
 import Celebration from './Celebration'
 import ShareCardSheet from './ShareCard'
 import MemberSheet from './MemberSheet'
+import BackupCard from '@/components/account/BackupCard'
 import { Avatar, MemberStrip, activeMember, memberSign, haptic, useFormat, Disclaimer } from './shared'
 
 const TASK_ORDER = ['horoscope', 'panchang', 'color', 'do', 'mantra', 'intention', 'mood']
@@ -327,6 +328,9 @@ function Dashboard({ state }) {
 
         {/* Family today */}
         {state.members.length > 1 && <FamilyToday state={state} today={today} t={t} />}
+
+        {/* Back up with Google (guests with profiles) */}
+        <BackupCard members={state.members.length} />
 
         {/* Reminders */}
         <Reminders state={state} t={t} remT={remT} locale={locale} />

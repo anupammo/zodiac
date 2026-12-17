@@ -36,7 +36,9 @@
     "feedbackTitle": "Send feedback",
     "feedbackDescription": "Tell the ZodiacSign team what to improve: ideas, problems, translations or content.",
     "eclipseTitle": "Eclipse dates 2027–2029 and visibility from your city",
-    "eclipseDescription": "Every solar and lunar eclipse for the next three years, whether you can see it from your city, how to watch safely and what Grahan and Sutak mean."
+    "eclipseDescription": "Every solar and lunar eclipse for the next three years, whether you can see it from your city, how to watch safely and what Grahan and Sutak mean.",
+    "accountTitle": "Your account – back up and sync",
+    "accountDescription": "Sign in with Google to back up your profiles, family and ritual history and use them on any phone."
   },
   "nav": {
     "home": "Home",
@@ -55,7 +57,9 @@
     "appNav": "App",
     "panchang": "Panchang",
     "kundli": "Kundli",
-    "eclipse": "Eclipses"
+    "eclipse": "Eclipses",
+    "account": "Account",
+    "signIn": "Sign in"
   },
   "footer": {
     "about": "Explore your cosmic identity through ancient wisdom and modern insights. Discover your zodiac sign, daily horoscope, and compatibility.",
@@ -1645,5 +1649,50 @@
     "frictionPair": "Most care needed: {a} and {b}",
     "harmonyNote": "Based on the elements and positions of each person’s Moon sign. For understanding, not for judging anyone.",
     "openKundli": "Birth chart"
+  },
+  "account": {
+    "title": "Your account",
+    "subtitleOut": "Back up your family and progress, and use them on any phone.",
+    "subtitleIn": "Your profiles and progress are backed up and in sync.",
+    "signInGoogle": "Sign in with Google",
+    "opening": "Opening Google…",
+    "checking": "Checking your account…",
+    "comingSoon": "Sign-in is coming soon. Until then, everything is saved on this device.",
+    "whyTitle": "Why sign in?",
+    "why": [
+      "Your profiles, family members, rituals, streaks and badges are backed up.",
+      "Use the app on a new phone or a computer, and pick up where you left off.",
+      "Everything stays in sync between your devices.",
+      "Optional: the app keeps working without an account."
+    ],
+    "guestNote": "Without signing in, your data stays only on this device, as it does now.",
+    "privacyNote": "We only receive your name, email and photo from Google. We never post anything or see your contacts. Read our <a>Privacy Policy</a>.",
+    "you": "You",
+    "syncing": "Syncing…",
+    "syncError": "Couldn't sync just now. We'll try again shortly.",
+    "offline": "You're offline. Changes will sync when you're back online.",
+    "synced": "Synced {when}",
+    "notSyncedYet": "Not synced yet",
+    "backedUp": "{count, plural, =0 {No profiles yet} one {# profile backed up} other {# profiles backed up}}",
+    "syncNow": "Sync now",
+    "dataTitle": "Your data",
+    "dataText": "Download a copy of everything stored in your account.",
+    "export": "Download my data",
+    "signOutTitle": "Sign out",
+    "signOutText": "Signing out keeps your data on this device and in your account.",
+    "signOut": "Sign out",
+    "signOutAll": "Sign out on all devices",
+    "deleteTitle": "Delete account",
+    "deleteText": "Deletes your account and everything stored in it from our servers. This device keeps its own copy.",
+    "delete": "Delete my account",
+    "deleteConfirmTitle": "Delete your account?",
+    "deleteConfirmText": "Your account and its backup are deleted for good. This can't be undone.",
+    "deleteConfirm": "Delete for good",
+    "cancel": "Cancel",
+    "errorSignIn": "Sign-in didn't finish. Please try again.",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "nudgeTitle": "Back up your family",
+    "nudgeText": "{count, plural, one {Keep your profile, streaks and badges safe} other {Keep # profiles, streaks and badges safe}} and use them on any phone.",
+    "notNow": "Not now"
   }
 }

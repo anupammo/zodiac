@@ -36,7 +36,7 @@
     ]
   },
   "privacy": {
-    "lead": "Short version: you do not need an account, we show no ads, and we use no tracking cookies. We count anonymous daily totals (no user ids) and you can switch that off.",
+    "lead": "Short version: an account is optional, we show no ads, and we use no tracking cookies. If you sign in with Google, we keep a backup of your app data so you can use it on any phone. We count anonymous daily totals (no user ids) and you can switch that off.",
     "sections": [
       {
         "h": "Your birth date",
@@ -87,6 +87,18 @@
         ]
       },
       {
+        "h": "Accounts (only if you sign in with Google)",
+        "list": [
+          "Signing in is optional. Without it, your data stays only on your device.",
+          "From Google we receive only your name, email address, profile photo and a Google account id. We never get your password, contacts or anything else, and we never post on your behalf.",
+          "While you are signed in, a copy of your app data is stored on our servers so it can sync between your devices: the profiles you create (names, relations, dates of birth and, if you add them, birth time, birth place, country and state), daily ritual and mood logs, plans, streaks and badges.",
+          "This copy is stored by our database provider (Neon) and is encrypted at rest. It is readable by our server so it can sync and, later, power features you choose to use. It is never sold or shared for advertising.",
+          "Please add profiles of other people only with their consent, and a child's only if you are their parent or guardian.",
+          "On the Account page you can download all your data, sign out on all devices, or delete your account. Deleting removes the account, its data copy and any notification subscriptions made while signed in from our servers at once (backups made by our provider expire within 7 days). Your device keeps its own copy until you clear it.",
+          "We keep the data until you delete your account. If an account is unused for 3 years, we will email you and then delete it."
+        ]
+      },
+      {
         "h": "Panchang, Kundli and partner invites",
         "list": [
           "Panchang and birth charts are calculated in your browser. The birth time, birth place and city you choose are kept on your device (and in your family profile if you save them there); they are not sent to our servers.",
@@ -129,13 +141,13 @@
       {
         "h": "Your choices",
         "p": [
-          "We keep no readable personal data about you. If you turn on notifications we keep only the notification details above; if you share with family we keep only an encrypted copy we cannot read; invite links and usage counts are anonymous. Turning notifications off, deleting the shared copy, or switching off usage counts stops each of them."
+          "Without an account we keep no readable personal data about you. If you sign in, we keep your account details and a copy of your app data as described above, until you delete the account. If you turn on notifications we keep only the notification details above; if you share with family we keep only an encrypted copy we cannot read; invite links and usage counts are anonymous. Turning notifications off, deleting the shared copy, deleting your account, or switching off usage counts stops each of them."
         ]
       },
       {
         "h": "Changes to this policy",
         "p": [
-          "If we ever add accounts or advertising, we will update this page before doing so. The date at the top of the page shows when it last changed."
+          "If we change what we collect, we will update this page before doing so. The date at the top of the page shows when it last changed."
         ]
       }
     ]
@@ -165,6 +177,12 @@
         "h": "Using our content",
         "p": [
           "The text, design and images on ZodiacSign belong to us or our licensors. You are welcome to share links and short quotes with a link back. Please do not copy whole pages or republish our content elsewhere."
+        ]
+      },
+      {
+        "h": "Accounts",
+        "p": [
+          "Signing in with Google is optional. You are responsible for activity on your account; sign out on shared devices. Add other people's details only with their consent. You can delete your account at any time from the Account page, and we may suspend accounts used to abuse the service."
         ]
       },
       {

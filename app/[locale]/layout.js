@@ -14,6 +14,7 @@ import InstallPrompt from '@/components/InstallPrompt'
 import TabBar from '@/components/TabBar'
 import StatusSync from '@/components/wellness/StatusSync'
 import FamilySync from '@/components/wellness/FamilySync'
+import AccountSync from '@/components/account/AccountSync'
 import Growth from '@/components/Growth'
 
 // Fonts are self-hosted (Fontsource), so there is no render-blocking request to
@@ -117,6 +118,7 @@ export default async function LocaleLayout({ children, params }) {
           <TabBar />
           <StatusSync />
           <FamilySync />
+          <AccountSync />
           <Growth />
           <InstallPrompt />
         </NextIntlClientProvider>

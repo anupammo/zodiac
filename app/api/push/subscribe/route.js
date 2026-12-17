@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { limited } from '@/lib/ratelimit'
 import { pushConfigured, parseSubscriptionRequest, saveSubscription, deleteSubscription } from '@/lib/push/server'
+import { currentUser } from '@/lib/auth/session'
+import { accountsConfigured, linkSubscription } from '@/lib/account/server'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -21,6 +23,11 @@ export async function POST(request) {
   const { value, error } = parseSubscriptionRequest(body)
   if (error) return NextResponse.json({ error }, { status: 400 })
   const saved = await saveSubscription(value)
+  // Signed in: link the subscription so deleting the account removes it too.
+  if (accountsConfigured()) {
+    const user = await currentUser(request).catch(() => null)
+    if (user) await linkSubscription(value.endpoint, user.id).catch(() => {})
+  }
   return NextResponse.json({ ok: true, reminders: saved.reminders })
 }
 
