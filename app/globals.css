@@ -25,6 +25,8 @@
 
   --font-heading: 'Cinzel', Georgia, 'Times New Roman', serif;
   --font-body: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+
+  --fs-footnote: 0.8125rem;
 }
 
 /* Hindi: Cinzel/Nunito have no Devanagari glyphs, so lead with Noto Sans Devanagari.
@@ -229,9 +231,10 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .cosmic-card:hover {
-  transform: translateY(-6px);
-  box-shadow: var(--shadow-card);
   border-color: rgba(212,175,55,0.5);
+}
+@media (hover: hover) and (pointer: fine) {
+  .cosmic-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-card); }
 }
 
 .cosmic-card-glass {
@@ -255,10 +258,11 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .sign-card:hover {
-  transform: translateY(-8px) scale(1.02);
   border-color: var(--color-gold);
-  box-shadow: 0 20px 40px rgba(108,63,197,0.4), var(--shadow-gold);
   text-decoration: none !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sign-card:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 20px 40px rgba(108,63,197,0.4), var(--shadow-gold); }
 }
 
 .sign-card .sign-emoji {
@@ -270,8 +274,8 @@ h1, h2, h3, h4, h5, h6,
   transition: transform 0.3s ease;
 }
 
-.sign-card:hover .sign-emoji {
-  transform: scale(1.2);
+@media (hover: hover) and (pointer: fine) {
+  .sign-card:hover .sign-emoji { transform: scale(1.2); }
 }
 
 .sign-card .sign-name {
@@ -303,9 +307,10 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .btn-cosmic:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(108,63,197,0.6), var(--shadow-gold);
   background: linear-gradient(135deg, #8b5cf6, var(--color-primary));
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-cosmic:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(108,63,197,0.6), var(--shadow-gold); }
 }
 
 .btn-gold {
@@ -321,9 +326,8 @@ h1, h2, h3, h4, h5, h6,
   box-shadow: var(--shadow-gold);
 }
 
-.btn-gold:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(212,175,55,0.6);
+@media (hover: hover) and (pointer: fine) {
+  .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(212,175,55,0.6); }
 }
 
 .btn-outline-cosmic {
@@ -340,8 +344,9 @@ h1, h2, h3, h4, h5, h6,
 
 .btn-outline-cosmic:hover {
   background: rgba(212,175,55,0.1);
-  box-shadow: var(--shadow-gold);
-  transform: translateY(-2px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-outline-cosmic:hover { box-shadow: var(--shadow-gold); transform: translateY(-2px); }
 }
 
 /* ── Form Controls ──────────────────────────────────────────── */
@@ -666,7 +671,8 @@ main:focus { outline: none; }
   background: rgba(108, 63, 197, 0.2); border: 1px solid rgba(212, 175, 55, 0.25); color: var(--color-text-primary);
   font-size: 1.05rem; text-decoration: none; cursor: pointer; transition: all 0.2s ease;
 }
-.share-btn:hover, .share-btn:focus-visible { color: var(--share-color); border-color: var(--share-color); background: rgba(255, 255, 255, 0.06); transform: translateY(-2px); }
+.share-btn:hover, .share-btn:focus-visible { color: var(--share-color); border-color: var(--share-color); background: rgba(255, 255, 255, 0.06); }
+@media (hover: hover) and (pointer: fine) { .share-btn:hover { transform: translateY(-2px); } }
 .share-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1.25rem; }
 .share-inline-label { color: var(--color-text-muted); font-size: 0.9rem; }
 .share-inline .share-btn { width: 38px; height: 38px; font-size: 0.95rem; }
@@ -882,17 +888,13 @@ html.offline-page .tabbar { display: none !important; }
 .today-teaser { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: center; padding: 1.75rem; }
 @media (max-width: 575.98px) { .today-teaser { grid-template-columns: 1fr; text-align: center; } .today-teaser .icon-cluster { justify-content: center; } }
 
-@media (prefers-reduced-motion: reduce) {
-  .task.pop, .celebration[open], .celebration-icon, .xp-toast { animation: none !important; }
-  .rings .ring-arc, .xp-bar > span, .task-progress > span { transition: none; }
-}
 .form-legend { font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 0.4rem; float: none; width: auto; }
 .choice { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.45rem 0.8rem; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.04); color: var(--color-text-primary) !important; cursor: pointer; margin: 0 !important; }
 .task-toggle { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.7rem 0.35rem 0.4rem; border-radius: 999px; border: 1px solid var(--glass-border); color: var(--color-text-muted) !important; cursor: pointer; margin: 0 !important; font-size: 0.82rem; }
 .task-toggle input { position: absolute; opacity: 0; pointer-events: none; }
 .task-toggle.on { color: var(--color-text-primary) !important; border-color: rgba(212,175,55,0.5); background: rgba(212,175,55,0.1); }
 .task-toggle:not(.on) .icon3d { filter: grayscale(1); opacity: 0.5; }
-.task-toggle:focus-within { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+.task-toggle:has(:focus-visible) { outline: 2px solid var(--color-gold); outline-offset: 2px; }
 
 /* Streak freeze */
 .streak-cal span.frozen, .cal-legend span.frozen { background: linear-gradient(135deg, #e0f2fe, #38bdf8); box-shadow: 0 0 8px rgba(56, 189, 248, 0.45); }
@@ -920,7 +922,7 @@ html.offline-page .tabbar { display: none !important; }
 
 /* ── Sprint 1: weekly recap, invites, WhatsApp, quiet hours ── */
 .recap-banner { border: 1px solid rgba(212, 175, 55, 0.45); transition: transform 0.15s ease; }
-.recap-banner:hover { transform: translateY(-1px); }
+@media (hover: hover) and (pointer: fine) { .recap-banner:hover { transform: translateY(-1px); } }
 .week-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.5rem; margin: 0; }
 .week-bars li { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; }
 .week-bars .bar { position: relative; display: block; width: 100%; max-width: 44px; height: 150px; border-radius: 14px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
@@ -936,7 +938,6 @@ html.offline-page .tabbar { display: none !important; }
 .wa-card .wa-icon { font-size: 2.2rem; color: #25d366; }
 .invite-link { flex: 1 1 16rem; min-width: 0; border-color: var(--glass-border); }
 .quiet-row .form-control:disabled { opacity: 0.5; }
-@media (prefers-reduced-motion: reduce) { .week-bars .bar > span, .recap-banner { transition: none; } }
 
 /* ── Sprint 2: Panchang, Kundli, sky alerts ─────────────────────────────── */
 .astro-hero { background: linear-gradient(135deg, #0d0221 0%, #1a0533 50%, #2d1066 100%); padding-top: 80px; position: relative; }
@@ -967,8 +968,8 @@ html.offline-page .tabbar { display: none !important; }
 .k-frame { fill: rgba(255, 255, 255, 0.03); stroke: rgba(212, 175, 55, 0.7); stroke-width: 1.5; }
 .k-lines { fill: none; stroke: rgba(212, 175, 55, 0.7); stroke-width: 1.2; }
 .k-first { fill: rgba(212, 175, 55, 0.14); }
-.k-sign { fill: var(--color-text-muted); font-size: 9px; text-anchor: middle; }
-.k-planet { fill: var(--color-text-primary, #fff); font-size: 11px; font-weight: 600; text-anchor: middle; }
+.k-sign { fill: var(--color-text-muted); font-size: 11px; text-anchor: middle; }
+.k-planet { fill: var(--color-text-primary, #fff); font-size: 12.5px; font-weight: 600; text-anchor: middle; }
 .k-table { --bs-table-bg: transparent; --bs-table-color: inherit; font-size: 0.88rem; }
 .k-table th, .k-table td { border-color: var(--glass-border); white-space: nowrap; }
 .retro-tag { color: #fca5a5; text-decoration: none; font-size: 0.75rem; }
@@ -982,7 +983,7 @@ html.offline-page .tabbar { display: none !important; }
 
 /* ── Feedback ─────────────────────────────────────────────────────────────── */
 .fb-face { width: 52px; height: 52px; border-radius: 16px; font-size: 1.6rem; line-height: 1; background: var(--glass-bg); border: 1px solid var(--glass-border); transition: transform 0.2s var(--spring), background 0.2s, border-color 0.2s; }
-.fb-face:hover { transform: translateY(-2px); }
+@media (hover: hover) and (pointer: fine) { .fb-face:hover { transform: translateY(-2px); } }
 .fb-face.active { background: rgba(255, 215, 0, 0.18); border-color: #ffd700; transform: scale(1.08); }
 .fb-face:focus-visible { outline: 2px solid #ffd700; outline-offset: 2px; }
 .contact-block { margin-top: 2.5rem; padding: 1.25rem 1.5rem; border-radius: 20px; background: var(--glass-bg); border: 1px solid var(--glass-border); }
@@ -1064,3 +1065,66 @@ html.offline-page .tabbar { display: none !important; }
 .btn-danger-soft { background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.55); color: #fca5a5; border-radius: 999px; padding: 0.5rem 1.25rem; }
 .btn-danger-soft:hover, .btn-danger-soft:focus-visible { background: rgba(239, 68, 68, 0.25); color: #fee2e2; border-color: #f87171; }
 .text-danger-soft { color: #fca5a5; }
+
+/* ── Accessibility foundations (HIG batch 1) ───────────────────────────── */
+
+/* 1.1 Visible focus everywhere. Low-specificity fallback first, then the
+   controls whose own styles (or Bootstrap's .btn:focus-visible) remove it. */
+:where(a, button, summary, select, [tabindex], [role='button'], [role='tab'], [role='radio'], [role='switch']):focus-visible {
+  outline: 2px solid var(--color-gold); outline-offset: 3px;
+}
+.btn:focus-visible, .navbar-toggler:focus-visible, .form-check-input:focus-visible,
+.check-btn:focus-visible, .round-btn:focus-visible, .sign-card:focus-visible,
+.share-btn:focus-visible, .swatch:focus-visible, .tabbar a:focus-visible,
+.mood-opt:focus-visible, input:focus-visible + label.mood-opt,
+.mood-scale button:focus-visible, .fb-face:focus-visible, .zodiac-toggle button:focus-visible,
+.choice:has(:focus-visible) {
+  outline: 2px solid var(--color-gold) !important; outline-offset: 3px; box-shadow: none;
+}
+.btn-gold:focus-visible { outline-color: #fff !important; box-shadow: var(--shadow-gold); }
+.navbar-toggler:focus:not(:focus-visible) { box-shadow: none; }
+/* :focus-within also covers the date/time picker button inside the input's shadow tree. */
+.form-control-cosmic:focus, .form-control-cosmic:focus-within { border-color: var(--color-gold) !important; box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.45) !important; }
+.form-control:focus, .form-control:focus-within, .form-select:focus { border-color: var(--color-gold); box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.45); }
+
+/* 1.3 Pressed states on every tappable thing; no grey tap flash. */
+html { -webkit-tap-highlight-color: transparent; }
+:is(.btn:not(:disabled), .share-btn, .check-btn, .choice, .task-toggle, .task-row, .fb-face, .mood-opt, .swatch, .sign-card, .member-row, .recap-banner):active {
+  transform: scale(0.96); filter: brightness(0.9); transition-duration: 80ms;
+}
+.tabbar a:active { background: rgba(255, 255, 255, 0.08); }
+.tabbar a:active i { scale: 0.88; }
+
+/* 1.4 Touch targets of at least 44pt on touch devices. */
+@media (pointer: coarse) {
+  .btn, .form-control, .form-select { min-height: 44px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4em; }
+  .btn-sm { padding-block: 0.5rem; }
+  .share-inline .share-btn, .mood-opt, .mood-scale button { width: 44px; height: 44px; }
+  .navbar-toggler, .zodiac-toggle button { min-height: 44px; }
+}
+.icon-btn { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.swatch { width: 44px; height: 44px; padding: 6px; background-clip: content-box !important; border-radius: 50%; }
+
+/* 1.5 Indic typography: no tracking or forced caps on Devanagari/Bengali;
+   small labels never drop below the footnote size. */
+html:is([lang='hi'], [lang='bn']) :is(.nav-link, .form-label-cosmic, .element-badge, .footer-heading,
+  .panchang-grid dt, .panchang-table dt, .luck-grid dt, .profile-facts dt, .eyebrow, .fact-label, .tabbar a) {
+  letter-spacing: normal; text-transform: none;
+}
+.fact-label { color: var(--color-text-muted); font-weight: 400; }
+.fact-label.caps { text-transform: uppercase; letter-spacing: 0.05em; }
+.panchang-grid dt, .panchang-table dt, .luck-grid dt, .profile-facts dt,
+.element-badge, .e2e-pill, .fact-label, .legal-note { font-size: var(--fs-footnote); }
+
+/* 1.2 Respect Reduce Motion: every loop stops, transitions become instant. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *:not(.spinner-border):not(.spinner-grow), *::before, *::after {
+    animation-duration: 0.001ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .animate-float, .animate-pulse-glow, .animate-spin-slow, .zodiac-wheel, .shimmer-text { animation: none !important; }
+  .star { animation: none !important; opacity: calc(var(--max-opacity, 0.8) * 0.6); }
+  :is(.btn, .share-btn, .check-btn, .choice, .task-toggle, .fb-face, .swatch, .sign-card, .cosmic-card):active { transform: none !important; }
+}

@@ -21,7 +21,7 @@ export default function ZodiacCard({ sign }) {
         <div className="d-flex justify-content-center gap-1 flex-wrap">
           <span
             className={`element-badge element-${sign.element.toLowerCase()}`}
-            style={{ fontSize: '0.72rem', padding: '0.25rem 0.6rem' }}
+            style={{ padding: '0.25rem 0.6rem' }}
           >
             {sign.element === 'Fire' ? '🔥' : sign.element === 'Earth' ? '🌍' : sign.element === 'Air' ? '💨' : '🌊'}
             {terms(`elements.${sign.element}`)}

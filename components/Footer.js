@@ -84,7 +84,7 @@ export default function Footer() {
             {t('rights', { year: new Date().getFullYear() })} {t('madeWith')}
           </p>
           <p style={{ color: 'var(--color-text-muted)', fontSize: '0.8rem', margin: '0.4rem 0 0' }}>
-            <small>{t('disclaimer')}</small>
+            <small className="legal-note">{t('disclaimer')}</small>
           </p>
         </div>
       </div>

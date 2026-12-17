@@ -133,7 +133,7 @@ export default async function SignPage({ params }) {
                   {stats.map(({ icon, label, value }) => (
                     <div key={label} style={{ background: 'rgba(212,175,55,0.05)', borderRadius: 12, padding: '0.75rem', border: '1px solid rgba(212,175,55,0.1)' }}>
                       <i className={`fas ${icon} mb-1 d-block`} style={{ color: 'var(--color-gold)', fontSize: '0.9rem' }} aria-hidden="true" />
-                      <dt style={{ fontSize: '0.72rem', color: 'var(--color-text-muted)', fontWeight: 400 }}>{label}</dt>
+                      <dt className="fact-label">{label}</dt>
                       <dd style={{ fontSize: '0.85rem', color: 'var(--color-text-primary)', fontWeight: 600, margin: 0 }}>{value}</dd>
                     </div>
                   ))}
@@ -280,7 +280,7 @@ export default async function SignPage({ params }) {
                   <div key={label} className="d-flex align-items-center gap-3 mb-3">
                     <i className={`fas ${icon}`} style={{ color: 'var(--color-gold)', width: 16, textAlign: 'center' }} aria-hidden="true" />
                     <div>
-                      <div style={{ fontSize: '0.72rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{label}</div>
+                      <div className="fact-label caps">{label}</div>
                       <div style={{ color: 'var(--color-text-primary)', fontWeight: 600, fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: 6 }}>
                         {isColor && <span style={{ display: 'inline-block', width: 12, height: 12, borderRadius: '50%', background: value, border: '1px solid rgba(255,255,255,0.2)' }} />}
                         {isColor ? value : value}

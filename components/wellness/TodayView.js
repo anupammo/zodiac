@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import { useWellness, actions } from '@/lib/wellness/store'
+import { scrollBehavior } from '@/lib/motion'
 import {
   TASKS, dayKey, targetsFor, evaluateDay, rings, memberStats, familyStreakDays,
   availablePlans, planDefs, XP_PER_TASK, XP_PERFECT_DAY, BADGES, STREAK_MILESTONES, weekRecap, recapWeekStart,
@@ -477,7 +478,7 @@ function FamilyToday({ state, today, t }) {
         <ul className="list-unstyled d-grid gap-2 mb-0">
           {rows.map(({ m, ev }) => (
             <li key={m.id}>
-              <button type="button" className="w-100 d-flex align-items-center gap-2 bg-transparent border-0 text-reset p-0 text-start" onClick={() => { actions.setActive(m.id); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>
+              <button type="button" className="w-100 d-flex align-items-center gap-2 bg-transparent border-0 text-reset p-0 text-start" onClick={() => { actions.setActive(m.id); window.scrollTo({ top: 0, behavior: scrollBehavior() }) }}>
                 <Avatar member={m} />
                 <span className="flex-grow-1">
                   <span className="d-flex justify-content-between small"><strong>{m.name}</strong><span className="muted">{ev.done}/{ev.total}</span></span>

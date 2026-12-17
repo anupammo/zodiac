@@ -6,6 +6,7 @@ import { zonedToUtc } from '@/lib/push/schedule'
 import { CITIES, cityById, cityName, cityIdFor, guessCityId } from '@/lib/astro/places'
 import { useWellness, actions } from '@/lib/wellness/store'
 import { track } from '@/lib/analytics'
+import { scrollBehavior } from '@/lib/motion'
 
 const KEY = 'zs.kundli'
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
@@ -87,7 +88,7 @@ export default function KundliView() {
     setBirth(b)
     try { localStorage.setItem(KEY, JSON.stringify(b)) } catch { /* ignore */ }
     track('kundli_make', b.time ? 'time' : 'notime')
-    requestAnimationFrame(() => document.getElementById('k-result')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    requestAnimationFrame(() => document.getElementById('k-result')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }))
   }
 
   const chart = useMemo(() => {
