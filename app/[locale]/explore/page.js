@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { buildMetadata, pageGraph } from '@/lib/seo'
-import Breadcrumbs from '@/components/Breadcrumbs'
+import PageHeader from '@/components/PageHeader'
 import JsonLd from '@/components/JsonLd'
 import ListRows from '@/components/ListRows'
 
@@ -33,11 +33,7 @@ export default async function ExplorePage({ params }) {
     <div className="app-shell">
       <JsonLd data={graph} />
       <div className="container" style={{ maxWidth: 760 }}>
-        <Breadcrumbs crumbs={crumbs} />
-        <header className="mb-4">
-          <h1 className="app-title">{t('title')}</h1>
-          <p className="app-subtitle">{t('subtitle')}</p>
-        </header>
+        <PageHeader band={false} crumbs={crumbs} title={t('title')} subtitle={t('subtitle')} />
         <ListRows rows={tools} label={t('title')} className="mb-4" />
         <h2 id="explore-progress" className="app-section-title">{t('progress')}</h2>
         <ListRows rows={progress} labelledBy="explore-progress" />

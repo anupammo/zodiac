@@ -228,17 +228,48 @@ h1, h2, h3, h4, h5, h6,
 
 .hero-title {
   font-family: var(--font-heading);
-  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-size: clamp(2.2rem, 5vw, 3.5rem); /* 4.1 "large" header size */
   font-weight: 700;
   line-height: 1.15;
   overflow-wrap: break-word;
 }
 
 .hero-subtitle {
-  font-size: 1.2rem;
-  color: var(--color-text-muted);
-  font-weight: 300;
+  font-size: 1.125rem;
+  color: var(--color-text-body);
+  font-weight: 400;
 }
+
+/* ── 4.1 PageHeader: one header for every content page ─────── */
+.page-header {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0d0221 0%, #1a0533 50%, #2d1066 100%);
+  padding: calc(var(--nav-h) + env(safe-area-inset-top) + 1.5rem) 0 1.5rem;
+}
+.page-header > .container { position: relative; z-index: 2; }
+.page-header-large { padding-top: calc(var(--nav-h) + env(safe-area-inset-top) + 2.5rem); padding-bottom: 2.5rem; }
+.page-header-article { padding-bottom: 2.5rem; }
+.page-header.is-plain { background: none; padding: 0; overflow: visible; margin-bottom: 1.5rem; }
+.page-header .eyebrow { margin: 0 0 0.5rem; }
+.page-title { font-family: var(--font-heading); font-weight: 700; line-height: 1.2; overflow-wrap: break-word; margin: 0 0 0.75rem; }
+.page-header-large .page-title { font-size: clamp(2.2rem, 5vw, 3.5rem); }
+.page-header-compact .page-title { font-size: clamp(1.75rem, 4vw, 2.4rem); }
+.page-subtitle { font-size: 1.125rem; font-weight: 400; line-height: 1.6; color: var(--color-text-body); max-width: 620px; margin: 0; }
+.page-header.is-center { text-align: center; }
+.page-header.is-center .page-subtitle { margin-inline: auto; }
+.page-header.is-center .breadcrumb { justify-content: center; }
+html:is([lang='hi'], [lang='bn']) :is(.page-title, .hero-title) { line-height: 1.35; }
+
+/* 4.2 Home feature cards: one material, gold icons. */
+.feature-icon {
+  width: 60px; height: 60px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(212, 175, 55, 0.1); border: 1px solid rgba(212, 175, 55, 0.3);
+  color: var(--color-gold); font-size: 1.4rem;
+}
+.feature-title { font-family: var(--font-heading); color: var(--color-text-primary); font-size: var(--fs-title3); margin-bottom: 0.75rem; }
+.feature-text { color: var(--color-text-muted); font-size: var(--fs-subhead); line-height: 1.7; margin: 0; }
 
 /* ── Cards ─────────────────────────────────────────────────── */
 .cosmic-card {
@@ -720,7 +751,7 @@ main:focus { outline: none; }
 
 /* ── Long-form text pages (about / privacy / terms) ───────── */
 .prose-cosmic h2 { font-family: var(--font-heading); font-size: 1.35rem; margin: 2rem 0 0.75rem; color: var(--color-gold); }
-.prose-cosmic p, .prose-cosmic li { color: var(--color-text-muted); line-height: 1.85; }
+.prose-cosmic p, .prose-cosmic li { color: var(--color-text-body); line-height: 1.85; }
 .prose-cosmic ul { padding-left: 1.25rem; }
 
 /* ── Footer ───────────────────────────────────────────────── */

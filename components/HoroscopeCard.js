@@ -39,7 +39,7 @@ export default function HoroscopeCard({ horoscope, period = 'daily' }) {
                     {label}
                   </h3>
                 </div>
-                <p style={{ color: 'var(--color-text-muted)', lineHeight: 1.8, margin: 0, fontSize: '0.95rem' }}>
+                <p style={{ color: 'var(--color-text-body)', lineHeight: 1.8, margin: 0 }}>
                   {horoscope[key]}
                 </p>
               </div>

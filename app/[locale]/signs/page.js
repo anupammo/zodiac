@@ -1,11 +1,9 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { Link } from '@/i18n/navigation'
 import { getAllSigns } from '@/lib/zodiacData'
-import { buildMetadata, pageGraph, pageDates, absoluteUrl, itemList } from '@/lib/seo'
+import { buildMetadata, pageGraph, absoluteUrl, itemList } from '@/lib/seo'
 import ZodiacCard from '@/components/ZodiacCard'
-import StarField from '@/components/StarField'
-import Breadcrumbs from '@/components/Breadcrumbs'
-import PageDates from '@/components/PageDates'
+import PageHeader from '@/components/PageHeader'
 import JsonLd from '@/components/JsonLd'
 import ShareBar from '@/components/ShareBar'
 
@@ -40,30 +38,15 @@ export default async function SignsPage({ params }) {
   return (
     <>
       <JsonLd data={graph} />
-      {/* Hero */}
-      <section
-        className="hero-section"
-        style={{
-          minHeight: '50vh',
-          background: 'linear-gradient(135deg, #0d0221 0%, #1a0533 50%, #2d1066 100%)',
-          paddingTop: 80,
-        }}
-      >
-        <StarField count={50} />
-        <div className="container py-5 text-center" style={{ position: 'relative', zIndex: 2 }}>
-          <div className="d-flex justify-content-center"><Breadcrumbs crumbs={crumbs} /></div>
-          <span className="badge-gold mb-3 d-inline-block">
-            <i className="fas fa-star me-1" aria-hidden="true" /> {t('badge')}
-          </span>
-          <h1 className="hero-title mb-3">
-            {t('titleStart')} <span className="shimmer-text">{t('titleHighlight')}</span>
-          </h1>
-          <p className="hero-subtitle" style={{ maxWidth: 560, margin: '0 auto' }}>
-            {t('subtitle')}
-          </p>
-          <PageDates dates={pageDates('signs', locale)} />
-        </div>
-      </section>
+      <PageHeader
+        size="large"
+        crumbs={crumbs}
+        eyebrow={t('badge')}
+        eyebrowIcon="fa-star"
+        title={<>{t('titleStart')} <span className="shimmer-text">{t('titleHighlight')}</span></>}
+        subtitle={t('subtitle')}
+        stars={50}
+      />
 
       {/* Signs by element */}
       <section className="section-dark py-5">

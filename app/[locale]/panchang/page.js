@@ -1,8 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import StarField from '@/components/StarField'
-import { buildMetadata, pageGraph, pageDates, absoluteUrl } from '@/lib/seo'
-import Breadcrumbs from '@/components/Breadcrumbs'
-import PageDates from '@/components/PageDates'
+import { buildMetadata, pageGraph, absoluteUrl } from '@/lib/seo'
+import PageHeader from '@/components/PageHeader'
 import JsonLd from '@/components/JsonLd'
 import ShareBar from '@/components/ShareBar'
 import PanchangView from '@/components/astro/Panchang'
@@ -33,15 +31,7 @@ export default async function PanchangPage({ params }) {
   return (
     <>
       <JsonLd data={graph} />
-      <section className="astro-hero">
-        <StarField count={50} />
-        <div className="container py-5 text-center" style={{ position: 'relative', zIndex: 2 }}>
-          <div className="d-flex justify-content-center"><Breadcrumbs crumbs={crumbs} /></div>
-          <h1 className="hero-title mb-3"><span className="shimmer-text">{t('panchangPageTitle')}</span></h1>
-          <p className="hero-subtitle mx-auto" style={{ maxWidth: 620 }}>{meta('panchangDescription')}</p>
-          <PageDates dates={pageDates('panchang', locale)} />
-        </div>
-      </section>
+      <PageHeader crumbs={crumbs} title={t('panchangPageTitle')} subtitle={meta('panchangDescription')} width={1100} />
       <section className="section-dark py-4">
         <div className="container" style={{ maxWidth: 1100 }}>
           <PanchangView initialKey={key} initialCity={city} />

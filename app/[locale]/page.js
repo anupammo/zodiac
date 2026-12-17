@@ -34,28 +34,24 @@ export default async function HomePage({ params }) {
       title: t('featureHoroscope'),
       description: t('featureHoroscopeText'),
       href: '/horoscope',
-      gradient: 'linear-gradient(135deg, rgba(108,63,197,0.3), rgba(108,63,197,0.05))',
     },
     {
       icon: 'fa-heart',
       title: t('featureCompatibility'),
       description: t('featureCompatibilityText'),
       href: '/compatibility',
-      gradient: 'linear-gradient(135deg, rgba(231,76,60,0.3), rgba(231,76,60,0.05))',
     },
     {
       icon: 'fa-star',
       title: t('featureProfiles'),
       description: t('featureProfilesText'),
       href: '/signs',
-      gradient: 'linear-gradient(135deg, rgba(212,175,55,0.3), rgba(212,175,55,0.05))',
     },
     {
       icon: 'fa-globe',
       title: t('featureSystems'),
       description: t('featureSystemsText'),
       href: '/#finder',
-      gradient: 'linear-gradient(135deg, rgba(46,204,113,0.3), rgba(46,204,113,0.05))',
     },
   ]
 
@@ -63,7 +59,7 @@ export default async function HomePage({ params }) {
     <>
       <JsonLd data={graph} />
       {/* ── Hero ──────────────────────────────────────────── */}
-      <section className="hero-section" id="finder" style={{ paddingTop: '80px' }} aria-labelledby="home-title">
+      <section className="hero-section" id="finder" aria-labelledby="home-title">
         <StarField count={80} />
         <div className="container py-5" style={{ position: 'relative', zIndex: 2 }}>
           <div className="row align-items-center g-5">
@@ -112,7 +108,7 @@ export default async function HomePage({ params }) {
               <span className="badge-gold mb-2 d-inline-block">{t('teaserBadge')}</span>
               <h2 id="teaser-title" className="section-title mb-2" style={{ textAlign: 'inherit' }}>{t('teaserTitle')}</h2>
               <p className="muted mb-3">{t('teaserText')}</p>
-              <Link href="/today" className="btn btn-gold px-4" style={{ color: '#1a0533' }}>
+              <Link href="/today" className="btn btn-outline-cosmic px-4">
                 <i className="fas fa-circle-check me-2" aria-hidden="true" />{t('teaserCta')}
               </Link>
             </div>
@@ -154,34 +150,15 @@ export default async function HomePage({ params }) {
           </div>
 
           <div className="row g-4">
-            {features.map(({ icon, title, description, href, gradient }) => (
+            {features.map(({ icon, title, description, href }) => (
               <div className="col-md-6 col-lg-3" key={title}>
                 <Link href={href} className="text-decoration-none d-block h-100">
-                  <div
-                    className="cosmic-card p-4 h-100 text-center"
-                    style={{ background: gradient }}
-                  >
-                    <div
-                      className="mb-3 mx-auto"
-                      style={{
-                        width: 60,
-                        height: 60,
-                        borderRadius: '50%',
-                        background: 'rgba(212,175,55,0.1)',
-                        border: '1px solid rgba(212,175,55,0.3)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <i className={`fas ${icon}`} style={{ fontSize: '1.4rem', color: 'var(--color-gold)' }} aria-hidden="true" />
+                  <div className="cosmic-card feature-card p-4 h-100 text-center">
+                    <div className="feature-icon mb-3 mx-auto">
+                      <i className={`fas ${icon}`} aria-hidden="true" />
                     </div>
-                    <h3 style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-text-primary)', marginBottom: '0.75rem', fontSize: '1.25rem' }}>
-                      {title}
-                    </h3>
-                    <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem', lineHeight: 1.7, margin: 0 }}>
-                      {description}
-                    </p>
+                    <h3 className="feature-title">{title}</h3>
+                    <p className="feature-text">{description}</p>
                   </div>
                 </Link>
               </div>

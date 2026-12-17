@@ -5,7 +5,7 @@ import StarField from '@/components/StarField'
 export default function NotFound() {
   const t = useTranslations('notFound')
   return (
-    <section className="hero-section" style={{ minHeight: '80vh', paddingTop: 80 }}>
+    <section className="hero-section" style={{ minHeight: '80vh' }}>
       <StarField count={50} />
       <div className="container text-center py-5" style={{ position: 'relative', zIndex: 2 }}>
         <div className="animate-float mb-4" style={{ fontSize: '4rem' }}>🪐</div>

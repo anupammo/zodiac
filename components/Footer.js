@@ -30,7 +30,7 @@ export default function Footer() {
           <div className="col-lg-4">
             <p className="d-flex align-items-center gap-2 mb-3">
               <span style={{ color: 'var(--color-gold)', fontSize: '1.5rem' }} aria-hidden="true">✦</span>
-              <span style={{ fontFamily: 'var(--font-heading)', fontSize: '1.3rem', color: 'var(--color-text-primary)' }}>
+              <span style={{ fontFamily: 'var(--font-brand)', fontSize: '1.3rem', color: 'var(--color-text-primary)' }}>
                 ZodiacSign
               </span>
             </p>

@@ -80,17 +80,11 @@ export default async function SignPage({ params }) {
       <NavMeta title={sign.name} back={{ href: '/signs', label: nav('signs') }} />
       {/* Hero */}
       <header
-        style={{
-          background: `linear-gradient(135deg, #0d0221 0%, #1a0533 40%, ${sign.color}33 100%)`,
-          paddingTop: 80,
-          minHeight: '60vh',
-          position: 'relative',
-          display: 'flex',
-          alignItems: 'center',
-        }}
+        className="page-header page-header-article"
+        style={{ background: `linear-gradient(135deg, #0d0221 0%, #1a0533 40%, ${sign.color}33 100%)` }}
       >
         <StarField count={60} />
-        <div className="container py-5" style={{ position: 'relative', zIndex: 2 }}>
+        <div className="container">
           <div className="row align-items-center g-4">
             <div className="col-lg-7">
               <Breadcrumbs crumbs={crumbs} />
@@ -109,7 +103,7 @@ export default async function SignPage({ params }) {
                 </div>
               </div>
 
-              <p style={{ color: 'var(--color-text-muted)', lineHeight: 1.8, fontSize: '1.05rem', marginBottom: '2rem' }}>
+              <p style={{ color: 'var(--color-text-body)', lineHeight: 1.8, fontSize: '1.05rem', marginBottom: '2rem' }}>
                 {sign.description}
               </p>
 
@@ -128,7 +122,7 @@ export default async function SignPage({ params }) {
 
             <div className="col-lg-5">
               <div className="cosmic-card p-4">
-                <h2 style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-gold)', marginBottom: '1.2rem', fontSize: '0.9rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                <h2 className="eyebrow mb-3">
                   {t('overview')}
                 </h2>
                 <dl className="mb-0" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '1rem' }}>
@@ -170,7 +164,7 @@ export default async function SignPage({ params }) {
                         {sign.traits.positive.map(trait => (
                           <li key={trait} className="d-flex align-items-center gap-2">
                             <span style={{ color: '#2ecc71', fontSize: '0.7rem' }}>✦</span>
-                            <span style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>{trait}</span>
+                            <span style={{ color: 'var(--color-text-body)' }}>{trait}</span>
                           </li>
                         ))}
                       </ul>
@@ -186,7 +180,7 @@ export default async function SignPage({ params }) {
                         {sign.traits.negative.map(trait => (
                           <li key={trait} className="d-flex align-items-center gap-2">
                             <span style={{ color: '#e74c3c', fontSize: '0.7rem' }}>✦</span>
-                            <span style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>{trait}</span>
+                            <span style={{ color: 'var(--color-text-body)' }}>{trait}</span>
                           </li>
                         ))}
                       </ul>
@@ -208,7 +202,7 @@ export default async function SignPage({ params }) {
                   </h2>
                   <div className="section-divider" style={{ margin: '0.5rem 0 1.5rem' }} />
                   <div className="cosmic-card p-4">
-                    <p style={{ color: 'var(--color-text-muted)', lineHeight: 1.9, margin: 0 }}>{content}</p>
+                    <p style={{ color: 'var(--color-text-body)', lineHeight: 1.9, margin: 0 }}>{content}</p>
                   </div>
                 </section>
               ))}
@@ -227,7 +221,7 @@ export default async function SignPage({ params }) {
                         {new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${horoscope.date}T00:00:00Z`))}
                       </time>
                     </p>
-                    <p style={{ color: 'var(--color-text-muted)', lineHeight: 1.9, marginBottom: '1.5rem' }}>
+                    <p style={{ color: 'var(--color-text-body)', lineHeight: 1.9, marginBottom: '1.5rem' }}>
                       {horoscope.daily.general}
                     </p>
                     <Link href="/horoscope" className="btn btn-cosmic btn-sm px-4">
@@ -282,7 +276,7 @@ export default async function SignPage({ params }) {
                   <div key={label} className="d-flex align-items-center gap-3 mb-3">
                     <i className={`fas ${icon}`} style={{ color: 'var(--color-gold)', width: 16, textAlign: 'center' }} aria-hidden="true" />
                     <div>
-                      <div className="fact-label caps">{label}</div>
+                      <div className="fact-label">{label}</div>
                       <div style={{ color: 'var(--color-text-primary)', fontWeight: 600, fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: 6 }}>
                         {isColor && <span style={{ display: 'inline-block', width: 12, height: 12, borderRadius: '50%', background: value, border: '1px solid rgba(255,255,255,0.2)' }} />}
                         {isColor ? value : value}

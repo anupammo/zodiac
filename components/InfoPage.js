@@ -3,9 +3,7 @@ import { buildMetadata, pageGraph, pageDates, absoluteUrl } from '@/lib/seo'
 import en from '@/content/pages/en.json'
 import hi from '@/content/pages/hi.json'
 import bn from '@/content/pages/bn.json'
-import StarField from '@/components/StarField'
-import Breadcrumbs from '@/components/Breadcrumbs'
-import PageDates from '@/components/PageDates'
+import PageHeader from '@/components/PageHeader'
 import JsonLd from '@/components/JsonLd'
 import ShareBar from '@/components/ShareBar'
 import { Link } from '@/i18n/navigation'
@@ -13,6 +11,8 @@ import { supportEmail } from '@/lib/site'
 
 const content = { en, hi, bn }
 const PAGE_TYPES = { about: 'AboutPage', privacy: 'WebPage', terms: 'WebPage' }
+// Legal pages keep their visible "Updated" line; readers need to know which version applies.
+const LEGAL = new Set(['privacy', 'terms'])
 
 // Shared builder for the About / Privacy / Terms pages.
 export function infoMetadata(page) {
@@ -40,15 +40,13 @@ export function infoPage(page) {
       <>
         <JsonLd data={graph} />
         <article>
-          <header className="hero-section" style={{ minHeight: '40vh', paddingTop: 80 }}>
-            <StarField count={40} />
-            <div className="container py-5" style={{ position: 'relative', zIndex: 2, maxWidth: 820 }}>
-              <Breadcrumbs crumbs={crumbs} />
-              <h1 className="hero-title mb-3" style={{ fontSize: 'clamp(2rem, 5vw, 3rem)' }}>{title}</h1>
-              <p className="hero-subtitle mb-0">{body.lead}</p>
-              <PageDates dates={pageDates(page, locale)} />
-            </div>
-          </header>
+          <PageHeader
+            crumbs={crumbs}
+            title={title}
+            subtitle={body.lead}
+            dates={LEGAL.has(page) ? pageDates(page, locale) : undefined}
+            width={820}
+          />
           <div className="section-dark py-5">
             <div className="container prose-cosmic" style={{ maxWidth: 820 }}>
               {body.sections.map((s, i) => (

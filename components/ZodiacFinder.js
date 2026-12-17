@@ -113,7 +113,7 @@ export default function ZodiacFinder() {
         type="button"
         onClick={handleFind}
         disabled={loading}
-        className="btn btn-cosmic w-100 py-3"
+        className="btn btn-gold w-100 py-3"
         style={{ fontSize: '1.05rem' }}
       >
         {loading ? (
@@ -133,7 +133,7 @@ export default function ZodiacFinder() {
       {result && !loading && (
         <div className="result-card mt-4 p-4 text-center" role="status" aria-live="polite">
           <div className="cosmic-separator">
-            <span style={{ color: 'var(--color-gold)', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+            <span className="eyebrow">
               {t('yourSign')}
             </span>
           </div>
@@ -170,7 +170,7 @@ export default function ZodiacFinder() {
             {result.description.substring(0, 160)}…
           </p>
 
-          <Link href={`/signs/${result.slug}`} className="btn btn-gold mt-3" style={{ color: '#0d0221' }}>
+          <Link href={`/signs/${result.slug}`} className="btn btn-outline-cosmic mt-3">
             <i className="fas fa-arrow-right me-2" aria-hidden="true" />
             {t('fullProfile')}
           </Link>

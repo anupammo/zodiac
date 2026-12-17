@@ -1,6 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import StarField from '@/components/StarField'
-import Breadcrumbs from '@/components/Breadcrumbs'
+import PageHeader from '@/components/PageHeader'
 import FeedbackForm from '@/components/FeedbackForm'
 import { buildMetadata } from '@/lib/seo'
 import { supportEmail } from '@/lib/site'
@@ -19,14 +18,7 @@ export default async function FeedbackPage({ params }) {
   const crumbs = [{ name: nav('home'), path: '' }, { name: t('title'), path: '/feedback' }]
   return (
     <>
-      <section className="astro-hero">
-        <StarField count={40} />
-        <div className="container py-5 text-center" style={{ position: 'relative', zIndex: 2 }}>
-          <div className="d-flex justify-content-center"><Breadcrumbs crumbs={crumbs} /></div>
-          <h1 className="hero-title mb-3"><span className="shimmer-text">{t('title')}</span></h1>
-          <p className="hero-subtitle mx-auto mb-0" style={{ maxWidth: 620 }}>{t('sub')}</p>
-        </div>
-      </section>
+      <PageHeader crumbs={crumbs} title={t('title')} subtitle={t('sub')} width={680} />
       <section className="section-dark py-4">
         <div className="container" style={{ maxWidth: 680 }}>
           <FeedbackForm />

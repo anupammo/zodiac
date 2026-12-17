@@ -1,8 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { buildMetadata, pageGraph, pageDates, todayKey } from '@/lib/seo'
+import { buildMetadata, pageGraph, todayKey } from '@/lib/seo'
 import HoroscopeView from '@/components/HoroscopeView'
-import Breadcrumbs from '@/components/Breadcrumbs'
-import PageDates from '@/components/PageDates'
+import PageHeader from '@/components/PageHeader'
 import JsonLd from '@/components/JsonLd'
 import ShareBar from '@/components/ShareBar'
 import WhatsAppFollow from '@/components/WhatsAppFollow'
@@ -20,6 +19,7 @@ export async function generateMetadata({ params }) {
 export default async function HoroscopePage({ params }) {
   const { locale } = await params
   setRequestLocale(locale)
+  const t = await getTranslations('horoscope')
   const meta = await getTranslations('meta')
   const nav = await getTranslations('nav')
   const crumbs = [{ name: nav('home'), path: '' }, { name: nav('horoscope'), path: '/horoscope' }]
@@ -28,15 +28,14 @@ export default async function HoroscopePage({ params }) {
   return (
     <>
       <JsonLd data={graph} />
-      <HoroscopeView
-        initialDate={todayKey()}
-        heroExtra={
-          <div className="d-flex flex-column align-items-center mt-3">
-            <Breadcrumbs crumbs={crumbs} />
-            <PageDates dates={pageDates('horoscope', locale)} />
-          </div>
-        }
+      <PageHeader
+        crumbs={crumbs}
+        eyebrow={t('badge')}
+        eyebrowIcon="fa-moon"
+        title={`${t('titleStart')} ${t('titleHighlight')}`}
+        subtitle={t('subtitle')}
       />
+      <HoroscopeView initialDate={todayKey()} />
       <div className="container" style={{ maxWidth: 900 }}><WhatsAppFollow /></div>
       <ShareBar url={absoluteUrl(locale, '/horoscope')} title={meta('horoscopeTitle')} />
     </>

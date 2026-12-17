@@ -1,8 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import StarField from '@/components/StarField'
 import { buildMetadata, pageGraph, pageDates, absoluteUrl } from '@/lib/seo'
-import Breadcrumbs from '@/components/Breadcrumbs'
-import PageDates from '@/components/PageDates'
+import PageHeader from '@/components/PageHeader'
 import JsonLd from '@/components/JsonLd'
 import ShareBar from '@/components/ShareBar'
 import EclipseView from '@/components/astro/Eclipses'
@@ -36,15 +34,7 @@ export default async function EclipsePage({ params }) {
     <>
       <JsonLd data={graph} />
       <article>
-        <section className="astro-hero">
-          <StarField count={50} />
-          <div className="container py-5 text-center" style={{ position: 'relative', zIndex: 2 }}>
-            <div className="d-flex justify-content-center"><Breadcrumbs crumbs={crumbs} /></div>
-            <h1 className="hero-title mb-3"><span className="shimmer-text">{e('title')}</span></h1>
-            <p className="hero-subtitle mx-auto" style={{ maxWidth: 640 }}>{e('sub')}</p>
-            <PageDates dates={pageDates('eclipse', locale)} />
-          </div>
-        </section>
+        <PageHeader crumbs={crumbs} title={e('title')} subtitle={e('sub')} dates={pageDates('eclipse', locale)} width={900} />
         <section className="section-dark py-4">
           <div className="container" style={{ maxWidth: 900 }}>
             <EclipseView initialCity={city} />
