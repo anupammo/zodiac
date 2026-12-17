@@ -4,6 +4,7 @@ import { useTranslations, useLocale } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import { useWellness, actions } from '@/lib/wellness/store'
 import { scrollBehavior } from '@/lib/motion'
+import SignGlyph from '@/components/SignGlyph'
 import {
   TASKS, dayKey, targetsFor, evaluateDay, rings, memberStats, familyStreakDays,
   availablePlans, planDefs, XP_PER_TASK, XP_PERFECT_DAY, BADGES, STREAK_MILESTONES, weekRecap, recapWeekStart,
@@ -297,7 +298,7 @@ function Dashboard({ state }) {
           <section className="col-lg-6" aria-labelledby="h-title">
             <div className="glass p-3 p-md-4 h-100">
               <div className="d-flex align-items-center gap-3 mb-2">
-                <span style={{ fontSize: '2.4rem' }} aria-hidden="true">{sign.emoji}</span>
+                <SignGlyph sign={sign} size={56} />
                 <div>
                   <h2 id="h-title" className="app-section-title m-0">{t('horoscopeTitle', { sign: sign.name })}</h2>
                   <span className="muted small">{sign.dates[member.system || 'tropical']}</span>

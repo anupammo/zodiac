@@ -153,7 +153,7 @@ export default function MemberSheet({ open, member, isFirst, onClose }) {
 
         <div className="d-flex justify-content-end gap-2 mt-4">
           <button type="button" className="btn btn-outline-cosmic px-4" onClick={() => onClose?.(false)}>{t('cancel')}</button>
-          <button type="submit" className="btn btn-gold px-4" style={{ color: '#1a0533' }}>{t('save')}</button>
+          <button type="submit" className="btn btn-gold px-4">{t('save')}</button>
         </div>
       </form>
     </dialog>

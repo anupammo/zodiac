@@ -109,11 +109,11 @@ export default function PanchangView({ initialKey, initialCity }) {
       <div className="glass p-3 p-md-4 mb-3">
         <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
           <div className="date-nav" role="group" aria-label={t('date')}>
-            <button type="button" className="btn btn-outline-light btn-sm" onClick={() => go(-1)} aria-label={t('prevDay')}><i className="fas fa-chevron-left" aria-hidden="true" /></button>
+            <button type="button" className="btn btn-outline-cosmic icon-btn p-0" onClick={() => go(-1)} aria-label={t('prevDay')}><i className="fas fa-chevron-left" aria-hidden="true" /></button>
             <label className="visually-hidden" htmlFor="p-date">{t('date')}</label>
             <input id="p-date" type="date" className="form-control form-control-sm" value={key} onChange={(e) => parseKey(e.target.value) && setKey(e.target.value)} />
-            <button type="button" className="btn btn-outline-light btn-sm" onClick={() => go(1)} aria-label={t('nextDay')}><i className="fas fa-chevron-right" aria-hidden="true" /></button>
-            {key !== today && <button type="button" className="btn btn-gold btn-sm" style={{ color: '#1a0533' }} onClick={() => setKey(today)}>{t('today')}</button>}
+            <button type="button" className="btn btn-outline-cosmic icon-btn p-0" onClick={() => go(1)} aria-label={t('nextDay')}><i className="fas fa-chevron-right" aria-hidden="true" /></button>
+            {key !== today && <button type="button" className="btn btn-gold btn-sm" onClick={() => setKey(today)}>{t('today')}</button>}
           </div>
           <PlacePicker place={place} setPlace={setPlace} locate={locate} status={status} />
         </div>

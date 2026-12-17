@@ -139,7 +139,7 @@ export default function KundliView() {
             </select>
           </div>
         </div>
-        <button type="submit" className="btn btn-gold w-100 mt-3 py-2" style={{ color: '#1a0533' }}>
+        <button type="submit" className="btn btn-gold w-100 mt-3 py-2">
           <i className="fas fa-dharmachakra me-2" aria-hidden="true" />{t('make')}
         </button>
         <p className="muted small mt-2 mb-0"><i className="fas fa-lock me-1" aria-hidden="true" />{t('kundliPrivacy')}</p>
@@ -157,7 +157,7 @@ export default function KundliView() {
               </div>
               {!chart.lagna && <p className="small text-warning mt-3 mb-0" role="note">{t('noTimeNote')}</p>}
               {canSave && (
-                <button type="button" className="btn btn-outline-light btn-sm mt-3" disabled={saved}
+                <button type="button" className="btn btn-outline-cosmic btn-sm mt-3" disabled={saved}
                   onClick={() => { actions.updateMember(member.id, { birthTime: birth.time || null, birthCity: birth.city }); setSaved(true) }}>
                   <i className={`fas ${saved ? 'fa-check' : 'fa-floppy-disk'} me-1`} aria-hidden="true" />{saved ? t('saved') : t('saveBirth', { name: member.name })}
                 </button>

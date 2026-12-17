@@ -58,13 +58,13 @@ export default function CompatInvite() {
         </div>
         <div className="col-md-6">
           <label className="form-label-cosmic d-block mb-2" htmlFor="inv-sign">{t('inviteSign')}</label>
-          <select id="inv-sign" className="form-control form-control-cosmic" required value={sign} onChange={(e) => { setSign(e.target.value); setLink('') }}>
+          <select id="inv-sign" className="form-select form-control-cosmic" required value={sign} onChange={(e) => { setSign(e.target.value); setLink('') }}>
             <option value="">{t('selectSign')}</option>
             {signs.map((s) => <option key={s.slug} value={s.slug}>{s.emoji} {s.name}</option>)}
           </select>
         </div>
         <div className="col-12">
-          <button type="submit" className="btn btn-gold w-100 py-2" style={{ color: '#1a0533' }} disabled={!sign}>
+          <button type="submit" className="btn btn-gold w-100 py-2" disabled={!sign}>
             <i className="fas fa-link me-2" aria-hidden="true" />{t('makeInvite')}
           </button>
         </div>
@@ -78,7 +78,7 @@ export default function CompatInvite() {
               <i className="fab fa-whatsapp me-1" aria-hidden="true" />{t('sendWhatsApp')}
             </a>
             {typeof navigator !== 'undefined' && navigator.share && <button type="button" className="btn btn-sm btn-cosmic" onClick={share}><i className="fas fa-share-nodes me-1" aria-hidden="true" />{t('shareLink')}</button>}
-            <button type="button" className="btn btn-sm btn-outline-light" onClick={copy}><i className={`fas ${copied ? 'fa-check' : 'fa-copy'} me-1`} aria-hidden="true" />{copied ? t('copied') : t('copyLink')}</button>
+            <button type="button" className="btn btn-sm btn-outline-cosmic" onClick={copy}><i className={`fas ${copied ? 'fa-check' : 'fa-copy'} me-1`} aria-hidden="true" />{copied ? t('copied') : t('copyLink')}</button>
           </div>
         </div>
       )}

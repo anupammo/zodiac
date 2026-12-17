@@ -13,7 +13,7 @@ export default function NotFound() {
           {t('title')}
         </h1>
         <p style={{ color: 'var(--color-text-muted)', marginBottom: '2rem' }}>{t('text')}</p>
-        <Link href="/" className="btn btn-cosmic px-4">
+        <Link href="/" className="btn btn-gold px-4">
           <i className="fas fa-home me-2" aria-hidden="true" />
           {t('home')}
         </Link>

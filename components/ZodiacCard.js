@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
+import SignGlyph, { ElementIcon } from '@/components/SignGlyph'
 
 export default function ZodiacCard({ sign }) {
   const terms = useTranslations('terms')
@@ -15,7 +16,7 @@ export default function ZodiacCard({ sign }) {
   return (
     <Link href={`/signs/${sign.slug}`} className="sign-card p-3 p-md-4 h-100" style={{ background: colors.bg, borderColor: colors.border }}>
       <div className="text-center">
-        <span className="sign-emoji" aria-hidden="true">{sign.emoji}</span>
+        <SignGlyph sign={sign} size={72} className="sign-art" />
         <h3 className="sign-name mb-1">{sign.name}</h3>
         <div className="sign-dates mb-2">{sign.dates.tropical}</div>
         <div className="d-flex justify-content-center gap-1 flex-wrap">
@@ -23,7 +24,7 @@ export default function ZodiacCard({ sign }) {
             className={`element-badge element-${sign.element.toLowerCase()}`}
             style={{ padding: '0.25rem 0.6rem' }}
           >
-            {sign.element === 'Fire' ? '🔥' : sign.element === 'Earth' ? '🌍' : sign.element === 'Air' ? '💨' : '🌊'}
+            <ElementIcon element={sign.element} className="me-1" />
             {terms(`elements.${sign.element}`)}
           </span>
         </div>

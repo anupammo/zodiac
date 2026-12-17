@@ -6,6 +6,7 @@ import { getAllSigns } from '@/lib/zodiacData'
 import { getDailyHoroscope } from '@/lib/dailyHoroscope'
 import { absoluteUrl } from '@/lib/seo'
 import ShareBar from '@/components/ShareBar'
+import SignGlyph from '@/components/SignGlyph'
 
 // `initialDate` (YYYY-MM-DD) comes from the server so the first HTML already
 // contains a real reading for search engines; the browser then switches to the
@@ -65,7 +66,7 @@ export default function HoroscopeView({ initialDate }) {
                         color: selectedSign === s.slug ? 'var(--color-text-primary)' : 'var(--color-text-muted)',
                       }}
                     >
-                      <span style={{ fontSize: '1.1rem', flexShrink: 0 }}>{s.emoji}</span>
+                      <SignGlyph sign={s} size={28} />
                       <div>
                         <div style={{ fontFamily: 'var(--font-heading)', fontSize: '0.85rem', fontWeight: 600 }}>{s.name}</div>
                         <div style={{ fontSize: 'var(--fs-footnote)', opacity: 0.8 }}>{s.dates.tropical}</div>
@@ -82,9 +83,7 @@ export default function HoroscopeView({ initialDate }) {
                 <>
                   {/* Sign header */}
                   <div className="d-flex align-items-center gap-3 mb-4">
-                    <span style={{ fontSize: '3rem', filter: 'drop-shadow(0 0 15px rgba(212,175,55,0.5))' }} aria-hidden="true">
-                      {sign.emoji}
-                    </span>
+                    <SignGlyph sign={sign} size={72} style={{ filter: 'drop-shadow(0 0 15px rgba(212,175,55,0.4))' }} />
                     <div>
                       <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '2rem', margin: 0 }}>
                         {sign.name}

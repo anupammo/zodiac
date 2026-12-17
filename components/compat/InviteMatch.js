@@ -8,6 +8,7 @@ import { decodeInvite } from '@/lib/invite'
 import { withRef } from '@/lib/wellness/referral'
 import { localePath } from '@/lib/site'
 import { track } from '@/lib/analytics'
+import SignGlyph from '@/components/SignGlyph'
 import CompatibilityChecker, { MatchResult, matchFor } from '@/components/CompatibilityChecker'
 
 /** The partner's side of a compatibility invite. */
@@ -57,14 +58,14 @@ export default function InviteMatch() {
   return (
     <div className="cosmic-card-glass p-4 p-md-5 rounded-4">
       <div className="text-center mb-4">
-        <div style={{ fontSize: '3rem' }} aria-hidden="true">{theirs.emoji}</div>
+        <SignGlyph sign={theirs} size={72} className="mb-2" />
         <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.6rem' }}>{t('invitedHeading', { name })}</h2>
         <p style={{ color: 'var(--color-text-muted)' }} className="mb-0">{t('invitedSub', { name, sign: theirs.name })}</p>
       </div>
       <form className="row g-3" onSubmit={see}>
         <div className="col-md-6">
           <label className="form-label-cosmic d-block mb-2" htmlFor="my-sign">{t('pickYours')}</label>
-          <select id="my-sign" className="form-control form-control-cosmic" required value={mine} onChange={(e) => { setMine(e.target.value); setResult(null) }}>
+          <select id="my-sign" className="form-select form-control-cosmic" required value={mine} onChange={(e) => { setMine(e.target.value); setResult(null) }}>
             <option value="">{t('selectSign')}</option>
             {signs.map((s) => <option key={s.slug} value={s.slug}>{s.emoji} {s.name}</option>)}
           </select>
@@ -75,7 +76,7 @@ export default function InviteMatch() {
             onChange={(e) => { setDob(e.target.value); const s = getZodiacSign(e.target.value, locale === 'en' ? 'tropical' : 'sidereal'); if (s) { setMine(s); setResult(null) } }} />
         </div>
         <div className="col-12">
-          <button type="submit" className="btn btn-cosmic w-100 py-3" disabled={!mine}><i className="fas fa-heart me-2" aria-hidden="true" />{t('seeMatch')}</button>
+          <button type="submit" className="btn btn-gold w-100 py-3" disabled={!mine}><i className="fas fa-heart me-2" aria-hidden="true" />{t('seeMatch')}</button>
         </div>
       </form>
       {result && minee && (
@@ -88,7 +89,7 @@ export default function InviteMatch() {
           </div>
           <div className="tip mt-4 justify-content-center text-center flex-column align-items-center">
             <span>{t('tryApp')}</span>
-            <Link href="/today" className="btn btn-gold btn-sm mt-2" style={{ color: '#1a0533' }}>{t('tryAppCta')}</Link>
+            <Link href="/today" className="btn btn-outline-cosmic btn-sm mt-2">{t('tryAppCta')}</Link>
           </div>
         </>
       )}

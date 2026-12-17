@@ -6,6 +6,7 @@ import { getDailyHoroscope } from '@/lib/dailyHoroscope'
 import { buildMetadata, pageGraph, pageDates, absoluteUrl } from '@/lib/seo'
 import { siteUrl } from '@/lib/site'
 import Breadcrumbs from '@/components/Breadcrumbs'
+import SignGlyph, { ElementIcon } from '@/components/SignGlyph'
 import PageDates from '@/components/PageDates'
 import JsonLd from '@/components/JsonLd'
 import ShareBar from '@/components/ShareBar'
@@ -63,11 +64,9 @@ export default async function SignPage({ params }) {
   const planet = terms(`planets.${sign.planet}`)
   const quality = terms(`qualities.${sign.quality}`)
 
-  const elementEmoji = { Fire: '🔥', Earth: '🌍', Air: '💨', Water: '🌊' }
-
   const stats = [
     { icon: 'fa-circle-dot', label: t('rulingPlanet'), value: planet },
-    { icon: 'fa-layer-group', label: t('element'), value: `${elementEmoji[sign.element]} ${element}` },
+    { icon: 'fa-layer-group', label: t('element'), value: <><ElementIcon element={sign.element} className="me-1" />{element}</> },
     { icon: 'fa-shapes', label: t('quality'), value: quality },
     { icon: 'fa-gem', label: t('birthstone'), value: sign.stone },
     { icon: 'fa-calendar', label: t('dates'), value: sign.dates.tropical },
@@ -90,9 +89,7 @@ export default async function SignPage({ params }) {
               <Breadcrumbs crumbs={crumbs} />
 
               <div className="d-flex align-items-center gap-3 mb-3">
-                <span style={{ fontSize: '4rem', filter: 'drop-shadow(0 0 20px rgba(212,175,55,0.6))' }} aria-hidden="true">
-                  {sign.emoji}
-                </span>
+                <SignGlyph sign={sign} size={88} style={{ filter: 'drop-shadow(0 0 20px rgba(212,175,55,0.45))' }} />
                 <div>
                   <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 'clamp(2.5rem, 6vw, 4rem)', margin: 0 }}>
                     {sign.name}
@@ -109,7 +106,7 @@ export default async function SignPage({ params }) {
 
               <div className="d-flex flex-wrap gap-2">
                 <span className={`element-badge element-${sign.element.toLowerCase()}`}>
-                  {elementEmoji[sign.element]} {element}
+                  <ElementIcon element={sign.element} className="me-1" />{element}
                 </span>
                 <span className="badge-gold">
                   <i className="fas fa-circle-dot me-1" style={{ fontSize: '0.7rem' }} aria-hidden="true" />
@@ -248,7 +245,7 @@ export default async function SignPage({ params }) {
                       href={`/signs/${s.slug}`}
                       className="compatible-sign-link d-flex align-items-center gap-3 p-2 rounded-3 text-decoration-none"
                     >
-                      <span style={{ fontSize: '1.5rem' }}>{s.emoji}</span>
+                      <SignGlyph sign={s} size={40} />
                       <div>
                         <div style={{ fontFamily: 'var(--font-heading)', fontSize: '0.9rem', color: 'var(--color-text-primary)' }}>{s.name}</div>
                         <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>{s.dates.tropical}</div>

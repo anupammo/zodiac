@@ -59,7 +59,7 @@ export default async function OfflinePage({ params }) {
               </p>
             </div>
             <div className="d-flex gap-3 justify-content-center flex-wrap">
-              <a href={localePath(l, '')} className="btn btn-cosmic px-4">
+              <a href={localePath(l, '')} className="btn btn-gold px-4">
                 <i className="fas fa-home me-2" aria-hidden="true" />
                 {t.home}
               </a>

@@ -255,10 +255,11 @@
   },
   "install": {
     "title": "Install ZodiacSign",
-    "ios": "On iPhone or iPad, tap Share and choose Add to Home Screen for the full app experience.",
-    "other": "Add to your device for fast loading, offline access, and an app-like experience.",
+    "iosHint": "Tap <share></share> then “Add to Home Screen”.",
+    "hint": "Opens instantly and works offline.",
     "install": "Install",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "share": "Share"
   },
   "offline": {
     "titleStart": "Lost in the",
@@ -1186,7 +1187,8 @@
     "contactTitle": "Contact us",
     "contactBody": "Questions, ideas or a correction? We read every message.",
     "cta": "Send feedback",
-    "recapCta": "Tell us what you think"
+    "recapCta": "Tell us what you think",
+    "tooShort": "Please write at least 3 characters."
   },
   "eclipse": {
     "title": "Eclipses",

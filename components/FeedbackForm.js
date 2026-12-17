@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { track } from '@/lib/analytics'
 
@@ -17,6 +17,8 @@ export default function FeedbackForm() {
   const [website, setWebsite] = useState('')
   const [source, setSource] = useState('')
   const [state, setState] = useState('idle') // idle | sending | sent | error | busy
+  const [tooShort, setTooShort] = useState(false)
+  const messageRef = useRef(null)
 
   useEffect(() => {
     const from = new URLSearchParams(window.location.search).get('from') || ''
@@ -25,7 +27,13 @@ export default function FeedbackForm() {
 
   async function submit(e) {
     e.preventDefault()
-    if (message.trim().length < 3) return
+    // Send stays enabled; a too-short message gets a reason next to the field instead.
+    if (message.trim().length < 3) {
+      setTooShort(true)
+      messageRef.current?.focus()
+      return
+    }
+    setTooShort(false)
     setState('sending')
     try {
       const res = await fetch('/api/feedback', {
@@ -46,21 +54,26 @@ export default function FeedbackForm() {
         <div style={{ fontSize: '2.5rem' }} aria-hidden="true">🙏</div>
         <h2 className="h4 mt-2">{t('thanks')}</h2>
         <p className="muted mb-3">{t('thanksSub')}</p>
-        <button type="button" className="btn btn-outline-light btn-sm" onClick={() => { setMessage(''); setRating(0); setState('idle') }}>{t('another')}</button>
+        <button type="button" className="btn btn-outline-cosmic btn-sm" onClick={() => { setMessage(''); setRating(0); setState('idle') }}>{t('another')}</button>
       </div>
     )
   }
 
   return (
-    <form className="glass p-3 p-md-4 feedback-form" onSubmit={submit} noValidate={false}>
+    <form className="glass p-3 p-md-4 feedback-form" onSubmit={submit} noValidate>
       <fieldset className="mb-4">
         <legend className="form-label h6">{t('ratingLabel')}</legend>
-        <div className="d-flex gap-2 flex-wrap" role="radiogroup" aria-label={t('ratingLabel')}>
+        {/* Native radios: one Tab stop, arrow keys move the choice. */}
+        <div className="d-flex gap-2 flex-wrap">
           {FACES.map((f, i) => (
-            <button key={i} type="button" role="radio" aria-checked={rating === i + 1} aria-label={t(`rating${i + 1}`)}
-              className={`fb-face ${rating === i + 1 ? 'active' : ''}`} onClick={() => setRating(i + 1)}>
-              <span aria-hidden="true">{f}</span>
-            </button>
+            <span key={i}>
+              <input type="radio" className="visually-hidden" name="fb-rating" id={`fb-rating-${i + 1}`}
+                checked={rating === i + 1} onChange={() => setRating(i + 1)} />
+              <label htmlFor={`fb-rating-${i + 1}`} className="fb-face" title={t(`rating${i + 1}`)}>
+                <span aria-hidden="true">{f}</span>
+                <span className="visually-hidden">{t(`rating${i + 1}`)}</span>
+              </label>
+            </span>
           ))}
         </div>
       </fieldset>
@@ -72,13 +85,21 @@ export default function FeedbackForm() {
       </div>
       <div className="mb-3">
         <label htmlFor="fb-message" className="form-label">{t('messageLabel')}</label>
-        <textarea id="fb-message" className="form-control" rows={5} maxLength={1500} required minLength={3}
-          placeholder={t('messagePlaceholder')} value={message} onChange={(e) => setMessage(e.target.value)} />
-        <div className="form-text muted text-end">{message.length}/1500</div>
+        <textarea id="fb-message" ref={messageRef} className="form-control" rows={5} maxLength={1500}
+          aria-invalid={tooShort || undefined} aria-describedby={tooShort ? 'fb-message-error' : undefined}
+          placeholder={t('messagePlaceholder')} value={message}
+          onChange={(e) => { setMessage(e.target.value); if (tooShort && e.target.value.trim().length >= 3) setTooShort(false) }} />
+        <div className="d-flex justify-content-between gap-2">
+          {tooShort
+            ? <p id="fb-message-error" className="form-text field-error mb-0"><i className="fas fa-circle-exclamation me-1" aria-hidden="true" />{t('tooShort')}</p>
+            : <span />}
+          <div className="form-text muted text-end">{message.length}/1500</div>
+        </div>
       </div>
       <div className="mb-3">
         <label htmlFor="fb-contact" className="form-label">{t('contactLabel')}</label>
         <input id="fb-contact" className="form-control" maxLength={120} autoComplete="email"
+          autoCapitalize="off" autoCorrect="off" spellCheck={false}
           value={contact} onChange={(e) => setContact(e.target.value)} aria-describedby="fb-contact-hint" />
         <div id="fb-contact-hint" className="form-text muted">{t('contactHint')}</div>
       </div>
@@ -90,7 +111,7 @@ export default function FeedbackForm() {
       {(state === 'error' || state === 'busy') && (
         <p className="text-warning small" role="alert">{t(state === 'busy' ? 'busy' : 'error')}</p>
       )}
-      <button type="submit" className="btn btn-cosmic px-4" disabled={state === 'sending' || message.trim().length < 3}>
+      <button type="submit" className="btn btn-gold px-4" disabled={state === 'sending'}>
         <i className="fas fa-paper-plane me-2" aria-hidden="true" />{t(state === 'sending' ? 'sending' : 'send')}
       </button>
       <p className="small muted mt-3 mb-0">{t('privacyNote')}</p>

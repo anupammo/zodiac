@@ -5,6 +5,7 @@ import { Link, useRouter } from '@/i18n/navigation'
 import { useWellness, actions, MAX_MEMBERS } from '@/lib/wellness/store'
 import { ageOn, ownerId } from '@/lib/wellness/engine'
 import Icon3D from '@/components/Icon3D'
+import SignGlyph from '@/components/SignGlyph'
 import MemberSheet from './MemberSheet'
 import FamilyShare from './FamilyShare'
 import { Avatar, memberSign, Disclaimer } from './shared'
@@ -154,7 +155,7 @@ function MemberCard({ member, data, loading, owner, ownerData, onEdit }) {
             <section className="col-lg-7" aria-labelledby={`prof-${member.id}`}>
               <h3 id={`prof-${member.id}`} className="guide-h">{c('profileTitle')}</h3>
               <dl className="profile-facts">
-                <div><dt>{c('sunSignL')}</dt><dd>{sign?.emoji} {sign?.name}</dd></div>
+                <div><dt>{c('sunSignL')}</dt><dd className="d-flex align-items-center gap-2">{sign && <SignGlyph sign={sign} size={28} />}{sign?.name}</dd></div>
                 <div><dt>{c('moonSignL')}</dt><dd>{a(`rashi.${p.moonSign}`)}{p.moonSure ? '' : ' *'}</dd></div>
                 <div><dt>{c('nakshatraL')}</dt><dd>{a('padaValue', { nak: a(`names.nakshatra.${p.nakshatra}`), pada: p.pada })}</dd></div>
                 <div><dt>{c('lagnaL')}</dt><dd>{p.lagna != null ? a(`rashi.${p.lagna}`) : <span className="muted small">{c('lagnaUnknown')}</span>}</dd></div>

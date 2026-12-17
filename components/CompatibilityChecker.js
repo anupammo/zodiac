@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { getAllSigns } from '@/lib/zodiacData'
+import SignGlyph from '@/components/SignGlyph'
 
 const compatibilityMatrix = {
   aries:       { aries: 55, taurus: 45, gemini: 85, cancer: 50, leo: 95, virgo: 55, libra: 70, scorpio: 65, sagittarius: 90, capricorn: 50, aquarius: 80, pisces: 65 },
@@ -62,12 +63,12 @@ export default function CompatibilityChecker({ preselected }) {
         ].map(({ value, setter, label }, idx) => (
           <div className="col-12 col-md-5" key={idx}>
             <label className="form-label-cosmic d-block mb-2" htmlFor={`compat-sign-${idx}`}>
-              <i className={`fas fa-${idx === 0 ? 'user' : 'heart'} me-2`} style={{ color: 'var(--color-gold)' }} aria-hidden="true" />
+              <i className={idx === 0 ? 'fas fa-user me-2' : 'fas fa-heart me-2'} style={{ color: 'var(--color-gold)' }} aria-hidden="true" />
               {label}
             </label>
             <select
               id={`compat-sign-${idx}`}
-              className="form-control form-control-cosmic"
+              className="form-select form-control-cosmic"
               value={value}
               onChange={(e) => { setter(e.target.value); setResult(null) }}
               aria-label={label}
@@ -87,7 +88,7 @@ export default function CompatibilityChecker({ preselected }) {
 
       <button
         type="button"
-        className="btn btn-cosmic w-100 py-3"
+        className="btn btn-gold w-100 py-3"
         onClick={handleCheck}
         disabled={!sign1 || !sign2}
         style={{ fontSize: '1rem' }}
@@ -114,13 +115,13 @@ export function MatchResult({ sign1Data, sign2Data, result, names }) {
     <div className="result-card mt-4 p-4" role="status" aria-live="polite">
       <div className="d-flex justify-content-center align-items-center gap-4 mb-4">
         <div className="text-center">
-          <div style={{ fontSize: '3rem' }}>{sign1Data.emoji}</div>
+          <SignGlyph sign={sign1Data} size={64} className="mb-1" />
           <div style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-text-primary)' }}>{sign1Data.name}</div>
           {names?.[0] && <div className="small muted">{names[0]}</div>}
         </div>
         <div style={{ color: '#e74c3c', fontSize: '2rem' }}>♥</div>
         <div className="text-center">
-          <div style={{ fontSize: '3rem' }}>{sign2Data.emoji}</div>
+          <SignGlyph sign={sign2Data} size={64} className="mb-1" />
           <div style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-text-primary)' }}>{sign2Data.name}</div>
           {names?.[1] && <div className="small muted">{names[1]}</div>}
         </div>

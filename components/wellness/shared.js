@@ -2,6 +2,7 @@
 import { useTranslations, useLocale } from 'next-intl'
 import { getZodiacSign } from '@/lib/zodiacLogic'
 import { getSignBySlug } from '@/lib/zodiacData'
+import SignGlyph from '@/components/SignGlyph'
 
 export const COLORS = ['#7c3aed', '#db2777', '#ea580c', '#d4a017', '#16a34a', '#0891b2', '#2563eb', '#475569']
 
@@ -23,7 +24,7 @@ export function Avatar({ member, size = 'md' }) {
   const sign = memberSign(member, locale)
   return (
     <span className={`avatar ${size === 'lg' ? 'avatar-lg' : ''}`} style={{ '--avatar': member.color || COLORS[0] }} aria-hidden="true">
-      {sign?.emoji || member.name?.[0] || '✦'}
+      {sign ? <SignGlyph sign={sign} size={size === 'lg' ? 64 : 34} className="avatar-art" /> : (member.name?.[0] || '✦')}
     </span>
   )
 }

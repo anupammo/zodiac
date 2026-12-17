@@ -6,6 +6,7 @@ import PageHeader from '@/components/PageHeader'
 import JsonLd from '@/components/JsonLd'
 import ShareBar from '@/components/ShareBar'
 import CompatInvite from '@/components/compat/CompatInvite'
+import SignGlyph, { ElementIcon } from '@/components/SignGlyph'
 
 export async function generateMetadata({ params }) {
   const { locale } = await params
@@ -83,9 +84,9 @@ export default async function CompatibilityPage({ params }) {
                 <div className="col-md-6 col-lg-3" key={label}>
                   <div className="cosmic-card p-4 text-center h-100">
                     <div className="d-flex justify-content-center align-items-center gap-3 mb-3">
-                      <span style={{ fontSize: '2rem' }}>{s1?.emoji}</span>
+                      <SignGlyph sign={s1} size={48} />
                       <span style={{ color: '#e74c3c' }}>♥</span>
-                      <span style={{ fontSize: '2rem' }}>{s2?.emoji}</span>
+                      <SignGlyph sign={s2} size={48} />
                     </div>
                     <h3 style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-text-primary)', marginBottom: '0.3rem', fontSize: '0.95rem' }}>
                       {s1?.name} & {s2?.name}
@@ -114,22 +115,22 @@ export default async function CompatibilityPage({ params }) {
           </div>
           <div className="row g-4">
             {[
-              { emoji: '🔥🔥', a: 'Fire', b: 'Fire', key: 'fireFire', score: 85 },
-              { emoji: '🌍🌊', a: 'Earth', b: 'Water', key: 'earthWater', score: 90 },
-              { emoji: '💨💨', a: 'Air', b: 'Air', key: 'airAir', score: 80 },
-              { emoji: '🔥💨', a: 'Fire', b: 'Air', key: 'fireAir', score: 88 },
-              { emoji: '🌍🌍', a: 'Earth', b: 'Earth', key: 'earthEarth', score: 82 },
-              { emoji: '🌊🌊', a: 'Water', b: 'Water', key: 'waterWater', score: 85 },
-            ].map(({ emoji, a, b, key, score }) => ({
-              emoji,
+              { a: 'Fire', b: 'Fire', key: 'fireFire', score: 85 },
+              { a: 'Earth', b: 'Water', key: 'earthWater', score: 90 },
+              { a: 'Air', b: 'Air', key: 'airAir', score: 80 },
+              { a: 'Fire', b: 'Air', key: 'fireAir', score: 88 },
+              { a: 'Earth', b: 'Earth', key: 'earthEarth', score: 82 },
+              { a: 'Water', b: 'Water', key: 'waterWater', score: 85 },
+            ].map(({ a, b, key, score }) => ({
+              a, b,
               score,
               title: `${terms(`elements.${a}`)} + ${terms(`elements.${b}`)}`,
               desc: t(key),
-            })).map(({ emoji, title, desc, score }) => (
+            })).map(({ a, b, title, desc, score }) => (
               <div className="col-md-6 col-lg-4" key={title}>
                 <div className="cosmic-card p-4 h-100">
                   <div className="d-flex align-items-center gap-3 mb-3">
-                    <span style={{ fontSize: '1.8rem' }}>{emoji}</span>
+                    <span className="d-inline-flex gap-1" style={{ fontSize: '1.4rem', color: 'var(--color-gold)' }}><ElementIcon element={a} /><ElementIcon element={b} /></span>
                     <div>
                       <h3 style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-text-primary)', fontSize: '1rem', margin: 0 }}>{title}</h3>
                       <div style={{ color: 'var(--color-gold)', fontWeight: 700, fontSize: '0.9rem' }}>{t('average', { score })}</div>

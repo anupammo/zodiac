@@ -313,17 +313,15 @@ html:is([lang='hi'], [lang='bn']) :is(.page-title, .hero-title) { line-height: 1
   .sign-card:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 20px 40px rgba(108,63,197,0.4), var(--shadow-gold); }
 }
 
-.sign-card .sign-emoji {
-  font-size: 3rem;
+.sign-glyph { display: inline-block; flex-shrink: 0; object-fit: cover; border-radius: var(--r-sm); }
+.sign-card .sign-art {
   display: block;
-  text-align: center;
-  margin-bottom: 0.5rem;
-  filter: drop-shadow(0 0 10px rgba(212,175,55,0.5));
-  transition: transform 0.3s ease;
+  margin: 0 auto 0.5rem;
+  transition: transform var(--dur-3) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .sign-card:hover .sign-emoji { transform: scale(1.2); }
+  .sign-card:hover .sign-art { transform: scale(1.08); }
 }
 
 .sign-card .sign-name {
@@ -604,13 +602,14 @@ html:is([lang='hi'], [lang='bn']) :is(.page-title, .hero-title) { line-height: 1
   background: linear-gradient(145deg, rgba(108,63,197,0.2), rgba(212,175,55,0.1));
   border: 1px solid rgba(212,175,55,0.3);
   border-radius: var(--border-radius-card);
-  animation: fade-in-up 0.5s ease;
+  animation: result-in 0.3s var(--ease-out);
+}
+@keyframes result-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
 }
 
-.result-sign-symbol {
-  font-size: 5rem;
-  filter: drop-shadow(0 0 20px rgba(212,175,55,0.6));
-}
+.result-sign-symbol { line-height: 1; }
 
 /* ── Section Backgrounds ────────────────────────────────────── */
 .section-dark {
@@ -626,28 +625,35 @@ html:is([lang='hi'], [lang='bn']) :is(.page-title, .hero-title) { line-height: 1
 }
 
 /* ── PWA Install Banner ─────────────────────────────────────── */
+/* One compact row (max 72px): icon, title + one-line hint, optional Install, close. */
 .pwa-banner {
   position: fixed;
   bottom: max(1rem, env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
-  z-index: 9999;
-  background: rgba(13,2,33,0.95);
-  border: 1px solid rgba(212,175,55,0.4);
-  border-radius: 16px;
-  padding: 1rem 1.5rem;
+  z-index: 1040;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.75rem;
+  max-height: 72px;
+  width: min(calc(100vw - 32px), 520px);
+  padding: 0.5rem 0.25rem 0.5rem 0.75rem;
+  background: rgba(16, 4, 36, 0.94);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-sm);
   backdrop-filter: blur(20px);
-  width: min(92vw, 520px);
+  -webkit-backdrop-filter: blur(20px);
   box-shadow: 0 8px 32px rgba(0,0,0,0.5);
-  animation: fade-in-up 0.5s ease;
+  animation: result-in var(--dur-3) var(--ease-out);
 }
-
-@media (max-width: 576px) {
-  .pwa-banner {
-    padding: 0.9rem 1rem;
-    border-radius: 14px;
-  }
-}
+.pwa-banner .pwa-icon { width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0; }
+.pwa-banner .pwa-text { flex: 1 1 auto; min-width: 0; }
+.pwa-banner h2 { font-family: var(--font-body); font-weight: 700; font-size: var(--fs-subhead); color: var(--color-text-primary); line-height: 1.3; }
+.pwa-banner p { font-size: var(--fs-footnote); color: var(--color-text-muted); line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.pwa-banner .pwa-close { flex-shrink: 0; background: transparent; border: 0; border-radius: 50%; color: var(--color-text-muted); font-size: 1.1rem; }
+.pwa-banner .pwa-close:hover { color: var(--color-text-primary); }
+.pwa-banner .pwa-close:active { background: rgba(255, 255, 255, 0.08); }
 
 /* ── Zodiac Wheel ───────────────────────────────────────────── */
 .zodiac-wheel-container {
@@ -822,6 +828,9 @@ html[data-offline-lang='bn'] { --font-heading: 'Noto Sans Bengali', system-ui, s
 .member-chip[aria-pressed='true'] { background: linear-gradient(135deg, rgba(212, 175, 55, 0.25), rgba(108, 63, 197, 0.35)); border-color: rgba(212, 175, 55, 0.6); }
 .avatar { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 1.1rem; background: var(--avatar, #6c3fc5); box-shadow: inset 0 -3px 6px rgba(0,0,0,0.25), inset 0 2px 4px rgba(255,255,255,0.35); flex-shrink: 0; }
 .avatar-lg { width: 64px; height: 64px; font-size: 2rem; }
+/* Sign art inside the member colour: a 2px ring keeps each person's colour visible. */
+.avatar:has(.avatar-art) { padding: 2px; }
+.avatar .avatar-art { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 
 /* Stat pills */
 .stat-pill { display: flex; align-items: center; gap: 0.6rem; padding: 0.7rem 0.9rem; border-radius: 18px; background: var(--glass-bg); border: 1px solid var(--glass-border); }
@@ -1041,7 +1050,10 @@ html.offline-page .tabbar { display: none !important; }
 /* ── Feedback ─────────────────────────────────────────────────────────────── */
 .fb-face { width: 52px; height: 52px; border-radius: 16px; font-size: 1.6rem; line-height: 1; background: var(--glass-bg); border: 1px solid var(--glass-border); transition: transform 0.2s var(--spring), background 0.2s, border-color 0.2s; }
 @media (hover: hover) and (pointer: fine) { .fb-face:hover { transform: translateY(-2px); } }
-.fb-face.active { background: rgba(255, 215, 0, 0.18); border-color: #ffd700; transform: scale(1.08); }
+.fb-face { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; margin: 0; }
+.fb-face.active, input:checked + .fb-face { background: rgba(255, 215, 0, 0.18); border-color: #ffd700; transform: scale(1.08); }
+input:focus-visible + .fb-face { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+.field-error { color: var(--danger); }
 .fb-face:focus-visible { outline: 2px solid #ffd700; outline-offset: 2px; }
 .contact-block { margin-top: 2.5rem; padding: 1.25rem 1.5rem; border-radius: 20px; background: var(--glass-bg); border: 1px solid var(--glass-border); }
 

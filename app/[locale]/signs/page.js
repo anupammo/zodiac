@@ -3,6 +3,7 @@ import { Link } from '@/i18n/navigation'
 import { getAllSigns } from '@/lib/zodiacData'
 import { buildMetadata, pageGraph, absoluteUrl, itemList } from '@/lib/seo'
 import ZodiacCard from '@/components/ZodiacCard'
+import { ElementIcon } from '@/components/SignGlyph'
 import PageHeader from '@/components/PageHeader'
 import JsonLd from '@/components/JsonLd'
 import ShareBar from '@/components/ShareBar'
@@ -29,10 +30,10 @@ export default async function SignsPage({ params }) {
   })
 
   const elementGroups = [
-    { element: 'Fire', emoji: '🔥', color: '#ff6b35', signs: signs.filter(s => s.element === 'Fire') },
-    { element: 'Earth', emoji: '🌍', color: '#6dbf6d', signs: signs.filter(s => s.element === 'Earth') },
-    { element: 'Air', emoji: '💨', color: '#7fd8d8', signs: signs.filter(s => s.element === 'Air') },
-    { element: 'Water', emoji: '🌊', color: '#6aadff', signs: signs.filter(s => s.element === 'Water') },
+    { element: 'Fire', color: '#ff6b35', signs: signs.filter(s => s.element === 'Fire') },
+    { element: 'Earth', color: '#6dbf6d', signs: signs.filter(s => s.element === 'Earth') },
+    { element: 'Air', color: '#7fd8d8', signs: signs.filter(s => s.element === 'Air') },
+    { element: 'Water', color: '#6aadff', signs: signs.filter(s => s.element === 'Water') },
   ]
 
   return (
@@ -51,10 +52,10 @@ export default async function SignsPage({ params }) {
       {/* Signs by element */}
       <section className="section-dark py-5">
         <div className="container">
-          {elementGroups.map(({ element, emoji, color, signs: groupSigns }) => (
+          {elementGroups.map(({ element, color, signs: groupSigns }) => (
             <section key={element} className="mb-5" aria-labelledby={`element-${element}`}>
               <div className="d-flex align-items-center gap-3 mb-4">
-                <span style={{ fontSize: '1.8rem' }} aria-hidden="true">{emoji}</span>
+                <ElementIcon element={element} style={{ fontSize: '1.6rem', color, width: '2rem', textAlign: 'center' }} />
                 <div>
                   <h2 id={`element-${element}`} style={{ fontFamily: 'var(--font-heading)', color, margin: 0, fontSize: '1.4rem' }}>
                     {t('elementSigns', { element: terms(`elements.${element}`) })}
@@ -85,7 +86,7 @@ export default async function SignsPage({ params }) {
           <p style={{ color: 'var(--color-text-muted)', marginBottom: '2rem' }}>
             {t('dontKnowText')}
           </p>
-          <Link href="/" className="btn btn-cosmic px-5">
+          <Link href="/" className="btn btn-gold px-5">
             <i className="fas fa-magic me-2" aria-hidden="true" />
             {nav('findMySign')}
           </Link>

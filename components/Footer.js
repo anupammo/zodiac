@@ -1,6 +1,7 @@
 import { useTranslations, useLocale } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import { getAllSigns } from '@/lib/zodiacData'
+import SignGlyph from '@/components/SignGlyph'
 
 function FooterLinks({ links }) {
   return (
@@ -58,7 +59,7 @@ export default function Footer() {
               {signs.map((sign) => (
                 <li className="col-6" key={sign.slug}>
                   <Link href={`/signs/${sign.slug}`} className="footer-link d-flex align-items-center gap-2" style={{ fontSize: '0.85rem' }}>
-                    <span aria-hidden="true">{sign.emoji}</span>
+                    <SignGlyph sign={sign} size={22} />
                     {sign.name}
                   </Link>
                 </li>
