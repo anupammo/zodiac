@@ -509,13 +509,16 @@ html:is([lang='hi'], [lang='bn']) :is(.page-title, .hero-title) { line-height: 1
 
 /* ── Toggle Switch ──────────────────────────────────────────── */
 .zodiac-toggle {
-  display: flex;
   background: rgba(255,255,255,0.05);
   border: 1px solid rgba(212,175,55,0.2);
   border-radius: var(--r-pill);
   padding: 4px;
   gap: 4px;
   max-width: 100%;
+  /* Equal segments sized to the widest label, shrinking only when space runs out. */
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
 }
 
 .zodiac-toggle button {
@@ -523,8 +526,7 @@ html:is([lang='hi'], [lang='bn']) :is(.page-title, .hero-title) { line-height: 1
   border: none;
   border-radius: var(--r-pill);
   color: var(--color-text-muted);
-  /* Equal segments that never break a word (V1). */
-  flex: 1 1 0;
+  /* Segments never break a word (V1). */
   white-space: nowrap;
   padding: 0.5rem 0.75rem;
   font-size: 0.85rem;
