@@ -4,6 +4,7 @@ import { useTranslations, useLocale } from 'next-intl'
 import Icon3D from '@/components/Icon3D'
 import { COLOR_HEX } from '@/lib/cosmic/data'
 import { pickFor } from './useCosmic'
+import { runAstro } from '@/lib/astro/run'
 
 // Formatting helpers fixed to the guidance place's timezone.
 export function useFmt(tz) {
@@ -274,8 +275,15 @@ export function RemediesCard({ data, compact = false }) {
 
 export function MoodCard({ data, logs }) {
   const c = useTranslations('cosmic')
-  if (!data?.profile) return null
-  const ins = data.C.moodInsights(data.profile, logs, data.where.tz)
+  const [ins, setIns] = useState(null)
+  const moodSig = JSON.stringify(Object.entries(logs || {}).map(([k, d]) => [k, d?.mood]))
+  useEffect(() => {
+    if (!data?.profile) return
+    let live = true
+    runAstro('mood', { profile: data.profile, logs: JSON.parse(JSON.stringify(logs || {})), tz: data.where.tz }).then((r) => live && setIns(r)).catch(() => {})
+    return () => { live = false }
+  }, [data?.profile, data?.where?.tz, moodSig]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (!data?.profile || !ins) return null
   return (
     <section className="col-lg-6" aria-labelledby="mood-title">
       <div className="glass p-3 p-md-4 h-100">

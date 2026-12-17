@@ -1,6 +1,8 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { cityById, cityIdFor, guessCityId } from '@/lib/astro/places'
+import * as C from '@/lib/cosmic/data'
+import { runAstro } from '@/lib/astro/run'
 
 /** The place used for a member's guidance: where they live, else a guess from the phone. */
 export function placeFor(member) {
@@ -20,9 +22,10 @@ const mondayOf = (key) => {
 }
 
 /**
- * Profile + today's guidance for a member. The astronomy code (~110 kB) is
- * loaded on demand and run after the first paint, so the checklist shows at once.
+ * Profile + today's guidance for a member. The astronomy (~110 kB, thousands of
+ * position look-ups) runs in a Web Worker, so the checklist shows and responds at once.
  * `scope`: 'day' (default) or 'all' (also week and month guides).
+ * `C` is the light data module (signs, colours, harmony) for the UI.
  */
 export function useCosmic(member, scope = 'day') {
   const [data, setData] = useState(null)
@@ -30,25 +33,19 @@ export function useCosmic(member, scope = 'day') {
   useEffect(() => {
     if (!member?.dob) { setData(null); return }
     let live = true
-    const id = setTimeout(() => {
-      import('@/lib/cosmic').then((C) => {
-        if (!live) return
-        const profile = C.cosmicProfile(member)
-        if (!profile) { setData({ profile: null }); return }
-        const key = keyIn(where.tz)
-        const day = C.dayGuide(profile, member, key, where)
-        const out = { profile, day, where, key, C }
-        if (scope === 'all') {
-          out.week = C.weekGuide(profile, member, mondayOf(key), where)
-          out.month = C.monthGuide(profile, member, key.slice(0, 7), where)
-        }
-        setData(out)
-      })
-    }, 30)
-    return () => { live = false; clearTimeout(id) }
+    const key = keyIn(where.tz)
+    const args = { member: plain(member), key, where }
+    if (scope === 'all') Object.assign(args, { monday: mondayOf(key), month: key.slice(0, 7) })
+    runAstro('cosmic', args).then((r) => {
+      if (live) setData(r.profile ? { ...r, where, key, C } : { profile: null })
+    }).catch(() => live && setData({ profile: null }))
+    return () => { live = false }
   }, [member?.id, member?.dob, member?.birthTime, member?.birthCity, member?.system, member?.country, member?.state, scope]) // eslint-disable-line react-hooks/exhaustive-deps
   return data
 }
+
+// Only the fields the cosmic engine reads, as plain data for the worker.
+const plain = (m) => JSON.parse(JSON.stringify(m))
 
 /** A stable pick from a list for a given day (same answer all day, varies day to day). */
 export function pickFor(list, seed) {
@@ -64,21 +61,18 @@ export function useProfiles(members) {
   const sig = members.map((m) => [m.id, m.dob, m.birthTime, m.birthCity, m.system, m.country, m.state].join('|')).join(';')
   useEffect(() => {
     let live = true
-    const id = setTimeout(() => {
-      import('@/lib/cosmic').then((C) => {
-        if (!live) return
-        const out = {}
-        for (const m of members) {
-          const profile = m.dob ? C.cosmicProfile(m) : null
-          if (!profile) continue
-          const where = placeFor(m)
-          const key = keyIn(where.tz)
-          out[m.id] = { profile, day: C.dayGuide(profile, m, key, where), where, key, C }
-        }
-        setData(out)
-      })
-    }, 30)
-    return () => { live = false; clearTimeout(id) }
+    const places = {}
+    const items = members.filter((m) => m.dob).map((m) => {
+      const where = (places[m.id] = placeFor(m))
+      return { id: m.id, member: plain(m), key: keyIn(where.tz), where }
+    })
+    runAstro('profiles', { items }).then((r) => {
+      if (!live) return
+      const out = {}
+      for (const it of items) if (r[it.id]) out[it.id] = { ...r[it.id], where: it.where, key: it.key, C }
+      setData(out)
+    }).catch(() => live && setData({}))
+    return () => { live = false }
   }, [sig]) // eslint-disable-line react-hooks/exhaustive-deps
   return data
 }

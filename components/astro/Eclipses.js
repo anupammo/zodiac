@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { eclipses } from '@/lib/astro'
+import { runAstro } from '@/lib/astro/run'
 import { track } from '@/lib/analytics'
 import { usePlace, usePlaceName, useAstroFormat, PlacePicker } from './common'
 import { eventText } from './SkyAlerts'
@@ -20,8 +20,11 @@ export default function EclipseView({ initialCity }) {
   useEffect(() => { track('eclipse_open') }, [])
   useEffect(() => {
     setList(null)
-    const id = setTimeout(() => setList(eclipses(new Date(Date.now() - DAY / 4), 1100, place)), 30)
-    return () => clearTimeout(id)
+    let live = true
+    // About three years of eclipse searches: run in the sky Web Worker.
+    runAstro('eclipses', { from: Date.now() - DAY / 4, days: 1100, place: { lat: place.lat, lon: place.lon, tz: place.tz } })
+      .then((r) => live && setList(r)).catch(() => live && setList([]))
+    return () => { live = false }
   }, [place])
 
   const nextVisible = list?.find((x) => x.visible)

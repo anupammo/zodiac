@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { retrogrades, eclipses } from '@/lib/astro'
+import { runAstro } from '@/lib/astro/run'
 import { Link } from '@/i18n/navigation'
 import { useAstroFormat, usePlaceName } from './common'
 
@@ -19,14 +19,11 @@ export function eventText(t, e) {
 export function useSky(place, days = 366) {
   const [sky, setSky] = useState(null)
   useEffect(() => {
-    // Heavy-ish (a few thousand position look-ups): run after paint.
-    const id = setTimeout(() => {
-      const from = new Date()
-      const r = retrogrades(from, days)
-      const events = [...r.events, ...eclipses(from, days, place)].sort((a, b) => a.date - b.date)
-      setSky({ now: Object.keys(r.now).filter((k) => r.now[k]), events })
-    }, 50)
-    return () => clearTimeout(id)
+    // A few thousand position look-ups: done in the sky Web Worker.
+    let live = true
+    runAstro('sky', { from: Date.now(), days, place: place && { lat: place.lat, lon: place.lon, tz: place.tz } })
+      .then((r) => live && setSky(r)).catch(() => live && setSky({ now: [], events: [] }))
+    return () => { live = false }
   }, [place, days])
   return sky
 }
