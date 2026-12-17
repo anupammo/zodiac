@@ -53,13 +53,15 @@
     "languageMenu": "Change language",
     "today": "Today",
     "family": "Family",
-    "awards": "Awards",
+    "awards": "Achievements",
     "appNav": "App",
     "panchang": "Panchang",
     "kundli": "Kundli",
     "eclipse": "Eclipses",
     "account": "Account",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "tools": "Tools",
+    "signsShort": "Signs"
   },
   "footer": {
     "about": "Explore your cosmic identity through ancient wisdom and modern insights. Discover your zodiac sign, daily horoscope, and compatibility.",

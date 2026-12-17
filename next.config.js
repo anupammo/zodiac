@@ -124,6 +124,14 @@ const nextConfig = {
   // (Bootstrap, Font Awesome, then ours). Split chunks can be emitted in any order,
   // which once let Bootstrap's defaults override the theme.
   webpack(config, { isServer }) {
+    // Lets the layout import a font file to preload it. Emitted under the same
+    // name the CSS url() gives it, so the preload and the @font-face share one download.
+    config.module.rules.push({
+      test: /\.woff2$/,
+      issuer: /\.[cm]?jsx?$/,
+      type: 'asset/resource',
+      generator: { filename: 'static/media/[name].[hash:8][ext]' },
+    })
     if (!isServer && config.optimization?.splitChunks) {
       config.optimization.splitChunks.cacheGroups = {
         ...config.optimization.splitChunks.cacheGroups,

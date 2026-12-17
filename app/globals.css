@@ -195,10 +195,12 @@ h1, h2, h3, h4, h5, h6,
   color: var(--color-text-muted) !important;
   font-weight: 600;
   font-size: 0.9rem;
-  letter-spacing: 0.04em;
-  padding: 0.5rem 1rem !important;
-  transition: color 0.3s ease;
-  text-transform: uppercase;
+  /* 3.2 Sentence case in every language; one line per item. */
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: nowrap;
+  padding: 0.5rem 0.75rem !important;
+  transition: color var(--dur-2) ease;
 }
 
 .navbar-cosmic .nav-link:hover,
@@ -665,9 +667,11 @@ h1, h2, h3, h4, h5, h6,
 input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"]) { color-scheme: dark; }
 input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"])::-webkit-calendar-picker-indicator { cursor: pointer; opacity: 0.85; }
 
-/* Phones: Bootstrap .g-5 rows (-1.5rem side margins) are wider than the container
-   padding and caused ~12px of horizontal scroll. Use the standard gutter instead. */
-@media (max-width: 575.98px) {
+/* Bootstrap .g-5 rows (-1.5rem side margins) are wider than the container
+   padding and caused ~12px of horizontal scroll wherever the container is full
+   width (phones, and up to 1224px because of the 1200px max-width above).
+   Use the standard gutter there instead. */
+@media (max-width: 1223.98px) {
   .row.g-5 { --bs-gutter-x: 1.5rem; }
 }
 
@@ -1213,3 +1217,52 @@ select.form-control-cosmic:not([multiple]):not([size]) {
 
 /* 2.1 Indic scripts never drop below the footnote size. */
 html:is([lang='hi'], [lang='bn']) :is(.stat-pill small, .badge-card p) { font-size: var(--fs-footnote); }
+
+/* ── Shell and navigation (HIG batch 3) ────────────────────────────────── */
+
+/* 3.2 Desktop header: Today, Horoscope, Signs, Family, Tools, then a
+   language and an account button. Phones keep their own menu for now. */
+.navbar-cosmic .brand-mark { width: 2em; height: 2em; vertical-align: middle; }
+.nav-desktop, .nav-cluster { display: none !important; }
+@media (min-width: 992px) {
+  .nav-desktop { display: flex !important; flex-direction: row; gap: 0.125rem; }
+  .nav-cluster { display: flex !important; align-items: center; gap: 0.25rem; margin-left: 0.75rem; }
+  .navbar-cosmic .nav-phone { display: none !important; }
+}
+@media (min-width: 992px) and (max-width: 1399.98px) {
+  .navbar-cosmic .nav-link > i:not(.nav-caret) { display: none; }
+}
+.navbar-cosmic button.nav-link { background: none; border: 0; }
+.nav-caret { font-size: 0.65rem; transition: transform var(--dur-2) ease; }
+[aria-expanded='true'] > .nav-caret { transform: rotate(180deg); }
+.nav-icon-btn {
+  min-width: 44px; min-height: 44px; padding: 0 0.6rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  background: none; border: 1px solid transparent; border-radius: var(--r-pill); color: var(--color-text-muted);
+  font-size: var(--fs-subhead); font-weight: 600; white-space: nowrap; cursor: pointer;
+  transition: color var(--dur-2) ease, background-color var(--dur-2) ease;
+}
+.nav-icon-btn:hover, .nav-icon-btn[aria-expanded='true'], .nav-icon-btn.active { color: var(--color-gold); }
+.nav-icon-btn[aria-expanded='true'] { background: rgba(255, 255, 255, 0.06); }
+.nav-account-icon { font-size: 1.35rem; }
+.nav-icon-btn [lang='hi'] { font-family: 'Noto Sans Devanagari', system-ui, sans-serif; }
+.nav-icon-btn [lang='bn'] { font-family: 'Noto Sans Bengali', system-ui, sans-serif; }
+
+.nav-disclosure { position: relative; }
+.nav-popover {
+  position: absolute; top: calc(100% + 8px); min-width: 200px; list-style: none; margin: 0; padding: 0.375rem;
+  background: #1a0533; border: 1px solid var(--glass-border); border-radius: var(--r-sm);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5); z-index: 1100;
+}
+.nav-disclosure-end .nav-popover { right: 0; }
+.nav-disclosure-start .nav-popover { left: 0; }
+.nav-popover[hidden] { display: none; }
+.nav-popover a {
+  display: flex; align-items: center; gap: 0.65rem; min-height: 44px; padding: 0.5rem 0.75rem; border-radius: var(--r-xs);
+  color: var(--color-text-muted); text-decoration: none; font-weight: 600; white-space: nowrap;
+}
+.nav-popover a i { width: 1.1em; text-align: center; color: var(--color-gold); opacity: 0.85; }
+.nav-popover a:hover, .nav-popover a:focus-visible { background: rgba(255, 255, 255, 0.06); color: var(--color-text-primary); }
+.nav-popover a[aria-current] { background: rgba(108, 63, 197, 0.3); color: var(--color-text-primary); }
+.nav-popover a[lang='hi'] { font-family: 'Noto Sans Devanagari', system-ui, sans-serif; }
+.nav-popover a[lang='bn'] { font-family: 'Noto Sans Bengali', system-ui, sans-serif; }
+@media (prefers-reduced-transparency: reduce) { .nav-popover { background: rgb(26, 5, 51); } }

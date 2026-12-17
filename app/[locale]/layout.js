@@ -10,6 +10,9 @@ import { siteUrl, alternatesFor } from '@/lib/site'
 import { buildMetadata } from '@/lib/seo'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
+import SiteFooter from '@/components/SiteFooter'
+import LocaleCookieSync from '@/components/LocaleCookieSync'
+import { AnnounceProvider } from '@/components/LiveRegion'
 import InstallPrompt from '@/components/InstallPrompt'
 import OfflineWarm from '@/components/OfflineWarm'
 import TabBar from '@/components/TabBar'
@@ -34,6 +37,11 @@ import '@fontsource/noto-sans-devanagari/700.css'
 import '@fontsource/noto-sans-bengali/400.css'
 import '@fontsource/noto-sans-bengali/600.css'
 import '@fontsource/noto-sans-bengali/700.css'
+// The two Latin faces the first screen needs (body text and the wordmark), so
+// they arrive with the HTML instead of after the CSS. Same hashed files the
+// stylesheets point to (see the woff2 rule in next.config.js).
+import nunitoLatin600 from '@fontsource/nunito/files/nunito-latin-600-normal.woff2'
+import cinzelLatin700 from '@fontsource/cinzel/files/cinzel-latin-700-normal.woff2'
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
@@ -85,10 +93,8 @@ export const viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   colorScheme: 'dark',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#6c3fc5' },
-    { media: '(prefers-color-scheme: dark)', color: '#0d0221' },
-  ],
+  // Dark only: one status-bar colour that matches the page background.
+  themeColor: '#0d0221',
 }
 
 export default async function LocaleLayout({ children, params }) {
@@ -98,11 +104,13 @@ export default async function LocaleLayout({ children, params }) {
   const messages = await getMessages()
 
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} data-bs-theme="dark" suppressHydrationWarning>
       <head>
+        <link rel="preload" href={nunitoLatin600} as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href={cinzelLatin700} as="font" type="font/woff2" crossOrigin="anonymous" />
         <meta name="application-name" content="ZodiacSign" />
         <meta name="mobile-web-app-capable" content="yes" />
-        <meta name="msapplication-TileColor" content="#6c3fc5" />
+        <meta name="msapplication-TileColor" content="#0d0221" />
         <meta name="msapplication-TileImage" content="/ms-icon-144x144.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -110,19 +118,22 @@ export default async function LocaleLayout({ children, params }) {
       </head>
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <a href="#main" className="skip-link">{messages.nav.skip}</a>
-          <header>
-            <Navbar />
-          </header>
-          <main id="main" tabIndex={-1}>{children}</main>
-          <Footer />
-          <TabBar />
-          <StatusSync />
-          <FamilySync />
-          <AccountSync />
-          <Growth />
-          <InstallPrompt />
-          <OfflineWarm />
+          <AnnounceProvider>
+            <LocaleCookieSync />
+            <a href="#main" className="skip-link">{messages.nav.skip}</a>
+            <header>
+              <Navbar />
+            </header>
+            <main id="main" tabIndex={-1}>{children}</main>
+            <SiteFooter><Footer /></SiteFooter>
+            <TabBar />
+            <StatusSync />
+            <FamilySync />
+            <AccountSync />
+            <Growth />
+            <InstallPrompt />
+            <OfflineWarm />
+          </AnnounceProvider>
         </NextIntlClientProvider>
       </body>
     </html>
