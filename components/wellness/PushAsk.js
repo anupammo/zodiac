@@ -11,18 +11,23 @@ import { withDefaults, DEFAULT_QUIET } from '@/lib/wellness/ics'
 import { track } from '@/lib/analytics'
 import { intlLocale, timeOptions } from '@/i18n/routing'
 import { useAnnounce } from '@/components/LiveRegion'
-import { getAsk, subscribeAsk, updateAsk, askDue, noteDay, earn, later, finish, pushStatus, requestSubscription, postSubscription } from '@/lib/push/device'
+import { getAsk, subscribeAsk, updateAsk, askDue, noteDay, earn, later, finish, pushStatus, requestSubscription, postSubscription, claimSeen } from '@/lib/push/device'
 import { morningLine, ownerOf } from './StatusSync'
 import { memberSign, haptic } from './shared'
 
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
+// The card offers a morning notification, so its picker stays in the morning (the same range as the timing hint).
+export const MORNING_MIN = '05:00'
+export const MORNING_MAX = '11:00'
+export const morningTime = (v) => TIME_RE.test(v || '') && v >= MORNING_MIN && v <= MORNING_MAX
 
 export function clockLabel(locale, hhmm) {
   const [h, m] = hhmm.split(':').map(Number)
   return new Intl.DateTimeFormat(intlLocale(locale), timeOptions(locale)).format(new Date(2000, 0, 1, h, m))
 }
 
-export default function PushAsk({ state, onSubscribed }) {
+// `held`: Today is busy (taps still landing, or a celebration is due or open); the card waits.
+export default function PushAsk({ state, held = false, onSubscribed }) {
   const t = useTranslations('pushAsk')
   const appT = useTranslations('app')
   const remT = useTranslations('reminders')
@@ -32,11 +37,12 @@ export default function PushAsk({ state, onSubscribed }) {
   const announce = useAnnounce()
   const ask = useSyncExternalStore(subscribeAsk, getAsk, () => null)
   const [status, setStatus] = useState('checking')
-  const [time, setTime] = useState(() => withDefaults(state.reminders).find((r) => r.id === 'morning')?.time || '07:30')
+  const [time, setTime] = useState(() => { const v = withDefaults(state.reminders).find((r) => r.id === 'morning')?.time; return morningTime(v) ? v : '07:30' })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
   const [doneText, setDoneText] = useState(null)
   const shown = useRef(false)
+  const cardRef = useRef(null)
 
   // A second distinct day on Today, or rituals logged on an earlier day (people who used Today before this card existed).
   useEffect(() => {
@@ -55,10 +61,24 @@ export default function PushAsk({ state, onSubscribed }) {
   const preview = useMemo(() => (owner?.dob ? morningLine({ s, c, member: owner, signName: sign?.name || '', key: dayKey() }) : remT('morning.body')),
     [owner?.dob, owner?.name, sign?.name, locale]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const visible = !doneText && ask && askDue(ask) && (status === 'off' || status === 'ios')
+  const visible = !held && !doneText && ask && askDue(ask) && (status === 'off' || status === 'ios')
+  // Count "shown" only once the card is really seen: at least half on screen, with no dialog over it.
   useEffect(() => {
-    if (visible && !shown.current) { shown.current = true; track('push_soft_ask', status === 'ios' ? 'shown-ios' : 'shown') }
-  }, [visible]) // eslint-disable-line react-hooks/exhaustive-deps
+    const el = cardRef.current
+    if (!visible || shown.current || !el) return undefined
+    const count = () => {
+      if (shown.current || document.querySelector('dialog[open]')) return false
+      shown.current = true
+      track('push_soft_ask', status === 'ios' ? 'shown-ios' : 'shown')
+      return true
+    }
+    if (typeof IntersectionObserver === 'undefined') { count(); return undefined }
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting && e.intersectionRatio >= 0.5) && count()) io.disconnect()
+    }, { threshold: [0.5] })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [visible, status]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (doneText) {
     return (
@@ -81,7 +101,7 @@ export default function PushAsk({ state, onSubscribed }) {
   }
 
   const turnOn = async () => {
-    if (!TIME_RE.test(time)) return
+    if (!morningTime(time)) return
     setBusy(true); setError(false)
     track('push_soft_ask', 'yes')
     try {
@@ -92,6 +112,7 @@ export default function PushAsk({ state, onSubscribed }) {
       const list = withDefaults(state.reminders).map((r) => (r.id === 'morning' ? { ...r, on: true, time } : r))
       const quiet = { ...DEFAULT_QUIET, ...(state.notify?.quiet || {}) }
       await postSubscription(sub, { list, quiet, locale })
+      claimSeen() // turning reminders on is not "opened the app today": start the hourly presence window now
       actions.setReminders(list)
       actions.setNotify({ quiet })
       updateAsk(finish)
@@ -109,7 +130,7 @@ export default function PushAsk({ state, onSubscribed }) {
 
   if (status === 'ios') {
     return (
-      <section className="col-12" aria-labelledby="ask-title">
+      <section className="col-12" aria-labelledby="ask-title" ref={cardRef}>
         <div className="glass push-ask p-3 p-md-4">
           <div className="d-flex gap-3 align-items-start">
             <i className="fas fa-bell push-ask-icon" aria-hidden="true" />
@@ -130,9 +151,9 @@ export default function PushAsk({ state, onSubscribed }) {
   }
 
   return (
-    <section className="col-12" aria-labelledby="ask-title" aria-describedby="ask-text">
+    <section className="col-12" aria-labelledby="ask-title" aria-describedby="ask-text" ref={cardRef}>
       <div className="glass push-ask p-3 p-md-4">
-        <h2 id="ask-title" className="app-section-title mb-1">{t('title', { time: clockLabel(locale, TIME_RE.test(time) ? time : '07:30') })}</h2>
+        <h2 id="ask-title" className="app-section-title mb-1">{t('title', { time: clockLabel(locale, morningTime(time) ? time : '07:30') })}</h2>
         <p id="ask-text" className="small muted mb-3">{t('text')}</p>
 
         <figure className="push-preview mb-3" aria-label={t('previewLabel')}>
@@ -146,10 +167,14 @@ export default function PushAsk({ state, onSubscribed }) {
 
         <div className="push-ask-row">
           <label htmlFor="ask-time" className="small muted">{t('timeLabel')}</label>
-          <input id="ask-time" type="time" className="form-control reminder-time" value={time} onChange={(e) => setTime(e.target.value || time)} required />
+          <input id="ask-time" type="time" className="form-control reminder-time" value={time} min={MORNING_MIN} max={MORNING_MAX} aria-describedby="ask-range"
+            aria-invalid={!morningTime(time)} onChange={(e) => setTime(e.target.value || time)} required />
         </div>
+        <p id="ask-range" className={`mt-1 mb-0 ${morningTime(time) ? 'muted' : ''}`} style={{ fontSize: 'var(--fs-caption)', ...(morningTime(time) ? {} : { color: '#fca5a5' }) }}>
+          {t('timeRange', { from: clockLabel(locale, MORNING_MIN), to: clockLabel(locale, MORNING_MAX) })}
+        </p>
         <div className="push-ask-actions mt-3">
-          <button type="button" className="btn btn-gold push-ask-btn" onClick={turnOn} disabled={busy || !TIME_RE.test(time)}>
+          <button type="button" className="btn btn-gold push-ask-btn" onClick={turnOn} disabled={busy || !morningTime(time)}>
             <i className="fas fa-bell me-2" aria-hidden="true" />{busy ? appT('pushWorking') : t('yes')}
           </button>
           <button type="button" className="btn btn-cosmic push-ask-btn" onClick={notNow} disabled={busy}>{t('later')}</button>

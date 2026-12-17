@@ -58,19 +58,25 @@ Order of checks for each due reminder (`decide()` in `lib/push/policy.js`):
 1. Retired health kinds are never sent. `sky` with nothing on today stays silent (not counted).
    `sky` is skipped as `merged` if the morning notification already carried it today.
 2. More than 30 minutes late (e.g. after an outage): `stale`.
-3. Paused, or inside the person's quiet hours (windows may cross midnight): `quiet`.
+3. Paused, or inside the person's quiet hours (windows may cross midnight): `quiet`. Quiet hours and
+   the evening slot are checked at the chosen time (`next_at` minus the device's jitter).
 4. Fatigue tier (from `last_open_at` and `unopened`):
    active → everything; cooling (`unopened` ≥ 5 or no open for 7 days) → `morning` on even local
    day numbers only, `sky`, `week`; dormant (21 days) → `sky`, `week`, at most one a week;
    win-back (28 days, once per absence) → the due reminder becomes the single "Your month ahead"
-   message; asleep (45 days) → nothing. Opening the app or tapping a notification resets it.
+   message (still subject to the caps below); asleep (45 days) → nothing, and its reminders are
+   parked a week ahead (an open brings them back). Opening the app or tapping a notification resets it.
+   A device not opened for 180 days is deleted at the start of each run. A new subscription starts
+   as "opened yesterday", so turning reminders on doesn't skip that day's first morning.
 5. Already came: `morning` if the app was opened since 04:00 local today; `mantra` / `log` if opened
    in the last 3 hours: `seen`.
 6. Caps: 2 a local day; 1 between 18:00 and quiet hours; 90 minutes between notifications.
    A daytime reminder blocked only by the 90-minute gap waits for it (same day, before 18:00, at most
    3 hours after its chosen time; counted as `deferred` in the cron log); otherwise `cap`.
 7. On a sky or festival day the morning notification leads with the sky line (`merged: 'sky'`),
-   and the sky reminder is then marked as done for the day.
+   and the sky reminder is then marked as done for the day. A sky alert due before a morning reminder
+   that is still to come today (within 3 hours, not already skipped as `seen` or by tier) waits for it
+   (`deferred`), so the two always arrive together.
 
 Reminders due in the same tick for one device are decided together (`decideGroup()`), in priority
 order `sky` > `morning` > `week` > `recap` > `mantra` > `log` (a due morning goes first when sky is
@@ -85,14 +91,18 @@ Throughput and safety (`sendDue()` in `lib/push/server.js`):
   compare-and-set on `last_push_at` (if another run reached the device meanwhile, ours is dropped as
   `cap`), then every row's real `next_at` (= next local time + `jitter_s`) and `last_sent_at`.
   Writing back before sending means a crash can miss a reminder but never repeats one.
-- Send with a pool of 64 concurrent requests; 404/410 deletes the subscription (one statement per batch).
-- Loop until nothing is due or ~45 s have passed; counters go to `daily_counts` in one upsert per run.
+- Send with a pool of 64 concurrent requests, each with a 10 s timeout; 404/410 deletes the subscription
+  (one statement per batch). A send that fails (5xx, network, timeout) is rolled back on the device
+  (sent today, unopened, last push), so it doesn't use up the caps.
+- Loop until nothing is due or ~45 s have passed; no send starts after that, and reminders that never
+  started are put back as they were claimed. Counters go to `daily_counts` in one upsert per batch.
 - Messages are localised (en / hi / bn) from `messages/*.json` → `reminders.*` and `astro.push.*`.
 
 Sky and festival days (`alertsOn(now, tz)` in `lib/astro`): retrograde stations and eclipses on the
-local day first, then Ekadashi (Shukla and Krishna), Purnima and Amavasya by the tithi at 06:00 local
-time in the device's zone (a tithi spanning two 06:00s counts once; one that starts and ends between
-them counts on that day), and Sankranti when the Sun enters a sidereal sign (that day if before 18:00
+local day first, then Ekadashi (Shukla and Krishna), Purnima and Amavasya by the tithi at sunrise at the
+city the Panchang page defaults to for the device's zone (`cityForTz`, e.g. Delhi for Asia/Kolkata;
+06:00 local when the zone has none), so the push and the page it opens agree (a tithi spanning two
+sunrises counts once; one that starts and ends between them counts on that day), and Sankranti when the Sun enters a sidereal sign (that day if before 18:00
 local, else the next day; Makar Sankranti gets its own text).
 
 Payload (declarative Web Push, Safari 18.4+, with the old flat fields kept for older service workers):

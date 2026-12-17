@@ -334,7 +334,7 @@ function Dashboard({ state }) {
         </section>
 
         {/* Soft ask for the morning notification (after a value moment; below the checklist so nothing moves under a tap) */}
-        <PushAsk state={state} onSubscribed={() => setRemKey((k) => k + 1)} />
+        <PushAsk state={state} held={!idle || Boolean(celebrate) || fresh.length > 0 || freshLevel} onSubscribed={() => setRemKey((k) => k + 1)} />
 
         {/* Daily / weekly / monthly guidance from the person's Moon sign */}
         {member.dob && !cosmic && <section className="col-12"><div className="glass p-3 p-md-4"><Skeleton variant="card" label={c('loading')} /></div></section>}
@@ -729,8 +729,8 @@ function Reminders({ state, t, remT, locale }) {
             <div className="flex-grow-1">
               <p className="small mb-2">{askT('hintText', { usual: clockLabel(locale, hint) })}</p>
               <div className="d-flex flex-wrap gap-2">
-                <button type="button" className="btn btn-sm btn-outline-cosmic" onClick={applyHint} disabled={busy}>{askT('hintApply', { time: clockLabel(locale, hint) })}</button>
-                <button type="button" className="btn btn-sm btn-link text-reset" onClick={keepTime}>{askT('hintKeep', { time: clockLabel(locale, savedMorning.time) })}</button>
+                <button type="button" className="btn btn-outline-cosmic hint-btn" onClick={applyHint} disabled={busy}>{askT('hintApply', { time: clockLabel(locale, hint) })}</button>
+                <button type="button" className="btn btn-link text-reset hint-btn" onClick={keepTime}>{askT('hintKeep', { time: clockLabel(locale, savedMorning.time) })}</button>
               </div>
             </div>
           </div>

@@ -42,9 +42,13 @@ Existing people keep exactly what they chose.
 - **At most 2 notifications per local day** per device, and **at most 1 between
   18:00 and quiet hours**. When more are due, priority decides:
   `sky` > `morning` > `week` > `recap` > `mantra` > `log`. On a sky day the sky alert
-  and the morning horoscope merge into one notification (the sky line leads).
+  and the morning horoscope merge into one notification (the sky line leads): when the
+  morning reminder is later the same day (within 3 hours), the sky alert waits for it.
+  The win-back message obeys these caps too.
 - Quiet hours (default 22:00–07:00) and *Pause* work as before.
 - Never two notifications within 90 minutes of each other.
+- Quiet hours and the evening slot follow the time the person chose, not the jitter.
+- A delivery that fails (push service error or timeout) does not count against the caps.
 
 ## 4. Don't remind people who already came
 
@@ -66,7 +70,10 @@ row that were not tapped). Tapping a notification or opening the app resets
 | cooling | `unopened` ≥ 5 **or** no open for 7 days | `morning` on alternate days, `sky`, `week` |
 | dormant | no open for 21 days | `sky` and `week` only (max 1 a week) |
 | win-back | no open for 28 days, once | one message: "Your month ahead is ready" |
-| asleep | no open for 45 days | nothing; resumes automatically when the app is opened |
+| asleep | no open for 45 days | nothing (looked at again weekly); resumes automatically when the app is opened |
+
+Turning reminders on is not counted as an open (the first morning still arrives).
+A device where the app has not been opened for **180 days** is deleted.
 
 ## 6. Better delivery
 
@@ -82,7 +89,9 @@ row that were not tapped). Tapping a notification or opening the app resets
 - App badge: the worker sets `setAppBadge(1)` when a morning or sky notification
   arrives; the app clears it when opened.
 - Throughput: claim due rows in bulk (`FOR UPDATE SKIP LOCKED`, 1000 at a time),
-  send with a pool of ~64 concurrent requests, loop for up to ~45 s per tick.
+  send with a pool of ~64 concurrent requests, loop for up to ~45 s per tick. Each
+  request times out after 10 s; reminders not started when the budget runs out go back
+  in the queue; counters are written after every batch.
 
 ## 7. Better timing (on device, private)
 
@@ -103,5 +112,6 @@ Health targets: open rate per kind, and weekly opt-out rate below 1 %.
 Stored per device, linked to nothing else: push address and keys, language,
 timezone, chosen times, quiet hours, pause, and now `last_open_at`, `unopened`,
 the count of notifications sent today, and when the win-back was sent. No names,
-no profiles. Turning notifications off deletes all of it. The privacy page says so
+no profiles. Turning notifications off deletes all of it; so does 180 days without
+opening the app. The privacy page says so
 in en/hi/bn.

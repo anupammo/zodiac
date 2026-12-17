@@ -73,10 +73,10 @@
         "list": [
           "If you turn on notifications on the Today page, we store on our server: your browser's notification address and its encryption keys (created by your browser's push service), your language, your timezone, the reminder types and times you chose, your quiet hours, and a pause time if you pause reminders.",
           "To send fewer, better-timed notifications we also keep, for this device only: when the app was last opened (while the app is open it tells us at most once an hour, sending only the notification address), how many notifications in a row went unopened, how many were sent today and when the last one was sent, and whether the one-time “month ahead” message was sent after a long break. None of this is linked to a name, a profile or an account.",
-          "When you tap or dismiss a notification, your phone tells us only its type (for example “morning”), so we can count daily totals of notifications sent, opened, dismissed and skipped, by type and language, with no ids. The times you usually open the app, and whether you said “Not now” to the reminder offer, stay on your phone; the open times are used only to suggest a better reminder time.",
+          "When you tap a notification, your phone sends its type (for example “morning”) and language plus this device's notification address, so we can reset the not-opened count; when you dismiss one, it sends only the type and language. We use this to count daily totals of notifications sent, opened, dismissed and skipped, by type and language, with no ids. The times you usually open the app, and whether you said “Not now” to the reminder offer, stay on your phone; the open times are used only to suggest a better reminder time.",
           "We store no names, birth dates, family profiles or ritual and mood logs on the server; those stay on your device.",
           "The database is hosted by Neon in Singapore; the website is hosted by Vercel. Notifications are delivered by your browser's push service (for example Google, Apple or Mozilla).",
-          "Turning notifications off deletes this data immediately. If your browser tells us the address no longer works, we delete it automatically."
+          "Turning notifications off deletes this data immediately. If your browser tells us the address no longer works, we delete it automatically, and if the app hasn't been opened on this device for 180 days, we delete it too."
         ]
       },
       {

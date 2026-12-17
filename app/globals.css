@@ -1609,6 +1609,7 @@ a.nav-icon-btn { text-decoration: none; }
 .push-ask-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .push-ask-btn { min-height: 44px; padding-inline: 1.5rem; display: inline-flex; align-items: center; justify-content: center; }
 @media (max-width: 575.98px) { .push-ask-actions .push-ask-btn { flex: 1 1 10rem; } }
+.hint-btn { min-height: 44px; display: inline-flex; align-items: center; font-size: var(--fs-subhead); }
 .push-ask-steps { list-style: none; padding: 0; display: grid; gap: 0.4rem; }
 .push-ask-steps i { color: var(--color-gold); width: 1.1rem; text-align: center; }
 .push-ask .form-control { min-height: 44px; }

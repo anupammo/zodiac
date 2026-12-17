@@ -3,7 +3,8 @@
 // on-device status snapshot written by components/wellness/StatusSync.js.
 // Accepts both the declarative Web Push shape and the older flat one (./payload.js),
 // sets the app badge for morning and sky reminders, and tells the server when a
-// notification is tapped or dismissed (kind only, plus this device's push address on a tap).
+// notification is tapped or dismissed (kind and language; on a tap also this device's push
+// address, so the server can reset its not-opened count).
 /* eslint-disable no-restricted-globals */
 import { parsePush, parseText, pingBody } from './payload'
 
