@@ -22,11 +22,29 @@ const purgeVendor = purge({
   fontFace: false,
 })
 
+// The purged result depends on the app's source, not only on the vendor file, so
+// tell webpack about those files: otherwise its persistent cache (also restored
+// on CI/Vercel) keeps serving an old purge and newly used classes go missing.
+const path = require('path')
+const fs = require('fs')
+function sourceFiles() {
+  const out = []
+  for (const dir of ['app', 'components', 'lib', 'content', 'messages']) {
+    const abs = path.resolve(dir)
+    let names = []
+    try { names = fs.readdirSync(abs, { recursive: true }) } catch { continue }
+    for (const n of names) if (/\.(jsx?|json)$/.test(n)) out.push(path.join(abs, n))
+  }
+  return out
+}
+
 module.exports = () => ({
   postcssPlugin: 'purge-vendor-css',
   OnceExit(root, helpers) {
     const file = root.source?.input?.file || ''
-    if (/node_modules[\\/](bootstrap|@fortawesome)[\\/]/.test(file)) return purgeVendor.OnceExit(root, helpers)
+    if (!/node_modules[\\/](bootstrap|@fortawesome)[\\/]/.test(file)) return
+    for (const f of sourceFiles()) helpers.result.messages.push({ type: 'dependency', plugin: 'purge-vendor-css', file: f, parent: file })
+    return purgeVendor.OnceExit(root, helpers)
   },
 })
 module.exports.postcss = true

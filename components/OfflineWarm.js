@@ -6,7 +6,7 @@ import { localePath } from '@/lib/site'
 // Once the service worker controls the page, quietly fetch the main app screens
 // in the visitor's language so they open offline (the SW stores them in 'pages').
 // Skipped on Data Saver and for pages already cached.
-const PATHS = ['', '/today', '/kundli', '/panchang', '/signs', '/family', '/achievements']
+const PATHS = ['', '/today', '/explore', '/kundli', '/panchang', '/signs', '/family', '/achievements']
 
 export default function OfflineWarm() {
   const locale = useLocale()

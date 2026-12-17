@@ -34,7 +34,7 @@ export default async function OfflinePage({ params }) {
     labels[l] = {
       title: pwa('offlineAvailable'), none: pwa('offlineNone'),
       home: nav('home'), signs: nav('signs'), horoscope: nav('horoscope'), compatibility: nav('compatibility'),
-      today: nav('today'), kundli: nav('kundli'), panchang: nav('panchang'), family: nav('family'), achievements: app('awardsTitle'),
+      today: nav('today'), kundli: nav('kundli'), panchang: nav('panchang'), family: nav('family'), achievements: app('awardsTitle'), explore: nav('explore'),
       about: meta('aboutTitle'), privacy: meta('privacyTitle'), terms: meta('termsTitle'),
       signNames: Object.fromEntries(getAllSigns(l).map((s) => [s.slug, s.name])),
     }

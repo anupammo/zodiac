@@ -13,6 +13,7 @@ import Footer from '@/components/Footer'
 import SiteFooter from '@/components/SiteFooter'
 import LocaleCookieSync from '@/components/LocaleCookieSync'
 import { AnnounceProvider } from '@/components/LiveRegion'
+import { PageChromeProvider } from '@/components/PageChrome'
 import InstallPrompt from '@/components/InstallPrompt'
 import OfflineWarm from '@/components/OfflineWarm'
 import TabBar from '@/components/TabBar'
@@ -119,6 +120,7 @@ export default async function LocaleLayout({ children, params }) {
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <AnnounceProvider>
+          <PageChromeProvider>
             <LocaleCookieSync />
             <a href="#main" className="skip-link">{messages.nav.skip}</a>
             <header>
@@ -133,6 +135,7 @@ export default async function LocaleLayout({ children, params }) {
             <Growth />
             <InstallPrompt />
             <OfflineWarm />
+          </PageChromeProvider>
           </AnnounceProvider>
         </NextIntlClientProvider>
       </body>

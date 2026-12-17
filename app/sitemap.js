@@ -13,6 +13,7 @@ export default function sitemap() {
     { path: '/panchang', page: 'panchang', changeFrequency: 'daily', priority: 0.9 },
     { path: '/kundli', page: 'kundli', changeFrequency: 'monthly', priority: 0.8 },
     { path: '/eclipse', page: 'eclipse', changeFrequency: 'monthly', priority: 0.7 },
+    { path: '/explore', page: 'explore', changeFrequency: 'monthly', priority: 0.6 },
     ...getAllSlugs().map((slug) => ({ path: `/signs/${slug}`, page: 'sign', changeFrequency: 'daily', priority: 0.9 })),
     { path: '/about', page: 'about', changeFrequency: 'yearly', priority: 0.4 },
     { path: '/privacy', page: 'privacy', changeFrequency: 'yearly', priority: 0.2 },

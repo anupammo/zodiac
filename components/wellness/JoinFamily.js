@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { useRouter } from '@/i18n/navigation'
+import { Link, useRouter } from '@/i18n/navigation'
 import { useWellness } from '@/lib/wellness/store'
 import { previewFamily, joinFamily } from '@/lib/wellness/familyClient'
 import Icon3D from '@/components/Icon3D'
@@ -40,7 +40,10 @@ export default function JoinFamily() {
           <h1 id="join-title" className="app-title mb-3">{t('joinTitle')}</h1>
           {!preview && <p className="muted" role="status">{t('joinLoading')}</p>}
           {preview?.error && (
-            <p className="text-warning" role="alert">{t(preview.error === 'gone' ? 'joinGone' : preview.error === 'invalid' ? 'joinInvalid' : 'joinNetwork')}</p>
+            <>
+              <p className="text-warning" role="alert">{t(preview.error === 'gone' ? 'joinGone' : preview.error === 'invalid' ? 'joinInvalid' : 'joinNetwork')}</p>
+              <Link href="/family" className="btn btn-gold px-4 mt-2">{t('goToFamily')}</Link>
+            </>
           )}
           {preview?.data && (
             <>

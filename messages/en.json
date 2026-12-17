@@ -38,7 +38,9 @@
     "eclipseTitle": "Eclipse dates 2027–2029 and visibility from your city",
     "eclipseDescription": "Every solar and lunar eclipse for the next three years, whether you can see it from your city, how to watch safely and what Grahan and Sutak mean.",
     "accountTitle": "Your account – back up and sync",
-    "accountDescription": "Sign in with Google to back up your profiles, family and ritual history and use them on any phone."
+    "accountDescription": "Sign in with Google to back up your profiles, family and ritual history and use them on any phone.",
+    "exploreTitle": "Explore: Signs, Panchang, Kundli and More",
+    "exploreDescription": "Every ZodiacSign guide in one place: all 12 zodiac signs, today’s Panchang, a free Kundli, compatibility and eclipse dates."
   },
   "nav": {
     "home": "Home",
@@ -61,7 +63,10 @@
     "account": "Account",
     "signIn": "Sign in",
     "tools": "Tools",
-    "signsShort": "Signs"
+    "signsShort": "Signs",
+    "explore": "Explore",
+    "back": "Back to {label}",
+    "close": "Close"
   },
   "footer": {
     "about": "Explore your cosmic identity through ancient wisdom and modern insights. Discover your zodiac sign, daily horoscope, and compatibility.",
@@ -729,7 +734,8 @@
     "joinNetwork": "Couldn't reach the server. Check your connection and try again.",
     "joinReplace": "This phone is already in a family. Joining will switch it to this one.",
     "joinDone": "You're in! Everyone's updates will appear on this phone.",
-    "e2e": "End-to-end encrypted"
+    "e2e": "End-to-end encrypted",
+    "goToFamily": "Go to Family"
   },
   "regional": {
     "fieldCountry": "Country",
@@ -1695,6 +1701,18 @@
     "errorGeneric": "Something went wrong. Please try again.",
     "nudgeTitle": "Back up your family",
     "nudgeText": "{count, plural, one {Keep your profile, streaks and badges safe} other {Keep # profiles, streaks and badges safe}} and use them on any phone.",
-    "notNow": "Not now"
+    "notNow": "Not now",
+    "moreTitle": "More"
+  },
+  "explore": {
+    "title": "Explore",
+    "subtitle": "Signs, charts and the sky today",
+    "signs": "Traits, love and dates for all 12",
+    "panchang": "Tithi, nakshatra and Rahu Kaal today",
+    "kundli": "Your Vedic birth chart and dasha",
+    "compatibility": "How two signs get along",
+    "eclipse": "Coming eclipses from your city",
+    "progress": "Your progress",
+    "achievements": "Level, streaks and badges"
   }
 }

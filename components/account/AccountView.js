@@ -4,6 +4,7 @@ import { useTranslations, useLocale } from 'next-intl'
 import Icon3D from '@/components/Icon3D'
 import { Link } from '@/i18n/navigation'
 import GoogleButton from './GoogleButton'
+import ListRows from '@/components/ListRows'
 import { useWellness } from '@/lib/wellness/store'
 import { accountsEnabled, accountStore, syncNow, signOutHere, signOutEverywhere, deleteAccount, refresh } from '@/lib/account/client'
 
@@ -20,6 +21,8 @@ function ago(locale, at) {
 
 export default function AccountView() {
   const t = useTranslations('account')
+  const nav = useTranslations('nav')
+  const foot = useTranslations('footer')
   const locale = useLocale()
   const state = useWellness()
   const { meta, status } = useAccount()
@@ -45,6 +48,14 @@ export default function AccountView() {
   }
   const members = state?.members?.length || 0
   const user = meta.user
+  // Pages that live in the desktop header and footer; on phones they are found here.
+  const more = [
+    { href: '/achievements', icon: 'fa-trophy', title: nav('awards') },
+    { href: '/about', icon: 'fa-circle-info', title: nav('about') },
+    { href: '/privacy', icon: 'fa-shield-halved', title: foot('privacy') },
+    { href: '/terms', icon: 'fa-file-lines', title: foot('terms') },
+    { href: '/feedback', icon: 'fa-comment-dots', title: foot('feedback') },
+  ]
 
   return (
     <div className="app-shell">
@@ -139,6 +150,9 @@ export default function AccountView() {
             </dialog>
           </>
         )}
+
+        <h2 id="more-title" className="app-section-title mt-4">{t('moreTitle')}</h2>
+        <ListRows rows={more} labelledBy="more-title" />
       </div>
     </div>
   )

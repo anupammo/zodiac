@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 // Lists pages the service worker has cached, so offline visitors can still
 // open what they've read before. Only pages in the visitor's language are shown.
 const CACHE_NAMES = ['start-url', 'pages']
-const SECTIONS = ['signs', 'horoscope', 'compatibility', 'about', 'privacy', 'terms', 'today', 'kundli', 'panchang', 'family', 'achievements']
+const SECTIONS = ['signs', 'horoscope', 'compatibility', 'about', 'privacy', 'terms', 'today', 'kundli', 'panchang', 'family', 'achievements', 'explore']
 
 export function offlineLang(pathname) {
   const m = /^\/(hi|bn)(\/|$)/.exec(pathname)

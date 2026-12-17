@@ -9,6 +9,7 @@ import Breadcrumbs from '@/components/Breadcrumbs'
 import PageDates from '@/components/PageDates'
 import JsonLd from '@/components/JsonLd'
 import ShareBar from '@/components/ShareBar'
+import { NavMeta } from '@/components/PageChrome'
 
 const ogImage = (slug) => `${siteUrl}/og/${slug}.png`
 import StarField from '@/components/StarField'
@@ -76,6 +77,7 @@ export default async function SignPage({ params }) {
   return (
     <article>
       <JsonLd data={graph} />
+      <NavMeta title={sign.name} back={{ href: '/signs', label: nav('signs') }} />
       {/* Hero */}
       <header
         style={{

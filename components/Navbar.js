@@ -4,6 +4,9 @@ import { useTranslations, useLocale } from 'next-intl'
 import { Link, usePathname } from '@/i18n/navigation'
 import { accountsEnabled, accountStore } from '@/lib/account/client'
 import { locales, localeNames, localeShort } from '@/i18n/routing'
+import { usePageChrome } from '@/components/PageChrome'
+
+const EXPLORE = ['/signs', '/panchang', '/kundli', '/compatibility', '/eclipse']
 
 const isActive = (pathname, href) => (href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/'))
 
@@ -43,23 +46,48 @@ function Disclosure({ id, open, onToggle, onClose, label, buttonClass = '', butt
   )
 }
 
+// Phone top bar: what the path alone says about the page. A page can override
+// the title or back link with <NavMeta /> (see components/PageChrome.js).
+function routeChrome(pathname, t) {
+  const seg = pathname.split('/').filter(Boolean)
+  const explore = { href: '/explore', label: t('nav.explore') }
+  if (!seg.length) return { home: true }
+  const [first, second] = seg
+  const titles = {
+    today: t('nav.today'), horoscope: t('nav.horoscope'), family: t('nav.family'), explore: t('nav.explore'),
+    signs: t('nav.signs'), panchang: t('nav.panchang'), kundli: t('nav.kundli'), compatibility: t('nav.compatibility'),
+    eclipse: t('nav.eclipse'), achievements: t('nav.awards'), account: t('nav.account'), about: t('nav.about'),
+    privacy: t('footer.privacy'), terms: t('footer.terms'), feedback: t('footer.feedback'),
+  }
+  if (second) {
+    if (first === 'signs') return { title: '', back: { href: '/signs', label: t('nav.signs') } }
+    if (first === 'compatibility') return { title: '', back: { href: '/compatibility', label: t('nav.compatibility') } }
+    if (first === 'family') return { title: t('familySync.joinTitle'), back: { href: '/family', label: t('nav.family') } }
+    return { title: '' }
+  }
+  return { title: titles[first] || '', back: EXPLORE.includes('/' + first) ? explore : undefined }
+}
+
 export default function Navbar() {
   const t = useTranslations('nav')
+  const tAll = useTranslations()
   const locale = useLocale()
   const pathname = usePathname() || '/'
+  const override = usePageChrome()
   const [scrolled, setScrolled] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false) // phone menu
   const [openMenu, setOpenMenu] = useState(null) // desktop: 'tools' | 'lang' | 'account'
+  const sheet = useRef(null) // phone language sheet
   const account = useSyncExternalStore(accountStore.subscribe, accountStore.get, accountStore.server)
   const close = useCallback(() => setOpenMenu(null), [])
   const toggle = (name) => () => setOpenMenu((m) => (m === name ? null : name))
+  const closeSheet = () => { if (sheet.current?.open) sheet.current.close() }
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 30)
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
-  useEffect(() => { setOpenMenu(null); setMenuOpen(false) }, [pathname])
+  useEffect(() => { setOpenMenu(null); closeSheet() }, [pathname, locale])
 
   const accountLabel = account.meta.user ? t('account') : t('signIn')
   const main = [
@@ -78,22 +106,15 @@ export default function Navbar() {
     ...(accountsEnabled ? [{ href: '/account', label: accountLabel, icon: 'fa-circle-user' }] : []),
     { href: '/achievements', label: t('awards'), icon: 'fa-trophy' },
   ]
-  // Phone menu (replaced by the compact bar and Explore tab in a later step).
-  const phone = [
-    { href: '/', label: t('home'), icon: 'fa-house' },
-    main[0],
-    main[1],
-    { href: '/signs', label: t('signs'), icon: 'fa-star' },
-    ...tools,
-    main[3],
-    ...mine,
-  ]
   const toolsActive = tools.some(({ href }) => isActive(pathname, href))
+
+  const base = routeChrome(pathname, tAll)
+  const chrome = override ? { ...base, ...override, back: override.back || base.back, title: override.title ?? base.title } : base
 
   const item = ({ href, label, icon }, extra = {}) => {
     const active = isActive(pathname, href)
     return (
-      <Link href={href} className={`${extra.className || ''} ${active ? 'active' : ''}`} aria-current={active ? 'page' : undefined} onClick={extra.onClick}>
+      <Link href={href} className={`${extra.className || ''} ${active ? 'active' : ''}`} aria-current={active ? 'page' : undefined}>
         <i className={`fas ${icon}`} aria-hidden="true" />
         <span>{label}</span>
       </Link>
@@ -103,12 +124,63 @@ export default function Navbar() {
   return (
     <nav className={`navbar navbar-expand-lg navbar-cosmic fixed-top ${scrolled ? 'scrolled' : ''}`}>
       <div className="container">
-        <Link href="/" className="navbar-brand d-flex align-items-center gap-2">
+        {/* Phone (<992px): one 44pt row. Back link or brand, the page title, then language and account. */}
+        <div className="nav-compact">
+          <div className="nav-compact-lead">
+            {chrome.back ? (
+              <Link href={chrome.back.href} className="nav-back" aria-label={t('back', { label: chrome.back.label })}>
+                <i className="fas fa-chevron-left" aria-hidden="true" />
+                <span>{chrome.back.label}</span>
+              </Link>
+            ) : (
+              <Link href="/" className="nav-compact-brand" aria-label={chrome.home ? undefined : 'ZodiacSign'} aria-current={chrome.home ? 'page' : undefined}>
+                <img src="/favicon-96x96.png" alt="" width="32" height="32" className="brand-mark" />
+                {chrome.home && <span>ZODIACSIGN</span>}
+              </Link>
+            )}
+          </div>
+          <div className="nav-compact-title" aria-hidden={chrome.title ? undefined : 'true'}>{chrome.title}</div>
+          <div className="nav-compact-trail">
+            <button type="button" className="nav-icon-btn" aria-haspopup="dialog" onClick={() => sheet.current?.showModal()}>
+              <i className="fas fa-globe" aria-hidden="true" />
+              <span className="visually-hidden">{t('languageMenu')}</span>
+              <span lang={locale}>{localeShort[locale]}</span>
+            </button>
+            <Link href="/account" className={`nav-icon-btn ${isActive(pathname, '/account') ? 'active' : ''}`} aria-current={isActive(pathname, '/account') ? 'page' : undefined}>
+              <i className="fas fa-circle-user nav-account-icon" aria-hidden="true" />
+              <span className="visually-hidden">{accountLabel}</span>
+            </Link>
+          </div>
+          <dialog
+            ref={sheet}
+            className="sheet lang-sheet"
+            aria-labelledby="lang-sheet-title"
+            onClick={(e) => { if (e.target === e.currentTarget) closeSheet() }}
+          >
+            <div className="d-flex align-items-center justify-content-between mb-2">
+              <h2 id="lang-sheet-title" className="app-section-title m-0">{t('language')}</h2>
+              <button type="button" className="nav-icon-btn" onClick={closeSheet} aria-label={t('close')}>
+                <i className="fas fa-xmark" aria-hidden="true" />
+              </button>
+            </div>
+            <ul className="list-rows">
+              {locales.map((l) => (
+                <li key={l}>
+                  <Link href={pathname} locale={l} hrefLang={l} lang={l} className="list-row" aria-current={l === locale ? 'true' : undefined} onClick={closeSheet}>
+                    <span className="list-row-text"><span className="list-row-title">{localeNames[l]}</span></span>
+                    {l === locale && <i className="fas fa-check list-row-check" aria-hidden="true" />}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </dialog>
+        </div>
+
+        {/* Desktop (>=992px): brand, four destinations, Tools, then language and account. */}
+        <Link href="/" className="navbar-brand nav-wide align-items-center gap-2">
           <img src="/favicon-96x96.png" alt="" width="40" height="40" className="brand-mark" />
           <span>ZODIACSIGN</span>
         </Link>
-
-        {/* Desktop: four destinations, Tools, then language and account. */}
         <ul className="navbar-nav nav-desktop ms-auto align-items-center">
           {main.map((l) => (
             <li className="nav-item" key={l.href}>{item(l, { className: 'nav-link d-flex align-items-center gap-2' })}</li>
@@ -167,44 +239,6 @@ export default function Navbar() {
           </Disclosure>
         </div>
 
-        {/* Phone */}
-        <button
-          className="navbar-toggler"
-          type="button"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label={t('toggle')}
-          aria-expanded={menuOpen}
-          aria-controls="main-nav"
-        >
-          <span className="navbar-toggler-icon" />
-        </button>
-        <div id="main-nav" className={`collapse navbar-collapse nav-phone ${menuOpen ? 'show' : ''}`}>
-          <ul className="navbar-nav">
-            {phone.map((l) => (
-              <li className="nav-item" key={l.href + l.label}>
-                {item(l, { className: 'nav-link d-flex align-items-center gap-2', onClick: () => setMenuOpen(false) })}
-              </li>
-            ))}
-            <li className="nav-item mt-2">
-              <details className="lang-menu">
-                <summary aria-label={t('languageMenu')}>
-                  <i className="fas fa-globe" aria-hidden="true" />
-                  <span lang={locale}>{localeNames[locale]}</span>
-                  <i className="fas fa-chevron-down nav-caret" aria-hidden="true" />
-                </summary>
-                <ul>
-                  {locales.map((l) => (
-                    <li key={l}>
-                      <Link href={pathname} locale={l} hrefLang={l} lang={l} aria-current={l === locale ? 'true' : undefined} onClick={() => setMenuOpen(false)}>
-                        {localeNames[l]}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            </li>
-          </ul>
-        </div>
       </div>
     </nav>
   )
