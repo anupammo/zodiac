@@ -12,6 +12,8 @@ const withNextIntl = require('next-intl/plugin')('./i18n/request.js')
 
 const nextConfig = {
   reactStrictMode: true,
+  // Lets a second build run beside a running one (local checks only).
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   // Inline the CSS into the HTML: no render-blocking stylesheet requests on first load.
   experimental: { inlineCss: true },
   // One CSS chunk for the browser, so the cascade always follows import order
