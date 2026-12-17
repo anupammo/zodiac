@@ -1,3 +1,5 @@
+import 'bootstrap/dist/css/bootstrap.min.css'
+import '@fortawesome/fontawesome-free/css/all.min.css'
 import './globals.css'
 
 // Fallback for paths outside any locale (the middleware handles almost everything).

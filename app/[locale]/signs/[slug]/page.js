@@ -129,14 +129,12 @@ export default async function SignPage({ params }) {
                 <h2 style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-gold)', marginBottom: '1.2rem', fontSize: '0.9rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
                   {t('overview')}
                 </h2>
-                <dl className="row g-3 mb-0">
+                <dl className="mb-0" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '1rem' }}>
                   {stats.map(({ icon, label, value }) => (
-                    <div className="col-6" key={label}>
-                      <div style={{ background: 'rgba(212,175,55,0.05)', borderRadius: 12, padding: '0.75rem', border: '1px solid rgba(212,175,55,0.1)', height: '100%' }}>
-                        <i className={`fas ${icon} mb-1 d-block`} style={{ color: 'var(--color-gold)', fontSize: '0.9rem' }} aria-hidden="true" />
-                        <dt style={{ fontSize: '0.72rem', color: 'var(--color-text-muted)', fontWeight: 400 }}>{label}</dt>
-                        <dd style={{ fontSize: '0.85rem', color: 'var(--color-text-primary)', fontWeight: 600, margin: 0 }}>{value}</dd>
-                      </div>
+                    <div key={label} style={{ background: 'rgba(212,175,55,0.05)', borderRadius: 12, padding: '0.75rem', border: '1px solid rgba(212,175,55,0.1)' }}>
+                      <i className={`fas ${icon} mb-1 d-block`} style={{ color: 'var(--color-gold)', fontSize: '0.9rem' }} aria-hidden="true" />
+                      <dt style={{ fontSize: '0.72rem', color: 'var(--color-text-muted)', fontWeight: 400 }}>{label}</dt>
+                      <dd style={{ fontSize: '0.85rem', color: 'var(--color-text-primary)', fontWeight: 600, margin: 0 }}>{value}</dd>
                     </div>
                   ))}
                 </dl>
