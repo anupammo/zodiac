@@ -8,8 +8,46 @@ import ListRows from '@/components/ListRows'
 import { useWellness } from '@/lib/wellness/store'
 import { accountsEnabled, accountStore, syncNow, signOutHere, signOutEverywhere, deleteAccount, refresh } from '@/lib/account/client'
 import { intlLocale } from '@/i18n/routing'
+import { APP_VERSION, buildDate } from '@/lib/pwa/version'
+import { storageState, askPersist } from '@/lib/pwa/persist'
 
 function useAccount() { return useSyncExternalStore(accountStore.subscribe, accountStore.get, accountStore.server) }
+
+function megabytes(locale, bytes) {
+  const mb = bytes / (1024 * 1024)
+  try { return new Intl.NumberFormat(intlLocale(locale), { style: 'unit', unit: 'megabyte', maximumFractionDigits: mb < 10 ? 1 : 0 }).format(mb) } catch { return `${mb.toFixed(1)} MB` }
+}
+
+/** Whether this device's data is kept under storage pressure, and how much space the app uses. */
+function DeviceStorage() {
+  const t = useTranslations('update')
+  const locale = useLocale()
+  const [st, setSt] = useState(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { storageState().then(setSt) }, [])
+  if (!st) return null
+  const keep = async () => {
+    setBusy(true)
+    await askPersist({ force: true })
+    setSt(await storageState())
+    setBusy(false)
+  }
+  return (
+    <section className="glass p-3 p-md-4 mt-3" aria-labelledby="device-title">
+      <h2 id="device-title" className="app-section-title">{t('storageTitle')}</h2>
+      <p className="small mb-1" role="status">
+        <i className={`fas ${st.persisted ? 'fa-lock' : 'fa-hard-drive'} me-2 text-gold`} aria-hidden="true" />
+        {st.persisted ? t('storagePersisted') : t('storageBestEffort')}
+      </p>
+      {st.usage != null && <p className="small muted mb-0">{t('storageUsed', { size: megabytes(locale, st.usage) })}</p>}
+      {!st.persisted && (
+        <button type="button" className="btn btn-outline-cosmic mt-3" onClick={keep} disabled={busy}>
+          <i className="fas fa-shield-halved me-2" aria-hidden="true" />{t('storageKeep')}
+        </button>
+      )}
+    </section>
+  )
+}
 
 function ago(locale, at) {
   if (!at) return ''
@@ -25,6 +63,7 @@ export default function AccountView() {
   const nav = useTranslations('nav')
   const foot = useTranslations('footer')
   const app = useTranslations('app')
+  const up = useTranslations('update')
   const locale = useLocale()
   const state = useWellness()
   const { meta, status } = useAccount()
@@ -153,8 +192,13 @@ export default function AccountView() {
           </>
         )}
 
+        <DeviceStorage />
+
         <h2 id="more-title" className="app-section-title mt-4">{t('moreTitle')}</h2>
         <ListRows rows={more} labelledBy="more-title" />
+        <p className="app-version small muted text-center mt-4 mb-0" suppressHydrationWarning>
+          {up('version', { version: APP_VERSION, date: buildDate(locale) })}
+        </p>
       </div>
     </div>
   )

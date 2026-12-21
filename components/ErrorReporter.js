@@ -6,6 +6,7 @@
 // 5 errors per session, and nothing when usage counts are switched off.
 import { Component, useEffect } from 'react'
 import { track } from '@/lib/analytics'
+import { reloadForChunkError } from '@/lib/pwa/chunkReload'
 
 const SAMPLE = 0.5
 const CAP = 5
@@ -44,10 +45,13 @@ export default function ErrorReporter() {
       // Ignore browser extensions and other origins' scripts, and the harmless ResizeObserver notice.
       if (e.filename && !e.filename.startsWith(window.location.origin)) return
       if (/ResizeObserver loop/.test(e.message || '')) return
+      if (reloadForChunkError(e.error)) return
       reportClientError(e.error || { name: 'error' })
     }
     const onRejection = (e) => {
       const r = e.reason
+      // A lazy import (next/dynamic, import()) asked for a script an older build had: reload once.
+      if (reloadForChunkError(r)) return
       reportClientError(r && typeof r === 'object' ? r : { name: 'rejection' })
     }
     window.addEventListener('error', onError)

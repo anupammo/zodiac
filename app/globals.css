@@ -737,6 +737,31 @@ html:is([lang='hi'], [lang='bn']) :is(.page-title, .hero-title) { line-height: 1
 .pwa-banner .pwa-close:hover { color: var(--color-text-primary); }
 .pwa-banner .pwa-close:active { background: rgba(255, 255, 255, 0.08); }
 
+/* ── Update toast and offline pill (components/AppUpdate.js, NetworkStatus.js) ── */
+/* Above the tab bar on phones, bottom centre on desktop; never wider than the screen.
+   Both use the same spot: the update prompt waits while the device is offline. */
+.app-toast-region, .net-status-region { position: fixed; left: 50%; transform: translateX(-50%); z-index: 1045; width: min(calc(100vw - 32px), 520px); pointer-events: none; }
+.app-toast-region { bottom: max(1rem, env(safe-area-inset-bottom)); }
+.net-status-region { bottom: max(1rem, env(safe-area-inset-bottom)); display: flex; justify-content: center; }
+.app-toast { pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; padding: 0.5rem 0.5rem 0.5rem 0.9rem; background: rgba(16, 4, 36, 0.97); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: var(--r-sm); box-shadow: 0 8px 32px rgba(0,0,0,0.5); animation: result-in var(--dur-3) var(--ease-out); }
+.app-toast-icon { color: var(--color-gold); flex-shrink: 0; }
+.app-toast-text { flex: 1 1 12rem; min-width: 0; margin: 0; font-size: var(--fs-subhead); line-height: 1.35; color: var(--color-text-primary); }
+.app-toast-actions { display: flex; align-items: center; gap: 0.25rem; margin-inline-start: auto; }
+.app-toast .btn { min-height: 44px; min-width: 44px; flex-shrink: 0; }
+.app-toast-action { padding-inline: 1.1rem; }
+.app-toast-later { color: var(--color-text-muted); text-decoration: none; font-weight: 600; }
+.app-toast-later:hover { color: var(--color-text-primary); }
+.net-status { pointer-events: auto; margin: 0; max-width: 100%; padding: 0.4rem 0.9rem; border-radius: var(--r-pill); background: rgba(16, 4, 36, 0.94); border: 1px solid var(--glass-border); box-shadow: 0 4px 18px rgba(0,0,0,0.45); font-size: var(--fs-footnote); font-weight: 600; color: var(--color-text-primary); text-align: center; animation: result-in var(--dur-3) var(--ease-out); }
+.net-status-offline i { color: var(--color-gold); }
+.net-status-online i { color: #4ade80; }
+html.has-app-toast .pwa-banner { display: none !important; }
+html.offline-page .net-status-region, html.offline-page .app-toast-region { display: none !important; }
+@media (max-width: 991.98px) {
+  .app-toast-region { bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .net-status-region { bottom: calc(72px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) { .app-toast, .net-status { animation: none; } }
+
 /* ── Zodiac Wheel ───────────────────────────────────────────── */
 .zodiac-wheel-container {
   position: relative;

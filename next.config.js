@@ -54,7 +54,9 @@ const runtimeCaching = [
 const withPWA = require('@ducanh2912/next-pwa').default({
   dest: 'public',
   register: true,
-  skipWaiting: true,
+  // next-pwa would reload the page on every 'online' event, throwing away
+  // half-filled forms on flaky networks. AccountSync/FamilySync resync instead.
+  reloadOnOnline: false,
   disable: process.env.NODE_ENV === 'development',
   fallbacks: {
     document: '/offline',
@@ -79,6 +81,13 @@ const withPWA = require('@ducanh2912/next-pwa').default({
   extendDefaultRuntimeCaching: true,
   workboxOptions: {
     maximumFileSizeToCacheInBytes: 300 * 1024,
+    // A new worker waits until the page agrees (components/AppUpdate.js): taking over
+    // a running page silently would delete the chunks it still needs. Workbox then
+    // listens for { type: 'SKIP_WAITING' } instead. clientsClaim stays on (default).
+    // (next-pwa v10 reads these from workboxOptions; a top-level skipWaiting is ignored.)
+    skipWaiting: false,
+    // Start the network request for a page while the worker boots.
+    navigationPreload: true,
     // next-pwa's defaults, plus the .woff/.ttf font fallbacks: every browser with
     // service workers uses the .woff2 files, so the others would never render.
     exclude: [/\/_next\/static\/.*(?<!\.p)\.woff2/, /\.map$/, /^manifest.*\.js$/, /\.(?:woff|ttf)$/,
@@ -117,6 +126,13 @@ const securityHeaders = [
 // Sign art and icons are not content-hashed: cache for a week, then revalidate.
 const weekCache = [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }]
 
+// Shown in About and Account and returned by /api/health: package version plus
+// the short commit, and when this build was made.
+const APP_VERSION = `${require('./package.json').version}+${(process.env.VERCEL_GIT_COMMIT_SHA || 'dev').slice(0, 7)}`
+const BUILD_TIME = new Date().toISOString()
+// The worker scripts must always be checked against the server, so updates reach open apps.
+const noCache = [{ key: 'Cache-Control', value: 'no-cache, max-age=0, must-revalidate' }]
+
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -142,8 +158,10 @@ const nextConfig = {
     }
     return config
   },
-  // Show "Sign in with Google" only when the Google keys (or the local test login) are set.
   env: {
+    NEXT_PUBLIC_APP_VERSION: APP_VERSION,
+    NEXT_PUBLIC_BUILD_TIME: BUILD_TIME,
+    // Show "Sign in with Google" only when the Google keys (or the local test login) are set.
     NEXT_PUBLIC_ACCOUNTS: (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) || (process.env.AUTH_TEST_LOGIN === '1' && !process.env.VERCEL) ? '1' : '',
   },
   images: {
@@ -154,6 +172,8 @@ const nextConfig = {
       { source: '/:path*', headers: securityHeaders },
       { source: '/signs/:file*', headers: weekCache },
       { source: '/icons/:file*', headers: weekCache },
+      { source: '/sw.js', headers: noCache },
+      { source: '/:worker(worker|swe-worker|fallback)-:hash.js', headers: noCache },
     ]
   },
   // Apps installed before per-language manifests still check /manifest.json for updates.

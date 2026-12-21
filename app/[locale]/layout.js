@@ -24,6 +24,8 @@ import FamilySync from '@/components/wellness/FamilySync'
 import AccountSync from '@/components/account/AccountSync'
 import Growth from '@/components/Growth'
 import ErrorReporter, { Quiet } from '@/components/ErrorReporter'
+import AppUpdate from '@/components/AppUpdate'
+import NetworkStatus from '@/components/NetworkStatus'
 
 // Fonts are self-hosted (Fontsource), so there is no render-blocking request to
 // Google. Each file is split by unicode range: a page downloads only the scripts
@@ -153,6 +155,8 @@ export default async function LocaleLayout({ children, params }) {
             <ErrorReporter />
             <Quiet><InstallPrompt /></Quiet>
             <Quiet><OfflineWarm /></Quiet>
+            <Quiet><NetworkStatus /></Quiet>
+            <Quiet><AppUpdate /></Quiet>
           </PageChromeProvider>
           </AnnounceProvider>
         </NextIntlClientProvider>

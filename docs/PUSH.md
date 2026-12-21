@@ -145,7 +145,14 @@ Push options per kind: TTL `morning` until 11:00 local (30 min – 4 h), `sky`/`
   declarative shape and the flat one, keeps links on our origin, sets the app badge
   for morning and sky (from `app_badge` at the top level or inside `notification`),
   posts `{ kind, endpoint, locale }` to `/api/push/opened` on a tap and `{ kind, locale }`
-  to `/api/push/closed` on a dismiss, without delaying navigation.
+  to `/api/push/closed` on a dismiss, without delaying navigation. A count that fails
+  offline is kept (exact body, in the `zs-app` cache at `/__zs/pings.json`, at most 50) and
+  resent on the next push, tap, app open (`ZS_FLUSH_PINGS` from PushPresence) or Background
+  Sync (`zs-pings`, Chromium). The status-bar badge is `/icons/badge-96.png` (white on
+  transparent; Android uses only its alpha).
+- **Updates** (`components/AppUpdate.js`, `lib/pwa/update.js`): sw.js no longer takes over
+  open pages by itself (`workboxOptions.skipWaiting: false`); the app asks or switches at a
+  safe moment, so the push handlers above are always those of the version that is running.
 - **Counters** from the app: `push_soft_ask` (`shown`, `yes`, `later`, plus
   `shown-ios` / `later-ios`), `push_perm` (`granted`, `denied`, `dismissed`).
 

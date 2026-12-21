@@ -8,6 +8,7 @@ import JsonLd from '@/components/JsonLd'
 import ShareBar from '@/components/ShareBar'
 import { Link } from '@/i18n/navigation'
 import { supportEmail } from '@/lib/site'
+import { APP_VERSION, buildDate } from '@/lib/pwa/version'
 
 const content = { en, hi, bn }
 const PAGE_TYPES = { about: 'AboutPage', privacy: 'WebPage', terms: 'WebPage' }
@@ -30,6 +31,7 @@ export function infoPage(page) {
     const meta = await getTranslations('meta')
     const nav = await getTranslations('nav')
     const fb = await getTranslations('feedback')
+    const up = await getTranslations('update')
     const body = (content[locale] || content.en)[page]
     const title = meta(`${page}Title`)
     const path = `/${page}`
@@ -68,6 +70,9 @@ export function infoPage(page) {
                   {supportEmail && <a href={`mailto:${supportEmail}`} className="footer-link"><i className="fas fa-envelope me-2" aria-hidden="true" />{supportEmail}</a>}
                 </p>
               </aside>
+              {page === 'about' && (
+                <p className="app-version small muted mt-4 mb-0">{up('version', { version: APP_VERSION, date: buildDate(locale) })}</p>
+              )}
             </div>
           </div>
         </article>

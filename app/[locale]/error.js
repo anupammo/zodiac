@@ -5,28 +5,16 @@ import { useEffect } from 'react'
 import { useTranslations } from 'next-intl'
 import { usePathname } from '@/i18n/navigation'
 import { reportClientError } from '@/components/ErrorReporter'
-
-const CHUNK_RE = /ChunkLoadError|Loading chunk|Loading CSS chunk|Failed to fetch dynamically imported module/
-const RELOAD_FLAG = 'zs-chunk-reload'
+import { reloadForChunkError } from '@/lib/pwa/chunkReload'
 
 export default function ErrorPage({ error, reset }) {
   const t = useTranslations('errors')
   const pathname = usePathname()
 
   useEffect(() => {
-    // A deploy replaced the scripts this open tab was built with: reload once to get the new ones.
-    // (Offline, a reload can't fetch them either, so only online.)
-    if (CHUNK_RE.test(`${error?.name} ${error?.message}`) && navigator.onLine !== false) {
-      let first = false
-      // At most one automatic reload a minute, so a tab can recover from each later deploy
-      // too, but never loops if the reload itself fails the same way.
-      try {
-        const last = Number(window.sessionStorage.getItem(RELOAD_FLAG)) || 0
-        first = Date.now() - last > 60_000
-        if (first) window.sessionStorage.setItem(RELOAD_FLAG, String(Date.now()))
-      } catch { /* storage blocked */ }
-      if (first) { window.location.reload(); return }
-    }
+    // A deploy replaced the scripts this open tab was built with: reload once to get the new ones
+    // (at most once a minute, only online; see lib/pwa/chunkReload.js).
+    if (reloadForChunkError(error)) return
     reportClientError(error, pathname)
   }, [error]) // eslint-disable-line react-hooks/exhaustive-deps
 

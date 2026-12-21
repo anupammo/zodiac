@@ -1802,5 +1802,21 @@
     "body": "Your data is safe on this phone. Please try again.",
     "retry": "Try again",
     "reload": "Reload"
+  },
+  "update": {
+    "ready": "A new version of ZodiacSign is ready.",
+    "action": "Update",
+    "later": "Later",
+    "applied": "ZodiacSign is up to date.",
+    "otherTab": "ZodiacSign was updated in another window.",
+    "reload": "Reload",
+    "offline": "You're offline — showing saved pages",
+    "online": "Back online",
+    "version": "Version {version} · {date}",
+    "storageTitle": "On this device",
+    "storagePersisted": "Saved permanently on this device.",
+    "storageBestEffort": "Saved on this device. The browser may clear it if space runs low.",
+    "storageKeep": "Keep it safe",
+    "storageUsed": "Using {size}"
   }
 }

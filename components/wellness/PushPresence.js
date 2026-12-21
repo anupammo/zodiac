@@ -4,10 +4,15 @@
 //  - keeps the first open time of each of the last 14 days, on this device only (timing hint);
 //  - tells the server, at most once an hour, that this device opened the app, so it skips a
 //    reminder the person no longer needs and stops backing off (endpoint only, nothing else);
-//  - notes the first saved profile as a moment to offer reminders (see PushAsk).
+//  - notes the first saved profile as a moment to offer reminders (see PushAsk);
+//  - asks the browser to keep this device's data (lib/pwa/persist.js) after the first
+//    saved profile or ritual, after installing, or when opened as the installed app;
+//  - lets the service worker resend notification open/close counts that failed offline.
 import { useEffect, useRef } from 'react'
 import { useWellness } from '@/lib/wellness/store'
 import { recordOpen, claimSeen, currentSubscription, updateAsk, earn } from '@/lib/push/device'
+import { askPersist } from '@/lib/pwa/persist'
+import { ENGAGED_EVENT } from '@/components/InstallPrompt'
 
 async function seenPing() {
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return
@@ -27,16 +32,30 @@ export default function PushPresence() {
       try { navigator.clearAppBadge?.().catch(() => {}) } catch { /* unsupported */ }
       recordOpen()
       seenPing().catch(() => {})
+      if (navigator.onLine !== false) navigator.serviceWorker?.controller?.postMessage({ type: 'ZS_FLUSH_PINGS' })
     }
     visible()
     document.addEventListener('visibilitychange', visible)
     return () => document.removeEventListener('visibilitychange', visible)
   }, [])
 
+  // Keep on-device data safe from storage clean-ups once there is something worth keeping.
+  useEffect(() => {
+    const keep = () => { askPersist().catch(() => {}) }
+    const installed = window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true
+    if (installed || new URLSearchParams(window.location.search).get('source') === 'pwa') keep()
+    window.addEventListener(ENGAGED_EVENT, keep)
+    window.addEventListener('appinstalled', keep)
+    return () => {
+      window.removeEventListener(ENGAGED_EVENT, keep)
+      window.removeEventListener('appinstalled', keep)
+    }
+  }, [])
+
   // First profile saved on this device (0 → 1 while the app is open).
   useEffect(() => {
     if (members == null) return
-    if (prev.current === 0 && members > 0) updateAsk(earn)
+    if (prev.current === 0 && members > 0) { updateAsk(earn); askPersist().catch(() => {}) }
     prev.current = members
   }, [members])
 

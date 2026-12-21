@@ -4,13 +4,21 @@
 // Accepts both the declarative Web Push shape and the older flat one (./payload.js),
 // sets the app badge for morning and sky reminders, and tells the server when a
 // notification is tapped or dismissed (kind and language; on a tap also this device's push
-// address, so the server can reset its not-opened count).
+// address, so the server can reset its not-opened count). Counts that fail offline are kept
+// and resent later (next push, tap, app open, or Background Sync where supported).
+// Updates: sw.js waits for the page's SKIP_WAITING message (Workbox adds that listener;
+// see components/AppUpdate.js). Installed Chromium apps refresh cached pages via periodicsync.
 /* eslint-disable no-restricted-globals */
 import { parsePush, parseText, pingBody } from './payload'
 
 const CACHE = 'zs-app'
 const STATUS_KEY = '/__zs/status.json'
 const OPS_KEY = '/__zs/ops.json'
+const PINGS_KEY = '/__zs/pings.json'
+const PING_PATHS = ['/api/push/opened', '/api/push/closed']
+const MAX_PINGS = 50
+// White glyph on transparent: Android draws the status-bar badge from the alpha channel only.
+const BADGE = '/icons/badge-96.png'
 
 async function readJson(key) {
   try { const r = await (await caches.open(CACHE)).match(key); return r ? r.json() : null } catch { return null }
@@ -42,6 +50,13 @@ async function personalise(data) {
   return { body, actions }
 }
 
+// A new version took over: React Server Component payloads cached by the old build
+// point at modules the new scripts don't have, so drop them (pages refetch them).
+// Full pages stay for offline use; components/OfflineWarm.js refreshes them.
+self.addEventListener('activate', (event) => {
+  event.waitUntil(Promise.all(['pages-rsc', 'pages-rsc-prefetch'].map((name) => caches.delete(name).catch(() => false))))
+})
+
 self.addEventListener('push', (event) => {
   let data
   try { data = parsePush(event.data ? event.data.json() : {}, self.location.origin) } catch { data = parseText(event.data?.text()) }
@@ -51,24 +66,90 @@ self.addEventListener('push', (event) => {
     await self.registration.showNotification(data.title, {
       body,
       icon: '/icons/icon-192.png',
-      badge: '/icons/icon-192.png',
+      badge: BADGE,
       tag: data.tag,
       lang: data.lang,
       actions,
       data: { url: data.url, kind: data.kind, lang: data.lang },
     })
     if (data.badge && self.navigator.setAppBadge) await self.navigator.setAppBadge(data.badge).catch(() => {})
+    await flushPings()
   })())
 })
 
 // Fire and forget: counts for the open rate, and resets this device's "not opened" count.
+// Offline, the exact body is kept and sent later, so the server's count still resets.
 async function ping(path, kind, lang, withEndpoint) {
   if (!kind) return
+  let body
   try {
     const sub = withEndpoint ? await self.registration.pushManager.getSubscription() : null
-    await fetch(path, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: pingBody(kind, { endpoint: sub?.endpoint, lang }), keepalive: true, credentials: 'same-origin' })
-  } catch { /* offline: the count is lost, nothing else depends on it */ }
+    body = pingBody(kind, { endpoint: sub?.endpoint, lang })
+    await send(path, body)
+  } catch {
+    if (body) await queuePing(path, body).catch(() => {})
+  }
 }
+
+function send(path, body) {
+  return fetch(path, { method: 'POST', headers: { 'content-type': 'text/plain' }, body, keepalive: true, credentials: 'same-origin' })
+}
+
+async function queuePing(path, body) {
+  const q = (await readJson(PINGS_KEY)) || []
+  q.push({ path, body })
+  await writeJson(PINGS_KEY, q.slice(-MAX_PINGS))
+  try { await self.registration.sync?.register('zs-pings') } catch { /* no Background Sync */ }
+}
+
+let flushing = null
+function flushPings() {
+  flushing = flushing || (async () => {
+    const q = await readJson(PINGS_KEY)
+    if (!Array.isArray(q) || !q.length) return
+    const left = []
+    for (const p of q) {
+      if (!PING_PATHS.includes(p?.path) || typeof p.body !== 'string') continue
+      try { await send(p.path, p.body) } catch { left.push(p) }
+    }
+    // Keep anything queued meanwhile, after what still failed.
+    const now = (await readJson(PINGS_KEY)) || []
+    await writeJson(PINGS_KEY, [...left, ...now.slice(q.length)].slice(-MAX_PINGS))
+  })().catch(() => {}).finally(() => { flushing = null })
+  return flushing
+}
+
+self.addEventListener('sync', (event) => {
+  if (event.tag === 'zs-pings') event.waitUntil(flushPings())
+})
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'ZS_FLUSH_PINGS') event.waitUntil(flushPings())
+})
+
+// Installed app (Chromium): refresh cached main screens that are from before local midnight,
+// so offline they don't show yesterday's horoscope or Panchang as today's.
+const MAIN = /^\/(?:(?:hi|bn)\/?)?(?:today|horoscope|explore|kundli|panchang|signs|family|achievements)?\/?$/
+async function refreshPages() {
+  if (!(await caches.has('pages'))) return
+  const cache = await caches.open('pages')
+  const midnight = new Date(); midnight.setHours(0, 0, 0, 0)
+  for (const req of await cache.keys()) {
+    const url = new URL(req.url)
+    if (url.origin !== self.location.origin || !MAIN.test(url.pathname)) continue
+    const old = await cache.match(req)
+    const at = Date.parse(old?.headers.get('date') || '')
+    if (!(at < midnight.getTime())) continue
+    try {
+      const res = await fetch(url.pathname, { headers: { Accept: 'text/html' }, credentials: 'same-origin' })
+      if (res.ok && !res.redirected && (res.headers.get('content-type') || '').includes('text/html')) await cache.put(req, res)
+    } catch { return /* offline: try next time */ }
+  }
+}
+
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag === 'daily-refresh') event.waitUntil(refreshPages())
+})
 
 // "Done ✓" straight from the notification: queue it for the app to apply next
 // time it opens, and confirm with a quiet notification.
@@ -80,7 +161,7 @@ async function quickLog(task, notification) {
   await writeJson(OPS_KEY, ops)
   await self.registration.showNotification(st.labels?.logged || 'Done ✓', {
     body: st.labels?.loggedBody || '',
-    icon: '/icons/icon-192.png', badge: '/icons/icon-192.png',
+    icon: '/icons/icon-192.png', badge: BADGE,
     tag: notification.tag, silent: true, data: { ...notification.data, confirm: true },
   })
 }
@@ -102,7 +183,7 @@ self.addEventListener('notificationclick', (event) => {
     }
     return self.clients.openWindow(href)
   })
-  event.waitUntil(Promise.all([open, opened]))
+  event.waitUntil(Promise.all([open, opened.then(flushPings)]))
 })
 
 self.addEventListener('notificationclose', (event) => {

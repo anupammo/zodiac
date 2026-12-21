@@ -27,7 +27,10 @@ export async function GET() {
     ok: db !== 'down',
     db,
     push: Boolean(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY),
-    version: (process.env.VERCEL_GIT_COMMIT_SHA || 'dev').slice(0, 7),
+    // Same string the About and Account screens show: "<package version>+<short commit>".
+    version: process.env.NEXT_PUBLIC_APP_VERSION || 'dev',
+    commit: (process.env.VERCEL_GIT_COMMIT_SHA || 'dev').slice(0, 7),
+    built: process.env.NEXT_PUBLIC_BUILD_TIME || null,
     ms: Date.now() - started,
   }
   return NextResponse.json(body, { status: body.ok ? 200 : 503, headers: { 'cache-control': 'no-store' } })
