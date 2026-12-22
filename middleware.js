@@ -8,6 +8,8 @@ const prefixed = new RegExp(`^/(${routing.locales.join('|')})(?=/|$)`)
 // Set for a few seconds by lib/pwa/update.js before an update reload of an English
 // (unprefixed) page, so the reload stays English whatever another window left in NEXT_LOCALE.
 const KEEP_LOCALE_COOKIE = 'zs-keep-locale'
+// The requested path, for the 404 page only (read by app/global-not-found.js).
+const PATH_HEADER = 'x-zs-path'
 // The twelve /signs/<slug> pages (lib/zodiacData.js checks its list against this one).
 const signSlugs = new Set(SIGN_SLUGS)
 const signPage = new RegExp(`^/(?:${routing.locales.join('|')})/signs/([^/]+)/?$`)
@@ -40,6 +42,16 @@ export default function middleware(request) {
       target.pathname = `/${routing.defaultLocale}/_404`
       response.headers.set('x-middleware-rewrite', target.toString())
     }
+  }
+  // The 404 page (app/global-not-found.js) guesses what a bad address meant
+  // ("Did you mean Leo?"), so it needs the path as typed, which Next does not
+  // pass on. next-intl already replaces the request headers (that is how the page
+  // learns the language), so add one to its list. A request header only: it is
+  // never sent back, and no other page reads it, so static pages stay static.
+  const overridden = response.headers.get('x-middleware-override-headers')
+  if (overridden !== null) {
+    response.headers.set('x-middleware-override-headers', overridden ? `${overridden},${PATH_HEADER}` : PATH_HEADER)
+    response.headers.set(`x-middleware-request-${PATH_HEADER}`, request.nextUrl.pathname.slice(0, 300))
   }
   // A page asked for with an explicit language prefix (/en/…, /hi/…, /bn/…) is a
   // choice of language, so remember it. next-intl only does this for requests

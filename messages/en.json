@@ -290,6 +290,49 @@
     "text": "We couldn't find what you were looking for.",
     "home": "Return Home"
   },
+  "lost": {
+    "eyebrow": "Error 404",
+    "lead": "Even the stars wander now and then. This page isn’t here, but the rest of the sky is. Let’s get you back on course.",
+    "didYouMean": "Did you mean <b>{name}</b>?",
+    "lookingFor": "Looking for <b>{name}</b>?",
+    "pageHint": "Looking for the <b>{name}</b> page?",
+    "signName": "{name}",
+    "hintGo": "Take me there",
+    "signGo": "{dates} · traits, love matches and today’s reading",
+    "home": "Take me home",
+    "back": "Go back",
+    "skyTitle": "The sky right now",
+    "skyCta": "Read today’s horoscope",
+    "tilesTitle": "Where to next?",
+    "signsTitle": "Or jump straight to a sign",
+    "exploreAll": "Explore everything",
+    "tiles": {
+      "today": {
+        "title": "Today",
+        "text": "Do’s, don’ts and your lucky colour"
+      },
+      "horoscope": {
+        "title": "Horoscope",
+        "text": "Daily, weekly and monthly"
+      },
+      "compatibility": {
+        "title": "Compatibility",
+        "text": "How two signs get along"
+      },
+      "finder": {
+        "title": "Find my sign",
+        "text": "From your birth date"
+      },
+      "kundli": {
+        "title": "Kundli",
+        "text": "Your Vedic birth chart"
+      },
+      "panchang": {
+        "title": "Panchang",
+        "text": "Tithi, nakshatra, muhurat"
+      }
+    }
+  },
   "share": {
     "title": "Share this page",
     "text": "Found this useful? Send it to a friend.",

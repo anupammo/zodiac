@@ -1,0 +1,203 @@
+/* ── 404 launchpad (components/lost/LostPage.js) ─────────────────────────────
+   Imported last by app/site-styles.js; every selector starts with .lost.
+   One gold primary, .glass cards, 44pt targets; motion only when allowed. */
+
+/* One continuous sky for the whole page: the violet glow belongs to the wrapper,
+   not the hero, and every layer fades to fully transparent well above the content
+   below, so there is no band where the hero ends. Sized in px so it reads the same
+   whatever the page's height (a suggestion or a long Bengali lead adds height). */
+.lost {
+  overflow-x: clip;
+  background:
+    radial-gradient(900px 620px at 88% 0, rgba(108, 63, 197, 0.42), rgba(108, 63, 197, 0.14) 45%, transparent 78%),
+    radial-gradient(760px 520px at 8% 6%, rgba(45, 16, 102, 0.55), transparent 72%),
+    radial-gradient(640px 420px at 50% 34%, rgba(212, 175, 55, 0.05), transparent 70%),
+    var(--color-bg-dark);
+}
+
+.lost-hero {
+  position: relative;
+  overflow: hidden;
+  padding: calc(var(--nav-h) + env(safe-area-inset-top) + 1.75rem) 0 0.5rem;
+  text-align: center;
+}
+.lost-hero-inner { position: relative; z-index: 2; max-width: 46rem; }
+/* The hero's stars thin out downwards instead of stopping at a line. */
+.lost-hero > .starfield {
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent);
+  mask-image: linear-gradient(180deg, #000 55%, transparent);
+}
+
+/* "4 ◎ 4": engraved gold numerals, the 0 drawn as a wheel. Brand face in every language. */
+.lost-numerals {
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-brand); font-weight: 700; line-height: 1;
+  font-size: clamp(5rem, 24vw, 9rem);
+  margin-bottom: 0.75rem;
+}
+.lost-four {
+  background: linear-gradient(180deg, #fff1bd 0%, #f5d060 32%, #d4af37 62%, #8a6a14 100%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(13, 2, 33, 0.65)) drop-shadow(0 0 22px rgba(212, 175, 55, 0.28));
+}
+.lost-zero { width: 0.84em; height: 0.84em; margin: 0 0.06em; overflow: visible; }
+.lost-ring, .lost-planet, .lost-comet { transform-box: view-box; transform-origin: 100px 100px; }
+
+.lost-eyebrow { color: var(--color-gold-light); margin: 0 0 0.35rem; }
+.lost-title {
+  font-family: var(--font-heading); font-weight: 700;
+  font-size: clamp(1.6rem, 4.8vw, 2.5rem); line-height: 1.2;
+  margin: 0 auto 0.75rem; max-width: 22ch; text-wrap: balance;
+}
+html:is([lang='hi'], [lang='bn']) .lost-title { line-height: 1.4; max-width: 24ch; }
+.lost-lead {
+  color: var(--color-text-body); font-size: 1.05rem;
+  max-width: 34rem; margin: 0 auto; text-wrap: pretty;
+}
+
+/* "Looking for Leo?" / "Did you mean Leo?": the page's first answer, so it gets the gold. */
+.lost-hint {
+  display: flex; align-items: center; gap: 0.9rem;
+  max-width: 30rem; margin: 1.5rem auto 0; padding: 0.7rem 1rem 0.7rem 0.7rem;
+  text-align: start; text-decoration: none; color: var(--color-text-primary);
+  border-color: rgba(212, 175, 55, 0.45);
+  background: linear-gradient(160deg, rgba(212, 175, 55, 0.15), rgba(108, 63, 197, 0.12));
+  transition: transform var(--dur-2) var(--spring), border-color var(--dur-2), background-color var(--dur-2);
+}
+.lost-hint:hover { color: var(--color-text-primary); border-color: var(--color-gold); background-color: rgba(212, 175, 55, 0.08); }
+@media (hover: hover) and (pointer: fine) { .lost-hint:hover { transform: translateY(-2px); } }
+.lost-hint-badge {
+  flex: none; width: 48px; height: 48px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, rgba(245, 208, 96, 0.25), rgba(108, 63, 197, 0.25));
+  border: 1px solid rgba(212, 175, 55, 0.55); color: var(--color-gold-light); font-size: 1.2rem;
+}
+.lost-hint-art {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: rgba(13, 2, 33, 0.6); box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.5), 0 0 18px rgba(212, 175, 55, 0.25);
+}
+.lost-hint-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+.lost-hint-q { font-size: 1.075rem; font-weight: 600; line-height: 1.35; }
+.lost-hint-q strong { color: var(--color-gold-light); font-weight: 700; }
+.lost-hint-go { font-size: var(--fs-footnote); color: var(--color-text-muted); line-height: 1.45; text-wrap: balance; }
+.lost-hint-arrow { color: var(--color-gold); }
+[dir='rtl'] .lost-hint-arrow { transform: scaleX(-1); }
+
+.lost-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 1.5rem; }
+.lost-actions .btn { min-height: 48px; display: inline-flex; align-items: center; }
+
+/* "Go back": a quiet text button under the main action, in a slot that is always
+   there, so the page never shifts when it appears (components/lost/LostBack.js). */
+.lost-back { min-height: 44px; margin-top: 0.25rem; display: flex; justify-content: center; }
+.lost-back-btn {
+  min-height: 44px; padding: 0 0.85rem; border: 0; border-radius: var(--r-pill);
+  background: transparent; color: var(--color-gold-light); font-weight: 600;
+  display: inline-flex; align-items: center;
+}
+.lost-back-btn:hover { color: #fff1bd; background: rgba(255, 255, 255, 0.06); }
+.lost-back-btn:focus-visible { outline: 2px solid var(--color-gold-light); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .lost-back-btn { animation: lost-fade-in var(--dur-2, 0.25s) ease-out both; }
+}
+@keyframes lost-fade-in { from { opacity: 0; } }
+
+.lost-glyph { fill: none; stroke: var(--color-gold-light); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ── Below the hero: today's sky, destinations, the twelve signs ── */
+.lost-more { padding-top: 0.25rem; padding-bottom: 3rem; }
+.lost-h2 { font-family: var(--font-heading); font-size: 1.15rem; font-weight: 700; margin: 0 0 0.9rem; color: var(--color-text-primary); }
+.lost-grid { display: grid; gap: 1.5rem; }
+@media (min-width: 992px) { .lost-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; } }
+
+.lost-sky { padding: 1.25rem; display: flex; flex-direction: column; }
+.lost-sky-list { list-style: none; margin: 0; padding: 0; }
+.lost-sky-row {
+  display: flex; align-items: center; gap: 0.75rem;
+  min-height: 48px; padding: 0.35rem 0.5rem; margin: 0 -0.5rem;
+  border-radius: var(--r-sm); text-decoration: none; color: var(--color-text-primary);
+}
+.lost-sky-row:hover { color: var(--color-text-primary); background: rgba(255, 255, 255, 0.06); }
+.lost-sky-body { flex: none; width: 22px; height: 22px; border-radius: 50%; }
+.lost-sky-sun { background: radial-gradient(circle at 35% 35%, #fff4c2, #f5d060 45%, #d48a12); box-shadow: 0 0 12px rgba(245, 208, 96, 0.55); }
+.lost-sky-moon { background: radial-gradient(circle at 35% 35%, #ffffff, #d9d3f0 50%, #8c84b0); box-shadow: 0 0 10px rgba(217, 211, 240, 0.35); }
+.lost-sky-label { flex: 1; min-width: 0; font-weight: 600; }
+.lost-sky-note { font-size: var(--fs-caption); color: var(--color-text-muted); margin: 0.35rem 0 0.5rem; }
+.lost-sky-cta {
+  display: inline-flex; align-items: center; min-height: 44px; align-self: flex-start;
+  color: var(--color-gold-light); font-weight: 600; text-decoration: none;
+}
+.lost-sky-cta:hover { color: #fff1bd; text-decoration: underline; text-underline-offset: 3px; }
+
+.lost-tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 768px) { .lost-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.lost-tiles > li { display: flex; }
+.lost-tile {
+  flex: 1; display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.85rem; min-height: 76px; text-decoration: none; color: var(--color-text-primary);
+  transition: transform var(--dur-2) var(--spring), border-color var(--dur-2), background-color var(--dur-2);
+}
+.lost-tile .icon3d { flex: none; }
+.lost-tile:hover { color: var(--color-text-primary); border-color: rgba(212, 175, 55, 0.5); }
+@media (hover: hover) and (pointer: fine) { .lost-tile:hover { transform: translateY(-2px); } }
+.lost-tile-text { min-width: 0; display: flex; flex-direction: column; }
+.lost-tile-title { font-weight: 700; line-height: 1.3; }
+.lost-tile-sub { font-size: var(--fs-footnote); color: var(--color-text-muted); line-height: 1.35; }
+@media (max-width: 459.98px) {
+  .lost-tile { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+}
+
+.lost-signs { margin-top: 2.25rem; }
+.lost-sign-strip { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 400px) { .lost-sign-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 576px) { .lost-sign-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .lost-sign-strip { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
+.lost-sign {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem;
+  min-height: 68px; padding: 0.55rem 0.25rem; border-radius: var(--r-sm);
+  border: 1px solid rgba(212, 175, 55, 0.18); background: rgba(255, 255, 255, 0.03);
+  color: var(--color-text-body); font-size: var(--fs-footnote); text-decoration: none; text-align: center;
+  overflow-wrap: anywhere;
+  transition: border-color var(--dur-2), background-color var(--dur-2), color var(--dur-2);
+}
+.lost-sign:hover { color: var(--color-gold-light); border-color: rgba(212, 175, 55, 0.55); background: rgba(212, 175, 55, 0.08); }
+/* The sign the suggestion above points to, so the two read as one answer. */
+.lost-sign.is-suggested {
+  color: var(--color-gold-light); font-weight: 700;
+  border-color: rgba(212, 175, 55, 0.7); background: rgba(212, 175, 55, 0.12);
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.35), 0 0 18px rgba(212, 175, 55, 0.18);
+}
+
+.lost-explore { margin: 1.25rem 0 0; text-align: center; }
+.lost-explore-link {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.75rem;
+  color: var(--color-gold-light); font-weight: 700; text-decoration: none;
+}
+.lost-explore-link:hover { color: #fff1bd; text-decoration: underline; text-underline-offset: 3px; }
+[dir='rtl'] .lost-explore-link .fa-arrow-right, [dir='rtl'] .lost-sky-cta .fa-arrow-right { transform: scaleX(-1); }
+
+.lost a:focus-visible { outline: 2px solid var(--color-gold-light); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lost-ring { animation: lost-spin 120s linear infinite; }
+  .lost-planet { animation: lost-bob 6s ease-in-out infinite; }
+  .lost-comet { animation: lost-drift 9s ease-in-out infinite; }
+  .lost-eyes { animation: lost-blink 5.5s infinite; }
+  .lost-q { animation: lost-wonder 4.5s ease-in-out infinite; }
+}
+.lost-eyes, .lost-q { transform-box: fill-box; transform-origin: center; }
+@keyframes lost-blink { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(0.1); } }
+@keyframes lost-wonder {
+  0%, 100% { opacity: 1; transform: rotate(0deg) translateY(0); }
+  50% { opacity: 0.55; transform: rotate(10deg) translateY(-1.5px); }
+}
+@keyframes lost-spin { to { transform: rotate(360deg); } }
+@keyframes lost-bob { 50% { transform: translate(2px, -4px); } }
+@keyframes lost-drift {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  50% { transform: translate(14px, -10px) rotate(6deg); opacity: 0.85; }
+}
+/* Tablet: the sky card is full width, so its two rows sit side by side. */
+@media (min-width: 576px) and (max-width: 991.98px) {
+  .lost-sky-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; }
+}

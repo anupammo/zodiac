@@ -21,3 +21,6 @@ import '@fontsource/noto-sans-devanagari/700.css'
 import '@fontsource/noto-sans-bengali/400.css'
 import '@fontsource/noto-sans-bengali/600.css'
 import '@fontsource/noto-sans-bengali/700.css'
+// The 404 page's own rules (components/lost/LostPage.js), last so they sit after the site's.
+// About 9 KB in the shared sheet; a 404 is bundled into every route anyway (see LostPage.js).
+import '@/components/lost/lost.css'
