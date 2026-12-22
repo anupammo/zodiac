@@ -711,8 +711,11 @@ html:is([lang='hi'], [lang='bn']) :is(.page-title, .hero-title) { line-height: 1
 .pwa-banner {
   position: fixed;
   bottom: max(1rem, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
+  /* Centred with margins, not transform: the entry animation sets transform and
+     would otherwise shift the banner sideways until it ends. */
+  left: 0;
+  right: 0;
+  margin-inline: auto;
   z-index: 1040;
   display: flex;
   flex-wrap: nowrap;
@@ -1638,3 +1641,29 @@ a.nav-icon-btn { text-decoration: none; }
 .push-ask-steps { list-style: none; padding: 0; display: grid; gap: 0.4rem; }
 .push-ask-steps i { color: var(--color-gold); width: 1.1rem; text-align: center; }
 .push-ask .form-control { min-height: 44px; }
+
+/* ── Installed desktop app: navbar as the title bar (window-controls-overlay) ── */
+/* The manifest asks for display_override window-controls-overlay. When the user
+   turns it on, the window buttons sit over the top corner of the page: keep the
+   navbar's content clear of them and let the empty navbar drag the window. */
+@media (display-mode: window-controls-overlay) {
+  .navbar-cosmic {
+    padding-left: env(titlebar-area-x, 0px);
+    padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw));
+    -webkit-app-region: drag;
+    app-region: drag;
+  }
+  .navbar-cosmic a, .navbar-cosmic button, .navbar-cosmic input, .navbar-cosmic select,
+  .navbar-cosmic summary, .navbar-cosmic [role="button"], .navbar-cosmic .dropdown-menu, .navbar-cosmic dialog {
+    -webkit-app-region: no-drag;
+    app-region: no-drag;
+  }
+}
+
+/* ── Full page loads: a short cross-fade instead of a blank flash ── */
+/* Same-origin document navigations only (opening from a notification, changing
+   language). Client-side navigations are unchanged. Off under Reduce Motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; }
+}

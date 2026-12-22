@@ -21,9 +21,9 @@
   "appVersionName": "1.0.0",
   "appVersionCode": 1,
   "shortcuts": [
-    { "name": "Today", "shortName": "Today", "url": "/today?source=twa-shortcut", "chosenIconUrl": "https://zodiac-ruddy.vercel.app/icons/icon-192.png" },
-    { "name": "Panchang", "shortName": "Panchang", "url": "/panchang?source=twa-shortcut", "chosenIconUrl": "https://zodiac-ruddy.vercel.app/icons/icon-192.png" },
-    { "name": "Horoscope", "shortName": "Horoscope", "url": "/horoscope?source=twa-shortcut", "chosenIconUrl": "https://zodiac-ruddy.vercel.app/icons/icon-192.png" }
+    { "name": "Today", "shortName": "Today", "url": "/today?source=twa-shortcut", "chosenIconUrl": "https://zodiac-ruddy.vercel.app/icons/sc-today-96.png" },
+    { "name": "Daily Horoscope", "shortName": "Daily Horoscope", "url": "/horoscope?source=twa-shortcut", "chosenIconUrl": "https://zodiac-ruddy.vercel.app/icons/sc-horoscope-96.png" },
+    { "name": "Compatibility", "shortName": "Compatibility", "url": "/compatibility?source=twa-shortcut", "chosenIconUrl": "https://zodiac-ruddy.vercel.app/icons/sc-compat-96.png" }
   ],
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://zodiac-ruddy.vercel.app/manifests/en.webmanifest",

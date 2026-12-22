@@ -260,7 +260,8 @@
     "hint": "Opens instantly and works offline.",
     "install": "Install",
     "dismiss": "Dismiss",
-    "share": "Share"
+    "share": "Share",
+    "openInBrowser": "Open this page in {browser} to install the app."
   },
   "offline": {
     "titleStart": "Lost in the",

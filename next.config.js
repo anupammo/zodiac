@@ -70,6 +70,8 @@ const withPWA = require('@ducanh2912/next-pwa').default({
     '!res/**/*',
     '!screenshot*',
     '!screenshots/**/*',
+    // iOS launch images: read once by iOS at install, never by the service worker.
+    '!splash/**/*',
     '!android-icon-*',
     '!apple-icon-*',
     '!ms-icon-*',
@@ -172,6 +174,7 @@ const nextConfig = {
       { source: '/:path*', headers: securityHeaders },
       { source: '/signs/:file*', headers: weekCache },
       { source: '/icons/:file*', headers: weekCache },
+      { source: '/splash/:file*', headers: weekCache },
       { source: '/sw.js', headers: noCache },
       { source: '/:worker(worker|swe-worker|fallback)-:hash.js', headers: noCache },
     ]

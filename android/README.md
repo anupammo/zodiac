@@ -35,6 +35,26 @@ Play release is only needed to change the icon, name or shortcuts.
    ```
    No URL bar at the top = verified.
 
+## Shortcuts and icons
+
+The long-press shortcuts (Today, Daily Horoscope, Compatibility) and their icons
+(`public/icons/sc-*-96.png`) match the web manifest. TWA shortcuts are fixed in
+the app at build time and are English only; the installed web app shows them in
+the install language. Regenerate the icons and iOS launch images with
+`node scripts/pwa-assets.js` after changing the app icon.
+
+## TODO before the first Play release (owner)
+
+- [ ] **assetlinks.json is still `[]`.** It needs the SHA-256 fingerprint of the
+      Play app signing key, which only exists once the app is created in Play
+      Console. Set `ANDROID_PACKAGE` and `ANDROID_CERT_SHA256` in Vercel (step 5).
+      Do not put a placeholder fingerprint anywhere: a wrong one is worse than none.
+- [ ] The web manifest already lists the Play app in `related_applications`
+      (`app.zodiacsign.twa`). If you choose a different package id, change it in
+      `app/manifests/[file]/route.js` and in `twa-manifest.json`. Once the app is
+      installed, Chrome on Android lets the site see it (`getInstalledRelatedApps`)
+      and the web install banner stays hidden, so nobody ends up with two apps.
+
 ## Store listing
 
 - Category: Lifestyle. Content rating: Everyone. Data safety: no data collected

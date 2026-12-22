@@ -9,6 +9,7 @@ import { routing } from '@/i18n/routing'
 import { pickMessages } from '@/i18n/clientNamespaces'
 import { siteUrl, alternatesFor } from '@/lib/site'
 import { buildMetadata } from '@/lib/seo'
+import { startupImages } from '@/lib/pwa/splash'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import SiteFooter from '@/components/SiteFooter'
@@ -94,6 +95,8 @@ export async function generateMetadata({ params }) {
     capable: true,
     statusBarStyle: 'black-translucent',
     title: 'ZodiacSign',
+    // Dark launch screens for iOS home-screen launches (otherwise a white flash).
+    startupImage: startupImages(),
   },
   icons: {
     icon: [
@@ -127,13 +130,10 @@ export default async function LocaleLayout({ children, params }) {
     <html lang={locale} data-bs-theme="dark" suppressHydrationWarning>
       <head>
         {(PRELOAD[locale] || PRELOAD.en).map((href) => <link key={href} rel="preload" href={href} as="font" type="font/woff2" crossOrigin="anonymous" />)}
-        <meta name="application-name" content="ZodiacSign" />
-        <meta name="mobile-web-app-capable" content="yes" />
         <meta name="msapplication-TileColor" content="#0d0221" />
         <meta name="msapplication-TileImage" content="/ms-icon-144x144.png" />
+        {/* Next emits only mobile-web-app-capable; iOS still reads this one for launch images. */}
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="ZodiacSign" />
       </head>
       <body>
         <NextIntlClientProvider locale={locale} messages={pickMessages(messages)}>

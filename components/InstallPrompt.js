@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
+import { track } from '@/lib/analytics'
 
 // Ask only once someone has shown interest: from the second visit, or after the
 // first ritual is ticked or the first profile is added. A dismissal lasts 30 days.
@@ -21,6 +22,23 @@ function getIsIOS() {
   const isAppleMobile = /iphone|ipad|ipod/.test(userAgent)
   const isTouchMac = window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1
   return isAppleMobile || isTouchMac
+}
+
+/**
+ * In-app browsers (Instagram, Facebook, Messenger, LINE, WhatsApp, Android WebViews)
+ * cannot install web apps: there is no "Add to Home Screen" and no install prompt.
+ * Returns the browser to open the page in instead, or null for a normal browser.
+ */
+export function inAppBrowser(ua) {
+  if (!ua) return null
+  const inApp = /\bFBAN\/|\bFBAV\/|\bFB_IAB\/|\bFBIOS\b|Instagram|\bLine\/|WhatsApp|Snapchat|; wv\)/i.test(ua)
+  if (!inApp) return null
+  return /iphone|ipad|ipod|macintosh/i.test(ua) ? 'Safari' : 'Chrome'
+}
+
+/** The Play Store app is already on this device (Chrome on Android, once it ships). */
+async function hasRelatedApp() {
+  try { return ((await navigator.getInstalledRelatedApps?.()) || []).length > 0 } catch { return false }
 }
 
 const read = (k) => { try { return localStorage.getItem(k) } catch { return null } }
@@ -64,16 +82,37 @@ export default function InstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState(null)
   const [showBanner, setShowBanner] = useState(false)
   const [isIOS, setIsIOS] = useState(false)
+  // 'Safari' or 'Chrome' inside an in-app browser, where installing is impossible.
+  const [openIn, setOpenIn] = useState(null)
 
   useEffect(() => {
     if (getIsStandalone()) return undefined
     const ios = getIsIOS()
+    const inApp = inAppBrowser(window.navigator.userAgent)
     setIsIOS(ios)
+    setOpenIn(inApp)
     const visits = countVisit()
     let engaged = visits >= 2 || hasEngaged()
-    let canInstall = ios
+    let canInstall = ios || Boolean(inApp)
+    let hasApp = false
+    let checked = false
+    let alive = true
+    let counted = false
 
-    const update = () => { if (engaged && canInstall && !isSnoozed() && !getIsStandalone()) setShowBanner(true) }
+    const update = () => {
+      if (!alive || !checked || !engaged || !canInstall || hasApp || isSnoozed() || getIsStandalone()) return
+      setShowBanner(true)
+      if (!counted) {
+        counted = true
+        // Once per browser session: which kind of banner was shown.
+        try {
+          if (!sessionStorage.getItem('pwa-banner-counted')) {
+            sessionStorage.setItem('pwa-banner-counted', '1')
+            track('pwa_banner', inApp ? 'inapp' : ios ? 'ios' : 'prompt')
+          }
+        } catch { /* storage blocked */ }
+      }
+    }
 
     const handleBeforeInstallPrompt = (e) => {
       e.preventDefault()
@@ -88,11 +127,13 @@ export default function InstallPrompt() {
       try { localStorage.removeItem(DISMISSED) } catch { /* storage blocked */ }
     }
 
-    update()
+    // Check for the Play app first, so the banner never flashes for its users.
+    hasRelatedApp().then((yes) => { hasApp = yes; checked = true; update() })
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
     window.addEventListener(ENGAGED_EVENT, handleEngaged)
     window.addEventListener('appinstalled', handleInstalled)
     return () => {
+      alive = false
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
       window.removeEventListener(ENGAGED_EVENT, handleEngaged)
       window.removeEventListener('appinstalled', handleInstalled)
@@ -102,7 +143,10 @@ export default function InstallPrompt() {
   const handleInstall = async () => {
     if (!deferredPrompt) return
     deferredPrompt.prompt()
-    await deferredPrompt.userChoice
+    try {
+      const { outcome } = await deferredPrompt.userChoice
+      track('pwa_prompt', outcome === 'accepted' ? 'accepted' : 'dismissed')
+    } catch { /* prompt failed */ }
     setDeferredPrompt(null)
     setShowBanner(false)
   }
@@ -120,12 +164,14 @@ export default function InstallPrompt() {
       <div className="pwa-text">
         <h2 id="pwa-title" className="h6 m-0">{t('title')}</h2>
         <p className="m-0">
-          {isIOS
+          {openIn
+            ? t('openInBrowser', { browser: openIn })
+            : isIOS
             ? t.rich('iosHint', { share: () => <i className="fas fa-arrow-up-from-bracket mx-1" role="img" aria-label={t('share')} /> })
             : t('hint')}
         </p>
       </div>
-      {!isIOS && deferredPrompt && (
+      {!isIOS && !openIn && deferredPrompt && (
         <button type="button" onClick={handleInstall} className="btn btn-gold btn-sm px-3 flex-shrink-0">
           {t('install')}
         </button>

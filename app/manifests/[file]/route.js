@@ -14,6 +14,9 @@ export function generateStaticParams() {
   return routing.locales.map((l) => ({ file: `${l}.webmanifest` }))
 }
 
+// 96px glyph icons, so the long-press menu tells the three shortcuts apart.
+const scIcon = (name) => [{ src: `/icons/sc-${name}-96.png`, sizes: '96x96', type: 'image/png', purpose: 'any' }]
+
 const shot = (locale, name, sizes, form_factor, label) => ({
   src: `/screenshots/${locale}-${name}.webp`, sizes, type: 'image/webp', form_factor, label,
 })
@@ -36,11 +39,21 @@ export async function GET(_req, { params }) {
     start_url: `${home}?source=pwa`,
     scope: '/',
     display: 'standalone',
+    // Desktop: the navbar becomes the title bar (styled in globals.css). Others fall back.
+    display_override: ['window-controls-overlay', 'standalone'],
     orientation: 'any',
     background_color: '#0d0221',
     theme_color: '#0d0221',
     categories: ['lifestyle', 'entertainment', 'education'],
+    // A launch (home-screen icon, shortcut, captured link) reuses the open app window
+    // and navigates it, instead of opening a second window.
+    launch_handler: { client_mode: ['navigate-existing', 'auto'] },
+    // The Play Store app (android/). Kept false so the web app stays installable;
+    // InstallPrompt hides its banner when the Android app is already installed.
     prefer_related_applications: false,
+    related_applications: [
+      { platform: 'play', id: 'app.zodiacsign.twa', url: 'https://play.google.com/store/apps/details?id=app.zodiacsign.twa' },
+    ],
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
@@ -54,9 +67,9 @@ export async function GET(_req, { params }) {
       shot(locale, 'wide', '1920x1080', 'wide', t.shotWide),
     ],
     shortcuts: [
-      { name: t.scToday, short_name: t.scToday, description: t.scTodayDesc, url: `${url('/today')}?source=pwa-shortcut`, icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }] },
-      { name: t.scHoroscope, short_name: t.scHoroscope, description: t.scHoroscopeDesc, url: `${url('/horoscope')}?source=pwa-shortcut`, icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }] },
-      { name: t.scCompat, short_name: t.scCompat, description: t.scCompatDesc, url: `${url('/compatibility')}?source=pwa-shortcut`, icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+      { name: t.scToday, short_name: t.scToday, description: t.scTodayDesc, url: `${url('/today')}?source=pwa-shortcut`, icons: scIcon('today') },
+      { name: t.scHoroscope, short_name: t.scHoroscope, description: t.scHoroscopeDesc, url: `${url('/horoscope')}?source=pwa-shortcut`, icons: scIcon('horoscope') },
+      { name: t.scCompat, short_name: t.scCompat, description: t.scCompatDesc, url: `${url('/compatibility')}?source=pwa-shortcut`, icons: scIcon('compat') },
     ],
   }
   return new Response(JSON.stringify(manifest, null, 2), {
