@@ -1,8 +1,8 @@
 'use client'
 import { useState, useEffect, useRef, useCallback, useSyncExternalStore } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
-import { Link } from '@/i18n/navigation'
-import useChromePath from '@/components/useChromePath'
+import { Link, usePathname } from '@/i18n/navigation'
+import useChromePath, { NOT_FOUND_PATH } from '@/components/useChromePath'
 import { accountsEnabled, accountStore } from '@/lib/account/client'
 import { locales, localeNames, localeShort } from '@/i18n/routing'
 import { usePageChrome } from '@/components/PageChrome'
@@ -77,6 +77,10 @@ export default function Navbar() {
   const tAll = useTranslations()
   const locale = useLocale()
   const pathname = useChromePath()
+  // The language links keep the address as typed: on a 404 they lead to the
+  // same 404 in the other language.
+  const realPath = usePathname() || '/'
+  const langPath = pathname === NOT_FOUND_PATH ? realPath : pathname
   const override = usePageChrome()
   const [scrolled, setScrolled] = useState(false)
   const [openMenu, setOpenMenu] = useState(null) // desktop: 'tools' | 'lang' | 'account'
@@ -172,7 +176,7 @@ export default function Navbar() {
             <ul className="list-rows">
               {locales.map((l) => (
                 <li key={l}>
-                  <Link href={pathname} locale={l} hrefLang={l} lang={l} className="list-row" aria-current={l === locale ? 'true' : undefined} onClick={closeSheet}>
+                  <Link href={langPath} locale={l} hrefLang={l} lang={l} className="list-row" aria-current={l === locale ? 'true' : undefined} onClick={closeSheet}>
                     <span className="list-row-text"><span className="list-row-title">{localeNames[l]}</span></span>
                     {l === locale && <i className="fas fa-check list-row-check" aria-hidden="true" />}
                   </Link>
@@ -225,7 +229,7 @@ export default function Navbar() {
           >
             {locales.map((l) => (
               <li key={l}>
-                <Link href={pathname} locale={l} hrefLang={l} lang={l} className="nav-lang-option" aria-current={l === locale ? 'true' : undefined}>
+                <Link href={langPath} locale={l} hrefLang={l} lang={l} className="nav-lang-option" aria-current={l === locale ? 'true' : undefined}>
                   <span>{localeNames[l]}</span>
                   {l === locale && <i className="fas fa-check ms-auto" aria-hidden="true" />}
                 </Link>

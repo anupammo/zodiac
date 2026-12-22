@@ -1,6 +1,8 @@
 import { defineRouting } from 'next-intl/routing'
+// A JSON file so next.config.js can read the list too (it checks the middleware matcher).
+import config from './locales.json'
 
-export const locales = ['en', 'hi', 'bn']
+export const locales = config.locales
 export const localeNames = { en: 'English', hi: 'हिन्दी', bn: 'বাংলা' }
 // Short form for the header's language button.
 export const localeShort = { en: 'EN', hi: 'हि', bn: 'বা' }
@@ -9,7 +11,7 @@ export const ogLocales = { en: 'en_US', hi: 'hi_IN', bn: 'bn_IN' }
 
 export const routing = defineRouting({
   locales,
-  defaultLocale: 'en',
+  defaultLocale: config.defaultLocale,
   // English keeps today's URLs (/signs/leo); other languages get a prefix (/hi/signs/leo).
   localePrefix: 'as-needed',
 })

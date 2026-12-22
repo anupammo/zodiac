@@ -1,9 +1,7 @@
 // The document every page is drawn in: <html lang>, font preloads, the nav, tab
 // bar and app-wide providers. Used by app/[locale]/layout.js and by
 // app/global-not-found.js, so a 404 looks and behaves like any other page.
-// The stylesheets are imported by those two files (and app/not-found.js) directly.
-// Keep app/not-found.js: without its imports the single CSS chunk put globals.css
-// ahead of Bootstrap and Bootstrap's body colour won.
+// The stylesheets are imported by those two files, first, from app/site-styles.js.
 import { NextIntlClientProvider } from 'next-intl'
 import { getMessages, getTranslations } from 'next-intl/server'
 import { pickMessages } from '@/i18n/clientNamespaces'
@@ -101,7 +99,8 @@ export const viewport = {
   themeColor: '#0d0221',
 }
 
-export default async function LocaleDocument({ locale, children }) {
+// notFound: drawn for app/global-not-found.js (see PageChromeProvider).
+export default async function LocaleDocument({ locale, notFound = false, children }) {
   const messages = await getMessages({ locale })
 
   return (
@@ -117,7 +116,7 @@ export default async function LocaleDocument({ locale, children }) {
       <body>
         <NextIntlClientProvider locale={locale} messages={pickMessages(messages)}>
           <AnnounceProvider>
-          <PageChromeProvider>
+          <PageChromeProvider notFound={notFound}>
             <LocaleCookieSync />
             <a href="#main" className="skip-link">{messages.nav.skip}</a>
             <header>

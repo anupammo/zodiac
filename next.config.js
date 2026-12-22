@@ -100,6 +100,17 @@ const withPWA = require('@ducanh2912/next-pwa').default({
 })
 const withNextIntl = require('next-intl/plugin')('./i18n/request.js')
 
+// middleware.js must also run for dotted paths under each language prefix, so a
+// 404 for /hi/old-page.html is drawn in Hindi. Next reads the matcher as literal
+// text, so it can't come from the locale list: check it here instead, at build.
+{
+  const { locales, defaultLocale } = require('./i18n/locales.json')
+  const entry = `'/(${locales.filter((l) => l !== defaultLocale).join('|')})/:path*'`
+  if (!require('fs').readFileSync(require('path').join(__dirname, 'middleware.js'), 'utf8').includes(entry)) {
+    throw new Error(`middleware.js: config.matcher must include ${entry} (the languages in i18n/locales.json)`)
+  }
+}
+
 // Content-Security-Policy ships as Report-Only first: violations show in the
 // console but nothing is blocked. Switch to enforcing once it is clean.
 const csp = [
@@ -169,6 +180,11 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  // Next streams the metadata (title, manifest, icons, robots) of server-rendered
+  // pages into <body> for browsers, and keeps it in <head> only for the user agents
+  // this matches. Every page here is prerendered (metadata always in <head>) except
+  // the 404, whose title, robots and manifest link must be in <head> too: match all.
+  htmlLimitedBots: /.+/,
   experimental: {
     // app/global-not-found.js: the fully server-rendered 404 for every unknown URL,
     // in the visitor's language. A notFound() thrown mid-render only gets Next's bare

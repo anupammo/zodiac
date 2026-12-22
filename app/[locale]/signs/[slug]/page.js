@@ -44,6 +44,7 @@ export default async function SignPage({ params }) {
   const { slug, locale } = await params
   setRequestLocale(locale)
   const sign = getSignBySlug(slug, locale)
+  // Unreachable while dynamicParams is false and the middleware screens slugs; a guard.
   if (!sign) notFound()
   const t = await getTranslations('sign')
   const terms = await getTranslations('terms')

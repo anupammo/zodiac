@@ -1,23 +1,5 @@
-// Vendor CSS first (purged of unused rules at build time), then the app's own.
-import 'bootstrap/dist/css/bootstrap.min.css'
-import '@fortawesome/fontawesome-free/css/all.min.css'
-import '@/app/globals.css'
-// Fonts are self-hosted (Fontsource), so there is no render-blocking request to
-// Google. Each file is split by unicode range: a page downloads only the scripts
-// it actually shows (Latin, Devanagari, Bengali).
-import '@fontsource/cinzel/400.css'
-import '@fontsource/cinzel/600.css'
-import '@fontsource/cinzel/700.css'
-import '@fontsource/nunito/300.css'
-import '@fontsource/nunito/400.css'
-import '@fontsource/nunito/600.css'
-import '@fontsource/nunito/700.css'
-import '@fontsource/noto-sans-devanagari/400.css'
-import '@fontsource/noto-sans-devanagari/600.css'
-import '@fontsource/noto-sans-devanagari/700.css'
-import '@fontsource/noto-sans-bengali/400.css'
-import '@fontsource/noto-sans-bengali/600.css'
-import '@fontsource/noto-sans-bengali/700.css'
+// All site CSS, in cascade order (one shared list, see app/site-styles.js).
+import '@/app/site-styles'
 import { notFound } from 'next/navigation'
 import { hasLocale } from 'next-intl'
 import { setRequestLocale } from 'next-intl/server'
@@ -44,6 +26,7 @@ export async function generateMetadata({ params }) {
 
 export default async function LocaleLayout({ children, params }) {
   const { locale } = await params
+  // A guard only: dynamicParams = false already turns unknown languages away.
   if (!hasLocale(routing.locales, locale)) notFound()
   setRequestLocale(locale)
   return <LocaleDocument locale={locale}>{children}</LocaleDocument>

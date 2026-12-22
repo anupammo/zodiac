@@ -1,15 +1,15 @@
 import { NextResponse } from 'next/server'
 import createMiddleware from 'next-intl/middleware'
 import { routing } from './i18n/routing'
+import { SIGN_SLUGS } from './lib/signSlugs'
 
 const intl = createMiddleware(routing)
 const prefixed = new RegExp(`^/(${routing.locales.join('|')})(?=/|$)`)
 // Set for a few seconds by lib/pwa/update.js before an update reload of an English
 // (unprefixed) page, so the reload stays English whatever another window left in NEXT_LOCALE.
 const KEEP_LOCALE_COOKIE = 'zs-keep-locale'
-// The twelve /signs/<slug> pages: same keys as `base` in lib/zodiacData.js (not
-// imported, so the content stays out of the middleware bundle). Keep in sync.
-const SIGN_SLUGS = new Set(['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces'])
+// The twelve /signs/<slug> pages (lib/zodiacData.js checks its list against this one).
+const signSlugs = new Set(SIGN_SLUGS)
 const signPage = new RegExp(`^/(?:${routing.locales.join('|')})/signs/([^/]+)/?$`)
 
 export default function middleware(request) {
@@ -36,7 +36,7 @@ export default function middleware(request) {
   if (rewrite) {
     const target = new URL(rewrite, request.url)
     const sign = target.pathname.match(signPage)
-    if (sign && !SIGN_SLUGS.has(sign[1])) {
+    if (sign && !signSlugs.has(sign[1])) {
       target.pathname = `/${routing.defaultLocale}/_404`
       response.headers.set('x-middleware-rewrite', target.toString())
     }
@@ -57,5 +57,7 @@ export const config = {
   // (sw.js, manifest.json, sitemap.xml, robots.txt, images…).
   // Dotted paths under a language prefix still pass through, so a 404 for
   // /hi/old-page.html is drawn in Hindi (nothing in public/ lives under /hi or /bn).
+  // Next reads this list as literal text, so it can't be built from routing.locales;
+  // next.config.js stops the build if it doesn't name every non-default language.
   matcher: ['/((?!api|_next|_vercel|.*\\..*).*)', '/(hi|bn)/:path*'],
 }
