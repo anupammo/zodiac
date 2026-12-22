@@ -82,6 +82,17 @@
     "feedback": "মতামত পাঠান"
   },
   "home": {
+    "skyToday": "আজকের আকাশ",
+    "sunIn": "সূর্য {sign} রাশিতে",
+    "moonIn": "চাঁদ {sign} রাশিতে",
+    "wheelLabel": "রাশিচক্র: আজ সূর্য ও চাঁদ কোথায় আছে। কোনো রাশি বেছে নিয়ে তার সম্পর্কে জানুন।",
+    "wheelSunHere": "আজ সূর্য এখানে",
+    "wheelMoonHere": "আজ চাঁদ এখানে",
+    "wheelExplore": "রাশি দেখুন",
+    "wheelSun": "সূর্য",
+    "wheelMoon": "চাঁদ",
+    "wheelHint": "যেকোনো রাশি বেছে দেখুন",
+    "wheelSystem": "সায়ন রাশিচক্র",
     "badge": "প্রাচীন জ্ঞান · আধুনিক দৃষ্টি",
     "heroTitleStart": "জানুন আপনার",
     "heroTitleHighlight": "জ্যোতিষ",

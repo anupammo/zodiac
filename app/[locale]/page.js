@@ -22,6 +22,7 @@ export default async function HomePage({ params }) {
   const t = await getTranslations('home')
   const meta = await getTranslations('meta')
   const nav = await getTranslations('nav')
+  const terms = await getTranslations('terms')
   const signs = getAllSigns(locale)
   const graph = pageGraph({
     locale, page: 'home', title: meta('homeTitle'), description: meta('homeDescription'),
@@ -81,10 +82,18 @@ export default async function HomePage({ params }) {
               <ZodiacFinder />
             </div>
 
-            <div className="col-lg-6 d-none d-lg-flex justify-content-center">
-              <div className="animate-float">
-                <ZodiacWheel />
-              </div>
+            <div className="col-lg-6 d-none d-lg-flex justify-content-center hero-wheel-col">
+              <ZodiacWheel
+                locale={locale}
+                signs={signs.map((s) => ({ slug: s.slug, name: s.name, dates: s.dates.tropical, element: s.element }))}
+                sunIn={signs.map((s) => t('sunIn', { sign: s.name }))}
+                moonIn={signs.map((s) => t('moonIn', { sign: s.name }))}
+                labels={{
+                  sky: t('skyToday'), wheel: t('wheelLabel'), sunHere: t('wheelSunHere'), moonHere: t('wheelMoonHere'),
+                  explore: t('wheelExplore'), sun: t('wheelSun'), moon: t('wheelMoon'), hint: t('wheelHint'), system: t('wheelSystem'),
+                  elements: Object.fromEntries(['Fire', 'Earth', 'Air', 'Water'].map((e) => [e, terms(`elements.${e}`)])),
+                }}
+              />
             </div>
           </div>
         </div>

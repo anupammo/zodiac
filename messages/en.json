@@ -82,6 +82,17 @@
     "feedback": "Send feedback"
   },
   "home": {
+    "skyToday": "Today's sky",
+    "sunIn": "Sun in {sign}",
+    "moonIn": "Moon in {sign}",
+    "wheelLabel": "Zodiac wheel: where the Sun and Moon are today. Choose a sign to explore it.",
+    "wheelSunHere": "the Sun is here today",
+    "wheelMoonHere": "the Moon is here today",
+    "wheelExplore": "Explore sign",
+    "wheelSun": "Sun",
+    "wheelMoon": "Moon",
+    "wheelHint": "Choose a sign to explore",
+    "wheelSystem": "Tropical zodiac",
     "badge": "Ancient Wisdom · Modern Insight",
     "heroTitleStart": "Discover Your",
     "heroTitleHighlight": "Cosmic",

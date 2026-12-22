@@ -82,6 +82,17 @@
     "feedback": "सुझाव भेजें"
   },
   "home": {
+    "skyToday": "आज का आकाश",
+    "sunIn": "सूर्य {sign} राशि में",
+    "moonIn": "चंद्रमा {sign} राशि में",
+    "wheelLabel": "राशि चक्र: आज सूर्य और चंद्रमा कहाँ हैं। किसी राशि को चुनकर उसके बारे में जानें।",
+    "wheelSunHere": "आज सूर्य यहाँ है",
+    "wheelMoonHere": "आज चंद्रमा यहाँ है",
+    "wheelExplore": "राशि देखें",
+    "wheelSun": "सूर्य",
+    "wheelMoon": "चंद्रमा",
+    "wheelHint": "किसी राशि को चुनकर देखें",
+    "wheelSystem": "सायन राशिचक्र",
     "badge": "प्राचीन ज्ञान · आधुनिक दृष्टि",
     "heroTitleStart": "जानिए अपनी",
     "heroTitleHighlight": "ज्योतिषीय",
