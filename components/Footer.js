@@ -83,7 +83,10 @@ export default function Footer() {
 
         <div className="mt-5 pt-4" style={{ borderTop: '1px solid rgba(212,175,55,0.1)' }}>
           <p style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem', margin: 0 }}>
-            {t('rights', { year: new Date().getFullYear() })} {t('madeWith')}
+            {t('rights', { year: new Date().getFullYear() })} {t('madeWith')}{' '}
+            <a href="https://anupammondal.in/" target="_blank" rel="noopener" className="footer-link" style={{ fontSize: 'inherit', textDecoration: 'underline' }}>
+              {t('madeBy')}
+            </a>
           </p>
           <p style={{ color: 'var(--color-text-muted)', fontSize: '0.8rem', margin: '0.4rem 0 0' }}>
             <small className="legal-note">{t('disclaimer')}</small>
