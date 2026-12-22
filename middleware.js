@@ -7,6 +7,10 @@ const prefixed = new RegExp(`^/(${routing.locales.join('|')})(?=/|$)`)
 // Set for a few seconds by lib/pwa/update.js before an update reload of an English
 // (unprefixed) page, so the reload stays English whatever another window left in NEXT_LOCALE.
 const KEEP_LOCALE_COOKIE = 'zs-keep-locale'
+// The twelve /signs/<slug> pages: same keys as `base` in lib/zodiacData.js (not
+// imported, so the content stays out of the middleware bundle). Keep in sync.
+const SIGN_SLUGS = new Set(['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces'])
+const signPage = new RegExp(`^/(?:${routing.locales.join('|')})/signs/([^/]+)/?$`)
 
 export default function middleware(request) {
   // The service worker precaches /offline once and shows it for every page that
@@ -23,6 +27,20 @@ export default function middleware(request) {
   if (keep) request.cookies.set('NEXT_LOCALE', routing.defaultLocale)
   const response = intl(request)
   if (keep) response.cookies.set(KEEP_LOCALE_COOKIE, '', { path: '/', maxAge: 0 })
+  // Unknown pages get their 404 before rendering (dynamicParams = false), but Next
+  // checks that against the address as typed, not the rewritten one: an English
+  // /signs/xyz (rewritten to /en/signs/xyz) would render the page and fail there,
+  // which only the browser can draw. Point it at an address no page has instead
+  // (_-prefixed folders are private in app/, so nothing can ever match it).
+  const rewrite = response.headers.get('x-middleware-rewrite')
+  if (rewrite) {
+    const target = new URL(rewrite, request.url)
+    const sign = target.pathname.match(signPage)
+    if (sign && !SIGN_SLUGS.has(sign[1])) {
+      target.pathname = `/${routing.defaultLocale}/_404`
+      response.headers.set('x-middleware-rewrite', target.toString())
+    }
+  }
   // A page asked for with an explicit language prefix (/en/…, /hi/…, /bn/…) is a
   // choice of language, so remember it. next-intl only does this for requests
   // the browser marks as documents, which misses pages fetched through the
@@ -37,5 +55,7 @@ export default function middleware(request) {
 export const config = {
   // Skip API routes, Next internals and any path with a file extension
   // (sw.js, manifest.json, sitemap.xml, robots.txt, images…).
-  matcher: ['/((?!api|_next|_vercel|.*\\..*).*)'],
+  // Dotted paths under a language prefix still pass through, so a 404 for
+  // /hi/old-page.html is drawn in Hindi (nothing in public/ lives under /hi or /bn).
+  matcher: ['/((?!api|_next|_vercel|.*\\..*).*)', '/(hi|bn)/:path*'],
 }

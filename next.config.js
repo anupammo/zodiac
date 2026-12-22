@@ -169,6 +169,12 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  experimental: {
+    // app/global-not-found.js: the fully server-rendered 404 for every unknown URL,
+    // in the visitor's language. A notFound() thrown mid-render only gets Next's bare
+    // error document, so unknown URLs are routed here instead (see app/[locale]/layout.js).
+    globalNotFound: true,
+  },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

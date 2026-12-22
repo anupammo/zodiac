@@ -20,6 +20,9 @@ import { intlLocale } from '@/i18n/routing'
 // Regenerate hourly so "Today's Horoscope" follows the calendar.
 export const revalidate = 3600
 
+// Only the twelve signs: /signs/anything-else is a 404 before rendering (see app/[locale]/layout.js).
+export const dynamicParams = false
+
 export async function generateStaticParams() {
   return getAllSlugs().map((slug) => ({ slug }))
 }
