@@ -17,18 +17,28 @@ const SLUGS = getAllSlugs()
 const GAP = 12 // px between the navbar and the wheel after the scroll
 
 /**
- * Phones and tablets: the wheel is below the form. Scroll it to just under the
- * fixed navbar (or, when the wheel and its caption are taller than the space
- * left, centre them in it). Returns true when a smooth scroll was started.
+ * Phones and tablets: the wheel is below the form. Bring it into the space
+ * between the fixed navbar and the bottom tab bar: with its caption when both
+ * fit, else the disc itself (its gold pointer at the top, where the sign
+ * lands), else the disc centred. Returns true when a smooth scroll was started.
  */
 function bringWheelIntoView() {
   const wheel = document.querySelector('.hero-home .zw')
-  if (!wheel) return false
+  const disc = wheel?.querySelector('.zw-svg')
+  if (!wheel || !disc) return false
   const navBottom = Math.max(0, document.querySelector('.navbar-cosmic')?.getBoundingClientRect().bottom || 0)
-  const { top, bottom } = wheel.getBoundingClientRect()
-  const room = window.innerHeight - navBottom - GAP
-  if (top >= navBottom && bottom <= window.innerHeight) return false
-  const offset = bottom - top <= room ? top - navBottom - GAP : (top + bottom) / 2 - (navBottom + window.innerHeight) / 2
+  const bar = document.querySelector('.tabbar')
+  const barTop = bar && getComputedStyle(bar).display !== 'none' ? Math.min(window.innerHeight, bar.getBoundingClientRect().top) : window.innerHeight
+  const lo = navBottom + GAP
+  const hi = barTop - GAP
+  const all = wheel.getBoundingClientRect()
+  const d = disc.getBoundingClientRect()
+  // The pointer sits a little above the disc's box.
+  const dTop = d.top - d.height * 0.02
+  if (all.top >= lo && all.bottom <= hi) return false
+  const offset = all.bottom - all.top <= hi - lo ? all.top - lo
+    : d.bottom - dTop <= hi - lo ? dTop - lo
+    : (dTop + d.bottom) / 2 - (lo + hi) / 2
   const y = Math.max(0, Math.round(window.scrollY + offset))
   if (Math.abs(y - window.scrollY) < 2) return false
   const behavior = scrollBehavior()
@@ -76,6 +86,12 @@ export default function ZodiacFinder() {
       inputRef.current?.focus()
       return
     }
+    // The field's max is advisory only (the form is noValidate, for its own messages).
+    if (maxDate && birthDate > maxDate) {
+      setError(t('errorFuture'))
+      inputRef.current?.focus()
+      return
+    }
     setError('')
     // A local, synchronous calculation: the wheel starts turning at once.
     const slug = getZodiacSign(birthDate, sys)
@@ -83,8 +99,10 @@ export default function ZodiacFinder() {
     if (!sign) return
     const dates = sign.dates[sys]
     const [y, m, d] = birthDate.split('-').map(Number)
-    const born = new Intl.DateTimeFormat(intlLocale(locale), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-      .format(new Date(Date.UTC(y, m - 1, d)))
+    // setUTCFullYear, not Date.UTC: that maps years 0-99 to 1900-1999.
+    const at = new Date(0)
+    at.setUTCFullYear(y, m - 1, d)
+    const born = new Intl.DateTimeFormat(intlLocale(locale), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(at)
     revealSign({
       i: SLUGS.indexOf(slug), slug, name: sign.name, element: terms(`elements.${sign.element}`), dates,
       traits: sign.traits.positive.slice(0, 3), system: sys, birthDate, born,
@@ -96,8 +114,10 @@ export default function ZodiacFinder() {
 
   const pick = (sys) => {
     setSystem(sys)
-    // Already showing a sign for this date: turn the short way to the other system's sign.
-    if (revealed && birthDate && sys !== revealed.system) find(sys, { scroll: false, nudge: revealed.birthDate === birthDate })
+    // Already showing the sign for the date in the field: turn the short way to
+    // the other system's sign (bringing the wheel into view first on phones).
+    // A date typed but not yet submitted waits for the button.
+    if (revealed && birthDate && birthDate === revealed.birthDate && sys !== revealed.system) find(sys, { scroll: true, nudge: true })
   }
 
   // Once the wheel shows this date's sign, its "Read your profile" link is the

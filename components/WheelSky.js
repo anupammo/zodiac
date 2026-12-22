@@ -167,6 +167,10 @@ export function WheelCentre({ locale, signs, sunIn, moonIn, labels }) {
   const stopTurn = useRef(null)
   const phaseRef = useRef('sky')
   phaseRef.current = phase
+  // After the ring lands, a cursor that was left resting on the wheel is not
+  // pointing at anything: the wedge that turned under it would steal the
+  // read-out from the answer. Hover counts again once the pointer moves.
+  const still = useRef(false)
   const router = useRouter()
 
   // Follow hover and focus on the server-rendered sign links by delegation.
@@ -181,16 +185,23 @@ export function WheelCentre({ locale, signs, sunIn, moonIn, labels }) {
       return a?.dataset.i ? Number(a.dataset.i) : -1
     }
     // Touch has no hover: a tap is a navigation, and a finger resting after a scroll is not intent.
-    const over = (e) => { if (e.pointerType !== 'touch') setHover(at(e)) }
-    const leave = () => setHover(-1)
+    const over = (e) => { if (e.pointerType !== 'touch' && !still.current) setHover(at(e)) }
+    const move = (e) => {
+      if (!still.current || e.pointerType === 'touch') return
+      still.current = false
+      setHover(at(e))
+    }
+    const leave = () => { still.current = false; setHover(-1) }
     const fin = (e) => setFocus(at(e))
     const fout = (e) => { if (!root.contains(e.relatedTarget)) setFocus(-1) }
     root.addEventListener('pointerover', over)
+    root.addEventListener('pointermove', move, { passive: true })
     root.addEventListener('pointerleave', leave)
     root.addEventListener('focusin', fin)
     root.addEventListener('focusout', fout)
     return () => {
       root.removeEventListener('pointerover', over)
+      root.removeEventListener('pointermove', move)
       root.removeEventListener('pointerleave', leave)
       root.removeEventListener('focusin', fin)
       root.removeEventListener('focusout', fout)
@@ -269,6 +280,8 @@ export function WheelCentre({ locale, signs, sunIn, moonIn, labels }) {
 
     root.classList.add('is-revealed')
     const land = () => {
+      still.current = true
+      setHover(-1)
       root.classList.remove('is-spinning')
       setShown(me)
       setPhase('me')
@@ -277,24 +290,26 @@ export function WheelCentre({ locale, signs, sunIn, moonIn, labels }) {
     if (reduceMotion()) { setLit(-1); land(); return cleanup }
 
     // A system switch while a sign shows: the short way round, no "reading" pause.
-    if (me.nudge && phaseRef.current === 'me') {
+    const nudge = me.nudge && phaseRef.current === 'me'
+    const start = nudge ? () => {
       setLit(-1)
+      still.current = true
+      setHover(-1)
       const ms = go(spinTarget(rot.current, me.i, true), { ms: NUDGE_MS, ease: 'cubic-bezier(0.3, 0.7, 0.25, 1)' })
       setShown(me)
       later(() => setLit(me.i), Math.max(0, ms - 120))
-      return cleanup
-    }
-
-    setShown(me)
-    setLit(-1)
-    setPhase('spin')
-    const start = () => {
+    } : () => {
       root.classList.add('is-spinning')
       // Start from where the ring is (mid-turn too), folded into one turn so the numbers stay small.
       rot.current = n360(from())
       const ms = go(spinTarget(rot.current, me.i), { ms: SPIN_MS, ease: SPIN_EASE, over: OVER })
       // The answer fades in about 150ms before the ring reaches its stop.
       later(land, Math.max(0, ms * PEAK - 150))
+    }
+    if (!nudge) {
+      setShown(me)
+      setLit(-1)
+      setPhase('spin')
     }
     if (!me.wait) { start(); return cleanup }
     // Phones: the form just started a smooth scroll to the wheel. Spin once it has
@@ -336,6 +351,10 @@ export function WheelCentre({ locale, signs, sunIn, moonIn, labels }) {
   const date = sky && new Intl.DateTimeFormat(intlLocale(locale), { weekday: 'long', day: 'numeric', month: 'long' }).format(sky.now)
   const [hx, hy] = sky ? pt(sky.sun, R.sun) : [0, 0]
   const mode = pointed >= 0 ? 'is-sign' : me ? (phase === 'me' ? 'is-me' : 'is-reading') : ''
+  // While a reveal is up, today's sky is not shown at all, so its Sun link
+  // leaves the focus order (it stays mounted); the answer's link stays in it,
+  // and focusing it brings its layer forward.
+  const has = me && phase === 'me' ? ' has-me' : me ? ' has-reveal' : ''
 
   return (
     <>
@@ -353,7 +372,7 @@ export function WheelCentre({ locale, signs, sunIn, moonIn, labels }) {
           <span className="zw-shimmer" />
         </span>
       )}
-      <div className={`zw-center ${mode}`} ref={ref}>
+      <div className={`zw-center ${mode}${has}`} ref={ref}>
         <span className="zw-stack zw-layer-sky">
           <span className="zw-eyebrow">{labels.sky}</span>
           {sky ? (

@@ -133,6 +133,7 @@
     "siderealHint": "Vedic astrology aligned with actual star positions",
     "dob": "Date of Birth",
     "error": "Please enter your birth date.",
+    "errorFuture": "That date is in the future. Please enter your birth date.",
     "loading": "Reading the stars…",
     "reveal": "Reveal My Sign",
     "system": "Zodiac system",
