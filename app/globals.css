@@ -742,7 +742,8 @@ html:is([lang='hi'], [lang='bn']) :is(.page-title, .hero-title) { line-height: 1
 
 /* ── Update toast and offline pill (components/AppUpdate.js, NetworkStatus.js) ── */
 /* Above the tab bar on phones, bottom centre on desktop; never wider than the screen.
-   Both use the same spot: the update prompt waits while the device is offline. */
+   Both use the same spot; while a toast shows, the pill moves up above it
+   (--app-toast-h is the toast's height, set by AppUpdate). */
 .app-toast-region, .net-status-region { position: fixed; left: 50%; transform: translateX(-50%); z-index: 1045; width: min(calc(100vw - 32px), 520px); pointer-events: none; }
 .app-toast-region { bottom: max(1rem, env(safe-area-inset-bottom)); }
 .net-status-region { bottom: max(1rem, env(safe-area-inset-bottom)); display: flex; justify-content: center; }
@@ -759,9 +760,11 @@ html:is([lang='hi'], [lang='bn']) :is(.page-title, .hero-title) { line-height: 1
 .net-status-online i { color: #4ade80; }
 html.has-app-toast .pwa-banner { display: none !important; }
 html.offline-page .net-status-region, html.offline-page .app-toast-region { display: none !important; }
+html.has-app-toast .net-status-region { bottom: calc(max(1rem, env(safe-area-inset-bottom)) + var(--app-toast-h, 60px) + 8px); }
 @media (max-width: 991.98px) {
   .app-toast-region { bottom: calc(72px + env(safe-area-inset-bottom)); }
   .net-status-region { bottom: calc(72px + env(safe-area-inset-bottom)); }
+  html.has-app-toast .net-status-region { bottom: calc(72px + env(safe-area-inset-bottom) + var(--app-toast-h, 60px) + 8px); }
 }
 @media (prefers-reduced-motion: reduce) { .app-toast, .net-status { animation: none; } }
 

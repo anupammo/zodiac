@@ -97,7 +97,7 @@ function send(path, body) {
 
 async function queuePing(path, body) {
   const q = (await readJson(PINGS_KEY)) || []
-  q.push({ path, body })
+  q.push({ id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`, path, body })
   await writeJson(PINGS_KEY, q.slice(-MAX_PINGS))
   try { await self.registration.sync?.register('zs-pings') } catch { /* no Background Sync */ }
 }
@@ -107,14 +107,17 @@ function flushPings() {
   flushing = flushing || (async () => {
     const q = await readJson(PINGS_KEY)
     if (!Array.isArray(q) || !q.length) return
-    const left = []
+    // Remove exactly what was sent (or is unusable), by id: the queue may have been
+    // appended to and trimmed meanwhile, so positions can't be trusted. (Entries queued
+    // before ids existed are matched by their content.)
+    const key = (p) => p?.id || `${p?.path}\n${p?.body}`
+    const done = new Set()
     for (const p of q) {
-      if (!PING_PATHS.includes(p?.path) || typeof p.body !== 'string') continue
-      try { await send(p.path, p.body) } catch { left.push(p) }
+      if (!PING_PATHS.includes(p?.path) || typeof p.body !== 'string') { done.add(key(p)); continue }
+      try { await send(p.path, p.body); done.add(key(p)) } catch { /* stays queued */ }
     }
-    // Keep anything queued meanwhile, after what still failed.
     const now = (await readJson(PINGS_KEY)) || []
-    await writeJson(PINGS_KEY, [...left, ...now.slice(q.length)].slice(-MAX_PINGS))
+    await writeJson(PINGS_KEY, (Array.isArray(now) ? now : []).filter((p) => !done.has(key(p))).slice(-MAX_PINGS))
   })().catch(() => {}).finally(() => { flushing = null })
   return flushing
 }

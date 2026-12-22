@@ -44,12 +44,14 @@ export default function ErrorReporter() {
     const onError = (e) => {
       // Ignore browser extensions and other origins' scripts, and the harmless ResizeObserver notice.
       if (e.filename && !e.filename.startsWith(window.location.origin)) return
-      if (/ResizeObserver loop/.test(e.message || '')) return
+      if (/ResizeObserver loop|Transition was (aborted|skipped)/i.test(e.message || '')) return
       if (reloadForChunkError(e.error)) return
       reportClientError(e.error || { name: 'error' })
     }
     const onRejection = (e) => {
       const r = e.reason
+      // A page-load fade the browser skipped (ViewTransitionGuard handles most): not a breakage.
+      if (/transition was (aborted|skipped)/i.test(r?.message || '')) return
       // A lazy import (next/dynamic, import()) asked for a script an older build had: reload once.
       if (reloadForChunkError(r)) return
       reportClientError(r && typeof r === 'object' ? r : { name: 'rejection' })

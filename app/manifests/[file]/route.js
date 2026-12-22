@@ -46,8 +46,9 @@ export async function GET(_req, { params }) {
     theme_color: '#0d0221',
     categories: ['lifestyle', 'entertainment', 'education'],
     // A launch (home-screen icon, shortcut, captured link) reuses the open app window
-    // and navigates it, instead of opening a second window.
-    launch_handler: { client_mode: ['navigate-existing', 'auto'] },
+    // instead of opening a second one. focus-existing, not navigate-existing: the page
+    // decides (components/LaunchHandler.js) and keeps anything half-typed.
+    launch_handler: { client_mode: ['focus-existing', 'auto'] },
     // The Play Store app (android/). Kept false so the web app stays installable;
     // InstallPrompt hides its banner when the Android app is already installed.
     prefer_related_applications: false,

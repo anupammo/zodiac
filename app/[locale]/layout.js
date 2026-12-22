@@ -27,6 +27,8 @@ import Growth from '@/components/Growth'
 import ErrorReporter, { Quiet } from '@/components/ErrorReporter'
 import AppUpdate from '@/components/AppUpdate'
 import NetworkStatus from '@/components/NetworkStatus'
+import LaunchHandler from '@/components/LaunchHandler'
+import ViewTransitionGuard from '@/components/ViewTransitionGuard'
 
 // Fonts are self-hosted (Fontsource), so there is no render-blocking request to
 // Google. Each file is split by unicode range: a page downloads only the scripts
@@ -129,6 +131,7 @@ export default async function LocaleLayout({ children, params }) {
   return (
     <html lang={locale} data-bs-theme="dark" suppressHydrationWarning>
       <head>
+        <ViewTransitionGuard />
         {(PRELOAD[locale] || PRELOAD.en).map((href) => <link key={href} rel="preload" href={href} as="font" type="font/woff2" crossOrigin="anonymous" />)}
         <meta name="msapplication-TileColor" content="#0d0221" />
         <meta name="msapplication-TileImage" content="/ms-icon-144x144.png" />
@@ -157,6 +160,7 @@ export default async function LocaleLayout({ children, params }) {
             <Quiet><OfflineWarm /></Quiet>
             <Quiet><NetworkStatus /></Quiet>
             <Quiet><AppUpdate /></Quiet>
+            <Quiet><LaunchHandler /></Quiet>
           </PageChromeProvider>
           </AnnounceProvider>
         </NextIntlClientProvider>

@@ -11,24 +11,14 @@
 // every 30 min) and hourly while it stays open. Nothing happens offline.
 import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { waitingWorker, applyUpdate, checkForUpdate, reloadOnce, applyingMode, settle, takeUpdatedFlag, pageIsCurrent } from '@/lib/pwa/update'
+import { usePathname } from 'next/navigation'
+import { waitingWorker, applyUpdate, checkForUpdate, reloadOnce, reloadPage, applyingMode, settle, takeUpdatedFlag, pageIsCurrent } from '@/lib/pwa/update'
+import { hasTouched, hasTyped, clearTyped } from '@/lib/pwa/activity'
 
 const CHECK_GAP_MS = 30 * 60 * 1000
 const HOURLY_MS = 60 * 60 * 1000
 const HIDDEN_APPLY_MS = 30 * 1000
 const BOOT_WINDOW_MS = 15 * 1000
-
-// Set when the person starts using the page (typing, tapping), from the first script run.
-let touched = false
-let typed = false
-if (typeof window !== 'undefined') {
-  const mark = () => { touched = true }
-  window.addEventListener('pointerdown', mark, { capture: true, once: true, passive: true })
-  window.addEventListener('keydown', mark, { capture: true, once: true })
-  // Something typed into a form: an automatic reload would lose it.
-  window.addEventListener('input', () => { typed = true }, { capture: true, passive: true })
-  window.addEventListener('submit', () => { typed = false }, { capture: true })
-}
 
 export default function AppUpdate() {
   const t = useTranslations('update')
@@ -36,6 +26,15 @@ export default function AppUpdate() {
   const [online, setOnline] = useState(true)
   const dismissed = useRef(false)
   const lastCheck = useRef(Date.now())
+  const toastRef = useRef(null)
+  const pathname = usePathname()
+
+  // A new screen: whatever was typed on the previous one is gone, so it no longer blocks reloads.
+  const firstPath = useRef(true)
+  useEffect(() => {
+    if (firstPath.current) { firstPath.current = false; return }
+    clearTyped()
+  }, [pathname])
 
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return undefined
@@ -43,8 +42,10 @@ export default function AppUpdate() {
     let reg = null
     let hiddenTimer = null
     let hourly = null
-    // First install: no worker controlled this page yet, so its controllerchange is not an update.
-    const hadController = Boolean(navigator.serviceWorker.controller)
+    // The worker controlling this page, followed as it changes. A page opened on the first visit
+    // is not controlled yet: the first worker taking it over is the install, not an update, but
+    // every later change is (e.g. another window applied a new version).
+    let controller = navigator.serviceWorker.controller
 
     if (takeUpdatedFlag()) {
       setMode('applied')
@@ -62,7 +63,7 @@ export default function AppUpdate() {
         if (!cancelled) applyUpdate(reg, { reload: false })
         return
       }
-      const fresh = atBoot && performance.now() < BOOT_WINDOW_MS && !touched && !typed
+      const fresh = atBoot && performance.now() < BOOT_WINDOW_MS && !hasTouched() && !hasTyped()
       if (fresh && navigator.onLine !== false) applyUpdate(reg)
       else ask()
     }
@@ -73,21 +74,24 @@ export default function AppUpdate() {
     const onUpdateFound = () => watchInstalling(reg?.installing)
 
     const onControllerChange = () => {
+      const before = controller
+      controller = navigator.serviceWorker.controller
       const how = applyingMode()
       if (how === 'reload') { reloadOnce(); return }
       if (how === 'quiet') { settle(); setMode((m) => (m === 'ready' ? null : m)); return }
-      if (!hadController) return
-      // Another window (or the browser) switched this page to the new version.
-      if (document.visibilityState === 'hidden' && !typed) reloadOnce()
+      if (!before) return
+      // Another window (or the browser) switched this page to the new version. Nothing waits
+      // any more, so 'other' replaces a 'ready' prompt (or a 'Later' dismissal).
+      if (document.visibilityState === 'hidden' && !hasTyped()) reloadOnce()
       else setMode('other')
     }
 
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') {
-        if (typed || !navigator.onLine) return
+        if (hasTyped() || !navigator.onLine) return
         clearTimeout(hiddenTimer)
         hiddenTimer = setTimeout(() => {
-          if (document.visibilityState === 'hidden' && !typed && navigator.onLine && waitingWorker(reg)) applyUpdate(reg)
+          if (document.visibilityState === 'hidden' && !hasTyped() && navigator.onLine && waitingWorker(reg)) applyUpdate(reg)
         }, HIDDEN_APPLY_MS)
         return
       }
@@ -131,10 +135,21 @@ export default function AppUpdate() {
 
   // Hide the install banner while this shows, so the two never overlap.
   const shown = mode === 'ready' && !online ? null : mode
+  // The offline pill sits just above the toast (globals.css reads --app-toast-h).
   useEffect(() => {
     const d = document.documentElement
     d.classList.toggle('has-app-toast', Boolean(shown))
-    return () => d.classList.remove('has-app-toast')
+    const el = toastRef.current
+    let ro = null
+    if (shown && el && typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => d.style.setProperty('--app-toast-h', `${Math.ceil(el.getBoundingClientRect().height)}px`))
+      ro.observe(el)
+    }
+    return () => {
+      ro?.disconnect()
+      d.classList.remove('has-app-toast')
+      d.style.removeProperty('--app-toast-h')
+    }
   }, [shown])
 
   const update = async () => {
@@ -145,7 +160,7 @@ export default function AppUpdate() {
   return (
     <div className="app-toast-region" role="status" aria-live="polite">
       {shown && (
-        <div className="app-toast">
+        <div className="app-toast" ref={toastRef}>
           <i className={`fas ${mode === 'applied' ? 'fa-circle-check' : 'fa-arrows-rotate'} app-toast-icon`} aria-hidden="true" />
           <p className="app-toast-text">{t(mode === 'ready' ? 'ready' : mode === 'other' ? 'otherTab' : 'applied')}</p>
           {mode === 'ready' && (
@@ -156,7 +171,7 @@ export default function AppUpdate() {
           )}
           {mode === 'other' && (
             <div className="app-toast-actions">
-              <button type="button" className="btn btn-gold btn-sm app-toast-action" onClick={() => reloadOnce() || window.location.reload()}>{t('reload')}</button>
+              <button type="button" className="btn btn-gold btn-sm app-toast-action" onClick={() => reloadOnce() || reloadPage()}>{t('reload')}</button>
             </div>
           )}
         </div>

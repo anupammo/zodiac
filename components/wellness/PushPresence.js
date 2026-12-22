@@ -6,12 +6,13 @@
 //    reminder the person no longer needs and stops backing off (endpoint only, nothing else);
 //  - notes the first saved profile as a moment to offer reminders (see PushAsk);
 //  - asks the browser to keep this device's data (lib/pwa/persist.js) after the first
-//    saved profile or ritual, after installing, or when opened as the installed app;
+//    saved profile or ritual, after installing, or when opened as the installed app
+//    (that last one only where the browser decides without a prompt);
 //  - lets the service worker resend notification open/close counts that failed offline.
 import { useEffect, useRef } from 'react'
 import { useWellness } from '@/lib/wellness/store'
 import { recordOpen, claimSeen, currentSubscription, updateAsk, earn } from '@/lib/push/device'
-import { askPersist } from '@/lib/pwa/persist'
+import { askPersist, persistIsSilent } from '@/lib/pwa/persist'
 import { ENGAGED_EVENT } from '@/components/InstallPrompt'
 
 async function seenPing() {
@@ -43,7 +44,11 @@ export default function PushPresence() {
   useEffect(() => {
     const keep = () => { askPersist().catch(() => {}) }
     const installed = window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true
-    if (installed || new URLSearchParams(window.location.search).get('source') === 'pwa') keep()
+    // Opening the installed app is not something the person did on this page: ask only where
+    // the browser answers without a prompt (not Firefox, which would ask out of the blue).
+    if (installed || new URLSearchParams(window.location.search).get('source') === 'pwa') {
+      persistIsSilent().then((silent) => { if (silent) keep() }, () => {})
+    }
     window.addEventListener(ENGAGED_EVENT, keep)
     window.addEventListener('appinstalled', keep)
     return () => {
