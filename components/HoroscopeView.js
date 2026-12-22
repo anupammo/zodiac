@@ -23,7 +23,13 @@ export default function HoroscopeView({ initialDate }) {
 
   const sign = signs.find(s => s.slug === selectedSign)
   const [today, setToday] = useState(() => new Date(`${initialDate}T12:00:00`))
-  useEffect(() => { setToday(new Date()) }, [])
+  useEffect(() => {
+    setToday(new Date())
+    // Deep link from the home hero's reveal: /horoscope?sign=leo opens that sign's reading.
+    // Read on the client, so the page stays statically rendered.
+    const wanted = new URLSearchParams(window.location.search).get('sign')
+    if (wanted && signs.some((s) => s.slug === wanted)) setSelectedSign(wanted)
+  }, [])
   const horoscope = getDailyHoroscope(selectedSign, today, locale)
   const dateLabel = new Intl.DateTimeFormat(intlLocale(locale), { day: 'numeric', month: 'long', year: 'numeric' }).format(today)
 

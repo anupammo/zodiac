@@ -23,6 +23,7 @@ export default async function HomePage({ params }) {
   const meta = await getTranslations('meta')
   const nav = await getTranslations('nav')
   const terms = await getTranslations('terms')
+  const finder = await getTranslations('finder')
   const signs = getAllSigns(locale)
   const graph = pageGraph({
     locale, page: 'home', title: meta('homeTitle'), description: meta('homeDescription'),
@@ -60,29 +61,27 @@ export default async function HomePage({ params }) {
     <>
       <JsonLd data={graph} />
       {/* ── Hero ──────────────────────────────────────────── */}
-      <section className="hero-section" id="finder" aria-labelledby="home-title">
+      <section className="hero-section hero-home" id="finder" aria-labelledby="home-title">
         <StarField density="dense" />
-        <div className="container py-5" style={{ position: 'relative', zIndex: 2 }}>
-          <div className="row align-items-center g-5">
+        <div className="container hero-home-inner">
+          <div className="row align-items-center g-4 gx-lg-5">
             <div className="col-lg-6 hero-content animate-fade-in-up">
-              <div className="d-flex align-items-center gap-2 mb-3">
-                <span className="badge-gold">
-                  <i className="fas fa-star me-1" aria-hidden="true" />
-                  {t('badge')}
-                </span>
-              </div>
-              <h1 className="hero-title mb-3" id="home-title">
+              <span className="badge-gold hero-badge">
+                <i className="fas fa-star me-1" aria-hidden="true" />
+                {t('badge')}
+              </span>
+              <h1 className="hero-title" id="home-title">
                 {t('heroTitleStart')}{' '}
                 <span className="shimmer-text">{t('heroTitleHighlight')}</span>{' '}
                 {t('heroTitleEnd')}
               </h1>
-              <p className="hero-subtitle mb-5">
+              <p className="hero-subtitle">
                 {t('heroSubtitle')}
               </p>
               <ZodiacFinder />
             </div>
 
-            <div className="col-lg-6 d-none d-lg-flex justify-content-center hero-wheel-col">
+            <div className="col-lg-6 hero-wheel-col">
               <ZodiacWheel
                 locale={locale}
                 signs={signs.map((s) => ({ slug: s.slug, name: s.name, dates: s.dates.tropical, element: s.element }))}
@@ -92,6 +91,8 @@ export default async function HomePage({ params }) {
                   sky: t('skyToday'), wheel: t('wheelLabel'), sunHere: t('wheelSunHere'), moonHere: t('wheelMoonHere'),
                   explore: t('wheelExplore'), sun: t('wheelSun'), moon: t('wheelMoon'), hint: t('wheelHint'), system: t('wheelSystem'),
                   elements: Object.fromEntries(['Fire', 'Earth', 'Air', 'Water'].map((e) => [e, terms(`elements.${e}`)])),
+                  reading: finder('loading'), yourSign: t('wheelYourSign'), readProfile: t('wheelReadProfile'), tryAnother: t('wheelTryAnother'),
+                  horoscope: t('wheelHoroscope'), tropicalNote: t('wheelTropicalNote'),
                 }}
               />
             </div>

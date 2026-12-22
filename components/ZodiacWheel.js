@@ -3,12 +3,17 @@
 // the Sun and Moon are right now.
 //
 // Server component: every static part (bezel, scale, band, glyphs, links) is
-// rendered here, so none of it ships as JS. Only today's Sun/Moon markers and
-// the centre read-out are client islands (components/WheelSky.js).
-// Glyphs are stroked paths, never text, so no OS can swap in colour emoji,
-// and nothing that carries a glyph ever rotates.
+// rendered here, so none of it ships as JS. Only today's Sun/Moon markers, the
+// centre read-out and the reveal caption are client islands (components/WheelSky.js).
+// Glyphs are stroked paths, never text, so no OS can swap in colour emoji.
+//
+// Layers (each its own element, so the reveal spin runs on the compositor):
+// the static bezel SVG; the sign ring (an HTML box holding the wedge links and
+// the glyphs), which rotates as one layer while each glyph counter-rotates by
+// the same angle on the same curve, so glyphs stay upright; today's Sun and
+// Moon; then the read-out.
 import { Link } from '@/i18n/navigation'
-import { WheelMarks, WheelCentre } from './WheelSky'
+import { WheelMarks, WheelCentre, WheelCaption } from './WheelSky'
 import { C, R, f, pt } from '@/lib/wheelGeometry'
 
 // 20x20 stroke glyphs centred on 0,0, Aries first.
@@ -26,6 +31,9 @@ const GLYPHS = [
   'M-9-2L-5.5-5.5-2-2 1.5-5.5 5-2 8.5-5.5M-9 5L-5.5 1.5-2 5 1.5 1.5 5 5 8.5 1.5',
   'M-7-9C-2-5.5-2 5.5-7 9M7-9C2-5.5 2 5.5 7 9M-5 0H5',
 ]
+
+// Glyph box in wheel units: the 24-unit glyph viewBox at the old 1.12 scale.
+const GLYPH_BOX = 24 * 1.12
 
 function sector(i) {
   const a = i * 30, b = a + 30
@@ -56,14 +64,15 @@ function Ticks({ every, r0, r1, w, opacity, className }) {
  *   signs: { slug: string, name: string, dates: string, element: string }[],
  *   sunIn: string[], moonIn: string[],
  *   labels: { sky: string, wheel: string, sunHere: string, moonHere: string, explore: string,
- *     sun: string, moon: string, hint: string, system: string, elements: Record<string, string> } }} props
+ *     sun: string, moon: string, hint: string, system: string, elements: Record<string, string>,
+ *     reading: string, yourSign: string, readProfile: string, tryAnother: string, horoscope: string, tropicalNote: string } }} props
  *   arrays are in zodiac order (Aries first)
  */
 export default function ZodiacWheel({ locale, signs, sunIn, moonIn, labels }) {
   return (
     <div className="zw">
       <div className="zw-breath" aria-hidden="true" />
-      <svg viewBox="0 0 480 480" className="zw-svg" role="group" aria-label={labels.wheel}>
+      <svg viewBox="0 0 480 480" className="zw-svg" aria-hidden="true">
         <defs>
           <radialGradient id="zw-halo">
             <stop offset="0.45" stopColor="#6c3fc5" stopOpacity="0.26" />
@@ -81,32 +90,44 @@ export default function ZodiacWheel({ locale, signs, sunIn, moonIn, labels }) {
           </linearGradient>
         </defs>
 
-        <g aria-hidden="true">
-          <circle cx={C} cy={C} r="238" fill="url(#zw-halo)" />
-          {/* Engraved bezel: double hairline rule and a 5/10 degree scale. Ticks stay
-              at least 1px wide; the 1 degree marks would alias on 1x screens, so
-              they only appear on high-density ones (globals.css). */}
-          <circle cx={C} cy={C} r={R.rim} fill="rgba(13,2,33,0.35)" stroke="url(#zw-gold)" strokeWidth="1.4" />
-          <circle cx={C} cy={C} r={R.rim - 3.5} fill="none" stroke="#d4af37" strokeOpacity="0.6" strokeWidth="0.6" />
-          <Ticks className="zw-ticks-fine" every={1} r0={R.band1 + 6} r1={R.rim - 5} w={0.55} opacity={0.55} />
-          <Ticks every={5} r0={R.band1 + 3} r1={R.rim - 5} w={1.15} opacity={0.75} />
-          <Ticks every={10} r0={R.band1} r1={R.rim - 5} w={1.3} opacity={0.95} />
-          {/* Sign band: a touch darker than the sky behind it */}
-          <circle cx={C} cy={C} r={(R.band0 + R.band1) / 2} fill="none" stroke="rgba(9,1,26,0.42)" strokeWidth={R.band1 - R.band0} />
-          <circle cx={C} cy={C} r={R.band1} fill="none" stroke="url(#zw-gold)" strokeWidth="1.2" />
-          <circle cx={C} cy={C} r={R.band0} fill="none" stroke="#d4af37" strokeOpacity="0.62" strokeWidth="1" />
-          <path d={BOUNDARIES} stroke="#d4af37" strokeOpacity="0.5" strokeWidth="1" />
-          {/* Inner tracks for the Sun and the Moon */}
-          <circle cx={C} cy={C} r={R.sun} fill="none" stroke="rgba(212,175,55,0.16)" strokeWidth="1" />
-          <circle cx={C} cy={C} r={R.moon} fill="none" stroke="rgba(200,210,255,0.12)" strokeWidth="1" />
-          <circle cx={C} cy={C} r={R.core + 6} fill="none" stroke="rgba(167,139,250,0.4)" strokeWidth="1" strokeDasharray="1 7" strokeLinecap="round" />
-          <circle className="zw-core" cx={C} cy={C} r={R.core} fill="url(#zw-core)" stroke="#d4af37" strokeOpacity="0.45" strokeWidth="1" />
-        </g>
+        <circle cx={C} cy={C} r="238" fill="url(#zw-halo)" />
+        {/* Engraved bezel: double hairline rule and a 5/10 degree scale. Ticks stay
+            at least 1px wide; the 1 degree marks would alias on 1x screens, so
+            they only appear on high-density ones (globals.css). */}
+        <circle cx={C} cy={C} r={R.rim} fill="rgba(13,2,33,0.35)" stroke="url(#zw-gold)" strokeWidth="1.4" />
+        <circle cx={C} cy={C} r={R.rim - 3.5} fill="none" stroke="#d4af37" strokeOpacity="0.6" strokeWidth="0.6" />
+        <Ticks className="zw-ticks-fine" every={1} r0={R.band1 + 6} r1={R.rim - 5} w={0.55} opacity={0.55} />
+        <Ticks every={5} r0={R.band1 + 3} r1={R.rim - 5} w={1.15} opacity={0.75} />
+        <Ticks every={10} r0={R.band1} r1={R.rim - 5} w={1.3} opacity={0.95} />
+        {/* Sign band: a touch darker than the sky behind it */}
+        <circle cx={C} cy={C} r={(R.band0 + R.band1) / 2} fill="none" stroke="rgba(9,1,26,0.42)" strokeWidth={R.band1 - R.band0} />
+        <circle cx={C} cy={C} r={R.band1} fill="none" stroke="url(#zw-gold)" strokeWidth="1.2" />
+        <circle cx={C} cy={C} r={R.band0} fill="none" stroke="#d4af37" strokeOpacity="0.62" strokeWidth="1" />
+        {/* Inner tracks for the Sun and the Moon */}
+        <circle cx={C} cy={C} r={R.sun} fill="none" stroke="rgba(212,175,55,0.16)" strokeWidth="1" />
+        <circle cx={C} cy={C} r={R.moon} fill="none" stroke="rgba(200,210,255,0.12)" strokeWidth="1" />
+        <circle className="zw-core" cx={C} cy={C} r={R.core} fill="url(#zw-core)" stroke="#d4af37" strokeOpacity="0.45" strokeWidth="1" />
+      </svg>
 
-        {/* Signs: each wedge is a link to the sign's profile */}
-        {signs.map((s, i) => {
-          const [gx, gy] = pt(i * 30 + 15, R.glyph)
-          return (
+      {/* The dotted inner ring: its own layer, so it can pulse while the ring turns. */}
+      <svg viewBox="0 0 480 480" className="zw-dots" aria-hidden="true">
+        <circle cx={C} cy={C} r={R.core + 6} fill="none" stroke="rgba(167,139,250,0.4)" strokeWidth="1" strokeDasharray="1 7" strokeLinecap="round" />
+      </svg>
+
+      {/* The sign ring: the only part that turns (on a reveal). */}
+      <div className="zw-ring">
+        <svg viewBox="0 0 480 480" className="zw-ring-svg" role="group" aria-label={labels.wheel}>
+          <defs>
+            {/* The landed sign: gold that is brightest at the rim and fades toward the centre. */}
+            <radialGradient id="zw-me-fill" gradientUnits="userSpaceOnUse" cx={C} cy={C} r={R.band1}>
+              <stop offset={f(R.band0 / R.band1)} stopColor="#f5d060" stopOpacity="0.04" />
+              <stop offset="0.9" stopColor="#f5d060" stopOpacity="0.2" />
+              <stop offset="1" stopColor="#ffe28a" stopOpacity="0.4" />
+            </radialGradient>
+          </defs>
+          <path d={BOUNDARIES} stroke="#d4af37" strokeOpacity="0.5" strokeWidth="1" aria-hidden="true" />
+          {/* Each wedge is a link to the sign's profile */}
+          {signs.map((s, i) => (
             <Link
               key={s.slug}
               href={`/signs/${s.slug}`}
@@ -118,31 +139,54 @@ export default function ZodiacWheel({ locale, signs, sunIn, moonIn, labels }) {
               aria-label={`${s.name}, ${s.dates}`}
             >
               <path className="zw-seg" d={sector(i)} />
-              <path className="zw-glyph" d={GLYPHS[i]} transform={`translate(${gx} ${gy}) scale(1.12)`} />
             </Link>
-          )
-        })}
+          ))}
+        </svg>
+        <div className="zw-glyphs" aria-hidden="true">
+          {GLYPHS.map((d, i) => {
+            const [gx, gy] = pt(i * 30 + 15, R.glyph)
+            return (
+              <svg key={i} viewBox="-12 -12 24 24" className="zw-g" data-i={i}
+                style={{ left: `${f((gx - GLYPH_BOX / 2) / 4.8)}%`, top: `${f((gy - GLYPH_BOX / 2) / 4.8)}%` }}>
+                <path d={d} />
+              </svg>
+            )
+          })}
+        </div>
+      </div>
 
-        {/* Today's Sun and Moon (client island; never stale on a static page) */}
-        <WheelMarks />
-      </svg>
+      {/* Today's Sun and Moon (client island; never stale on a static page) */}
+      <svg viewBox="0 0 480 480" className="zw-marks" aria-hidden="true"><WheelMarks /></svg>
 
       <div className="zw-glint" aria-hidden="true" />
+
+      {/* Reveal: a gold pointer at 12 o'clock, where the visitor's sign lands. */}
+      <svg className="zw-pointer" viewBox="0 0 24 20" aria-hidden="true">
+        <path d="M3 2.5H21L12 18Z" fill="url(#zw-gold)" stroke="#fff3c4" strokeOpacity="0.85" strokeWidth="1" strokeLinejoin="round" />
+      </svg>
 
       <WheelCentre
         locale={locale}
         signs={signs.map((s) => ({ slug: s.slug, name: s.name, dates: s.dates, element: labels.elements[s.element] }))}
         sunIn={sunIn}
         moonIn={moonIn}
-        labels={{ sky: labels.sky, hint: labels.hint, explore: labels.explore, sunHere: labels.sunHere, moonHere: labels.moonHere }}
+        labels={{
+          sky: labels.sky, hint: labels.hint, explore: labels.explore, sunHere: labels.sunHere, moonHere: labels.moonHere,
+          reading: labels.reading, yourSign: labels.yourSign, readProfile: labels.readProfile,
+        }}
       />
 
-      {/* The Sun and Moon keys stay hidden (space kept) until their markers mount. */}
-      <p className="zw-legend">
-        <span className="zw-legend-key"><svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><circle cx="5" cy="5" r="4.5" fill="#f5d060" /></svg>{labels.sun}</span>
-        <span className="zw-legend-key"><svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="#d9def5" stroke="#8a90b8" strokeWidth="1" /></svg>{labels.moon}</span>
-        <span className="zw-system">{labels.system}</span>
-      </p>
+      {/* One slot under the wheel: the key to today's sky, or after a reveal the
+          sign's traits and a way back. Both stay mounted, so nothing below moves. */}
+      <div className="zw-foot">
+        {/* The Sun and Moon keys stay hidden (space kept) until their markers mount. */}
+        <p className="zw-legend">
+          <span className="zw-legend-key"><svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><circle cx="5" cy="5" r="4.5" fill="#f5d060" /></svg>{labels.sun}</span>
+          <span className="zw-legend-key"><svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="#d9def5" stroke="#8a90b8" strokeWidth="1" /></svg>{labels.moon}</span>
+          <span className="zw-system">{labels.system}</span>
+        </p>
+        <WheelCaption tryAnother={labels.tryAnother} horoscope={labels.horoscope} system={labels.tropicalNote} />
+      </div>
     </div>
   )
 }

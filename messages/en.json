@@ -119,23 +119,24 @@
     "teaserBadge": "New · Daily cosmic guide",
     "teaserTitle": "Your family's daily cosmic checklist",
     "teaserText": "Do’s and don’ts for today, this week and this month, lucky colours, gemstones and mantras for everyone in your family, from each person’s own birth chart. Everything stays on your device.",
-    "teaserCta": "Open Today"
+    "teaserCta": "Open Today",
+    "wheelYourSign": "Your sign",
+    "wheelReadProfile": "Read your profile",
+    "wheelTryAnother": "Try another date",
+    "wheelHoroscope": "Today’s horoscope",
+    "wheelTropicalNote": "Wheel dates: Tropical"
   },
   "finder": {
-    "titleStart": "Discover Your",
-    "titleHighlight": "Cosmic Sign",
-    "subtitle": "Enter your birth date to reveal your zodiac identity",
     "tropical": "Tropical",
     "sidereal": "Sidereal",
-    "tropicalHint": "☀️ Western astrology based on seasons (most common)",
-    "siderealHint": "🌙 Vedic astrology aligned with actual star positions",
+    "tropicalHint": "Western astrology based on seasons (most common)",
+    "siderealHint": "Vedic astrology aligned with actual star positions",
     "dob": "Date of Birth",
-    "dobLabel": "Birth date",
     "error": "Please enter your birth date.",
     "loading": "Reading the stars…",
     "reveal": "Reveal My Sign",
-    "yourSign": "Your Cosmic Sign",
-    "fullProfile": "Explore Full Profile"
+    "system": "Zodiac system",
+    "announce": "Your sign is {sign}: {dates}."
   },
   "signs": {
     "badge": "The Cosmic Twelve",

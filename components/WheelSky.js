@@ -1,13 +1,16 @@
 'use client'
 
 // Client islands of the hero wheel (components/ZodiacWheel.js): today's Sun and
-// Moon markers, and the centre read-out. Positions are computed on the device
+// Moon markers, the centre read-out (which also runs the reveal spin when the
+// birth-date form publishes a sign, lib/heroReveal.js) and the reveal caption. Positions are computed on the device
 // from short series (Sun about 0.01 deg, Moon about 0.4 deg), so the static
 // page always shows today's sky in the visitor's own time zone.
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Link, useRouter } from '@/i18n/navigation'
 import { intlLocale } from '@/i18n/routing'
 import { R, RAD, n360, f, pt } from '@/lib/wheelGeometry'
+import { subscribeReveal, getReveal, getServerReveal, clearReveal } from '@/lib/heroReveal'
+import { track } from '@/lib/analytics'
 
 /** Tropical longitudes of the Sun and Moon (low-precision series, J2000 epoch). */
 function skyAt(ms) {
@@ -45,6 +48,7 @@ function subscribe(fn) {
   }
 }
 const useSky = () => useSyncExternalStore(subscribe, () => sky, () => null)
+const useReveal = () => useSyncExternalStore(subscribeReveal, getReveal, getServerReveal)
 
 // Lit part of a Moon disc of radius r for an elongation e (Moon - Sun), as seen from the north.
 function moonLit(e, r) {
@@ -92,21 +96,77 @@ export function WheelMarks() {
   )
 }
 
+// Reveal spin. The ring turns clockwise until the visitor's sign sits under the
+// pointer at 12 o'clock: sign i's centre (longitude 30i + 15, drawn at screen
+// angle 180 - lon) reaches 270 deg after a turn of 90 + lon. A new date turns
+// 1.5 to 2.5 turns in all, decelerating, overshoots by a few degrees and springs
+// back, so it stops with a click under the pointer; a system switch takes the
+// short way. Web Animations on the ring and each glyph (counter-rotating, same
+// curve, same start), so it is all transform on the compositor.
+const SPIN_MS = 2100
+const PEAK = 0.88 // the overshoot peaks here, then springs back over the rest (about 250ms)
+const OVER = 3 // degrees
+const NUDGE_MS = 650
+const UNWIND_MS = 900
+const SPIN_EASE = 'cubic-bezier(0.16, 0.6, 0.2, 1)'
+const reduceMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+function spinTarget(from, i, short) {
+  const delta = n360(105 + 30 * i - from)
+  if (short) return from + (delta > 180 ? delta - 360 : delta)
+  return from + delta + (delta < 180 ? 720 : 360)
+}
+/** The ring's angle on screen right now (mid-animation too), in degrees. */
+function angleNow(ring) {
+  const tf = getComputedStyle(ring).transform
+  if (!tf || tf === 'none') return 0
+  const m = new DOMMatrixReadOnly(tf)
+  return Math.atan2(m.b, m.a) / RAD
+}
+/** Turn the ring (and counter-turn the glyphs) from one angle to another. */
+function turn(root, from, to, { ms, ease, over = 0 }) {
+  const ring = root.querySelector('.zw-ring')
+  const glyphs = [...root.querySelectorAll('.zw-g')]
+  const dir = Math.sign(to - from) || 1
+  const frames = (s) => over
+    ? [
+        { transform: `rotate(${s * from}deg)`, easing: ease },
+        { transform: `rotate(${s * (to + dir * over)}deg)`, offset: PEAK, easing: 'cubic-bezier(0.4, 0, 0.3, 1)' },
+        { transform: `rotate(${s * to}deg)` },
+      ]
+    : [{ transform: `rotate(${s * from}deg)`, easing: ease }, { transform: `rotate(${s * to}deg)` }]
+  // The resting angle is set first; the animations only run over it, so ending (or cancelling) never jumps.
+  root.style.setProperty('--zw-rot', `${to}deg`)
+  const anims = [ring.animate(frames(1), { duration: ms }), ...glyphs.map((g) => g.animate(frames(-1), { duration: ms }))]
+  return () => anims.forEach((a) => a.cancel())
+}
+
 /**
- * Centre read-out and the Sun's halo. The read-out has two layers that are
+ * Centre read-out and the Sun's halo. The read-out has four layers that are
  * always mounted and only cross-fade: today's sky (its Sun line is a link to
- * that sign, so it must never leave the DOM while it might hold focus) and the
- * sign under the pointer or keyboard focus (pointer wins; focus is the fallback).
- * Also marks the Sun's and Moon's signs and warms the next page on intent.
+ * that sign, so it must never leave the DOM while it might hold focus), the
+ * sign under the pointer or keyboard focus (pointer wins; focus is the
+ * fallback), "reading the stars" while the ring turns, and the visitor's sign
+ * once it lands. Also marks the Sun's and Moon's signs and warms the next page on intent.
  * @param {{ locale: string, signs: { slug: string, name: string, dates: string, element: string }[],
  *   sunIn: string[], moonIn: string[],
- *   labels: { sky: string, hint: string, explore: string, sunHere: string, moonHere: string } }} props
+ *   labels: { sky: string, hint: string, explore: string, sunHere: string, moonHere: string,
+ *     reading: string, yourSign: string, readProfile: string } }} props
  */
 export function WheelCentre({ locale, signs, sunIn, moonIn, labels }) {
   const sky = useSky()
+  const me = useReveal()
   const [hover, setHover] = useState(-1)
   const [focus, setFocus] = useState(-1)
+  // 'sky' | 'spin' | 'me'; `shown` is the reveal on screen (it outlives `me` during the fade back).
+  const [phase, setPhase] = useState('sky')
+  const [shown, setShown] = useState(null)
+  // The wedge lit under the pointer: set when the ring lands, not when it sets off.
+  const [lit, setLit] = useState(-1)
   const ref = useRef(null)
+  const rot = useRef(0)
+  const stopTurn = useRef(null)
+  const phaseRef = useRef('sky')
+  phaseRef.current = phase
   const router = useRouter()
 
   // Follow hover and focus on the server-rendered sign links by delegation.
@@ -116,11 +176,12 @@ export function WheelCentre({ locale, signs, sunIn, moonIn, labels }) {
     const root = ref.current?.closest('.zw')
     if (!root) return
     const at = (e) => {
-      const a = e.target.closest?.('.zw-sign, .zw-sun-link')
+      const a = e.target.closest?.('.zw-sign, .zw-sun-link, .zw-me-link')
       if (a?.dataset.slug) router.prefetch(`/signs/${a.dataset.slug}`)
       return a?.dataset.i ? Number(a.dataset.i) : -1
     }
-    const over = (e) => setHover(at(e))
+    // Touch has no hover: a tap is a navigation, and a finger resting after a scroll is not intent.
+    const over = (e) => { if (e.pointerType !== 'touch') setHover(at(e)) }
     const leave = () => setHover(-1)
     const fin = (e) => setFocus(at(e))
     const fout = (e) => { if (!root.contains(e.relatedTarget)) setFocus(-1) }
@@ -151,6 +212,7 @@ export function WheelCentre({ locale, signs, sunIn, moonIn, labels }) {
       const a = root.querySelector(`.zw-sign[data-i="${i}"]`)
       if (!a) return
       a.classList.add(cls)
+      root.querySelector(`.zw-g[data-i="${i}"]`)?.classList.add(cls)
       a.setAttribute('aria-label', [signs[i].name, ...notes, signs[i].dates].join(', '))
       marked.push([a, cls, i])
     }
@@ -160,14 +222,120 @@ export function WheelCentre({ locale, signs, sunIn, moonIn, labels }) {
     } else mark(sunSign, 'is-sun', labels.sunHere, labels.moonHere)
     return () => marked.forEach(([a, cls, i]) => {
       a.classList.remove(cls)
+      root.querySelector(`.zw-g[data-i="${i}"]`)?.classList.remove(cls)
       a.setAttribute('aria-label', `${signs[i].name}, ${signs[i].dates}`)
     })
   }, [sunSign, moonSign, signs, labels.sunHere, labels.moonHere])
 
-  const shown = hover >= 0 ? hover : focus
-  const s = signs[shown >= 0 ? shown : 0]
+  // Run the reveal: spin to the visitor's sign (or, under Reduce Motion, light
+  // it where it stands), then hand over to the 'me' layer just before the ring
+  // stops, so the answer arrives with the click. A new reveal during a spin
+  // retargets it from where the ring is; clearing it turns the ring back home.
+  useEffect(() => {
+    const root = ref.current?.closest('.zw')
+    const ring = root?.querySelector('.zw-ring')
+    if (!ring) return
+    const timers = []
+    const later = (fn, ms) => timers.push(setTimeout(fn, ms))
+    let off = null
+    // Where the ring is now, even mid-turn; then stop any running turn there.
+    const from = () => {
+      if (!stopTurn.current) return rot.current
+      const a = angleNow(ring)
+      const k = Math.round((rot.current - a) / 360)
+      stopTurn.current(); stopTurn.current = null
+      return a + 360 * k
+    }
+    const go = (to, opts) => {
+      const start = from()
+      rot.current = to
+      if (reduceMotion() || Math.abs(to - start) < 0.01) { root.style.setProperty('--zw-rot', `${to}deg`); return 0 }
+      stopTurn.current = turn(root, start, to, opts)
+      later(() => { stopTurn.current = null }, opts.ms)
+      return opts.ms
+    }
+    const cleanup = () => { timers.forEach(clearTimeout); off?.() }
+
+    if (!me) {
+      // Back to today's sky: unwind to the nearest whole turn, so the Sun and Moon line up again.
+      setPhase('sky')
+      setLit(-1)
+      root.classList.remove('is-revealed', 'is-spinning')
+      const r = from()
+      rot.current = r
+      if (n360(r) !== 0) go(Math.round(r / 360) * 360, { ms: UNWIND_MS, ease: 'cubic-bezier(0.65, 0, 0.35, 1)' })
+      return cleanup
+    }
+
+    root.classList.add('is-revealed')
+    const land = () => {
+      root.classList.remove('is-spinning')
+      setShown(me)
+      setPhase('me')
+      setLit(me.i)
+    }
+    if (reduceMotion()) { setLit(-1); land(); return cleanup }
+
+    // A system switch while a sign shows: the short way round, no "reading" pause.
+    if (me.nudge && phaseRef.current === 'me') {
+      setLit(-1)
+      const ms = go(spinTarget(rot.current, me.i, true), { ms: NUDGE_MS, ease: 'cubic-bezier(0.3, 0.7, 0.25, 1)' })
+      setShown(me)
+      later(() => setLit(me.i), Math.max(0, ms - 120))
+      return cleanup
+    }
+
+    setShown(me)
+    setLit(-1)
+    setPhase('spin')
+    const start = () => {
+      root.classList.add('is-spinning')
+      // Start from where the ring is (mid-turn too), folded into one turn so the numbers stay small.
+      rot.current = n360(from())
+      const ms = go(spinTarget(rot.current, me.i), { ms: SPIN_MS, ease: SPIN_EASE, over: OVER })
+      // The answer fades in about 150ms before the ring reaches its stop.
+      later(land, Math.max(0, ms * PEAK - 150))
+    }
+    if (!me.wait) { start(); return cleanup }
+    // Phones: the form just started a smooth scroll to the wheel. Spin once it has
+    // settled (scrollend), with a timer for browsers without the event.
+    let started = false
+    const once = () => { if (!started) { started = true; off?.(); start() } }
+    const hasEnd = 'onscrollend' in window
+    if (hasEnd) {
+      window.addEventListener('scrollend', once, { once: true })
+      off = () => window.removeEventListener('scrollend', once)
+    }
+    later(once, hasEnd ? 1200 : 700)
+    return cleanup
+  }, [me])
+
+  // Leaving the page mid-turn: stop the animations with it.
+  useEffect(() => () => { stopTurn.current?.() }, [])
+
+  // The landed sign: its wedge and glyph lit (same direct-DOM pattern as the Sun's), and one bloom.
+  useEffect(() => {
+    const root = ref.current?.closest('.zw')
+    if (!root || lit < 0) return
+    const els = [root.querySelector(`.zw-sign[data-i="${lit}"]`), root.querySelector(`.zw-g[data-i="${lit}"]`)].filter(Boolean)
+    els.forEach((el) => el.classList.add('is-me'))
+    root.classList.add('is-landed')
+    return () => { els.forEach((el) => el.classList.remove('is-me')); root.classList.remove('is-landed') }
+  }, [lit])
+
+  // Glyphs sit outside the links (so they can counter-rotate), so they follow hover and focus here.
+  const pointed = phase === 'spin' ? -1 : hover >= 0 ? hover : focus
+  useEffect(() => {
+    const g = pointed >= 0 && ref.current?.closest('.zw')?.querySelector(`.zw-g[data-i="${pointed}"]`)
+    if (!g) return
+    g.classList.add('is-hot')
+    return () => g.classList.remove('is-hot')
+  }, [pointed])
+
+  const s = signs[pointed >= 0 ? pointed : 0]
   const date = sky && new Intl.DateTimeFormat(intlLocale(locale), { weekday: 'long', day: 'numeric', month: 'long' }).format(sky.now)
   const [hx, hy] = sky ? pt(sky.sun, R.sun) : [0, 0]
+  const mode = pointed >= 0 ? 'is-sign' : me ? (phase === 'me' ? 'is-me' : 'is-reading') : ''
 
   return (
     <>
@@ -178,7 +346,14 @@ export function WheelCentre({ locale, signs, sunIn, moonIn, labels }) {
           <span className="zw-sun-halo" style={{ left: `${f(hx / 4.8)}%`, top: `${f(hy / 4.8)}%` }} />
         </span>
       )}
-      <div className={`zw-center${shown >= 0 ? ' is-sign' : ''}`} ref={ref}>
+      {/* A bloom under the pointer and a shimmer round the rim, once, as the sign lands. */}
+      {lit >= 0 && shown && (
+        <span key={shown.n} aria-hidden="true">
+          <span className="zw-land" />
+          <span className="zw-shimmer" />
+        </span>
+      )}
+      <div className={`zw-center ${mode}`} ref={ref}>
         <span className="zw-stack zw-layer-sky">
           <span className="zw-eyebrow">{labels.sky}</span>
           {sky ? (
@@ -198,7 +373,60 @@ export function WheelCentre({ locale, signs, sunIn, moonIn, labels }) {
           <span className="zw-sub">{s.dates}</span>
           <span className="zw-date zw-explore">{labels.explore} →</span>
         </span>
+        {/* While the ring turns: the visitor's own birth date, so the wait is theirs. */}
+        <span className="zw-stack zw-layer-reading" aria-hidden="true">
+          <span className="zw-eyebrow">{shown?.born || '\u00a0'}</span>
+          <span className="zw-reading">{labels.reading}</span>
+        </span>
+        {/* The form's status region announces the result; this layer is what it looks like. */}
+        <span className="zw-stack zw-layer-me">
+          {shown && (
+            <Fragment key={shown.n}>
+              <span className="zw-eyebrow" aria-hidden="true">{labels.yourSign} · {shown.element}</span>
+              <span className="zw-me-name" aria-hidden="true">{shown.name}</span>
+              <span className="zw-sub" aria-hidden="true"><Range dates={shown.dates} /></span>
+              <Link href={`/signs/${shown.slug}`} prefetch={false} data-slug={shown.slug} className="zw-me-link"
+                onClick={() => track('sign_profile', shown.slug)}>
+                {labels.readProfile}<span className="visually-hidden">, {shown.name}</span><span aria-hidden="true">→</span>
+              </Link>
+            </Fragment>
+          )}
+        </span>
       </div>
     </>
+  )
+}
+
+/** "22 November – 21 December", allowed to break only after the dash. */
+function Range({ dates }) {
+  const [a, b] = dates.split(' – ')
+  if (!b) return dates
+  return <><span className="zw-nw">{a}{'\u00a0'}–</span> <span className="zw-nw">{b}</span></>
+}
+
+/**
+ * Under the wheel, after a reveal: three of the sign's strengths, the next
+ * steps (today's horoscope for the sign, another date) and, for a Sidereal
+ * answer, a note that the wheel's own dates are Tropical. Shown by the wheel's
+ * state classes (globals.css).
+ * @param {{ tryAnother: string, horoscope: string, system: string }} props
+ */
+export function WheelCaption({ tryAnother, horoscope, system }) {
+  const me = useReveal()
+  return (
+    <div className="zw-caption">
+      <p className="zw-traits">{me ? me.traits.join(' · ') : '\u00a0'}</p>
+      <div className="zw-next">
+        <button type="button" className="zw-again" onClick={clearReveal}>
+          <i className="fas fa-rotate-left me-2" aria-hidden="true" />{tryAnother}
+        </button>
+        <Link href={me ? `/horoscope?sign=${me.slug}` : '/horoscope'} prefetch={false} className="zw-today"
+          onClick={() => me && track('sign_horoscope', me.slug)}>
+          {horoscope}<span aria-hidden="true">→</span>
+        </Link>
+      </div>
+      {/* Always in the layout (so the slot never changes height); shown for a Sidereal answer. */}
+      <p className={`zw-wheel-note${me?.system === 'sidereal' ? ' is-on' : ''}`}>{system}</p>
+    </div>
   )
 }
