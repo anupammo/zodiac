@@ -79,6 +79,12 @@ export default async function HomePage({ params }) {
                 <span className="shimmer-text">{t('heroTitleHighlight')}</span>{' '}
                 {t('heroTitleEnd')}
               </h1>
+              {/* A returning visitor's "Today for {sign}" card leads the hero; its height is
+                  reserved before paint (MySignScript sets html[data-mysign]), so nothing moves. */}
+              <MySignScript />
+              <div className="kit-home-slot">
+                <HomeToday signs={signs.map((s) => ({ slug: s.slug, name: s.name, image: s.image }))} />
+              </div>
               <p className="hero-subtitle">
                 {t('heroSubtitle')}
               </p>
@@ -114,11 +120,6 @@ export default async function HomePage({ params }) {
       {/* ── Daily cosmic ritual teaser ───────────────────────────── */}
       <section className="section-dark pt-5" aria-labelledby="teaser-title">
         <div className="container">
-          {/* "Today for {sign}" for a returning visitor; its height is reserved before paint. */}
-          <MySignScript />
-          <div className="kit-home-slot">
-            <HomeToday signs={signs.map((s) => ({ slug: s.slug, name: s.name, image: s.image }))} />
-          </div>
           <div className="glass today-teaser">
             <div className="icon-cluster d-flex gap-2" aria-hidden="true">
               {['moon', 'palette', 'om', 'trophy'].map((n) => <Icon3D key={n} name={n} size={60} />)}

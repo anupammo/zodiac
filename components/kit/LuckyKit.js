@@ -49,8 +49,9 @@ export default function LuckyKit({ sign, id = 'kit' }) {
             {rows.map((r) => (
               <tr key={r.key}>
                 <th scope="row"><i className={`fas ${r.icon} me-2`} aria-hidden="true" />{k(r.key)}</th>
-                <td data-label={k('best')} className="kit-best">{r.best}</td>
-                <td data-label={k('avoid')} className="kit-avoid">{r.avoid}</td>
+                {/* On phones the column headers are hidden, so each cell carries its own icon and label. */}
+                <td className="kit-best"><span className="kit-td-label"><i className="fas fa-circle-check me-1" aria-hidden="true" />{k('best')}: </span>{r.best}</td>
+                <td className="kit-avoid"><span className="kit-td-label"><i className="fas fa-circle-minus me-1" aria-hidden="true" />{k('avoid')}: </span>{r.avoid}</td>
               </tr>
             ))}
           </tbody>

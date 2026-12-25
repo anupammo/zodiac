@@ -1,7 +1,9 @@
 import { useTranslations } from 'next-intl'
 import Swatch from '@/components/Swatch'
 
-export default function HoroscopeCard({ horoscope, period = 'daily' }) {
+// `stoneOnly`: the horoscope page shows today's colour and number in the kit chips
+// above, so its lucky card keeps only the stone.
+export default function HoroscopeCard({ horoscope, period = 'daily', stoneOnly = false }) {
   const t = useTranslations('horoscope')
   const c = useTranslations('cosmic')
   if (!horoscope) return null
@@ -60,8 +62,8 @@ export default function HoroscopeCard({ horoscope, period = 'daily' }) {
               { label: t('luckyColor'), value: <Swatch color={horoscope.luckyColorKey} label={c(`colors.${horoscope.luckyColorKey}`)} />, icon: 'fa-palette' },
               { label: t('luckyNumber'), value: horoscope.luckyNumber, icon: 'fa-hashtag' },
               { label: t('luckyStone'), value: c(`stones.${horoscope.luckyStoneKey}`), icon: 'fa-gem' },
-            ].map(({ label, value, icon }) => (
-              <div className="col-4" key={label}>
+            ].slice(stoneOnly ? 2 : 0).map(({ label, value, icon }) => (
+              <div className={stoneOnly ? 'col-12' : 'col-4'} key={label}>
                 <div className="text-center p-3" style={{ background: 'rgba(212,175,55,0.05)', borderRadius: 12, border: '1px solid rgba(212,175,55,0.15)' }}>
                   <i className={`fas ${icon}`} style={{ color: 'var(--color-gold)', marginBottom: '0.5rem', display: 'block' }} aria-hidden="true" />
                   <div style={{ color: 'var(--color-text-primary)', fontWeight: 700, fontSize: '0.9rem' }}>{value}</div>

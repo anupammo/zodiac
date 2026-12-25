@@ -1,6 +1,7 @@
 import { getAllSigns } from '@/lib/zodiacData'
 import { getDailyHoroscope } from '@/lib/dailyHoroscope'
 import { localePath, siteUrl } from '@/lib/site'
+import { siteDayKey, noonOf } from '@/lib/siteDay'
 import en from '@/messages/en.json'
 import hi from '@/messages/hi.json'
 import bn from '@/messages/bn.json'
@@ -17,8 +18,12 @@ export async function GET(request) {
   const lang = MESSAGES[q.get('lang')] ? q.get('lang') : 'en'
   const m = MESSAGES[lang].whatsapp
   const dateParam = q.get('date')
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(dateParam || '') ? new Date(`${dateParam}T06:00:00Z`) : new Date()
-  const day = new Intl.DateTimeFormat(lang === 'en' ? 'en-IN' : `${lang}-IN`, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' }).format(date)
+  // The site day (India time) unless a date is asked for: the same reading, colour and
+  // number as the sign pages and the horoscope page. Local noon keeps lib/dailyHoroscope's
+  // local-date seed on that day whatever the server's time zone.
+  const key = /^\d{4}-\d{2}-\d{2}$/.test(dateParam || '') ? dateParam : siteDayKey()
+  const date = noonOf(key)
+  const day = new Intl.DateTimeFormat(lang === 'en' ? 'en-IN' : `${lang}-IN`, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${key}T12:00:00Z`))
   const num = new Intl.NumberFormat(lang === 'en' ? 'en-IN' : `${lang}-IN`, { useGrouping: false })
   const link = `${siteUrl}${localePath(lang, '/horoscope')}?source=wa`
   const lines = [`✨ *${m.postTitle}* · ${day}`, '']

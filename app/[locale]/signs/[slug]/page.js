@@ -24,6 +24,9 @@ import { signKit } from '@/lib/kit/rules'
 import { composeDay, composeMonth, composeYear } from '@/lib/kit/compose'
 import { poolsFor } from '@/lib/kit/pools'
 import { factsAround, siteDayKey } from '@/lib/kit/sky'
+import { noonOf, yearShown } from '@/lib/siteDay'
+import DayFresh from '@/components/kit/DayFresh'
+import WhatsAppFollow from '@/components/WhatsAppFollow'
 
 // Regenerate hourly so "Today for {sign}", the month and the year follow the calendar (India time).
 export const revalidate = 3600
@@ -78,8 +81,9 @@ export default async function SignPage({ params }) {
   const kit = signKit(slug)
   const day = composeDay(slug, today, pools, facts, f.date)
   const month = composeMonth(slug, today.slice(0, 7), pools, facts, f.date)
-  const year = composeYear(slug, Number(today.slice(0, 4)), pools, facts, today, f.date)
-  const horoscope = getDailyHoroscope(slug, new Date(`${today}T12:00:00`), locale)
+  // From 1 December the year section looks ahead to the coming year.
+  const year = composeYear(slug, yearShown(today), pools, facts, today, f.date)
+  const horoscope = getDailyHoroscope(slug, noonOf(today), locale)
   const allSigns = getAllSigns(locale)
   const idx = allSigns.findIndex((s) => s.slug === slug)
   const otherSigns = Array.from({ length: 6 }, (_, i) => allSigns[(idx + 1 + i) % allSigns.length])
@@ -88,6 +92,7 @@ export default async function SignPage({ params }) {
   const quality = terms(`qualities.${sign.quality}`)
   const shareText = k('shareToday', { sign: sign.name, color: c(`colors.${day.luck.color}`), number: f.num(day.luck.number), do: day.do[0].text })
   const h2 = { fontFamily: 'var(--font-heading)', fontSize: '1.6rem', marginBottom: '0.5rem' }
+  const jump = [['today', k('navToday')], ['kit', k('navKit')], ['matches', k('navMatches')], ['month', k('navMonth')], ['year', k('navYear')]]
 
   const stats = [
     { icon: 'fa-circle-dot', label: t('rulingPlanet'), value: planet },
@@ -168,6 +173,13 @@ export default async function SignPage({ params }) {
           <div className="row g-5">
             <div className="col-lg-8">
 
+              {/* Jump links to the daily, kit, matches, month and year sections. */}
+              <nav className="kit-jump mb-4" aria-label={k('jumpTo')}>
+                <ul>
+                  {jump.map(([id, label]) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}
+                </ul>
+              </nav>
+
               {/* Today for {sign}: the daily reason to come back */}
               <section className="mb-5" aria-labelledby="today">
                 <div className="d-flex flex-wrap align-items-baseline justify-content-between gap-2">
@@ -177,6 +189,8 @@ export default async function SignPage({ params }) {
                   </h2>
                   <time dateTime={today} className="kit-date">{f.longDate(today)}</time>
                 </div>
+                <p className="kit-note mb-0">{k('dayChanges')}</p>
+                <DayFresh dayKey={today} href={`/horoscope?sign=${slug}`} />
                 <div className="section-divider" style={{ margin: '0.5rem 0 1.5rem' }} />
                 <div className="cosmic-card p-3 p-md-4">
                   {horoscope && <p className="kit-reading">{horoscope.daily.general}</p>}
@@ -186,10 +200,12 @@ export default async function SignPage({ params }) {
                       <i className="fas fa-arrow-right me-2" aria-hidden="true" />{t('fullHoroscope')}
                     </Link>
                     <MySignButton slug={slug} name={sign.name} />
-                    <Link href="/today?ref=kit" className="btn btn-outline-cosmic btn-sm">
+                    <Link href="/today?from=kit" className="btn btn-outline-cosmic btn-sm" aria-describedby="kit-reminders-hint">
                       <i className="fas fa-bell me-2" aria-hidden="true" />{k('everyMorning')}
                     </Link>
+                    <WhatsAppFollow compact />
                   </div>
+                  <p id="kit-reminders-hint" className="kit-note mt-2 mb-0">{k('remindersHint')}</p>
                   <ShareBar variant="inline" url={absoluteUrl(locale, path)} title={k('todayFor', { sign: sign.name })} text={shareText} kit="day" />
                 </div>
               </section>
@@ -239,6 +255,8 @@ export default async function SignPage({ params }) {
 
               <LuckyKit sign={sign} />
 
+              <Matches sign={sign} />
+
               <section className="mb-5" aria-labelledby="month">
                 <h2 id="month" style={h2}>
                   <i className="fas fa-calendar-days me-2" style={{ color: 'var(--color-gold)' }} aria-hidden="true" />
@@ -281,11 +299,9 @@ export default async function SignPage({ params }) {
 
             {/* Sidebar */}
             <aside className="col-lg-4">
-              <Matches sign={sign} />
-
               {/* CTA */}
               <div
-                className="p-4 text-center rounded-4"
+                className="p-4 text-center rounded-4 kit-side-sticky"
                 style={{
                   background: 'linear-gradient(135deg, rgba(108,63,197,0.2), rgba(212,175,55,0.1))',
                   border: '1px solid rgba(212,175,55,0.2)',

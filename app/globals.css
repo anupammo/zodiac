@@ -2055,8 +2055,14 @@ a.nav-icon-btn { text-decoration: none; }
   .kit-table, .kit-table tbody, .kit-table tr, .kit-table th, .kit-table td { display: block; width: auto; }
   .kit-table tr { padding: 0.55rem 0; border-bottom: 1px solid rgba(212, 175, 55, 0.12); }
   .kit-table th, .kit-table td { border: 0; padding: 0.15rem 0; }
-  .kit-table td::before { content: attr(data-label) ": "; color: var(--color-text-muted); font-size: 0.78rem; font-weight: 600; }
+  .kit-table td { padding: 0.3rem 0 0.3rem 0.6rem; margin-top: 0.3rem; border-inline-start: 3px solid; border-radius: 2px; }
+  .kit-table td.kit-best { border-color: rgba(46, 204, 113, 0.75); }
+  .kit-table td.kit-avoid { border-color: rgba(243, 163, 154, 0.75); background: rgba(243, 163, 154, 0.05); }
+  .kit-td-label { display: inline !important; font-size: 0.8rem; font-weight: 700; }
+  .kit-best .kit-td-label { color: #8ee6b0; }
+  .kit-avoid .kit-td-label { color: #f3a39a; }
 }
+.kit-td-label { display: none; }
 .kit-luck { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 0; }
 .kit-chip { display: flex; flex-direction: column; gap: 0.15rem; min-width: 7.5rem; padding: 0.45rem 0.75rem; border-radius: 14px; background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--color-text-primary); font-size: 0.88rem; }
 .kit-chip .swatch-chip { margin: 0; align-self: flex-start; }
@@ -2089,15 +2095,33 @@ a.nav-icon-btn { text-decoration: none; }
 .kit-match-why { color: var(--color-text-muted); font-size: 0.76rem; line-height: 1.4; }
 .kit-match-check { align-self: center; min-height: 2.75rem; display: inline-flex; align-items: center; padding: 0 0.6rem; border-radius: var(--r-pill); border: 1px solid rgba(212, 175, 55, 0.35); color: var(--color-gold); font-size: 0.78rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .kit-match-check:hover { background: rgba(212, 175, 55, 0.1); color: #ffe9a8; }
-.kit-mysign[aria-pressed="true"] { border-color: var(--color-gold); color: var(--color-gold); }
+.kit-saved { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.25rem 0.6rem; min-height: 2.75rem; color: var(--color-gold); font-weight: 700; font-size: 0.875rem; }
+.kit-forget { background: none; border: 0; padding: 0 0.35rem; min-height: 2.75rem; min-width: 2.75rem; color: var(--color-text-muted); text-decoration: underline; text-underline-offset: 3px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+.kit-forget:hover { color: var(--color-text-primary); }
+.kit-forget:focus-visible { outline: 2px solid #f5d060; outline-offset: 2px; border-radius: 4px; }
+.kit-jump ul { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: 0; }
+.kit-jump a { display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 0.9rem; border-radius: var(--r-pill); border: 1px solid rgba(212, 175, 55, 0.35); background: rgba(212, 175, 55, 0.06); color: var(--color-gold); font-size: 0.85rem; font-weight: 700; text-decoration: none; }
+.kit-jump a:hover { background: rgba(212, 175, 55, 0.14); color: #ffe9a8; }
+:is(#today, #kit, #matches, #month, #year) { scroll-margin-top: calc(var(--nav-h, 64px) + 1rem); }
+.kit-fresh { margin: 0.6rem 0 0; padding: 0.5rem 0.8rem; border-radius: 12px; border: 1px solid rgba(212, 175, 55, 0.4); background: rgba(212, 175, 55, 0.08); font-size: 0.9rem; }
+.kit-fresh a { color: var(--color-gold); font-weight: 700; }
+.kit-passed { margin-inline-start: 0.4rem; padding: 0 0.45rem; border-radius: var(--r-pill); border: 1px solid rgba(255, 255, 255, 0.25); color: var(--color-text-muted); font-size: 0.7rem; font-weight: 600; white-space: nowrap; }
+.is-passed, .is-passed .kit-seg { color: var(--color-text-muted) !important; }
+.badge-cosmic.is-passed { text-decoration: line-through; text-decoration-thickness: 1px; }
+.kit-side-hard { color: #f3a39a; }
+@media (min-width: 992px) { .kit-side-sticky { position: sticky; top: calc(var(--nav-h, 64px) + 1rem); } }
 .kit-mine-star { color: var(--color-gold); font-size: 0.65rem; margin-inline-start: 0.35rem; vertical-align: 0.1em; }
 .kit-pill { text-decoration: none; }
 .kit-pill:hover { filter: brightness(1.1); }
-/* Reserved before paint (MySignScript) at the card's own height, so nothing below moves. */
+/* The home card sits in the hero, under the headline. Reserved before paint
+   (MySignScript) at the card's own height, so nothing below moves. */
 html[data-mysign] .kit-home-slot { margin-bottom: 1.25rem; }
 html[data-mysign] .kit-home-slot, .kit-home-card { min-height: 20rem; }
-.kit-home-card { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem 0.9rem; align-items: center; padding: 1rem; }
+.hero-home .kit-home-slot { max-width: 33rem; }
+.kit-home-card { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem 0.9rem; align-items: center; padding: 1rem; text-align: start; }
 .kit-home-card .sign-glyph { width: 44px; height: 44px; }
+.kit-home-head { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.kit-home-head .kit-date { font-size: 0.8rem; }
 .kit-home-title { font-family: var(--font-heading); font-size: 1.1rem; margin: 0; }
 .kit-home-main { display: contents; }
 .kit-home-main .kit-luck-wrap, .kit-home-actions { grid-column: 1 / -1; }
@@ -2107,18 +2131,17 @@ html[data-mysign] .kit-home-slot, .kit-home-card { min-height: 20rem; }
 .kit-luck-wrap.is-compact .kit-chip { flex-direction: row; align-items: center; justify-content: space-between; gap: 0.5rem; min-width: 0; padding: 0.3rem 0.7rem; min-height: 2.5rem; }
 .kit-luck-wrap.is-compact .kit-chip-num { font-size: 1rem; }
 .kit-luck-wrap.is-compact .kit-note { margin-top: 0.3rem; }
-@media (min-width: 576px) {
-  html[data-mysign] .kit-home-slot, .kit-home-card { min-height: 13rem; }
-  .kit-luck-wrap.is-compact .kit-luck { flex-direction: row; }
-  .kit-luck-wrap.is-compact .kit-chip { flex: 1 1 0; }
-  .kit-home-actions .btn { flex: 0 0 auto; }
+@media (max-width: 991.98px) {
+  .hero-home .kit-home-slot { margin-inline: auto; }
+  /* A returning visitor already knows the pitch: their day comes first. */
+  html[data-mysign] .hero-home .hero-subtitle { display: none; }
 }
-@media (min-width: 1200px) {
-  html[data-mysign] .kit-home-slot, .kit-home-card { min-height: 8.5rem; }
-  .kit-home-card { grid-template-columns: auto auto 1fr auto; padding: 1rem 1.5rem; gap: 0.75rem 1.5rem; }
-  .kit-home-card .sign-glyph { width: 56px; height: 56px; }
-  .kit-home-main .kit-luck-wrap, .kit-home-actions { grid-column: auto; }
-  .kit-luck-wrap.is-compact .kit-chip { flex-direction: column; align-items: flex-start; justify-content: center; min-width: 7rem; padding: 0.4rem 0.75rem; }
+@media (min-width: 576px) {
+  /* Measured in en, hi and bn from 576 to 1920 px: 234–257 px (the narrow lg column is the tallest). */
+  html[data-mysign] .kit-home-slot, .kit-home-card { min-height: 16.25rem; }
+  .kit-luck-wrap.is-compact .kit-luck { flex-direction: row; }
+  .kit-luck-wrap.is-compact .kit-chip { flex: 1 1 0; flex-direction: column; align-items: flex-start; justify-content: center; }
+  .kit-home-actions .btn { flex: 0 0 auto; }
 }
 .kit-signlist-toggle { display: none; }
 @media (max-width: 991.98px) {

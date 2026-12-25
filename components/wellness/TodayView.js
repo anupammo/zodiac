@@ -49,6 +49,9 @@ export default function TodayView() {
   const state = useWellness()
   const t = useTranslations('app')
   const [sheet, setSheet] = useState(false)
+  // Arrived from a sign page's "Set up a morning reminder" (?from=kit; not ?ref=, which is the referral code): say how reminders start.
+  const [fromKit, setFromKit] = useState(false)
+  useEffect(() => { setFromKit(new URLSearchParams(window.location.search).get('from') === 'kit') }, [])
 
   if (!state) return <AppShell><Skeleton variant="today" /></AppShell>
 
@@ -61,6 +64,11 @@ export default function TodayView() {
           </div>
           <h1 id="today-title" className="app-title mb-3">{t('emptyTitle')}</h1>
           <p className="muted mx-auto mb-4" style={{ maxWidth: 520 }}>{t('emptyText')}</p>
+          {fromKit && (
+            <p className="mx-auto mb-4 small" style={{ maxWidth: 520 }}>
+              <i className="fas fa-bell me-2" style={{ color: 'var(--color-gold)' }} aria-hidden="true" />{t('emptyReminderHint')}
+            </p>
+          )}
           <button type="button" className="btn btn-gold btn-lg px-5" style={{ color: '#1a0533' }} onClick={() => setSheet(true)}>
             <i className="fas fa-plus me-2" aria-hidden="true" />{t('addFirst')}
           </button>

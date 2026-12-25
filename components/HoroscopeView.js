@@ -3,7 +3,8 @@ import { useState, useEffect } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import HoroscopeCard from '@/components/HoroscopeCard'
 import { getAllSigns } from '@/lib/zodiacData'
-import { getDailyHoroscope, dateKey } from '@/lib/dailyHoroscope'
+import { getDailyHoroscope } from '@/lib/dailyHoroscope'
+import { siteDayKey, noonOf, yearShown } from '@/lib/siteDay'
 import { absoluteUrl } from '@/lib/seo'
 import { Link } from '@/i18n/navigation'
 import ShareBar from '@/components/ShareBar'
@@ -12,15 +13,16 @@ import { intlLocale } from '@/i18n/routing'
 import { composeDay, composeMonth, composeYear } from '@/lib/kit/compose'
 import { getMySign, useMySign } from '@/lib/mySign'
 import { track } from '@/lib/analytics'
-import DayLuck from '@/components/kit/DayLuck'
-import DoDont from '@/components/kit/DoDont'
-import { MonthBlock, YearBlock } from '@/components/kit/Periods'
+import { DayBlock, MonthBlock, YearBlock } from '@/components/kit/Periods'
 import MySignButton from '@/components/kit/MySignButton'
 import { useKitFmt } from '@/components/kit/fmt'
 
-// `initialDate` (YYYY-MM-DD) comes from the server so the first HTML already
-// contains a real reading for search engines; the browser then switches to the
-// visitor's own local date. The page header (PageHeader) is rendered by the page.
+// `initialDate` (YYYY-MM-DD, the site day in India time) comes from the server so the
+// first HTML already contains a real reading for search engines; the browser then
+// re-checks the site day (an hourly cached page may be from yesterday) and again
+// whenever the tab comes back. Every surface uses the same site day (lib/siteDay.js),
+// so this page, the sign pages, the home card and the daily post always agree.
+// The page header (PageHeader) is rendered by the page.
 // `kitPools` (this language's do's and don'ts) and `skyFacts` (planet facts for the
 // months and years around the server's day, lib/kit/sky.js) let the browser compose
 // the day, month and year for the visitor's own date without any astronomy code.
@@ -39,21 +41,23 @@ export default function HoroscopeView({ initialDate, kitPools, skyFacts }) {
   const mine = useMySign()
 
   const sign = signs.find(s => s.slug === selectedSign)
-  const [today, setToday] = useState(() => new Date(`${initialDate}T12:00:00`))
+  const [key, setKey] = useState(initialDate)
   useEffect(() => {
-    setToday(new Date())
+    const sync = () => setKey(siteDayKey())
+    sync()
+    document.addEventListener('visibilitychange', sync)
     // Deep link from the home hero's reveal: /horoscope?sign=leo opens that sign's reading;
     // otherwise the visitor's remembered sign. Read on the client, so the page stays static.
     const wanted = new URLSearchParams(window.location.search).get('sign')
     const start = (wanted && signs.some((s) => s.slug === wanted)) ? wanted : getMySign()
     if (start) setSelectedSign(start)
+    return () => document.removeEventListener('visibilitychange', sync)
   }, [])
-  const horoscope = getDailyHoroscope(selectedSign, today, locale)
-  const key = dateKey(today)
+  const horoscope = getDailyHoroscope(selectedSign, noonOf(key), locale)
   const day = composeDay(selectedSign, key, kitPools, skyFacts, f.date)
   const month = composeMonth(selectedSign, key.slice(0, 7), kitPools, skyFacts, f.date)
-  const year = composeYear(selectedSign, Number(key.slice(0, 4)), kitPools, skyFacts, key, f.date)
-  const dateLabel = new Intl.DateTimeFormat(intlLocale(locale), { day: 'numeric', month: 'long', year: 'numeric' }).format(today)
+  const year = composeYear(selectedSign, yearShown(key), kitPools, skyFacts, key, f.date)
+  const dateLabel = new Intl.DateTimeFormat(intlLocale(locale), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${key}T12:00:00Z`))
   const isMine = mine === selectedSign
 
   const periods = [
@@ -76,7 +80,7 @@ export default function HoroscopeView({ initialDate, kitPools, skyFacts }) {
             <div className="col-lg-3">
               <div className={`cosmic-card p-3 mb-4 kit-signlist${listOpen ? ' is-open' : ''}`}>
                 <button type="button" className="kit-signlist-toggle" aria-expanded={listOpen} aria-controls="sign-list" onClick={() => setListOpen((o) => !o)}>
-                  <i className="fas fa-arrow-right-arrow-left me-2" aria-hidden="true" />{k('changeSign')}
+                  <i className="fas fa-arrow-right-arrow-left me-2" aria-hidden="true" />{k('otherSign')}
                   <i className="fas fa-chevron-down ms-auto" aria-hidden="true" />
                 </button>
                 <div id="sign-list" className="kit-signlist-body">
@@ -163,17 +167,12 @@ export default function HoroscopeView({ initialDate, kitPools, skyFacts }) {
                   <div role="tabpanel" id="horoscope-panel" aria-labelledby={`tab-${period}`}>
                     {period === 'daily' && (
                       <>
-                        <div className="cosmic-card p-3 mb-4"><DayLuck luck={day.luck} /></div>
-                        <HoroscopeCard horoscope={horoscope.daily} period="daily" />
-                        <div className="cosmic-card p-3 p-md-4 mt-4">
-                          <p className="kit-focus">
-                            <i className="fas fa-moon me-2" aria-hidden="true" />
-                            {k('dayFocus', { area: c(`houseArea.${day.moonHouse}`), color: c(`colors.${day.luck.color}`) })}
-                            {day.moonHouse === 8 && <> {k('moonDayNote')}</>}
-                            {day.eclipse && <> {k('eclipseToday')}</>}
-                          </p>
-                          <DoDont data={day} />
+                        {/* Today's luck, the Moon line and the do's and don'ts first; then the reading. */}
+                        <div className="cosmic-card p-3 p-md-4 mb-4">
+                          <DayBlock day={day} />
+                          <p className="kit-note mt-3 mb-0">{k('dayChanges')}</p>
                         </div>
+                        <HoroscopeCard horoscope={horoscope.daily} period="daily" stoneOnly />
                       </>
                     )}
                     {period === 'weekly' && <HoroscopeCard horoscope={horoscope} period="weekly" />}
@@ -181,7 +180,7 @@ export default function HoroscopeView({ initialDate, kitPools, skyFacts }) {
                       <>
                         <HoroscopeCard horoscope={horoscope} period="monthly" />
                         <div className="cosmic-card p-3 p-md-4 mt-4">
-                          <h3 className="kit-sub">{k('monthFor', { month: f.month(today.getMonth()), sign: sign.name })}</h3>
+                          <h3 className="kit-sub">{k('monthFor', { month: f.month(Number(key.slice(5, 7)) - 1), sign: sign.name })}</h3>
                           <MonthBlock month={month} level={4} />
                         </div>
                       </>
