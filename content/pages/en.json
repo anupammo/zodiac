@@ -49,7 +49,8 @@
         "list": [
           "A language cookie (NEXT_LOCALE) so the site remembers whether you prefer English, Hindi or Bengali.",
           "A small local-storage entry if you dismiss the \"Install app\" banner, so it does not keep reappearing.",
-          "Copies of pages saved by the app's offline cache, so the site can open without a connection."
+          "Copies of pages saved by the app's offline cache, so the site can open without a connection.",
+          "If you choose “Remember my sign”, only your sun sign (for example “leo”) is kept in local storage, so the horoscope and home page open on it. Tap the button again to forget it."
         ],
         "p": [
           "You can clear all of these at any time in your browser settings."

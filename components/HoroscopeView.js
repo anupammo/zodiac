@@ -3,41 +3,67 @@ import { useState, useEffect } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import HoroscopeCard from '@/components/HoroscopeCard'
 import { getAllSigns } from '@/lib/zodiacData'
-import { getDailyHoroscope } from '@/lib/dailyHoroscope'
+import { getDailyHoroscope, dateKey } from '@/lib/dailyHoroscope'
 import { absoluteUrl } from '@/lib/seo'
+import { Link } from '@/i18n/navigation'
 import ShareBar from '@/components/ShareBar'
 import SignGlyph from '@/components/SignGlyph'
 import { intlLocale } from '@/i18n/routing'
+import { composeDay, composeMonth, composeYear } from '@/lib/kit/compose'
+import { getMySign, useMySign } from '@/lib/mySign'
+import { track } from '@/lib/analytics'
+import DayLuck from '@/components/kit/DayLuck'
+import DoDont from '@/components/kit/DoDont'
+import { MonthBlock, YearBlock } from '@/components/kit/Periods'
+import MySignButton from '@/components/kit/MySignButton'
+import { useKitFmt } from '@/components/kit/fmt'
 
 // `initialDate` (YYYY-MM-DD) comes from the server so the first HTML already
 // contains a real reading for search engines; the browser then switches to the
 // visitor's own local date. The page header (PageHeader) is rendered by the page.
-export default function HoroscopeView({ initialDate }) {
+// `kitPools` (this language's do's and don'ts) and `skyFacts` (planet facts for the
+// months and years around the server's day, lib/kit/sky.js) let the browser compose
+// the day, month and year for the visitor's own date without any astronomy code.
+export default function HoroscopeView({ initialDate, kitPools, skyFacts }) {
   const t = useTranslations('horoscope')
+  const k = useTranslations('kit')
+  const c = useTranslations('cosmic')
   const shareT = useTranslations('share')
   const terms = useTranslations('terms')
   const locale = useLocale()
+  const f = useKitFmt()
   const signs = getAllSigns(locale)
   const [selectedSign, setSelectedSign] = useState('aries')
   const [period, setPeriod] = useState('daily')
+  const [listOpen, setListOpen] = useState(false)
+  const mine = useMySign()
 
   const sign = signs.find(s => s.slug === selectedSign)
   const [today, setToday] = useState(() => new Date(`${initialDate}T12:00:00`))
   useEffect(() => {
     setToday(new Date())
-    // Deep link from the home hero's reveal: /horoscope?sign=leo opens that sign's reading.
-    // Read on the client, so the page stays statically rendered.
+    // Deep link from the home hero's reveal: /horoscope?sign=leo opens that sign's reading;
+    // otherwise the visitor's remembered sign. Read on the client, so the page stays static.
     const wanted = new URLSearchParams(window.location.search).get('sign')
-    if (wanted && signs.some((s) => s.slug === wanted)) setSelectedSign(wanted)
+    const start = (wanted && signs.some((s) => s.slug === wanted)) ? wanted : getMySign()
+    if (start) setSelectedSign(start)
   }, [])
   const horoscope = getDailyHoroscope(selectedSign, today, locale)
+  const key = dateKey(today)
+  const day = composeDay(selectedSign, key, kitPools, skyFacts, f.date)
+  const month = composeMonth(selectedSign, key.slice(0, 7), kitPools, skyFacts, f.date)
+  const year = composeYear(selectedSign, Number(key.slice(0, 4)), kitPools, skyFacts, key, f.date)
   const dateLabel = new Intl.DateTimeFormat(intlLocale(locale), { day: 'numeric', month: 'long', year: 'numeric' }).format(today)
+  const isMine = mine === selectedSign
 
   const periods = [
     { id: 'daily', label: t('daily'), icon: 'fa-sun' },
     { id: 'weekly', label: t('weekly'), icon: 'fa-calendar-week' },
     { id: 'monthly', label: t('monthly'), icon: 'fa-calendar-alt' },
+    { id: 'yearly', label: k('yearly'), icon: 'fa-seedling' },
   ]
+  const choose = (slug) => { setSelectedSign(slug); setListOpen(false) }
+  const shareText = sign && k('shareToday', { sign: sign.name, color: c(`colors.${day.luck.color}`), number: f.num(day.luck.number), do: day.do[0].text })
 
   return (
     <>
@@ -45,9 +71,15 @@ export default function HoroscopeView({ initialDate }) {
       <section className="section-dark py-5">
         <div className="container">
           <div className="row g-5">
-            {/* Sign Selector */}
+            {/* Sign Selector. With a remembered sign, phones fold it behind "Change sign"
+                (CSS on html[data-mysign], set before paint by MySignScript). */}
             <div className="col-lg-3">
-              <div className="cosmic-card p-3 mb-4">
+              <div className={`cosmic-card p-3 mb-4 kit-signlist${listOpen ? ' is-open' : ''}`}>
+                <button type="button" className="kit-signlist-toggle" aria-expanded={listOpen} aria-controls="sign-list" onClick={() => setListOpen((o) => !o)}>
+                  <i className="fas fa-arrow-right-arrow-left me-2" aria-hidden="true" />{k('changeSign')}
+                  <i className="fas fa-chevron-down ms-auto" aria-hidden="true" />
+                </button>
+                <div id="sign-list" className="kit-signlist-body">
                 <h2 id="select-sign" className="eyebrow mb-3">
                   {t('selectSign')}
                 </h2>
@@ -57,7 +89,7 @@ export default function HoroscopeView({ initialDate }) {
                       key={s.slug}
                       type="button"
                       aria-pressed={selectedSign === s.slug}
-                      onClick={() => setSelectedSign(s.slug)}
+                      onClick={() => choose(s.slug)}
                       style={{
                         background: selectedSign === s.slug ? 'rgba(108,63,197,0.25)' : 'transparent',
                         border: selectedSign === s.slug ? '1px solid rgba(108,63,197,0.5)' : '1px solid transparent',
@@ -75,11 +107,15 @@ export default function HoroscopeView({ initialDate }) {
                     >
                       <SignGlyph sign={s} size={28} />
                       <div>
-                        <div style={{ fontFamily: 'var(--font-heading)', fontSize: '0.85rem', fontWeight: 600 }}>{s.name}</div>
+                        <div style={{ fontFamily: 'var(--font-heading)', fontSize: '0.85rem', fontWeight: 600 }}>
+                          {s.name}
+                          {mine === s.slug && <i className="fas fa-star kit-mine-star" role="img" aria-label={k('remembered')} />}
+                        </div>
                         <div style={{ fontSize: 'var(--fs-footnote)', opacity: 0.8 }}>{s.dates.tropical}</div>
                       </div>
                     </button>
                   ))}
+                </div>
                 </div>
               </div>
             </div>
@@ -89,11 +125,11 @@ export default function HoroscopeView({ initialDate }) {
               {sign && (
                 <>
                   {/* Sign header */}
-                  <div className="d-flex align-items-center gap-3 mb-4">
+                  <div className="d-flex flex-wrap align-items-center gap-3 mb-4">
                     <SignGlyph sign={sign} size={72} style={{ filter: 'drop-shadow(0 0 15px rgba(212,175,55,0.4))' }} />
-                    <div>
+                    <div className="flex-grow-1">
                       <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '2rem', margin: 0 }}>
-                        {sign.name}
+                        {isMine ? k('yourDay', { sign: sign.name }) : sign.name}
                       </h2>
                       <p style={{ color: 'var(--color-text-muted)', margin: 0 }}>
                         {sign.dates.tropical} · {t('ruledBy', { planet: terms(`planets.${sign.planet}`) })}
@@ -102,10 +138,11 @@ export default function HoroscopeView({ initialDate }) {
                         <time dateTime={horoscope.date}>{t('forDate', { date: dateLabel })}</time>
                       </p>
                     </div>
+                    <MySignButton slug={sign.slug} name={sign.name} />
                   </div>
 
                   {/* Period tabs */}
-                  <div className="nav nav-tabs-cosmic mb-4 d-flex gap-0" role="tablist">
+                  <div className="nav nav-tabs-cosmic kit-tabs mb-4 d-flex gap-0" role="tablist">
                     {periods.map(({ id, label, icon }) => (
                       <button
                         key={id}
@@ -115,7 +152,7 @@ export default function HoroscopeView({ initialDate }) {
                         aria-selected={period === id}
                         aria-controls="horoscope-panel"
                         className={`nav-link ${period === id ? 'active' : ''}`}
-                        onClick={() => setPeriod(id)}
+                        onClick={() => { setPeriod(id); track('kit_tab', id) }}
                       >
                         <i className={`fas ${icon} me-2`} style={{ fontSize: '0.8rem' }} aria-hidden="true" />
                         {label}
@@ -124,13 +161,50 @@ export default function HoroscopeView({ initialDate }) {
                   </div>
 
                   <div role="tabpanel" id="horoscope-panel" aria-labelledby={`tab-${period}`}>
-                    <HoroscopeCard horoscope={period === 'daily' ? horoscope.daily : horoscope} period={period} />
+                    {period === 'daily' && (
+                      <>
+                        <div className="cosmic-card p-3 mb-4"><DayLuck luck={day.luck} /></div>
+                        <HoroscopeCard horoscope={horoscope.daily} period="daily" />
+                        <div className="cosmic-card p-3 p-md-4 mt-4">
+                          <p className="kit-focus">
+                            <i className="fas fa-moon me-2" aria-hidden="true" />
+                            {k('dayFocus', { area: c(`houseArea.${day.moonHouse}`), color: c(`colors.${day.luck.color}`) })}
+                            {day.moonHouse === 8 && <> {k('moonDayNote')}</>}
+                            {day.eclipse && <> {k('eclipseToday')}</>}
+                          </p>
+                          <DoDont data={day} />
+                        </div>
+                      </>
+                    )}
+                    {period === 'weekly' && <HoroscopeCard horoscope={horoscope} period="weekly" />}
+                    {period === 'monthly' && (
+                      <>
+                        <HoroscopeCard horoscope={horoscope} period="monthly" />
+                        <div className="cosmic-card p-3 p-md-4 mt-4">
+                          <h3 className="kit-sub">{k('monthFor', { month: f.month(today.getMonth()), sign: sign.name })}</h3>
+                          <MonthBlock month={month} level={4} />
+                        </div>
+                      </>
+                    )}
+                    {period === 'yearly' && (
+                      <div className="cosmic-card p-3 p-md-4">
+                        <h3 className="kit-sub">{k('yearFor', { year: f.num(year.year), sign: sign.name })}</h3>
+                        <YearBlock year={year} level={4} />
+                        <p className="kit-note mt-3 mb-0"><i className="fas fa-circle-info me-1" aria-hidden="true" />{k('method')}</p>
+                      </div>
+                    )}
                   </div>
+                  <p className="mt-4 mb-2">
+                    <Link href={`/signs/${sign.slug}#kit`} className="kit-link">
+                      <i className="fas fa-gem me-2" aria-hidden="true" />{k('fullKit', { sign: sign.name })}<span aria-hidden="true"> →</span>
+                    </Link>
+                  </p>
                   <ShareBar
                     variant="inline"
                     url={absoluteUrl(locale, `/signs/${sign.slug}`)}
                     title={shareT('readingText', { sign: sign.name, date: dateLabel })}
-                    text={`${shareT('readingText', { sign: sign.name, date: dateLabel })}: ${horoscope.daily.general}`}
+                    kit={period}
+                    text={period === 'daily' ? shareText : `${shareT('readingText', { sign: sign.name, date: dateLabel })}: ${horoscope.daily.general}`}
                   />
                 </>
               )}

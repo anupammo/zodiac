@@ -15,9 +15,17 @@ import { NavMeta } from '@/components/PageChrome'
 const ogImage = (slug) => `${siteUrl}/og/${slug}.png`
 import StarField from '@/components/StarField'
 import ZodiacCard from '@/components/ZodiacCard'
-import { intlLocale } from '@/i18n/routing'
+import LuckyKit from '@/components/kit/LuckyKit'
+import Matches from '@/components/kit/Matches'
+import MySignButton from '@/components/kit/MySignButton'
+import { DayBlock, MonthBlock, YearBlock } from '@/components/kit/Periods'
+import { kitFmt } from '@/components/kit/fmt'
+import { signKit } from '@/lib/kit/rules'
+import { composeDay, composeMonth, composeYear } from '@/lib/kit/compose'
+import { poolsFor } from '@/lib/kit/pools'
+import { factsAround, siteDayKey } from '@/lib/kit/sky'
 
-// Regenerate hourly so "Today's Horoscope" follows the calendar.
+// Regenerate hourly so "Today for {sign}", the month and the year follow the calendar (India time).
 export const revalidate = 3600
 
 // Only the twelve signs: /signs/anything-else is a 404 before rendering (see app/[locale]/layout.js).
@@ -60,22 +68,34 @@ export default async function SignPage({ params }) {
   })
   const dates = pageDates('sign', locale)
 
-  const horoscope = getDailyHoroscope(slug, new Date(), locale)
+  const k = await getTranslations('kit')
+  const c = await getTranslations('cosmic')
+  // The site day (India time), as the WhatsApp daily post; the section prints its date.
+  const today = siteDayKey()
+  const f = kitFmt(locale)
+  const facts = factsAround(today)
+  const pools = poolsFor(locale)
+  const kit = signKit(slug)
+  const day = composeDay(slug, today, pools, facts, f.date)
+  const month = composeMonth(slug, today.slice(0, 7), pools, facts, f.date)
+  const year = composeYear(slug, Number(today.slice(0, 4)), pools, facts, today, f.date)
+  const horoscope = getDailyHoroscope(slug, new Date(`${today}T12:00:00`), locale)
   const allSigns = getAllSigns(locale)
   const idx = allSigns.findIndex((s) => s.slug === slug)
   const otherSigns = Array.from({ length: 6 }, (_, i) => allSigns[(idx + 1 + i) % allSigns.length])
-  const compatibleSigns = sign.compatibility.map(s => getSignBySlug(s, locale)).filter(Boolean)
   const element = terms(`elements.${sign.element}`)
   const planet = terms(`planets.${sign.planet}`)
   const quality = terms(`qualities.${sign.quality}`)
+  const shareText = k('shareToday', { sign: sign.name, color: c(`colors.${day.luck.color}`), number: f.num(day.luck.number), do: day.do[0].text })
+  const h2 = { fontFamily: 'var(--font-heading)', fontSize: '1.6rem', marginBottom: '0.5rem' }
 
   const stats = [
     { icon: 'fa-circle-dot', label: t('rulingPlanet'), value: planet },
     { icon: 'fa-layer-group', label: t('element'), value: <><ElementIcon element={sign.element} className="me-1" />{element}</> },
     { icon: 'fa-shapes', label: t('quality'), value: quality },
-    { icon: 'fa-gem', label: t('birthstone'), value: sign.stone },
+    { icon: 'fa-gem', label: k('gemstone'), value: c(`stones.${kit.best.stone}`) },
     { icon: 'fa-calendar', label: t('dates'), value: sign.dates.tropical },
-    { icon: 'fa-dice', label: t('luckyDay'), value: sign.luckyDay },
+    { icon: 'fa-dice', label: t('luckyDay'), value: f.weekday(kit.best.day) },
   ]
 
   return (
@@ -148,6 +168,32 @@ export default async function SignPage({ params }) {
           <div className="row g-5">
             <div className="col-lg-8">
 
+              {/* Today for {sign}: the daily reason to come back */}
+              <section className="mb-5" aria-labelledby="today">
+                <div className="d-flex flex-wrap align-items-baseline justify-content-between gap-2">
+                  <h2 id="today" style={h2}>
+                    <i className="fas fa-sun me-2" style={{ color: 'var(--color-gold)' }} aria-hidden="true" />
+                    {k('todayFor', { sign: sign.name })}
+                  </h2>
+                  <time dateTime={today} className="kit-date">{f.longDate(today)}</time>
+                </div>
+                <div className="section-divider" style={{ margin: '0.5rem 0 1.5rem' }} />
+                <div className="cosmic-card p-3 p-md-4">
+                  {horoscope && <p className="kit-reading">{horoscope.daily.general}</p>}
+                  <DayBlock day={day} />
+                  <div className="kit-actions">
+                    <Link href={`/horoscope?sign=${slug}`} className="btn btn-cosmic btn-sm px-4">
+                      <i className="fas fa-arrow-right me-2" aria-hidden="true" />{t('fullHoroscope')}
+                    </Link>
+                    <MySignButton slug={slug} name={sign.name} />
+                    <Link href="/today?ref=kit" className="btn btn-outline-cosmic btn-sm">
+                      <i className="fas fa-bell me-2" aria-hidden="true" />{k('everyMorning')}
+                    </Link>
+                  </div>
+                  <ShareBar variant="inline" url={absoluteUrl(locale, path)} title={k('todayFor', { sign: sign.name })} text={shareText} kit="day" />
+                </div>
+              </section>
+
               {/* Traits */}
               <section className="mb-5" aria-labelledby="traits">
                 <h2 id="traits" style={{ fontFamily: 'var(--font-heading)', fontSize: '1.6rem', marginBottom: '0.5rem' }}>
@@ -191,6 +237,29 @@ export default async function SignPage({ params }) {
                 </div>
               </section>
 
+              <LuckyKit sign={sign} />
+
+              <section className="mb-5" aria-labelledby="month">
+                <h2 id="month" style={h2}>
+                  <i className="fas fa-calendar-days me-2" style={{ color: 'var(--color-gold)' }} aria-hidden="true" />
+                  {k('monthFor', { month: f.month(Number(today.slice(5, 7)) - 1), sign: sign.name })}
+                </h2>
+                <div className="section-divider" style={{ margin: '0.5rem 0 1.5rem' }} />
+                <div className="cosmic-card p-3 p-md-4"><MonthBlock month={month} /></div>
+              </section>
+
+              <section className="mb-5" aria-labelledby="year">
+                <h2 id="year" style={h2}>
+                  <i className="fas fa-seedling me-2" style={{ color: 'var(--color-gold)' }} aria-hidden="true" />
+                  {k('yearFor', { year: f.num(year.year), sign: sign.name })}
+                </h2>
+                <div className="section-divider" style={{ margin: '0.5rem 0 1.5rem' }} />
+                <div className="cosmic-card p-3 p-md-4">
+                  <YearBlock year={year} />
+                  <p className="kit-note mt-3 mb-0"><i className="fas fa-circle-info me-1" aria-hidden="true" />{k('method')}</p>
+                </div>
+              </section>
+
               {/* Life Sections */}
               {[
                 { icon: 'fa-heart', title: t('love'), color: '#e74c3c', content: sign.love },
@@ -208,85 +277,11 @@ export default async function SignPage({ params }) {
                   </div>
                 </section>
               ))}
-
-              {/* Today's Horoscope */}
-              {horoscope && (
-                <section className="mb-5" aria-labelledby="today">
-                  <h2 id="today" style={{ fontFamily: 'var(--font-heading)', fontSize: '1.6rem', marginBottom: '0.5rem' }}>
-                    <i className="fas fa-moon me-2" style={{ color: 'var(--color-primary)' }} aria-hidden="true" />
-                    {t('today')}
-                  </h2>
-                  <div className="section-divider" style={{ margin: '0.5rem 0 1.5rem' }} />
-                  <div className="cosmic-card p-4">
-                    <p style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem', marginBottom: '0.5rem' }}>
-                      <time dateTime={horoscope.date}>
-                        {new Intl.DateTimeFormat(intlLocale(locale), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${horoscope.date}T00:00:00Z`))}
-                      </time>
-                    </p>
-                    <p style={{ color: 'var(--color-text-body)', lineHeight: 1.9, marginBottom: '1.5rem' }}>
-                      {horoscope.daily.general}
-                    </p>
-                    <Link href="/horoscope" className="btn btn-cosmic btn-sm px-4">
-                      <i className="fas fa-arrow-right me-2" aria-hidden="true" />
-                      {t('fullHoroscope')}
-                    </Link>
-                  </div>
-                </section>
-              )}
             </div>
 
             {/* Sidebar */}
             <aside className="col-lg-4">
-              {/* Compatible Signs */}
-              <div className="cosmic-card p-4 mb-4">
-                <h2 style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-gold)', marginBottom: '1.2rem', fontSize: '1.25rem' }}>
-                  <i className="fas fa-heart me-2" aria-hidden="true" />
-                  {t('bestMatches')}
-                </h2>
-                <div className="d-flex flex-column gap-2">
-                  {compatibleSigns.map(s => (
-                    <Link
-                      key={s.slug}
-                      href={`/signs/${s.slug}`}
-                      className="compatible-sign-link d-flex align-items-center gap-3 p-2 rounded-3 text-decoration-none"
-                    >
-                      <SignGlyph sign={s} size={40} />
-                      <div>
-                        <div style={{ fontFamily: 'var(--font-heading)', fontSize: '0.9rem', color: 'var(--color-text-primary)' }}>{s.name}</div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>{s.dates.tropical}</div>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-                <Link href="/compatibility" className="btn btn-outline-cosmic btn-sm w-100 mt-3">
-                  {t('fullChart')}
-                </Link>
-              </div>
-
-              {/* Lucky Info */}
-              <div className="cosmic-card p-4 mb-4">
-                <h2 style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-gold)', marginBottom: '1.2rem', fontSize: '1.25rem' }}>
-                  <i className="fas fa-star me-2" aria-hidden="true" />
-                  {t('lucky')}
-                </h2>
-                {[
-                  { label: t('luckyNumbers'), value: sign.luckyNumbers.join(', '), icon: 'fa-hashtag' },
-                  { label: t('luckyDay'), value: sign.luckyDay, icon: 'fa-calendar-check' },
-                  { label: t('luckyColor'), value: t(`colorNames.${slug}`), swatch: sign.color, icon: 'fa-palette' },
-                  { label: t('birthstone'), value: sign.stone, icon: 'fa-gem' },
-                ].map(({ label, value, icon, swatch }) => (
-                  <div key={label} className="d-flex align-items-center gap-3 mb-3">
-                    <i className={`fas ${icon}`} style={{ color: 'var(--color-gold)', width: 16, textAlign: 'center' }} aria-hidden="true" />
-                    <div>
-                      <div className="fact-label">{label}</div>
-                      <div style={{ color: 'var(--color-text-primary)', fontWeight: 600, fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: 6 }}>
-                        {swatch && <span aria-hidden="true" style={{ display: 'inline-block', width: 12, height: 12, borderRadius: '50%', background: swatch, border: '1px solid rgba(255,255,255,0.2)' }} />}
-                        {value}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <Matches sign={sign} />
 
               {/* CTA */}
               <div

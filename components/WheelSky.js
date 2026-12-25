@@ -11,6 +11,7 @@ import { intlLocale } from '@/i18n/routing'
 import { R, RAD, n360, f, pt } from '@/lib/wheelGeometry'
 import { subscribeReveal, getReveal, getServerReveal, clearReveal } from '@/lib/heroReveal'
 import { track } from '@/lib/analytics'
+import MySignButton from '@/components/kit/MySignButton'
 
 /** Tropical longitudes of the Sun and Moon (low-precision series, J2000 epoch). */
 function skyAt(ms) {
@@ -443,6 +444,8 @@ export function WheelCaption({ tryAnother, horoscope, system }) {
           onClick={() => me && track('sign_horoscope', me.slug)}>
           {horoscope}<span aria-hidden="true">→</span>
         </Link>
+        {/* The moment of discovery offers "Remember {sign}" (kept on this device only). */}
+        {me && <MySignButton slug={me.slug} name={me.name} className="zw-again" />}
       </div>
       {/* Always in the layout (so the slot never changes height); shown for a Sidereal answer. */}
       <p className={`zw-wheel-note${me?.system === 'sidereal' ? ' is-on' : ''}`}>{system}</p>

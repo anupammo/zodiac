@@ -6,6 +6,9 @@ import JsonLd from '@/components/JsonLd'
 import ShareBar from '@/components/ShareBar'
 import WhatsAppFollow from '@/components/WhatsAppFollow'
 import { absoluteUrl } from '@/lib/seo'
+import MySignScript from '@/components/kit/MySignScript'
+import { poolsFor } from '@/lib/kit/pools'
+import { factsAround, siteDayKey } from '@/lib/kit/sky'
 
 // Regenerate hourly so the server-rendered reading follows the calendar.
 export const revalidate = 3600
@@ -35,7 +38,9 @@ export default async function HoroscopePage({ params }) {
         title={`${t('titleStart')} ${t('titleHighlight')}`}
         subtitle={t('subtitle')}
       />
-      <HoroscopeView initialDate={todayKey()} />
+      <MySignScript />
+      {/* Only this language's pools and a few kB of planet facts reach the browser. */}
+      <HoroscopeView initialDate={todayKey()} kitPools={poolsFor(locale)} skyFacts={factsAround(siteDayKey())} />
       <div className="container" style={{ maxWidth: 900 }}><WhatsAppFollow /></div>
       <ShareBar url={absoluteUrl(locale, '/horoscope')} title={meta('horoscopeTitle')} />
     </>

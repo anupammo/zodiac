@@ -9,6 +9,8 @@ import { buildMetadata, pageGraph, absoluteUrl } from '@/lib/seo'
 import JsonLd from '@/components/JsonLd'
 import ShareBar from '@/components/ShareBar'
 import Icon3D from '@/components/Icon3D'
+import { HomePill, HomeToday } from '@/components/kit/MySignHome'
+import MySignScript from '@/components/kit/MySignScript'
 
 export async function generateMetadata({ params }) {
   const { locale } = await params
@@ -66,10 +68,12 @@ export default async function HomePage({ params }) {
         <div className="container hero-home-inner">
           <div className="row align-items-center g-4 gx-lg-5">
             <div className="col-lg-6 hero-content animate-fade-in-up">
-              <span className="badge-gold hero-badge">
-                <i className="fas fa-star me-1" aria-hidden="true" />
-                {t('badge')}
-              </span>
+              <HomePill names={Object.fromEntries(signs.map((s) => [s.slug, s.name]))}>
+                <span className="badge-gold hero-badge">
+                  <i className="fas fa-star me-1" aria-hidden="true" />
+                  {t('badge')}
+                </span>
+              </HomePill>
               <h1 className="hero-title" id="home-title">
                 {t('heroTitleStart')}{' '}
                 <span className="shimmer-text">{t('heroTitleHighlight')}</span>{' '}
@@ -110,6 +114,11 @@ export default async function HomePage({ params }) {
       {/* ── Daily cosmic ritual teaser ───────────────────────────── */}
       <section className="section-dark pt-5" aria-labelledby="teaser-title">
         <div className="container">
+          {/* "Today for {sign}" for a returning visitor; its height is reserved before paint. */}
+          <MySignScript />
+          <div className="kit-home-slot">
+            <HomeToday signs={signs.map((s) => ({ slug: s.slug, name: s.name, image: s.image }))} />
+          </div>
           <div className="glass today-teaser">
             <div className="icon-cluster d-flex gap-2" aria-hidden="true">
               {['moon', 'palette', 'om', 'trophy'].map((n) => <Icon3D key={n} name={n} size={60} />)}

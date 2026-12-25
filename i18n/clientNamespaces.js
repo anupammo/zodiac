@@ -10,7 +10,7 @@
 export const CLIENT_NAMESPACES = [
   'account', 'app', 'astro', 'badges', 'breadcrumb', 'common', 'compatibility', 'cosmic', 'dates',
   'eclipse', 'errors', 'familySync', 'feedback', 'finder', 'footer', 'growth', 'horoscope', 'install',
-  'nav', 'notFound', 'plans', 'pushAsk', 'ranks', 'regional', 'reminders', 'share', 'shareCard', 'smart', 'tasks',
+  'kit', 'nav', 'notFound', 'plans', 'pushAsk', 'ranks', 'regional', 'reminders', 'share', 'shareCard', 'smart', 'tasks',
   'terms', 'update', 'whatsapp',
 ]
 

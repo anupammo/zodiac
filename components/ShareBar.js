@@ -10,7 +10,8 @@ import { track } from '@/lib/analytics'
  * Links are real <a href>s rendered on the server, so they work without JS;
  * the native share sheet (mobile) and copy-link are progressive enhancements.
  */
-export default function ShareBar({ url: pageUrl, title, text, variant = 'section', label }) {
+// `kit` (a period: day, month, year) also counts the share as a sign-kit share.
+export default function ShareBar({ url: pageUrl, title, text, variant = 'section', label, kit }) {
   const t = useTranslations('share')
   const [canShare, setCanShare] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -33,13 +34,13 @@ export default function ShareBar({ url: pageUrl, title, text, variant = 'section
   ]
 
   const nativeShare = async () => {
-    track('ref_share', 'native')
+    track('ref_share', 'native'); if (kit) track('kit_share', kit)
     try { await navigator.share({ title, text: message, url }) } catch { /* user cancelled */ }
   }
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url)
-      track('ref_share', 'copy')
+      track('ref_share', 'copy'); if (kit) track('kit_share', kit)
       setCopied(true)
       setTimeout(() => setCopied(false), 2500)
     } catch { /* clipboard blocked */ }
@@ -56,7 +57,7 @@ export default function ShareBar({ url: pageUrl, title, text, variant = 'section
       )}
       {targets.map(({ key, icon, href, color }) => (
         <li key={key}>
-          <a className="share-btn" href={href} target="_blank" rel="noopener noreferrer nofollow" onClick={() => track('ref_share', key)} aria-label={t(key)} title={t(key)} style={{ '--share-color': color }}>
+          <a className="share-btn" href={href} target="_blank" rel="noopener noreferrer nofollow" onClick={() => { track('ref_share', key); if (kit) track('kit_share', kit) }} aria-label={t(key)} title={t(key)} style={{ '--share-color': color }}>
             <i className={`fab ${icon}`} aria-hidden="true" />
           </a>
         </li>
