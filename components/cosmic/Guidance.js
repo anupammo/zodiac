@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import Icon3D from '@/components/Icon3D'
 import { useAnnounce } from '@/components/LiveRegion'
-import { COLOR_HEX } from '@/lib/cosmic/data'
+import Swatch from '@/components/Swatch'
 import { pickFor } from './useCosmic'
 import { runAstro } from '@/lib/astro/run'
 import { intlLocale, timeOptions } from '@/i18n/routing'
@@ -24,9 +24,7 @@ export function useFmt(tz) {
   }
 }
 
-export function Swatch({ color, label }) {
-  return <span className="swatch-chip"><span className="dot" style={{ background: COLOR_HEX[color] }} aria-hidden="true" />{label}</span>
-}
+export { Swatch }
 
 export function Stars({ score, label }) {
   return (

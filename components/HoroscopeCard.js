@@ -1,7 +1,9 @@
 import { useTranslations } from 'next-intl'
+import Swatch from '@/components/Swatch'
 
 export default function HoroscopeCard({ horoscope, period = 'daily' }) {
   const t = useTranslations('horoscope')
+  const c = useTranslations('cosmic')
   if (!horoscope) return null
 
   if (period === 'daily') {
@@ -55,9 +57,9 @@ export default function HoroscopeCard({ horoscope, period = 'daily' }) {
           </h3>
           <div className="row g-3">
             {[
-              { label: t('luckyColor'), value: horoscope.luckyColor, icon: 'fa-palette' },
+              { label: t('luckyColor'), value: <Swatch color={horoscope.luckyColorKey} label={c(`colors.${horoscope.luckyColorKey}`)} />, icon: 'fa-palette' },
               { label: t('luckyNumber'), value: horoscope.luckyNumber, icon: 'fa-hashtag' },
-              { label: t('luckyStone'), value: horoscope.luckyStone, icon: 'fa-gem' },
+              { label: t('luckyStone'), value: c(`stones.${horoscope.luckyStoneKey}`), icon: 'fa-gem' },
             ].map(({ label, value, icon }) => (
               <div className="col-4" key={label}>
                 <div className="text-center p-3" style={{ background: 'rgba(212,175,55,0.05)', borderRadius: 12, border: '1px solid rgba(212,175,55,0.15)' }}>

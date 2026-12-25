@@ -81,8 +81,6 @@ const en = {
     'A creative project gains momentum if you give it regular time.',
     'Health habits started this month are likely to stick.',
   ],
-  colors: ['Red', 'Gold', 'Emerald', 'Royal Blue', 'Silver', 'Violet', 'White', 'Orange', 'Turquoise', 'Rose Pink', 'Indigo', 'Saffron'],
-  stones: ['Ruby', 'Emerald', 'Pearl', 'Amethyst', 'Citrine', 'Sapphire', 'Opal', 'Garnet', 'Topaz', 'Moonstone', 'Turquoise', 'Coral'],
   moods: ['Focused', 'Playful', 'Reflective', 'Bold', 'Calm', 'Curious', 'Romantic', 'Determined'],
 }
 

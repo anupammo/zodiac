@@ -19,12 +19,15 @@ export async function GET(request) {
   const dateParam = q.get('date')
   const date = /^\d{4}-\d{2}-\d{2}$/.test(dateParam || '') ? new Date(`${dateParam}T06:00:00Z`) : new Date()
   const day = new Intl.DateTimeFormat(lang === 'en' ? 'en-IN' : `${lang}-IN`, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' }).format(date)
+  const num = new Intl.NumberFormat(lang === 'en' ? 'en-IN' : `${lang}-IN`, { useGrouping: false })
   const link = `${siteUrl}${localePath(lang, '/horoscope')}?source=wa`
   const lines = [`✨ *${m.postTitle}* · ${day}`, '']
   for (const sign of getAllSigns(lang)) {
     const h = getDailyHoroscope(sign.slug, date, lang)
     const first = h.daily.general.split(/(?<=[.!?।])\s/)[0]
-    lines.push(`${sign.emoji} *${sign.name}*: ${first}`)
+    // Today's lucky colour and number from the sign kit (the same values as the sign page).
+    const luck = `🎨 ${MESSAGES[lang].cosmic.colors[h.daily.luckyColorKey]} · 🔢 ${num.format(h.daily.luckyNumber)}`
+    lines.push(`${sign.emoji} *${sign.name}*: ${first} ${luck}`)
   }
   lines.push('', `${m.postMore} 👉 ${link}`, `${m.postApp} 👉 ${siteUrl}${localePath(lang, '/today')}?source=wa`)
   return new Response(lines.join('\n'), { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=1800' } })
