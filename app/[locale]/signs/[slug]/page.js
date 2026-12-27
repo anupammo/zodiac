@@ -18,6 +18,7 @@ import ZodiacCard from '@/components/ZodiacCard'
 import LuckyKit from '@/components/kit/LuckyKit'
 import Matches from '@/components/kit/Matches'
 import MySignButton from '@/components/kit/MySignButton'
+import SignReminder from '@/components/kit/SignReminder'
 import { DayBlock, MonthBlock, YearBlock } from '@/components/kit/Periods'
 import { kitFmt } from '@/components/kit/fmt'
 import { signKit } from '@/lib/kit/rules'
@@ -200,12 +201,11 @@ export default async function SignPage({ params }) {
                       <i className="fas fa-arrow-right me-2" aria-hidden="true" />{t('fullHoroscope')}
                     </Link>
                     <MySignButton slug={slug} name={sign.name} />
-                    <Link href="/today?from=kit" className="btn btn-outline-cosmic btn-sm" aria-describedby="kit-reminders-hint">
-                      <i className="fas fa-bell me-2" aria-hidden="true" />{k('everyMorning')}
-                    </Link>
+                    <SignReminder slug={slug} name={sign.name} surface="sign" describedBy="kit-reminders-hint"
+                      preview={{ color: c(`colors.${day.luck.color}`), number: f.num(day.luck.number), dos: day.do.map((x) => x.text) }} />
                     <WhatsAppFollow compact />
                   </div>
-                  <p id="kit-reminders-hint" className="kit-note mt-2 mb-0">{k('remindersHint')}</p>
+                  <p id="kit-reminders-hint" className="kit-note mt-2 mb-0">{k('signPush.hint', { sign: sign.name })}</p>
                   <ShareBar variant="inline" url={absoluteUrl(locale, path)} title={k('todayFor', { sign: sign.name })} text={shareText} kit="day" />
                 </div>
               </section>

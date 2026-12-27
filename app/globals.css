@@ -2099,6 +2099,26 @@ a.nav-icon-btn { text-decoration: none; }
 .kit-forget { background: none; border: 0; padding: 0 0.35rem; min-height: 2.75rem; min-width: 2.75rem; color: var(--color-text-muted); text-decoration: underline; text-underline-offset: 3px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
 .kit-forget:hover { color: var(--color-text-primary); }
 .kit-forget:focus-visible { outline: 2px solid #f5d060; outline-offset: 2px; border-radius: 4px; }
+/* Sign reminders (components/kit/SignReminder*.js): the toggle wraps long hi/bn labels; the panel
+   takes its own full-width row at the end of the actions row it sits in. */
+.kit-signpush-btn { white-space: normal; text-align: start; }
+.kit-signpush-btn.is-on { border-color: rgba(212, 175, 55, 0.6); color: var(--color-gold); }
+.kit-signpush-slot { flex: 1 1 100%; order: 10; min-width: 0; }
+.kit-signpush { padding: 1rem; margin-top: 0.25rem; max-width: 35rem; text-align: start; }
+.kit-home-card .kit-signpush { max-width: none; }
+@media (prefers-reduced-motion: no-preference) { .kit-signpush { animation: none; } }
+.kit-signpush-title { font-family: var(--font-heading); font-size: 1.1rem; margin: 0 0 0.5rem; display: flex; gap: 0.5rem; align-items: flex-start; }
+.kit-signpush-title:focus { outline: none; }
+.kit-signpush-title:focus-visible { outline: 2px solid #f5d060; outline-offset: 2px; border-radius: 4px; }
+.kit-signpush-icon { color: var(--color-gold); margin-top: 0.2rem; }
+.kit-signpush-icon.is-ok { color: var(--success); }
+.kit-signpush-range, .kit-signpush-fine { font-size: var(--fs-caption); }
+.kit-signpush-range.is-invalid, .kit-signpush-error { color: #fca5a5; }
+.kit-signpush .form-control { min-height: 44px; max-width: 9rem; }
+.kit-signpush .push-preview { max-width: 26rem; }
+.kit-forget-ask { flex: 1 1 100%; font-weight: 400; color: var(--color-text-primary); padding: 0.6rem 0.75rem; border-radius: var(--r-sm); background: rgba(255, 255, 255, 0.06); border: 1px solid var(--glass-border); }
+.kit-forget-ask .btn { min-height: 2.75rem; white-space: normal; }
+.kit-home-ask { grid-column: 1 / -1; }
 .kit-jump ul { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: 0; }
 .kit-jump a { display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 0.9rem; border-radius: var(--r-pill); border: 1px solid rgba(212, 175, 55, 0.35); background: rgba(212, 175, 55, 0.06); color: var(--color-gold); font-size: 0.85rem; font-weight: 700; text-decoration: none; }
 .kit-jump a:hover { background: rgba(212, 175, 55, 0.14); color: #ffe9a8; }
@@ -2116,16 +2136,17 @@ a.nav-icon-btn { text-decoration: none; }
 /* The home card sits in the hero, under the headline. Reserved before paint
    (MySignScript) at the card's own height, so nothing below moves. */
 html[data-mysign] .kit-home-slot { margin-bottom: 1.25rem; }
-html[data-mysign] .kit-home-slot, .kit-home-card { min-height: 20rem; }
+/* With the "Morning reminder for {sign}" button: measured in en, hi and bn at 360–575 px, up to 405 px. */
+html[data-mysign] .kit-home-slot, .kit-home-card { min-height: 25.5rem; }
 .hero-home .kit-home-slot { max-width: 33rem; }
-.kit-home-card { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem 0.9rem; align-items: center; padding: 1rem; text-align: start; }
+.kit-home-card { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem 0.9rem; align-items: center; align-content: center; padding: 1rem; text-align: start; }
 .kit-home-card .sign-glyph { width: 44px; height: 44px; }
 .kit-home-head { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
 .kit-home-head .kit-date { font-size: 0.8rem; }
 .kit-home-title { font-family: var(--font-heading); font-size: 1.1rem; margin: 0; }
 .kit-home-main { display: contents; }
 .kit-home-main .kit-luck-wrap, .kit-home-actions { grid-column: 1 / -1; }
-.kit-home-actions { display: flex; gap: 0.5rem; }
+.kit-home-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .kit-home-actions .btn { min-height: 2.75rem; display: inline-flex; align-items: center; justify-content: center; flex: 1 1 auto; }
 .kit-luck-wrap.is-compact .kit-luck { flex-direction: column; gap: 0.35rem; }
 .kit-luck-wrap.is-compact .kit-chip { flex-direction: row; align-items: center; justify-content: space-between; gap: 0.5rem; min-width: 0; padding: 0.3rem 0.7rem; min-height: 2.5rem; }
@@ -2137,8 +2158,8 @@ html[data-mysign] .kit-home-slot, .kit-home-card { min-height: 20rem; }
   html[data-mysign] .hero-home .hero-subtitle { display: none; }
 }
 @media (min-width: 576px) {
-  /* Measured in en, hi and bn from 576 to 1920 px: 234–257 px (the narrow lg column is the tallest). */
-  html[data-mysign] .kit-home-slot, .kit-home-card { min-height: 16.25rem; }
+  /* Measured in en, hi and bn from 576 to 1920 px with the reminder button: 287–310 px. */
+  html[data-mysign] .kit-home-slot, .kit-home-card { min-height: 19.5rem; }
   .kit-luck-wrap.is-compact .kit-luck { flex-direction: row; }
   .kit-luck-wrap.is-compact .kit-chip { flex: 1 1 0; flex-direction: column; align-items: flex-start; justify-content: center; }
   .kit-home-actions .btn { flex: 0 0 auto; }

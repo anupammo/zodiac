@@ -491,7 +491,7 @@
     "pushError": "Something went wrong. Please try again.",
     "pushCalendarAlt": "Prefer your calendar?",
     "pushWorking": "Working…",
-    "pushPrivacy": "To send reminders we store only this device's notification address, language, timezone, reminder times and quiet hours, plus when the app was last opened, how many reminders went unopened, and how many were sent today and when the last one went, so we can send fewer when you're busy. Turning notifications off deletes them.",
+    "pushPrivacy": "To send reminders we store only this device's notification address, language, timezone, reminder times and quiet hours, your sun sign if you turned on a reminder for it, plus when the app was last opened, how many reminders went unopened, and how many were sent today and when the last one went, so we can send fewer when you're busy. Turning notifications off deletes them.",
     "sundays": "Sundays",
     "mutedByQuiet": "Muted by quiet hours",
     "quietHours": "Quiet hours",
@@ -745,6 +745,11 @@
     }
   },
   "reminders": {
+    "sign": {
+      "title": "Good morning, {sign} ✨",
+      "body": "{sign} today: lucky colour {color}, number {number}. Do: {do}",
+      "short": "{sign} today: lucky colour {color}, number {number}. Your do’s and don’ts are ready."
+    },
     "morning": {
       "title": "Good morning ✨ Your stars for today",
       "body": "Lucky colour, number and today’s do’s and don’ts are ready."
@@ -1877,6 +1882,35 @@
     "storageUsed": "Using {size}"
   },
   "kit": {
+    "signPush": {
+      "button": "Morning reminder for {sign}",
+      "buttonOn": "Morning reminder on · {time}",
+      "title": "Get {sign}’s day each morning?",
+      "text": "One short notification at the time you choose: today’s lucky colour, number and one thing to do. On special sky days it carries the sky alert too. Nothing else.",
+      "saves": "Turning it on also saves {sign} as your sign on this device.",
+      "fine": "No birth date or login. With this device’s notification address we keep only your sign, language, timezone and reminder time.",
+      "hint": "One notification each morning for {sign}. No birth date or login needed.",
+      "checking": "Checking notifications…",
+      "onText": "{sign}’s morning reminder is on at {time}.",
+      "done": "All set. {sign}’s day arrives at {time} each morning.",
+      "doneNoTime": "All set. {sign}’s day now comes with your morning notification.",
+      "save": "Save time",
+      "saved": "Saved. It will come at {time}.",
+      "off": "Turn off",
+      "offDone": "{sign}’s morning reminder is off.",
+      "removed": "{sign} removed. Your other reminders stay on; manage them on Today.",
+      "alreadyOn": "Your morning notification is already on. Add {sign}’s colour, number and tip to it?",
+      "use": "Use {sign}",
+      "profileFirst": "When your profile on Today is up to date, its personal message comes first.",
+      "more": "More reminders on Today",
+      "unsupported": "This browser can’t show notifications. Follow the daily post on WhatsApp instead.",
+      "moved": "Your morning reminder now follows {sign}.",
+      "forgetAsk": "{sign} is also used for your morning reminder.",
+      "forgetStop": "Forget and stop reminder",
+      "forgetKeep": "Keep my sign",
+      "close": "Done",
+      "panelLabel": "Morning reminder settings for {sign}"
+    },
     "todayFor": "Today for {sign}",
     "yourDay": "Your day, {sign}",
     "monthFor": "{month} for {sign}",
@@ -1939,7 +1973,6 @@
     "forgotten": "Sign removed from this device",
     "changeSign": "Change sign",
     "openDay": "Open my day",
-    "everyMorning": "Set up a morning reminder",
     "fullHoroscope": "Full horoscope",
     "fullKit": "See {sign}'s Lucky & Avoid kit",
     "yearly": "Yearly",
@@ -1975,7 +2008,6 @@
       "11": "11th",
       "12": "12th"
     },
-    "remindersHint": "Reminders live on Today: add your birth date once, then turn on the morning notification. Everything stays on this device.",
     "dayChanges": "A new reading every day at midnight India time.",
     "newDay": "A new day has begun. See today's reading",
     "savedSign": "Saved as my sign",

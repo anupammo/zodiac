@@ -14,6 +14,9 @@ Browser (Today page)                 Vercel (Next.js)                         Ne
  ─ Turn off ─────────────▶ DELETE /api/push/subscribe ─▶ rows deleted (cascade)
  ─ Send a test ──────────▶ POST /api/push/test ─────▶ web-push ─▶ browser push service ─▶ device
  ─ Pause / resume ───────▶ POST /api/push/pause ────▶ push_subscriptions.paused_until
+Sign pages, horoscope, home ("Morning reminder for {sign}")
+ ─ Turn on ──────────────▶ POST /api/push/subscribe (+ sign) ─▶ push_subscriptions.sign + reminders
+ ─ Another sign / none ──▶ POST /api/push/sign ─────▶ push_subscriptions.sign
  ─ App open (≤ 1/hour) ──▶ POST /api/push/seen ─────▶ last_open_at = now, unopened = 0
 Service worker
  ─ Notification tapped ──▶ POST /api/push/opened ───▶ unopened = 0 + daily_counts push_open/<kind>
@@ -31,9 +34,11 @@ Neon scheduled trigger (every 5 min, UTC) ─▶ Neon Function "pushtick"
 | Send-or-skip rules: caps, tiers, merge, TTL/urgency/topic, jitter (pure) | `lib/push/policy.js` |
 | Storage, validation, sending, counters, cron auth | `lib/push/server.js` |
 | Sky and festival days (stations, eclipses, Ekadashi, Purnima, Amavasya, Sankranti) | `lib/astro` → `alertsOn`, `festivalsOn` |
-| API routes | `app/api/push/{subscribe,test,pause,cron,seen,opened,closed}/route.js` |
+| API routes | `app/api/push/{subscribe,sign,test,pause,cron,seen,opened,closed}/route.js` |
+| Sign reminders: morning text for a sign (server only), shared line template, device record | `lib/push/signText.js`, `lib/push/signLine.js`, `lib/push/signRecord.js` |
 | Service worker `push` / `notificationclick` handlers | `worker/index.js` (bundled into `/sw.js` by next-pwa) |
 | UI (Reminders card on Today) | `components/wellness/TodayView.js` → `Reminders` |
+| UI (sign reminder soft ask on sign pages, horoscope "Your day", home card) | `components/kit/SignReminder.js` → `SignReminderPanel.js` (lazy) |
 | Scheduler tick | `neon/pushtick/index.mjs`, deployed as Neon Function `pushtick` |
 | Database | Neon project `zodiac` (`crimson-butterfly-02683024`), branch `main` |
 
@@ -42,14 +47,48 @@ Neon scheduled trigger (every 5 min, UTC) ─▶ Neon Function "pushtick"
 `push_subscriptions`: endpoint, p256dh, auth, locale, timezone, quiet hours (start/end), paused-until, timestamps,
 and (migration `007_push_strategy.sql`) the delivery counters: `last_open_at`, `unopened` (notifications in a row
 not tapped), `sent_day` + `sent_count` (sent on the device's local date), `last_push_at`, `winback_at`, and
-`jitter_s` (stable 0–240 s offset, filled from a hash of the endpoint by an insert trigger).
+`jitter_s` (stable 0–240 s offset, filled from a hash of the endpoint by an insert trigger), and
+(migration `009_sign_push.sql`) `sign`: the sun-sign slug (one of 12, e.g. `leo`, CHECK-constrained) when the
+person turned on the morning reminder for a remembered sign; NULL otherwise. Linked to nothing else; deleted with the row.
 `push_reminders`: subscription id, kind, local time (HH:MM), next send time (UTC, including the jitter),
 `last_sent_at` (only when really sent, or when the morning notification carried the sky alert).
 `daily_counts` (no ids): `push_sent`, `push_open`, `push_close` by kind, `push_skip` by `<reason>-<kind>`
-(reasons `cap`, `seen`, `tier`, `quiet`, `stale`, `merged`); `push_soft_ask` and `push_perm` come from the app.
+(reasons `cap`, `seen`, `tier`, `quiet`, `stale`, `merged`); `push_sent`/`push_open`/`push_close` also count
+`morning-sign` for mornings that carried a sign's line; `push_soft_ask`, `push_perm` and `sign_push` come from the app.
 Schema changes live in `neon/migrations/` (additive; safe to re-run).
 No names, birth dates, profiles or health data. Turning notifications off deletes
 the rows; a 404/410 from the push service deletes them automatically.
+
+## Sign reminders (no birth date, no login)
+
+For visitors who only chose "Remember my sign" (`zs.mySign`). The button "Morning reminder for {sign}"
+(server-rendered on `/signs/[slug]` "Today for {sign}", on the horoscope page's "Your day" header and in the home
+"Today for {sign}" card) only opens an inline panel; only *Turn on* asks the browser. Never on load.
+
+- **Turning on** saves the morning reminder (05:00–11:00, default 07:30) and the 08:15 sky alert with `sign`
+  (`POST /api/push/subscribe`, optional field: absent = keep the stored sign, `null` = clear, else one of the
+  12 slugs or 400). Quiet hours are clamped so the chosen time is never inside them. The sign is also remembered.
+- **Changing the sign** (Remember another sign) calls `POST /api/push/sign {endpoint, sign}` (200, 400, 403, 404
+  unknown endpoint, 503). It touches neither the reminders nor the counters. *Forget* / *Not my sign* ask first:
+  *Forget and stop reminder* or *Keep my sign*.
+- **Turning off**: a subscription created by the sign panel on a device without a Today profile is deleted
+  (DELETE + `unsubscribe()`); otherwise only `sign` is cleared and Today's reminders stay.
+- **On the device**: `zs.push.sign` = `{ slug, time, by: 'sign'|'today' }` (labels the button; self-heals when
+  the browser has no subscription any more). Today's "Turn off" clears it.
+- **One subscription per browser** (`endpoint` is unique): sign and profile reminders share the row; there are
+  never duplicates. Today's saves send no `sign`, so they keep it.
+- **Morning text** (`lib/push/signText.js`, server only): the kit composer (`composeDay`) for the **device's local
+  date**: "{sign} today: lucky colour {color}, number {number}. Do: {do}" (en/hi/bn, `reminders.sign`), the first
+  "do" that keeps the body ≤ 110 characters, else a short form without one. Any error → the generic text.
+  Link: `/<locale>/horoscope?sign=<slug>&day=<YYYY-MM-DD>&source=push-morning`; the horoscope page honours `day`
+  within ±1 day of the site day, so the page shows the notification's values even where the device's date
+  differs from India's. Win-back for a sign row links to `/horoscope?sign=<slug>&period=monthly&source=push-winback`.
+- **Precedence of the morning body**: (1) a current on-device profile line (worker `pickBody`, as before; the tap
+  then opens `profile_url` = `/today`), (2) the sign line, (3) the generic text. On a sky day the sky line is the
+  title and the body stays as above. Caps, tiers, TTL, topic, urgency, jitter and deferral are unchanged.
+- **Compatibility**: rows without a sign get byte-identical payloads. Older service workers ignore `sign` and
+  `profile_url` (they show the sign body when there is no snapshot, and open the sign link). The new worker sends
+  `v: 'sign'` with opens and dismissals of mornings that showed the sign line (`morning-sign` counters).
 
 ## Delivery rules
 

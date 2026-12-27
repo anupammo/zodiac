@@ -2,10 +2,13 @@
 //  - declarative Web Push: { web_push: 8030, notification: { title, body, navigate, tag, lang }, app_badge?, mutable? }
 //    (plus the flat fields below, which the server still includes)
 //  - the older flat shape: { kind, title, body, url, tag, lang }
+// Sign subscribers (docs/PUSH.md "Sign reminders") also get `sign` (a slug) and `profile_url`
+// (where to go when this device shows its own profile line instead of the sign line).
 // Returns one normalised object. Pure, so it is unit-tested in Node.
 
 export const KINDS = ['morning', 'sky', 'week', 'recap', 'mantra', 'log', 'winback', 'test']
 const BADGE_KINDS = ['morning', 'sky']
+const SIGNS = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces']
 
 // Only same-site paths: a push message must never send someone to another site.
 function pathOf(u, origin) {
@@ -13,6 +16,15 @@ function pathOf(u, origin) {
   try {
     const url = new URL(u, origin)
     return `${url.pathname}${url.search}${url.hash}`
+  } catch { return null }
+}
+
+// Stricter, for the new field: an absolute URL on another origin is dropped, not rewritten.
+function ownPath(u, origin) {
+  if (typeof u !== 'string' || !u) return null
+  try {
+    const url = new URL(u, origin)
+    return url.origin === new URL(origin).origin ? `${url.pathname}${url.search}${url.hash}` : null
   } catch { return null }
 }
 
@@ -41,16 +53,40 @@ export function parsePush(raw, origin = 'https://zodiacsign.invalid') {
     lang: str(n?.lang) || str(data.lang) || undefined,
     merged: str(data.merged) || null,
     badge: BADGE_KINDS.includes(kind) ? badge : null,
+    sign: SIGNS.includes(data.sign) ? data.sign : null,
+    profileUrl: ownPath(data.profile_url, origin),
   }
 }
 
+/**
+ * The body to show: the on-device profile line when the snapshot (StatusSync) is from today,
+ * or was prepared yesterday for today; otherwise the server's body (the generic text, or a
+ * sign subscriber's sign line). `personal` is true when a snapshot line was used.
+ * Actions (e.g. "Done ✓") only with a fresh snapshot. Pure: `today` is the device's YYYY-MM-DD.
+ */
+export function pickBody(data, st, today) {
+  let body = data?.body || ''
+  let personal = false
+  const actions = []
+  if (st && typeof st === 'object') {
+    const fresh = st.date === today
+    const fromYesterday = st.tomorrowDate === today
+    if (fresh && st.lines?.[data.kind]) { body = st.lines[data.kind]; personal = true }
+    else if (fromYesterday && st.tomorrow?.[data.kind]) { body = st.tomorrow[data.kind]; personal = true }
+    const a = st.actions?.[data.kind]
+    if (fresh && a?.task) actions.push({ action: `done:${a.task}`, title: a.title })
+  }
+  return { body, actions, personal }
+}
+
 /** Text when the message was not JSON at all. */
-export const parseText = (text) => ({ kind: null, title: 'ZodiacSign', body: String(text || ''), url: '/today', tag: 'zodiacsign', lang: undefined, merged: null, badge: null })
+export const parseText = (text) => ({ kind: null, title: 'ZodiacSign', body: String(text || ''), url: '/today', tag: 'zodiacsign', lang: undefined, merged: null, badge: null, sign: null, profileUrl: null })
 
 /** Body for /api/push/opened and /api/push/closed. */
-export function pingBody(kind, { endpoint = null, lang } = {}) {
+export function pingBody(kind, { endpoint = null, lang, v } = {}) {
   const out = { kind }
   if (endpoint) out.endpoint = endpoint
   if (lang) out.locale = lang
+  if (v === 'sign') out.v = 'sign'
   return JSON.stringify(out)
 }

@@ -15,6 +15,14 @@ import { getMySign, useMySign } from '@/lib/mySign'
 import { track } from '@/lib/analytics'
 import { DayBlock, MonthBlock, YearBlock } from '@/components/kit/Periods'
 import MySignButton from '@/components/kit/MySignButton'
+
+// The "Morning reminder" button shows only for the remembered sign, which is known only after
+// mount anyway, so it is fetched then instead of being part of this page's first load.
+function LazySignReminder(props) {
+  const [C, setC] = useState(null)
+  useEffect(() => { import('@/components/kit/SignReminder').then((m) => setC(() => m.default)).catch(() => {}) }, [])
+  return C ? <C {...props} /> : null
+}
 import { useKitFmt } from '@/components/kit/fmt'
 
 // `initialDate` (YYYY-MM-DD, the site day in India time) comes from the server so the
@@ -44,13 +52,22 @@ export default function HoroscopeView({ initialDate, kitPools, skyFacts }) {
   const [key, setKey] = useState(initialDate)
   useEffect(() => {
     const sync = () => setKey(siteDayKey())
-    sync()
+    const params = new URLSearchParams(window.location.search)
+    // A sign reminder links to the device's own date (?day=, lib/push/signText.js), which can be a day
+    // off India's: honour it within ±1 day of the site day (the facts cover that), so the page shows
+    // the same colour, number and do as the notification. Coming back later shows the current day.
+    const wantedDay = params.get('day')
+    const site = siteDayKey()
+    const off = /^\d{4}-\d{2}-\d{2}$/.test(wantedDay || '') ? Math.round((Date.parse(`${wantedDay}T00:00:00Z`) - Date.parse(`${site}T00:00:00Z`)) / 86400000) : NaN
+    setKey(Math.abs(off) <= 1 ? wantedDay : site)
     document.addEventListener('visibilitychange', sync)
     // Deep link from the home hero's reveal: /horoscope?sign=leo opens that sign's reading;
     // otherwise the visitor's remembered sign. Read on the client, so the page stays static.
-    const wanted = new URLSearchParams(window.location.search).get('sign')
+    const wanted = params.get('sign')
     const start = (wanted && signs.some((s) => s.slug === wanted)) ? wanted : getMySign()
     if (start) setSelectedSign(start)
+    const wantedPeriod = params.get('period')
+    if (['daily', 'weekly', 'monthly', 'yearly'].includes(wantedPeriod)) setPeriod(wantedPeriod)
     return () => document.removeEventListener('visibilitychange', sync)
   }, [])
   const horoscope = getDailyHoroscope(selectedSign, noonOf(key), locale)
@@ -143,6 +160,11 @@ export default function HoroscopeView({ initialDate, kitPools, skyFacts }) {
                       </p>
                     </div>
                     <MySignButton slug={sign.slug} name={sign.name} />
+                    {/* Your day: the morning reminder for this sign (its panel opens on a new row of this header). */}
+                    {isMine && (
+                      <LazySignReminder slug={sign.slug} name={sign.name} surface="horoscope"
+                        preview={{ color: c(`colors.${day.luck.color}`), number: f.num(day.luck.number), dos: day.do.map((x) => x.text) }} />
+                    )}
                   </div>
 
                   {/* Period tabs */}

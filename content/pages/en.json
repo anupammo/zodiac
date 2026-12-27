@@ -50,7 +50,7 @@
           "A language cookie (NEXT_LOCALE) so the site remembers whether you prefer English, Hindi or Bengali.",
           "A small local-storage entry if you dismiss the \"Install app\" banner, so it does not keep reappearing.",
           "Copies of pages saved by the app's offline cache, so the site can open without a connection.",
-          "If you choose “Remember my sign”, only your sun sign (for example “leo”) is kept in local storage, so the horoscope and home page open on it. Tap the button again to forget it."
+          "If you choose “Remember my sign”, only your sun sign (for example “leo”) is kept in local storage, so the horoscope and home page open on it. Tap the button again to forget it. If you also turn on the morning reminder for your sign, the sign is sent to our server with the notification settings (see Notifications below)."
         ],
         "p": [
           "You can clear all of these at any time in your browser settings."
@@ -72,7 +72,7 @@
       {
         "h": "Notifications (only if you turn them on)",
         "list": [
-          "If you turn on notifications on the Today page, we store on our server: your browser's notification address and its encryption keys (created by your browser's push service), your language, your timezone, the reminder types and times you chose, your quiet hours, and a pause time if you pause reminders.",
+          "If you turn on notifications on the Today page or a sign page, we store on our server: your browser's notification address and its encryption keys (created by your browser's push service), your language, your timezone, the reminder types and times you chose, your quiet hours, the sun sign (for example “leo”) if you turned on a reminder for your sign, and a pause time if you pause reminders.",
           "To send fewer, better-timed notifications we also keep, for this device only: when the app was last opened (while the app is open it tells us at most once an hour, sending only the notification address), how many notifications in a row went unopened, how many were sent today and when the last one was sent, and whether the one-time “month ahead” message was sent after a long break. None of this is linked to a name, a profile or an account.",
           "When you tap a notification, your phone sends its type (for example “morning”) and language plus this device's notification address, so we can reset the not-opened count; when you dismiss one, it sends only the type and language. We use this to count daily totals of notifications sent, opened, dismissed and skipped, by type and language, with no ids. The times you usually open the app, and whether you said “Not now” to the reminder offer, stay on your phone; the open times are used only to suggest a better reminder time.",
           "We store no names, birth dates, family profiles or ritual and mood logs on the server; those stay on your device.",

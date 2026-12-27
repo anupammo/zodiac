@@ -32,6 +32,7 @@ import { intlLocale, timeOptions } from '@/i18n/routing'
 import Skeleton from '@/components/Skeleton'
 import { useAnnounce } from '@/components/LiveRegion'
 import PushAsk, { clockLabel } from './PushAsk'
+import { readSignPush, writeSignPush } from '@/lib/push/signRecord'
 import { VAPID_PUBLIC_KEY, pushRegistration, pushStatus, requestSubscription, postSubscription, readOpens, suggestMorning, readHint, writeHint, updateAsk, earn } from '@/lib/push/device'
 
 const TASK_ORDER = ['horoscope', 'panchang', 'color', 'do', 'mantra', 'intention', 'mood']
@@ -589,7 +590,8 @@ function inQuiet(time, q) {
 
 function Reminders({ state, t, remT, locale }) {
   const askT = useTranslations('pushAsk')
-  const [list, setList] = useState(() => withDefaults(state.reminders))
+  // Nothing saved yet but a sign reminder is on (components/kit/SignReminder): start from its morning time.
+  const [list, setList] = useState(() => { const rec = !state.reminders && readSignPush(); return withDefaults(state.reminders).map((r) => (r.id === 'morning' && rec?.time ? { ...r, time: rec.time } : r)) })
   const [quiet, setQuiet] = useState(() => ({ ...DEFAULT_QUIET, ...(state.notify?.quiet || {}) }))
   const pausedUntil = state.notify?.pausedUntil && new Date(state.notify.pausedUntil) > new Date() ? new Date(state.notify.pausedUntil) : null
   const fmtTime = (d) => new Intl.DateTimeFormat(intlLocale(locale), { weekday: 'short', ...timeOptions(locale) }).format(d)
@@ -672,6 +674,7 @@ function Reminders({ state, t, remT, locale }) {
       await fetch('/api/push/subscribe', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) })
       await sub.unsubscribe()
     }
+    writeSignPush(null) // the sign reminder went with the subscription
     setPush('off'); setMsg(null)
     track('push_off')
   })
@@ -690,7 +693,7 @@ function Reminders({ state, t, remT, locale }) {
   const pushAvailable = push === 'on' || push === 'off'
 
   return (
-    <section className="col-12" aria-labelledby="rem-title">
+    <section className="col-12" id="reminders" aria-labelledby="rem-title">
       <div className="glass p-3 p-md-4">
         <div className="d-flex align-items-center gap-3 mb-3">
           <Icon3D name="bell" size={48} />

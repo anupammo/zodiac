@@ -9,22 +9,14 @@ import { actions } from '@/lib/wellness/store'
 import { dayKey } from '@/lib/wellness/engine'
 import { withDefaults, DEFAULT_QUIET } from '@/lib/wellness/ics'
 import { track } from '@/lib/analytics'
-import { intlLocale, timeOptions } from '@/i18n/routing'
 import { useAnnounce } from '@/components/LiveRegion'
 import { getAsk, subscribeAsk, updateAsk, askDue, noteDay, earn, later, finish, pushStatus, requestSubscription, postSubscription, claimSeen } from '@/lib/push/device'
 import { morningLine, ownerOf } from './StatusSync'
 import { memberSign, haptic } from './shared'
 
-const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
-// The card offers a morning notification, so its picker stays in the morning (the same range as the timing hint).
-export const MORNING_MIN = '05:00'
-export const MORNING_MAX = '11:00'
-export const morningTime = (v) => TIME_RE.test(v || '') && v >= MORNING_MIN && v <= MORNING_MAX
-
-export function clockLabel(locale, hhmm) {
-  const [h, m] = hhmm.split(':').map(Number)
-  return new Intl.DateTimeFormat(intlLocale(locale), timeOptions(locale)).format(new Date(2000, 0, 1, h, m))
-}
+// The card offers a morning notification, so its picker stays in the morning (lib/clock.js).
+import { MORNING_MIN, MORNING_MAX, morningTime, clockLabel } from '@/lib/clock'
+export { MORNING_MIN, MORNING_MAX, morningTime, clockLabel }
 
 // `held`: Today is busy (taps still landing, or a celebration is due or open); the card waits.
 export default function PushAsk({ state, held = false, onSubscribed }) {

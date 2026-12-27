@@ -1,6 +1,8 @@
 // Custom service-worker code, bundled into /sw.js by @ducanh2912/next-pwa.
-// The server sends a generic reminder; this worker personalises it from the
-// on-device status snapshot written by components/wellness/StatusSync.js.
+// The server sends a generic reminder, or for a sign subscriber that sign's line
+// (docs/PUSH.md "Sign reminders"); this worker personalises it from the on-device status
+// snapshot written by components/wellness/StatusSync.js when that snapshot is current
+// (then the tap opens the profile's page, `profileUrl`, instead of the sign's).
 // Accepts both the declarative Web Push shape and the older flat one (./payload.js),
 // sets the app badge for morning and sky reminders, and tells the server when a
 // notification is tapped or dismissed (kind and language; on a tap also this device's push
@@ -9,7 +11,7 @@
 // Updates: sw.js waits for the page's SKIP_WAITING message (Workbox adds that listener;
 // see components/AppUpdate.js). Installed Chromium apps refresh cached pages via periodicsync.
 /* eslint-disable no-restricted-globals */
-import { parsePush, parseText, pingBody } from './payload'
+import { parsePush, parseText, pingBody, pickBody } from './payload'
 
 const CACHE = 'zs-app'
 const STATUS_KEY = '/__zs/status.json'
@@ -31,23 +33,9 @@ function localDay(offset = 0) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
+// e.g. the evening mantra reminder gets a "Done ✓" button that ticks the ritual (payload.js pickBody).
 async function personalise(data) {
-  const st = await readJson(STATUS_KEY)
-  let body = data.body || ''
-  const actions = []
-  if (st) {
-    const today = localDay()
-    const fresh = st.date === today
-    const fromYesterday = st.tomorrowDate === today
-    if (fresh && st.lines?.[data.kind]) body = st.lines[data.kind]
-    else if (fromYesterday && st.tomorrow?.[data.kind]) body = st.tomorrow[data.kind]
-    if (fresh || fromYesterday) {
-      // e.g. the evening mantra reminder gets a "Done ✓" button that ticks the ritual.
-      const a = st.actions?.[data.kind]
-      if (fresh && a?.task) actions.push({ action: `done:${a.task}`, title: a.title })
-    }
-  }
-  return { body, actions }
+  return pickBody(data, await readJson(STATUS_KEY), localDay())
 }
 
 // A new version took over: React Server Component payloads cached by the old build
@@ -61,7 +49,9 @@ self.addEventListener('push', (event) => {
   let data
   try { data = parsePush(event.data ? event.data.json() : {}, self.location.origin) } catch { data = parseText(event.data?.text()) }
   event.waitUntil((async () => {
-    const { body, actions } = await personalise(data)
+    const { body, actions, personal } = await personalise(data)
+    // The profile line was shown: open the profile's page. Otherwise the server's link (for a sign, its day).
+    const url = personal && data.profileUrl ? data.profileUrl : data.url
     // A sky day's morning notification keeps the sky line as its title; the body is the personal morning line.
     await self.registration.showNotification(data.title, {
       body,
@@ -70,7 +60,7 @@ self.addEventListener('push', (event) => {
       tag: data.tag,
       lang: data.lang,
       actions,
-      data: { url: data.url, kind: data.kind, lang: data.lang },
+      data: { url, kind: data.kind, lang: data.lang, v: !personal && data.sign ? 'sign' : undefined },
     })
     if (data.badge && self.navigator.setAppBadge) await self.navigator.setAppBadge(data.badge).catch(() => {})
     await flushPings()
@@ -79,12 +69,12 @@ self.addEventListener('push', (event) => {
 
 // Fire and forget: counts for the open rate, and resets this device's "not opened" count.
 // Offline, the exact body is kept and sent later, so the server's count still resets.
-async function ping(path, kind, lang, withEndpoint) {
+async function ping(path, kind, lang, withEndpoint, v) {
   if (!kind) return
   let body
   try {
     const sub = withEndpoint ? await self.registration.pushManager.getSubscription() : null
-    body = pingBody(kind, { endpoint: sub?.endpoint, lang })
+    body = pingBody(kind, { endpoint: sub?.endpoint, lang, v })
     await send(path, body)
   } catch {
     if (body) await queuePing(path, body).catch(() => {})
@@ -172,7 +162,7 @@ async function quickLog(task, notification) {
 self.addEventListener('notificationclick', (event) => {
   const n = event.notification
   n.close()
-  const opened = n.data?.confirm ? Promise.resolve() : ping('/api/push/opened', n.data?.kind, n.data?.lang, true)
+  const opened = n.data?.confirm ? Promise.resolve() : ping('/api/push/opened', n.data?.kind, n.data?.lang, true, n.data?.v)
   if (event.action?.startsWith('done:')) {
     event.waitUntil(Promise.all([quickLog(event.action.slice(5), n), opened]))
     return
@@ -192,5 +182,5 @@ self.addEventListener('notificationclick', (event) => {
 self.addEventListener('notificationclose', (event) => {
   const d = event.notification.data
   if (d?.confirm) return
-  event.waitUntil(ping('/api/push/closed', d?.kind, d?.lang, false))
+  event.waitUntil(ping('/api/push/closed', d?.kind, d?.lang, false, d?.v))
 })

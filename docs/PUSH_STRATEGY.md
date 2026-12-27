@@ -21,6 +21,10 @@ measure everything, store nothing personal.**
   first instead of offering a button that cannot work.
 - Permission `denied`: show the one-line "turn it on in browser settings" hint only
   inside the Reminders card, never as a nag.
+- Sign reminders (docs/PUSH.md "Sign reminders"): visitors with only a remembered sign
+  get a "Morning reminder for {sign}" button on the sign page, the horoscope "Your day"
+  and the home card. It is a soft ask that opens only on a tap (preview, time picker,
+  *Turn on* / *Not now*); nothing is shown or asked on load, and nothing is snoozed or nagged.
 
 ## 2. Few messages by default
 
@@ -111,7 +115,8 @@ Health targets: open rate per kind, and weekly opt-out rate below 1 %.
 
 Stored per device, linked to nothing else: push address and keys, language,
 timezone, chosen times, quiet hours, pause, and now `last_open_at`, `unopened`,
-the count of notifications sent today, and when the win-back was sent. No names,
+the count of notifications sent today, and when the win-back was sent, and the sun
+sign if you turned on a reminder for it (one of twelve, not a birth date). No names,
 no profiles. Turning notifications off deletes all of it; so does 180 days without
 opening the app. The privacy page says so
 in en/hi/bn.

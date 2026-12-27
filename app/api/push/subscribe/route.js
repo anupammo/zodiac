@@ -28,7 +28,7 @@ export async function POST(request) {
     const user = await currentUser(request).catch(() => null)
     if (user) await linkSubscription(value.endpoint, user.id).catch(() => {})
   }
-  return NextResponse.json({ ok: true, reminders: saved.reminders })
+  return NextResponse.json({ ok: true, reminders: saved.reminders, sign: saved.sign })
 }
 
 // Turn off notifications: deletes everything stored for this browser.
