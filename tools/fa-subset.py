@@ -2,10 +2,11 @@
 """Rebuild the Font Awesome subset fonts in app/_fa/ from app/_fa/codepoints.txt.
 
 The site uses about a hundred Font Awesome icons, but the full fonts are ~300 KB.
-app/_fa/fa.css points at these subsets instead. The build checks (see
-tools/postcss-purge-vendor.js) that every icon rule kept by PurgeCSS has its
-codepoint in codepoints.txt, and fails with the missing ones if not: add them
-to codepoints.txt and run this script (needs fonttools and brotli:
+tools/postcss-purge-vendor.js points the Font Awesome 6 @font-face rules at
+these subsets after PurgeCSS runs. The build also checks that every icon rule
+kept by PurgeCSS has its codepoint in codepoints.txt, and fails with the
+missing ones if not: add them to codepoints.txt and run this script (needs
+fonttools and brotli:
 `pip install fonttools brotli`). The glyphs are copied unchanged from the
 installed @fortawesome/fontawesome-free package, so icons look the same.
 """
