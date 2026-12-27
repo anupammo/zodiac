@@ -1,0 +1,500 @@
+{
+ "morning|en": {
+  "web_push": 8030,
+  "notification": {
+   "title": "Good morning ✨ Your stars for today",
+   "body": "Lucky colour, number and today’s do’s and don’ts are ready.",
+   "navigate": "https://zodiac-ruddy.vercel.app/today?source=push-morning",
+   "lang": "en",
+   "tag": "zodiacsign-morning",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "morning",
+  "title": "Good morning ✨ Your stars for today",
+  "body": "Lucky colour, number and today’s do’s and don’ts are ready.",
+  "url": "/today?source=push-morning",
+  "tag": "zodiacsign-morning",
+  "lang": "en",
+  "app_badge": 1
+ },
+ "sky|en": {
+  "web_push": 8030,
+  "notification": {
+   "title": "Ekadashi today 🙏",
+   "body": "Tap for today’s tithi, timings and Panchang.",
+   "navigate": "https://zodiac-ruddy.vercel.app/panchang?source=push-sky#sky",
+   "lang": "en",
+   "tag": "zodiacsign-sky",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "sky",
+  "title": "Ekadashi today 🙏",
+  "body": "Tap for today’s tithi, timings and Panchang.",
+  "url": "/panchang?source=push-sky#sky",
+  "tag": "zodiacsign-sky",
+  "lang": "en",
+  "app_badge": 1
+ },
+ "week|en": {
+  "web_push": 8030,
+  "notification": {
+   "title": "Your week ahead ✨",
+   "body": "Best days, careful days and the planets shaping your week.",
+   "navigate": "https://zodiac-ruddy.vercel.app/today?source=push-week#guide",
+   "lang": "en",
+   "tag": "zodiacsign-week",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "week",
+  "title": "Your week ahead ✨",
+  "body": "Best days, careful days and the planets shaping your week.",
+  "url": "/today?source=push-week#guide",
+  "tag": "zodiacsign-week",
+  "lang": "en"
+ },
+ "recap|en": {
+  "web_push": 8030,
+  "notification": {
+   "title": "Your week in stars ✨",
+   "body": "See your weekly recap and share it.",
+   "navigate": "https://zodiac-ruddy.vercel.app/achievements?source=push-recap#week",
+   "lang": "en",
+   "tag": "zodiacsign-recap",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "recap",
+  "title": "Your week in stars ✨",
+  "body": "See your weekly recap and share it.",
+  "url": "/achievements?source=push-recap#week",
+  "tag": "zodiacsign-recap",
+  "lang": "en"
+ },
+ "mantra|en": {
+  "web_push": 8030,
+  "notification": {
+   "title": "Mantra time 🕉️",
+   "body": "Chant your planet’s mantra 11 times.",
+   "navigate": "https://zodiac-ruddy.vercel.app/today?source=push-mantra",
+   "lang": "en",
+   "tag": "zodiacsign-mantra",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "mantra",
+  "title": "Mantra time 🕉️",
+  "body": "Chant your planet’s mantra 11 times.",
+  "url": "/today?source=push-mantra",
+  "tag": "zodiacsign-mantra",
+  "lang": "en"
+ },
+ "log|en": {
+  "web_push": 8030,
+  "notification": {
+   "title": "Evening check-in 🌙",
+   "body": "Log your mood and tick today’s rituals.",
+   "navigate": "https://zodiac-ruddy.vercel.app/today?source=push-log",
+   "lang": "en",
+   "tag": "zodiacsign-log",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "log",
+  "title": "Evening check-in 🌙",
+  "body": "Log your mood and tick today’s rituals.",
+  "url": "/today?source=push-log",
+  "tag": "zodiacsign-log",
+  "lang": "en"
+ },
+ "winback|en": {
+  "web_push": 8030,
+  "notification": {
+   "title": "Your month ahead is ready ✨",
+   "body": "Good days, careful days and the planets shaping your month.",
+   "navigate": "https://zodiac-ruddy.vercel.app/today?source=push-winback#guide",
+   "lang": "en",
+   "tag": "zodiacsign-winback",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "winback",
+  "title": "Your month ahead is ready ✨",
+  "body": "Good days, careful days and the planets shaping your month.",
+  "url": "/today?source=push-winback#guide",
+  "tag": "zodiacsign-winback",
+  "lang": "en"
+ },
+ "test|en": {
+  "web_push": 8030,
+  "notification": {
+   "title": "It works! 🔔",
+   "body": "Your ZodiacSign reminders will arrive like this.",
+   "navigate": "https://zodiac-ruddy.vercel.app/today?source=push-test",
+   "lang": "en",
+   "tag": "zodiacsign-test",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "test",
+  "title": "It works! 🔔",
+  "body": "Your ZodiacSign reminders will arrive like this.",
+  "url": "/today?source=push-test",
+  "tag": "zodiacsign-test",
+  "lang": "en"
+ },
+ "morning|hi": {
+  "web_push": 8030,
+  "notification": {
+   "title": "सुप्रभात ✨ आज के आपके सितारे",
+   "body": "शुभ रंग, अंक और आज के करें/न करें तैयार हैं।",
+   "navigate": "https://zodiac-ruddy.vercel.app/hi/today?source=push-morning",
+   "lang": "hi",
+   "tag": "zodiacsign-morning",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "morning",
+  "title": "सुप्रभात ✨ आज के आपके सितारे",
+  "body": "शुभ रंग, अंक और आज के करें/न करें तैयार हैं।",
+  "url": "/hi/today?source=push-morning",
+  "tag": "zodiacsign-morning",
+  "lang": "hi",
+  "app_badge": 1
+ },
+ "sky|hi": {
+  "web_push": 8030,
+  "notification": {
+   "title": "आज एकादशी है 🙏",
+   "body": "आज की तिथि, मुहूर्त और पंचांग देखने के लिए टैप करें।",
+   "navigate": "https://zodiac-ruddy.vercel.app/hi/panchang?source=push-sky#sky",
+   "lang": "hi",
+   "tag": "zodiacsign-sky",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "sky",
+  "title": "आज एकादशी है 🙏",
+  "body": "आज की तिथि, मुहूर्त और पंचांग देखने के लिए टैप करें।",
+  "url": "/hi/panchang?source=push-sky#sky",
+  "tag": "zodiacsign-sky",
+  "lang": "hi",
+  "app_badge": 1
+ },
+ "week|hi": {
+  "web_push": 8030,
+  "notification": {
+   "title": "आपका आने वाला सप्ताह ✨",
+   "body": "शुभ दिन, सावधानी के दिन और सप्ताह के ग्रह।",
+   "navigate": "https://zodiac-ruddy.vercel.app/hi/today?source=push-week#guide",
+   "lang": "hi",
+   "tag": "zodiacsign-week",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "week",
+  "title": "आपका आने वाला सप्ताह ✨",
+  "body": "शुभ दिन, सावधानी के दिन और सप्ताह के ग्रह।",
+  "url": "/hi/today?source=push-week#guide",
+  "tag": "zodiacsign-week",
+  "lang": "hi"
+ },
+ "recap|hi": {
+  "web_push": 8030,
+  "notification": {
+   "title": "आपका सप्ताह, सितारों में ✨",
+   "body": "अपना साप्ताहिक सार देखें और साझा करें।",
+   "navigate": "https://zodiac-ruddy.vercel.app/hi/achievements?source=push-recap#week",
+   "lang": "hi",
+   "tag": "zodiacsign-recap",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "recap",
+  "title": "आपका सप्ताह, सितारों में ✨",
+  "body": "अपना साप्ताहिक सार देखें और साझा करें।",
+  "url": "/hi/achievements?source=push-recap#week",
+  "tag": "zodiacsign-recap",
+  "lang": "hi"
+ },
+ "mantra|hi": {
+  "web_push": 8030,
+  "notification": {
+   "title": "मंत्र का समय 🕉️",
+   "body": "अपने ग्रह का मंत्र 11 बार जपें।",
+   "navigate": "https://zodiac-ruddy.vercel.app/hi/today?source=push-mantra",
+   "lang": "hi",
+   "tag": "zodiacsign-mantra",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "mantra",
+  "title": "मंत्र का समय 🕉️",
+  "body": "अपने ग्रह का मंत्र 11 बार जपें।",
+  "url": "/hi/today?source=push-mantra",
+  "tag": "zodiacsign-mantra",
+  "lang": "hi"
+ },
+ "log|hi": {
+  "web_push": 8030,
+  "notification": {
+   "title": "शाम का चेक-इन 🌙",
+   "body": "अपना मूड दर्ज करें और आज के अनुष्ठान पूरे करें।",
+   "navigate": "https://zodiac-ruddy.vercel.app/hi/today?source=push-log",
+   "lang": "hi",
+   "tag": "zodiacsign-log",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "log",
+  "title": "शाम का चेक-इन 🌙",
+  "body": "अपना मूड दर्ज करें और आज के अनुष्ठान पूरे करें।",
+  "url": "/hi/today?source=push-log",
+  "tag": "zodiacsign-log",
+  "lang": "hi"
+ },
+ "winback|hi": {
+  "web_push": 8030,
+  "notification": {
+   "title": "आपका आने वाला महीना तैयार है ✨",
+   "body": "इस महीने के शुभ दिन, सावधानी के दिन और आपके ग्रहों की चाल देखें।",
+   "navigate": "https://zodiac-ruddy.vercel.app/hi/today?source=push-winback#guide",
+   "lang": "hi",
+   "tag": "zodiacsign-winback",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "winback",
+  "title": "आपका आने वाला महीना तैयार है ✨",
+  "body": "इस महीने के शुभ दिन, सावधानी के दिन और आपके ग्रहों की चाल देखें।",
+  "url": "/hi/today?source=push-winback#guide",
+  "tag": "zodiacsign-winback",
+  "lang": "hi"
+ },
+ "test|hi": {
+  "web_push": 8030,
+  "notification": {
+   "title": "यह काम कर रहा है! 🔔",
+   "body": "आपके ZodiacSign रिमाइंडर ऐसे ही आएँगे।",
+   "navigate": "https://zodiac-ruddy.vercel.app/hi/today?source=push-test",
+   "lang": "hi",
+   "tag": "zodiacsign-test",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "test",
+  "title": "यह काम कर रहा है! 🔔",
+  "body": "आपके ZodiacSign रिमाइंडर ऐसे ही आएँगे।",
+  "url": "/hi/today?source=push-test",
+  "tag": "zodiacsign-test",
+  "lang": "hi"
+ },
+ "morning|bn": {
+  "web_push": 8030,
+  "notification": {
+   "title": "সুপ্রভাত ✨ আজকের আপনার তারা",
+   "body": "শুভ রং, সংখ্যা ও আজকের করুন/এড়িয়ে চলুন তৈরি।",
+   "navigate": "https://zodiac-ruddy.vercel.app/bn/today?source=push-morning",
+   "lang": "bn",
+   "tag": "zodiacsign-morning",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "morning",
+  "title": "সুপ্রভাত ✨ আজকের আপনার তারা",
+  "body": "শুভ রং, সংখ্যা ও আজকের করুন/এড়িয়ে চলুন তৈরি।",
+  "url": "/bn/today?source=push-morning",
+  "tag": "zodiacsign-morning",
+  "lang": "bn",
+  "app_badge": 1
+ },
+ "sky|bn": {
+  "web_push": 8030,
+  "notification": {
+   "title": "আজ একাদশী 🙏",
+   "body": "আজকের তিথি, সময় ও পঞ্জিকা দেখতে ট্যাপ করুন।",
+   "navigate": "https://zodiac-ruddy.vercel.app/bn/panchang?source=push-sky#sky",
+   "lang": "bn",
+   "tag": "zodiacsign-sky",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "sky",
+  "title": "আজ একাদশী 🙏",
+  "body": "আজকের তিথি, সময় ও পঞ্জিকা দেখতে ট্যাপ করুন।",
+  "url": "/bn/panchang?source=push-sky#sky",
+  "tag": "zodiacsign-sky",
+  "lang": "bn",
+  "app_badge": 1
+ },
+ "week|bn": {
+  "web_push": 8030,
+  "notification": {
+   "title": "আপনার আসন্ন সপ্তাহ ✨",
+   "body": "শুভ দিন, সাবধানের দিন ও সপ্তাহের গ্রহ।",
+   "navigate": "https://zodiac-ruddy.vercel.app/bn/today?source=push-week#guide",
+   "lang": "bn",
+   "tag": "zodiacsign-week",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "week",
+  "title": "আপনার আসন্ন সপ্তাহ ✨",
+  "body": "শুভ দিন, সাবধানের দিন ও সপ্তাহের গ্রহ।",
+  "url": "/bn/today?source=push-week#guide",
+  "tag": "zodiacsign-week",
+  "lang": "bn"
+ },
+ "recap|bn": {
+  "web_push": 8030,
+  "notification": {
+   "title": "তারায় আপনার সপ্তাহ ✨",
+   "body": "আপনার সাপ্তাহিক সারাংশ দেখুন ও শেয়ার করুন।",
+   "navigate": "https://zodiac-ruddy.vercel.app/bn/achievements?source=push-recap#week",
+   "lang": "bn",
+   "tag": "zodiacsign-recap",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "recap",
+  "title": "তারায় আপনার সপ্তাহ ✨",
+  "body": "আপনার সাপ্তাহিক সারাংশ দেখুন ও শেয়ার করুন।",
+  "url": "/bn/achievements?source=push-recap#week",
+  "tag": "zodiacsign-recap",
+  "lang": "bn"
+ },
+ "mantra|bn": {
+  "web_push": 8030,
+  "notification": {
+   "title": "মন্ত্রের সময় 🕉️",
+   "body": "আপনার গ্রহের মন্ত্র ১১ বার জপ করুন।",
+   "navigate": "https://zodiac-ruddy.vercel.app/bn/today?source=push-mantra",
+   "lang": "bn",
+   "tag": "zodiacsign-mantra",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "mantra",
+  "title": "মন্ত্রের সময় 🕉️",
+  "body": "আপনার গ্রহের মন্ত্র ১১ বার জপ করুন।",
+  "url": "/bn/today?source=push-mantra",
+  "tag": "zodiacsign-mantra",
+  "lang": "bn"
+ },
+ "log|bn": {
+  "web_push": 8030,
+  "notification": {
+   "title": "সন্ধ্যার চেক-ইন 🌙",
+   "body": "মেজাজ লিখুন ও আজকের আচারগুলো টিক দিন।",
+   "navigate": "https://zodiac-ruddy.vercel.app/bn/today?source=push-log",
+   "lang": "bn",
+   "tag": "zodiacsign-log",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "log",
+  "title": "সন্ধ্যার চেক-ইন 🌙",
+  "body": "মেজাজ লিখুন ও আজকের আচারগুলো টিক দিন।",
+  "url": "/bn/today?source=push-log",
+  "tag": "zodiacsign-log",
+  "lang": "bn"
+ },
+ "winback|bn": {
+  "web_push": 8030,
+  "notification": {
+   "title": "আপনার আসন্ন মাস তৈরি ✨",
+   "body": "এই মাসের শুভ দিন, সাবধানের দিন ও আপনার গ্রহের গতি দেখুন।",
+   "navigate": "https://zodiac-ruddy.vercel.app/bn/today?source=push-winback#guide",
+   "lang": "bn",
+   "tag": "zodiacsign-winback",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "winback",
+  "title": "আপনার আসন্ন মাস তৈরি ✨",
+  "body": "এই মাসের শুভ দিন, সাবধানের দিন ও আপনার গ্রহের গতি দেখুন।",
+  "url": "/bn/today?source=push-winback#guide",
+  "tag": "zodiacsign-winback",
+  "lang": "bn"
+ },
+ "test|bn": {
+  "web_push": 8030,
+  "notification": {
+   "title": "কাজ করছে! 🔔",
+   "body": "আপনার ZodiacSign রিমাইন্ডার এভাবেই আসবে।",
+   "navigate": "https://zodiac-ruddy.vercel.app/bn/today?source=push-test",
+   "lang": "bn",
+   "tag": "zodiacsign-test",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "test",
+  "title": "কাজ করছে! 🔔",
+  "body": "আপনার ZodiacSign রিমাইন্ডার এভাবেই আসবে।",
+  "url": "/bn/today?source=push-test",
+  "tag": "zodiacsign-test",
+  "lang": "bn"
+ },
+ "morning-merge|en": {
+  "web_push": 8030,
+  "notification": {
+   "title": "Ekadashi today 🙏",
+   "body": "Lucky colour, number and today’s do’s and don’ts are ready.",
+   "navigate": "https://zodiac-ruddy.vercel.app/today?source=push-morning",
+   "lang": "en",
+   "tag": "zodiacsign-morning",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "morning",
+  "title": "Ekadashi today 🙏",
+  "body": "Lucky colour, number and today’s do’s and don’ts are ready.",
+  "url": "/today?source=push-morning",
+  "tag": "zodiacsign-morning",
+  "lang": "en",
+  "merged": "sky",
+  "app_badge": 1
+ },
+ "morning-merge|hi": {
+  "web_push": 8030,
+  "notification": {
+   "title": "आज एकादशी है 🙏",
+   "body": "शुभ रंग, अंक और आज के करें/न करें तैयार हैं।",
+   "navigate": "https://zodiac-ruddy.vercel.app/hi/today?source=push-morning",
+   "lang": "hi",
+   "tag": "zodiacsign-morning",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "morning",
+  "title": "आज एकादशी है 🙏",
+  "body": "शुभ रंग, अंक और आज के करें/न करें तैयार हैं।",
+  "url": "/hi/today?source=push-morning",
+  "tag": "zodiacsign-morning",
+  "lang": "hi",
+  "merged": "sky",
+  "app_badge": 1
+ },
+ "morning-merge|bn": {
+  "web_push": 8030,
+  "notification": {
+   "title": "আজ একাদশী 🙏",
+   "body": "শুভ রং, সংখ্যা ও আজকের করুন/এড়িয়ে চলুন তৈরি।",
+   "navigate": "https://zodiac-ruddy.vercel.app/bn/today?source=push-morning",
+   "lang": "bn",
+   "tag": "zodiacsign-morning",
+   "silent": false
+  },
+  "mutable": true,
+  "kind": "morning",
+  "title": "আজ একাদশী 🙏",
+  "body": "শুভ রং, সংখ্যা ও আজকের করুন/এড়িয়ে চলুন তৈরি।",
+  "url": "/bn/today?source=push-morning",
+  "tag": "zodiacsign-morning",
+  "lang": "bn",
+  "merged": "sky",
+  "app_badge": 1
+ }
+}

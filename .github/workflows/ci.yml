@@ -1,0 +1,91 @@
+# Automated checks: unit tests, production build, browser smoke test and Lighthouse CI.
+# Runs on every push to main and v2, on pull requests, and by hand (Actions tab).
+# Nothing here needs a secret: the app is built and served on the runner only.
+name: CI
+
+on:
+  push:
+    branches: [main, v2]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  build:
+    name: Build, smoke test and Lighthouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Public VAPID key (it ships in the browser bundle). Override with the repository
+      # variable NEXT_PUBLIC_VAPID_PUBLIC_KEY; the fallback is the current production key.
+      NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ vars.NEXT_PUBLIC_VAPID_PUBLIC_KEY || 'BJzcpFq9vdOOwNEYJDwa4vAIRjPfEmFTsPPYjsC4LFnwpB09IqnAF3vhqTwuagk4wM55X4LJrItahgxn10ClC3E' }}
+      # Accounts and family data in memory, with the local test sign-in (never on Vercel):
+      # no database and no Google keys on the runner.
+      ACCOUNT_STORE: memory
+      AUTH_TEST_LOGIN: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Restore Next.js build cache
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+
+      - name: Build
+        run: npx next build
+
+      - name: Install Playwright (smoke test only, not an app dependency)
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-save --no-audit --no-fund playwright@1.63.0
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Browser smoke test
+        run: npm run test:e2e
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+
+      - name: Lighthouse CI
+        # Mobile Lighthouse, 3 runs per page; thresholds in lighthouserc.json.
+        # Reports are written to lhci-reports/ (no public upload).
+        run: npx -y @lhci/cli@0.18.0 autorun
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: |
+            lhci-reports/
+            .lighthouseci/
+          if-no-files-found: ignore
+          retention-days: 14

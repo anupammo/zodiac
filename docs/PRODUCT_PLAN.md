@@ -212,7 +212,7 @@ These are the rules every release must meet. Each standard has a check, so "prof
 | Observability | Error alerts on server errors; weekly review of push delivery and costs | Open (p13) |
 | Data | Versioned on-device store with migrations; database changes as numbered SQL files, tried on a Neon branch first | Done |
 | Releases | Work on `v2`, preview deploy, tests and Lighthouse, then fast-forward `main` (production) | Done |
-| Testing | Unit tests for astronomy, cosmic and ritual engines; browser tests for key journeys; accessibility audit | Done locally; CI open |
+| Testing | Unit tests for astronomy, cosmic and ritual engines; browser tests for key journeys; accessibility audit | Done; checked by CI on every push (§10.6) |
 | Scale | Static and cached pages; stateless API; database pooled; usage checked monthly | Done; load test before paid ads |
 
 ### 10.4 Quality checklist (each release)
@@ -226,11 +226,35 @@ These are the rules every release must meet. Each standard has a check, so "prof
 
 ### 10.5 Quality backlog
 - [ ] Move the remaining inline styles into design tokens and classes: Claude
-- [ ] Automated checks on every push (GitHub Actions: tests, build, Lighthouse CI): Claude
+- [x] Automated checks on every push (GitHub Actions: tests, build, Lighthouse CI): Claude
 - [ ] Error alerts (Vercel or Sentry) and a rollback drill (p13): You, with Claude's help
 - [ ] Screen-reader pass with TalkBack and VoiceOver: Reviewer
 - [ ] Load test of the push sender and APIs before paid ads: Claude
 - [ ] Reach Lighthouse 90 on mobile (fonts and JS on first paint): Claude
+
+### 10.6 Automated checks
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and `v2`, on every pull request, and by hand from the Actions tab. A newer push to the same branch cancels the older run. It needs no secrets.
+
+| Job | What it checks | Fails the run when |
+|---|---|---|
+| Unit tests | `npm test`: lucky kit, matches, day/month/year composers, sign texts, push payloads (golden file) and the worker's payload parsing, in en, hi and bn | any test fails |
+| Build | `next build` with `ACCOUNT_STORE=memory` and the public VAPID key | the build fails |
+| Smoke test | `npm run test:e2e`: 8 key pages in en, hi and bn answer 200 with a heading, no console errors and no failed requests; unknown pages answer 404 | any check fails |
+| Lighthouse CI | Mobile Lighthouse, 3 runs each on `/`, `/signs/leo`, `/horoscope` and `/hi` (`lighthouserc.json`) | Accessibility or Best Practices below 95. Performance below 85 and SEO below 90 only warn, because CI machines vary |
+
+The Lighthouse reports are kept as the `lighthouse-reports` artifact of each run for 14 days. They are never uploaded to a public server.
+
+Run the same checks locally:
+
+```
+npm test                      # unit tests (node --test, no extra packages)
+npm run build
+npm run test:e2e              # needs playwright: npm i --no-save playwright && npx playwright install chromium
+npx -y @lhci/cli@0.18.0 autorun
+```
+
+Tests live in `tests/`: `tests/unit/*.test.mjs`, their fixtures in `tests/fixtures/`, and `tests/alias.mjs`, which maps `@/` to the repository root as `jsconfig.json` does. When a change to texts or payloads is intended, update the matching fixture in the same commit.
 
 ---
 

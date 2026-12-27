@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "node --import ./tests/alias.mjs --test \"tests/unit/*.test.mjs\"",
+    "test:e2e": "node tests/e2e/smoke.cjs"
   },
   "overrides": {
     "serialize-javascript": "^7.0.5",

@@ -1,0 +1,784 @@
+{
+ "aries": {
+  "ruler": "Mars",
+  "avoidPlanets": [
+   "Mercury"
+  ],
+  "fallback": false,
+  "best": {
+   "stone": "redCoral",
+   "alt": "carnelian",
+   "metal": "copper",
+   "colors": [
+    "red",
+    "coral",
+    "orange"
+   ],
+   "numbers": [
+    9,
+    1,
+    19
+   ],
+   "day": 2,
+   "dir": "S"
+  },
+  "avoid": {
+   "stones": [
+    "emerald"
+   ],
+   "metals": [
+    "brass"
+   ],
+   "colors": [
+    "green",
+    "skyBlue"
+   ],
+   "numbers": [
+    5
+   ],
+   "days": [
+    3
+   ],
+   "dirs": [
+    "N"
+   ]
+  },
+  "best3": [
+   "leo",
+   "sagittarius",
+   "gemini"
+  ],
+  "hard3": [
+   "taurus",
+   "cancer",
+   "capricorn"
+  ],
+  "top4": [
+   "leo",
+   "sagittarius",
+   "gemini",
+   "aquarius"
+  ]
+ },
+ "taurus": {
+  "ruler": "Venus",
+  "avoidPlanets": [
+   "Sun",
+   "Moon"
+  ],
+  "fallback": false,
+  "best": {
+   "stone": "diamond",
+   "alt": "whiteZircon",
+   "metal": "silver",
+   "colors": [
+    "white",
+    "pink",
+    "skyBlue"
+   ],
+   "numbers": [
+    6,
+    9
+   ],
+   "day": 5,
+   "dir": "SE"
+  },
+  "avoid": {
+   "stones": [
+    "ruby",
+    "pearl"
+   ],
+   "metals": [
+    "gold"
+   ],
+   "colors": [
+    "orange",
+    "red",
+    "gold"
+   ],
+   "numbers": [
+    1,
+    2
+   ],
+   "days": [
+    0,
+    1
+   ],
+   "dirs": [
+    "E",
+    "NW"
+   ]
+  },
+  "best3": [
+   "virgo",
+   "capricorn",
+   "cancer"
+  ],
+  "hard3": [
+   "aries",
+   "sagittarius",
+   "aquarius"
+  ],
+  "top4": [
+   "virgo",
+   "capricorn",
+   "cancer",
+   "pisces"
+  ]
+ },
+ "gemini": {
+  "ruler": "Mercury",
+  "avoidPlanets": [
+   "Moon"
+  ],
+  "fallback": false,
+  "best": {
+   "stone": "emerald",
+   "alt": "peridot",
+   "metal": "brass",
+   "colors": [
+    "green",
+    "skyBlue"
+   ],
+   "numbers": [
+    5,
+    3,
+    12
+   ],
+   "day": 3,
+   "dir": "N"
+  },
+  "avoid": {
+   "stones": [
+    "pearl"
+   ],
+   "metals": [],
+   "colors": [
+    "silver",
+    "cream"
+   ],
+   "numbers": [
+    2
+   ],
+   "days": [
+    1
+   ],
+   "dirs": [
+    "NW"
+   ]
+  },
+  "best3": [
+   "libra",
+   "aquarius",
+   "aries"
+  ],
+  "hard3": [
+   "capricorn",
+   "taurus",
+   "scorpio"
+  ],
+  "top4": [
+   "libra",
+   "aquarius",
+   "aries",
+   "leo"
+  ]
+ },
+ "cancer": {
+  "ruler": "Moon",
+  "avoidPlanets": [
+   "Saturn"
+  ],
+  "fallback": true,
+  "best": {
+   "stone": "pearl",
+   "alt": "moonstone",
+   "metal": "silver",
+   "colors": [
+    "white",
+    "silver",
+    "cream"
+   ],
+   "numbers": [
+    2,
+    3,
+    15
+   ],
+   "day": 1,
+   "dir": "NW"
+  },
+  "avoid": {
+   "stones": [
+    "blueSapphire"
+   ],
+   "metals": [
+    "iron"
+   ],
+   "colors": [
+    "navy",
+    "black",
+    "purple"
+   ],
+   "numbers": [
+    8
+   ],
+   "days": [
+    6
+   ],
+   "dirs": [
+    "W"
+   ]
+  },
+  "best3": [
+   "scorpio",
+   "pisces",
+   "taurus"
+  ],
+  "hard3": [
+   "aries",
+   "sagittarius",
+   "aquarius"
+  ],
+  "top4": [
+   "scorpio",
+   "pisces",
+   "taurus",
+   "virgo"
+  ]
+ },
+ "leo": {
+  "ruler": "Sun",
+  "avoidPlanets": [
+   "Venus",
+   "Saturn"
+  ],
+  "fallback": false,
+  "best": {
+   "stone": "ruby",
+   "alt": "garnet",
+   "metal": "gold",
+   "colors": [
+    "orange",
+    "red",
+    "gold"
+   ],
+   "numbers": [
+    1,
+    10,
+    19
+   ],
+   "day": 0,
+   "dir": "E"
+  },
+  "avoid": {
+   "stones": [
+    "diamond",
+    "blueSapphire"
+   ],
+   "metals": [
+    "iron"
+   ],
+   "colors": [
+    "navy",
+    "pink",
+    "black"
+   ],
+   "numbers": [
+    6,
+    8
+   ],
+   "days": [
+    5,
+    6
+   ],
+   "dirs": [
+    "SE",
+    "W"
+   ]
+  },
+  "best3": [
+   "aries",
+   "sagittarius",
+   "gemini"
+  ],
+  "hard3": [
+   "capricorn",
+   "taurus",
+   "virgo"
+  ],
+  "top4": [
+   "aries",
+   "sagittarius",
+   "gemini",
+   "libra"
+  ]
+ },
+ "virgo": {
+  "ruler": "Mercury",
+  "avoidPlanets": [
+   "Moon"
+  ],
+  "fallback": false,
+  "best": {
+   "stone": "emerald",
+   "alt": "peridot",
+   "metal": "brass",
+   "colors": [
+    "green",
+    "skyBlue"
+   ],
+   "numbers": [
+    5,
+    3,
+    6,
+    15
+   ],
+   "day": 3,
+   "dir": "N"
+  },
+  "avoid": {
+   "stones": [
+    "pearl"
+   ],
+   "metals": [],
+   "colors": [
+    "silver",
+    "cream"
+   ],
+   "numbers": [
+    2
+   ],
+   "days": [
+    1
+   ],
+   "dirs": [
+    "NW"
+   ]
+  },
+  "best3": [
+   "taurus",
+   "capricorn",
+   "scorpio"
+  ],
+  "hard3": [
+   "aries",
+   "sagittarius",
+   "gemini"
+  ],
+  "top4": [
+   "taurus",
+   "capricorn",
+   "scorpio",
+   "cancer"
+  ]
+ },
+ "libra": {
+  "ruler": "Venus",
+  "avoidPlanets": [
+   "Sun",
+   "Moon"
+  ],
+  "fallback": false,
+  "best": {
+   "stone": "diamond",
+   "alt": "whiteZircon",
+   "metal": "silver",
+   "colors": [
+    "white",
+    "pink",
+    "skyBlue"
+   ],
+   "numbers": [
+    6,
+    4,
+    13
+   ],
+   "day": 5,
+   "dir": "SE"
+  },
+  "avoid": {
+   "stones": [
+    "ruby",
+    "pearl"
+   ],
+   "metals": [
+    "gold"
+   ],
+   "colors": [
+    "orange",
+    "red",
+    "gold"
+   ],
+   "numbers": [
+    1,
+    2
+   ],
+   "days": [
+    0,
+    1
+   ],
+   "dirs": [
+    "E",
+    "NW"
+   ]
+  },
+  "best3": [
+   "gemini",
+   "aquarius",
+   "leo"
+  ],
+  "hard3": [
+   "cancer",
+   "capricorn",
+   "virgo"
+  ],
+  "top4": [
+   "gemini",
+   "aquarius",
+   "leo",
+   "sagittarius"
+  ]
+ },
+ "scorpio": {
+  "ruler": "Mars",
+  "avoidPlanets": [
+   "Mercury"
+  ],
+  "fallback": false,
+  "best": {
+   "stone": "redCoral",
+   "alt": "carnelian",
+   "metal": "copper",
+   "colors": [
+    "red",
+    "coral",
+    "orange"
+   ],
+   "numbers": [
+    9,
+    8,
+    11,
+    18
+   ],
+   "day": 2,
+   "dir": "S"
+  },
+  "avoid": {
+   "stones": [
+    "emerald"
+   ],
+   "metals": [
+    "brass"
+   ],
+   "colors": [
+    "green",
+    "skyBlue"
+   ],
+   "numbers": [
+    5
+   ],
+   "days": [
+    3
+   ],
+   "dirs": [
+    "N"
+   ]
+  },
+  "best3": [
+   "cancer",
+   "pisces",
+   "capricorn"
+  ],
+  "hard3": [
+   "gemini",
+   "aquarius",
+   "sagittarius"
+  ],
+  "top4": [
+   "cancer",
+   "pisces",
+   "capricorn",
+   "virgo"
+  ]
+ },
+ "sagittarius": {
+  "ruler": "Jupiter",
+  "avoidPlanets": [
+   "Mercury",
+   "Venus"
+  ],
+  "fallback": false,
+  "best": {
+   "stone": "yellowSapphire",
+   "alt": "citrine",
+   "metal": "gold",
+   "colors": [
+    "yellow",
+    "gold",
+    "orange"
+   ],
+   "numbers": [
+    3,
+    9,
+    12
+   ],
+   "day": 4,
+   "dir": "NE"
+  },
+  "avoid": {
+   "stones": [
+    "emerald",
+    "diamond"
+   ],
+   "metals": [
+    "brass"
+   ],
+   "colors": [
+    "green",
+    "skyBlue",
+    "pink"
+   ],
+   "numbers": [
+    5,
+    6
+   ],
+   "days": [
+    3,
+    5
+   ],
+   "dirs": [
+    "N",
+    "SE"
+   ]
+  },
+  "best3": [
+   "leo",
+   "aquarius",
+   "aries"
+  ],
+  "hard3": [
+   "taurus",
+   "cancer",
+   "virgo"
+  ],
+  "top4": [
+   "leo",
+   "aquarius",
+   "aries",
+   "libra"
+  ]
+ },
+ "capricorn": {
+  "ruler": "Saturn",
+  "avoidPlanets": [
+   "Sun",
+   "Moon",
+   "Mars"
+  ],
+  "fallback": false,
+  "best": {
+   "stone": "blueSapphire",
+   "alt": "amethyst",
+   "metal": "iron",
+   "colors": [
+    "navy",
+    "black",
+    "purple"
+   ],
+   "numbers": [
+    8,
+    4,
+    13
+   ],
+   "day": 6,
+   "dir": "W"
+  },
+  "avoid": {
+   "stones": [
+    "ruby",
+    "pearl",
+    "redCoral"
+   ],
+   "metals": [
+    "gold",
+    "copper"
+   ],
+   "colors": [
+    "orange",
+    "red",
+    "silver"
+   ],
+   "numbers": [
+    1,
+    2,
+    9
+   ],
+   "days": [
+    0,
+    1,
+    2
+   ],
+   "dirs": [
+    "E",
+    "NW",
+    "S"
+   ]
+  },
+  "best3": [
+   "taurus",
+   "scorpio",
+   "virgo"
+  ],
+  "hard3": [
+   "aries",
+   "gemini",
+   "leo"
+  ],
+  "top4": [
+   "taurus",
+   "scorpio",
+   "virgo",
+   "cancer"
+  ]
+ },
+ "aquarius": {
+  "ruler": "Saturn",
+  "avoidPlanets": [
+   "Sun",
+   "Moon",
+   "Mars"
+  ],
+  "fallback": false,
+  "best": {
+   "stone": "blueSapphire",
+   "alt": "amethyst",
+   "metal": "iron",
+   "colors": [
+    "navy",
+    "black",
+    "purple"
+   ],
+   "numbers": [
+    8,
+    4,
+    7
+   ],
+   "day": 6,
+   "dir": "W"
+  },
+  "avoid": {
+   "stones": [
+    "ruby",
+    "pearl",
+    "redCoral"
+   ],
+   "metals": [
+    "gold",
+    "copper"
+   ],
+   "colors": [
+    "orange",
+    "red",
+    "silver"
+   ],
+   "numbers": [
+    1,
+    2,
+    9
+   ],
+   "days": [
+    0,
+    1,
+    2
+   ],
+   "dirs": [
+    "E",
+    "NW",
+    "S"
+   ]
+  },
+  "best3": [
+   "libra",
+   "sagittarius",
+   "gemini"
+  ],
+  "hard3": [
+   "cancer",
+   "taurus",
+   "scorpio"
+  ],
+  "top4": [
+   "libra",
+   "sagittarius",
+   "gemini",
+   "aries"
+  ]
+ },
+ "pisces": {
+  "ruler": "Jupiter",
+  "avoidPlanets": [
+   "Mercury",
+   "Venus"
+  ],
+  "fallback": false,
+  "best": {
+   "stone": "yellowSapphire",
+   "alt": "citrine",
+   "metal": "gold",
+   "colors": [
+    "yellow",
+    "gold",
+    "orange"
+   ],
+   "numbers": [
+    3,
+    9,
+    12
+   ],
+   "day": 4,
+   "dir": "NE"
+  },
+  "avoid": {
+   "stones": [
+    "emerald",
+    "diamond"
+   ],
+   "metals": [
+    "brass"
+   ],
+   "colors": [
+    "green",
+    "skyBlue",
+    "pink"
+   ],
+   "numbers": [
+    5,
+    6
+   ],
+   "days": [
+    3,
+    5
+   ],
+   "dirs": [
+    "N",
+    "SE"
+   ]
+  },
+  "best3": [
+   "cancer",
+   "scorpio",
+   "taurus"
+  ],
+  "hard3": [
+   "gemini",
+   "leo",
+   "sagittarius"
+  ],
+  "top4": [
+   "cancer",
+   "scorpio",
+   "taurus",
+   "capricorn"
+  ]
+ }
+}

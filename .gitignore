@@ -17,3 +17,7 @@ android/build/
 android/*.aab
 android/*.apk
 android/.gradle/
+
+# Lighthouse CI output (lighthouserc.json)
+.lighthouseci/
+lhci-reports/
