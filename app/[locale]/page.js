@@ -62,6 +62,11 @@ export default async function HomePage({ params }) {
   return (
     <>
       <JsonLd data={graph} />
+      {/* The home HTML is large, so Chrome can paint before the whole hero has been
+          parsed: a half-built hero is centred lower, then jumps up (a layout shift).
+          Hold the first paint until the section after the hero has been parsed. React
+          hoists this into <head>; browsers without rel="expect" ignore it. */}
+      <link rel="expect" href="#teaser-title" blocking="render" />
       {/* ── Hero ──────────────────────────────────────────── */}
       <section className="hero-section hero-home" id="finder" aria-labelledby="home-title">
         <StarField density="dense" />
