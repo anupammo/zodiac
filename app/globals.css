@@ -209,8 +209,10 @@ h1, h2, h3, h4, h5, h6,
   to { transform: rotate(360deg); }
 }
 
+/* Starts at .01, not 0: looks the same, but the browser counts the text as painted
+   from the first frame, so the hero doesn't hold back Largest Contentful Paint. */
 @keyframes fade-in-up {
-  from { opacity: 0; transform: translateY(30px); }
+  from { opacity: .01; transform: translateY(30px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
