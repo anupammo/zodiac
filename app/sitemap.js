@@ -2,33 +2,30 @@ import { getAllSlugs } from '@/lib/zodiacData'
 import { routing } from '@/i18n/routing'
 import { pageDates, absoluteUrl } from '@/lib/seo'
 
-// One entry per page per language. lastModified matches the page's
-// dateModified in JSON-LD; each entry lists all its translations (hreflang).
+// One entry per page per language: address, date and priority. The date matches
+// the page's dateModified in JSON-LD. Translations (hreflang) are in each page's
+// <head>; listing them here too makes browsers show the file as plain text.
 export default function sitemap() {
   const pages = [
-    { path: '', page: 'home', changeFrequency: 'weekly', priority: 1 },
-    { path: '/signs', page: 'signs', changeFrequency: 'weekly', priority: 0.8 },
-    { path: '/horoscope', page: 'horoscope', changeFrequency: 'daily', priority: 0.9 },
-    { path: '/compatibility', page: 'compatibility', changeFrequency: 'monthly', priority: 0.8 },
-    { path: '/panchang', page: 'panchang', changeFrequency: 'daily', priority: 0.9 },
-    { path: '/kundli', page: 'kundli', changeFrequency: 'monthly', priority: 0.8 },
-    { path: '/eclipse', page: 'eclipse', changeFrequency: 'monthly', priority: 0.7 },
-    { path: '/explore', page: 'explore', changeFrequency: 'monthly', priority: 0.6 },
-    ...getAllSlugs().map((slug) => ({ path: `/signs/${slug}`, page: 'sign', changeFrequency: 'daily', priority: 0.9 })),
-    { path: '/about', page: 'about', changeFrequency: 'yearly', priority: 0.4 },
-    { path: '/privacy', page: 'privacy', changeFrequency: 'yearly', priority: 0.2 },
-    { path: '/terms', page: 'terms', changeFrequency: 'yearly', priority: 0.2 },
+    { path: '', page: 'home', priority: 1 },
+    { path: '/signs', page: 'signs', priority: 0.8 },
+    { path: '/horoscope', page: 'horoscope', priority: 0.9 },
+    { path: '/compatibility', page: 'compatibility', priority: 0.8 },
+    { path: '/panchang', page: 'panchang', priority: 0.9 },
+    { path: '/kundli', page: 'kundli', priority: 0.8 },
+    { path: '/eclipse', page: 'eclipse', priority: 0.7 },
+    { path: '/explore', page: 'explore', priority: 0.6 },
+    ...getAllSlugs().map((slug) => ({ path: `/signs/${slug}`, page: 'sign', priority: 0.9 })),
+    { path: '/about', page: 'about', priority: 0.4 },
+    { path: '/privacy', page: 'privacy', priority: 0.2 },
+    { path: '/terms', page: 'terms', priority: 0.2 },
   ]
 
-  return pages.flatMap(({ path, page, changeFrequency, priority }) => {
-    const languages = Object.fromEntries(routing.locales.map((l) => [l, absoluteUrl(l, path)]))
-    languages['x-default'] = absoluteUrl(routing.defaultLocale, path)
-    return routing.locales.map((locale) => ({
+  return pages.flatMap(({ path, page, priority }) =>
+    routing.locales.map((locale) => ({
       url: absoluteUrl(locale, path),
-      lastModified: pageDates(page, locale).modified,
-      changeFrequency,
+      lastModified: pageDates(page, locale).modified.slice(0, 10),
       priority,
-      alternates: { languages },
     }))
-  })
+  )
 }
