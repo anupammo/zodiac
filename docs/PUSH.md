@@ -54,7 +54,8 @@ person turned on the morning reminder for a remembered sign; NULL otherwise. Lin
 `last_sent_at` (only when really sent, or when the morning notification carried the sky alert).
 `daily_counts` (no ids): `push_sent`, `push_open`, `push_close` by kind, `push_skip` by `<reason>-<kind>`
 (reasons `cap`, `seen`, `tier`, `quiet`, `stale`, `merged`); `push_sent`/`push_open`/`push_close` also count
-`morning-sign` for mornings that carried a sign's line; `push_soft_ask`, `push_perm` and `sign_push` come from the app.
+`morning-sign` for mornings sent to a sign subscriber (opens/dismissals from the new worker; `morning-sign-profile`
+for those where the device's profile line was shown instead); `push_soft_ask`, `push_perm` and `sign_push` come from the app.
 Schema changes live in `neon/migrations/` (additive; safe to re-run).
 No names, birth dates, profiles or health data. Turning notifications off deletes
 the rows; a 404/410 from the push service deletes them automatically.
@@ -67,13 +68,18 @@ For visitors who only chose "Remember my sign" (`zs.mySign`). The button "Mornin
 
 - **Turning on** saves the morning reminder (05:00–11:00, default 07:30) and the 08:15 sky alert with `sign`
   (`POST /api/push/subscribe`, optional field: absent = keep the stored sign, `null` = clear, else one of the
-  12 slugs or 400). Quiet hours are clamped so the chosen time is never inside them. The sign is also remembered.
+  12 slugs or 400). Nothing else is switched on, also on a device with a Today profile (Today's saved list is
+  sent with every other kind off, and the earlier list and quiet hours are kept in `zs.push.sign.prev`).
+  Quiet hours are clamped so the chosen time is never inside them. The sign is also remembered.
 - **Changing the sign** (Remember another sign) calls `POST /api/push/sign {endpoint, sign}` (200, 400, 403, 404
   unknown endpoint, 503). It touches neither the reminders nor the counters. *Forget* / *Not my sign* ask first:
   *Forget and stop reminder* or *Keep my sign*.
-- **Turning off**: a subscription created by the sign panel on a device without a Today profile is deleted
-  (DELETE + `unsubscribe()`); otherwise only `sign` is cleared and Today's reminders stay.
-- **On the device**: `zs.push.sign` = `{ slug, time, by: 'sign'|'today' }` (labels the button; self-heals when
+- **Turning off** (*Turn off*, or *Forget and stop reminder*) depends on who owns the subscription:
+  `by: 'sign'` (made by the sign panel, and Today has not saved reminders since) → it is deleted (DELETE +
+  `unsubscribe()`), so whatever the panel switched on stops; on a profile device Today's saved list and quiet
+  hours go back to `prev`. `by: 'today'` (Today made it, or saved its reminders since: `claimForToday()` in
+  Today's Reminders card and soft ask) → only `sign` is cleared and Today's reminders stay.
+- **On the device**: `zs.push.sign` = `{ slug, time, by: 'sign'|'today', prev? }` (labels the button; self-heals when
   the browser has no subscription any more). Today's "Turn off" clears it.
 - **One subscription per browser** (`endpoint` is unique): sign and profile reminders share the row; there are
   never duplicates. Today's saves send no `sign`, so they keep it.
@@ -82,13 +88,17 @@ For visitors who only chose "Remember my sign" (`zs.mySign`). The button "Mornin
   "do" that keeps the body ≤ 110 characters, else a short form without one. Any error → the generic text.
   Link: `/<locale>/horoscope?sign=<slug>&day=<YYYY-MM-DD>&source=push-morning`; the horoscope page honours `day`
   within ±1 day of the site day, so the page shows the notification's values even where the device's date
-  differs from India's. Win-back for a sign row links to `/horoscope?sign=<slug>&period=monthly&source=push-winback`.
+  differs from India's. Win-back for a sign row links to `/horoscope?sign=<slug>&period=monthly&source=push-winback`;
+  the new worker sends a device with a Today profile (a status snapshot of any age) to `profile_url` (Today's guide) instead.
 - **Precedence of the morning body**: (1) a current on-device profile line (worker `pickBody`, as before; the tap
   then opens `profile_url` = `/today`), (2) the sign line, (3) the generic text. On a sky day the sky line is the
   title and the body stays as above. Caps, tiers, TTL, topic, urgency, jitter and deferral are unchanged.
 - **Compatibility**: rows without a sign get byte-identical payloads. Older service workers ignore `sign` and
-  `profile_url` (they show the sign body when there is no snapshot, and open the sign link). The new worker sends
-  `v: 'sign'` with opens and dismissals of mornings that showed the sign line (`morning-sign` counters).
+  `profile_url`: they show the sign body when there is no snapshot, and always open the sign link (also when they
+  showed the profile line, and for the win-back), and send no `v`, so their opens and dismissals are not in the
+  `morning-sign` buckets until the new worker takes over (on the next visit). The new worker (`pickUrl` in
+  `worker/payload.js`) sends `v: 'sign'` or `v: 'profile'` with opens and dismissals of a sign subscriber's morning,
+  so `push_open morning-sign / push_sent morning-sign` is their open rate.
 
 ## Delivery rules
 

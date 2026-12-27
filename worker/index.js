@@ -11,7 +11,7 @@
 // Updates: sw.js waits for the page's SKIP_WAITING message (Workbox adds that listener;
 // see components/AppUpdate.js). Installed Chromium apps refresh cached pages via periodicsync.
 /* eslint-disable no-restricted-globals */
-import { parsePush, parseText, pingBody, pickBody } from './payload'
+import { parsePush, parseText, pingBody, pickBody, pickUrl } from './payload'
 
 const CACHE = 'zs-app'
 const STATUS_KEY = '/__zs/status.json'
@@ -49,9 +49,11 @@ self.addEventListener('push', (event) => {
   let data
   try { data = parsePush(event.data ? event.data.json() : {}, self.location.origin) } catch { data = parseText(event.data?.text()) }
   event.waitUntil((async () => {
-    const { body, actions, personal } = await personalise(data)
+    const picked = await personalise(data)
+    const { body, actions } = picked
     // The profile line was shown: open the profile's page. Otherwise the server's link (for a sign, its day).
-    const url = personal && data.profileUrl ? data.profileUrl : data.url
+    // v: 'sign' / 'profile' says which line a sign subscriber's morning showed (morning-sign counters).
+    const { url, v } = pickUrl(data, picked)
     // A sky day's morning notification keeps the sky line as its title; the body is the personal morning line.
     await self.registration.showNotification(data.title, {
       body,
@@ -60,7 +62,7 @@ self.addEventListener('push', (event) => {
       tag: data.tag,
       lang: data.lang,
       actions,
-      data: { url, kind: data.kind, lang: data.lang, v: !personal && data.sign ? 'sign' : undefined },
+      data: { url, kind: data.kind, lang: data.lang, v },
     })
     if (data.badge && self.navigator.setAppBadge) await self.navigator.setAppBadge(data.badge).catch(() => {})
     await flushPings()

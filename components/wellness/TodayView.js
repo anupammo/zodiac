@@ -32,7 +32,7 @@ import { intlLocale, timeOptions } from '@/i18n/routing'
 import Skeleton from '@/components/Skeleton'
 import { useAnnounce } from '@/components/LiveRegion'
 import PushAsk, { clockLabel } from './PushAsk'
-import { readSignPush, writeSignPush } from '@/lib/push/signRecord'
+import { readSignPush, writeSignPush, claimForToday } from '@/lib/push/signRecord'
 import { VAPID_PUBLIC_KEY, pushRegistration, pushStatus, requestSubscription, postSubscription, readOpens, suggestMorning, readHint, writeHint, updateAsk, earn } from '@/lib/push/device'
 
 const TASK_ORDER = ['horoscope', 'panchang', 'color', 'do', 'mantra', 'intention', 'mood']
@@ -621,6 +621,7 @@ function Reminders({ state, t, remT, locale }) {
   }
   const post = async (sub, items = list) => {
     await postSubscription(sub, { list: items, quiet, locale })
+    claimForToday() // Today now owns the set: turning the sign reminder off keeps these
     actions.setReminders(items)
     actions.setNotify({ quiet })
     if (quiet.on) track('quiet_on')

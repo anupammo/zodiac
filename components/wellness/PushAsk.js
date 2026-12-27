@@ -12,6 +12,7 @@ import { track } from '@/lib/analytics'
 import { useAnnounce } from '@/components/LiveRegion'
 import { getAsk, subscribeAsk, updateAsk, askDue, noteDay, earn, later, finish, pushStatus, requestSubscription, postSubscription, claimSeen } from '@/lib/push/device'
 import { morningLine, ownerOf } from './StatusSync'
+import { claimForToday } from '@/lib/push/signRecord'
 import { memberSign, haptic } from './shared'
 
 // The card offers a morning notification, so its picker stays in the morning (lib/clock.js).
@@ -104,6 +105,7 @@ export default function PushAsk({ state, held = false, onSubscribed }) {
       const list = withDefaults(state.reminders).map((r) => (r.id === 'morning' ? { ...r, on: true, time } : r))
       const quiet = { ...DEFAULT_QUIET, ...(state.notify?.quiet || {}) }
       await postSubscription(sub, { list, quiet, locale })
+      claimForToday() // a sign reminder record now belongs to Today's set (lib/push/signRecord.js)
       claimSeen() // turning reminders on is not "opened the app today": start the hourly presence window now
       actions.setReminders(list)
       actions.setNotify({ quiet })

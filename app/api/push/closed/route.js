@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { limited } from '@/lib/ratelimit'
 import { sameOrigin } from '@/lib/auth/session'
-import { pushConfigured, readSmallJson, pushKindValid, localeOr, recordClose } from '@/lib/push/server'
+import { pushConfigured, readSmallJson, pushKindValid, localeOr, recordClose, variantOf } from '@/lib/push/server'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -13,6 +13,6 @@ export async function POST(request) {
   const over = await limited(request, 'pushping'); if (over) return over
   const body = await readSmallJson(request)
   if (!pushKindValid(body?.kind)) return NextResponse.json({ error: 'bad request' }, { status: 400 })
-  try { await recordClose(body.kind, localeOr(body.locale), Date.now(), body.v === 'sign' ? 'sign' : null) } catch (e) { console.error('push closed failed', e.message) }
+  try { await recordClose(body.kind, localeOr(body.locale), Date.now(), variantOf(body.v)) } catch (e) { console.error('push closed failed', e.message) }
   return new NextResponse(null, { status: 204 })
 }

@@ -68,6 +68,8 @@ export function pickBody(data, st, today) {
   let body = data?.body || ''
   let personal = false
   const actions = []
+  // A snapshot of any age means this device has a Today profile (StatusSync writes it only for one).
+  const profile = Boolean(st && typeof st === 'object' && st.date)
   if (st && typeof st === 'object') {
     const fresh = st.date === today
     const fromYesterday = st.tomorrowDate === today
@@ -76,7 +78,20 @@ export function pickBody(data, st, today) {
     const a = st.actions?.[data.kind]
     if (fresh && a?.task) actions.push({ action: `done:${a.task}`, title: a.title })
   }
-  return { body, actions, personal }
+  return { body, actions, personal, profile }
+}
+
+/**
+ * Where a tap goes and how opens/dismissals are counted, for a payload that carried a sign
+ * (`sign`, `profileUrl`). The morning: the profile line shown → the profile's page and v 'profile';
+ * the sign line shown → the server's link and v 'sign'. The win-back has no profile line, so a
+ * device with a Today profile goes to Today's guide (`profileUrl`); a sign-only device to the sign's month.
+ * Without a sign: the server's link and no v (exactly as before).
+ */
+export function pickUrl(data, { personal = false, profile = false } = {}) {
+  if (!data?.sign) return { url: data?.url, v: undefined }
+  const toProfile = data.profileUrl && (personal || (data.kind === 'winback' && profile))
+  return { url: toProfile ? data.profileUrl : data.url, v: data.kind === 'morning' ? (personal ? 'profile' : 'sign') : undefined }
 }
 
 /** Text when the message was not JSON at all. */
@@ -87,6 +102,6 @@ export function pingBody(kind, { endpoint = null, lang, v } = {}) {
   const out = { kind }
   if (endpoint) out.endpoint = endpoint
   if (lang) out.locale = lang
-  if (v === 'sign') out.v = 'sign'
+  if (v === 'sign' || v === 'profile') out.v = v
   return JSON.stringify(out)
 }

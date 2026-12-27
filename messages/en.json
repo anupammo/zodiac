@@ -1888,7 +1888,7 @@
       "title": "Get {sign}’s day each morning?",
       "text": "One short notification at the time you choose: today’s lucky colour, number and one thing to do. On special sky days it carries the sky alert too. Nothing else.",
       "saves": "Turning it on also saves {sign} as your sign on this device.",
-      "fine": "No birth date or login. With this device’s notification address we keep only your sign, language, timezone and reminder time.",
+      "fine": "No birth date or login. Your sign is stored with this device’s notification settings and deleted when you turn the reminder off.",
       "hint": "One notification each morning for {sign}. No birth date or login needed.",
       "checking": "Checking notifications…",
       "onText": "{sign}’s morning reminder is on at {time}.",
@@ -1909,7 +1909,11 @@
       "forgetStop": "Forget and stop reminder",
       "forgetKeep": "Keep my sign",
       "close": "Done",
-      "panelLabel": "Morning reminder settings for {sign}"
+      "panelLabel": "Morning reminder settings for {sign}",
+      "dismissed": "No problem. Tap Turn on whenever you’re ready.",
+      "unsupportedBookmark": "This browser can’t show notifications. Bookmark this page to check {sign}’s day each morning.",
+      "privacy": "What we store",
+      "previewNote": "An example: the real notification also names one thing to do today."
     },
     "todayFor": "Today for {sign}",
     "yourDay": "Your day, {sign}",

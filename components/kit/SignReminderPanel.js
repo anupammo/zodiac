@@ -5,8 +5,10 @@
 // What it turns on: the morning reminder at the chosen time (05:00–11:00) and the sky alert
 // (08:15, only on event days, merged into the morning). The server stores the sign's slug
 // with the subscription and writes that sign's line each morning (docs/PUSH.md "Sign reminders").
-// A device with a Today profile keeps one subscription: Today's reminders stay in step
+// A device with a Today profile keeps one subscription: Today's reminder list stays in step
 // (lib/wellness/store is loaded only for such devices), and its profile line still comes first.
+// Turning on from here (no subscription yet) switches on only the morning and the sky alert, also
+// on a profile device, and remembers Today's saved list so turning off can put it back.
 import { useEffect, useRef, useState } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { Link } from '@/i18n/navigation'
@@ -19,7 +21,7 @@ import { withDefaults, DEFAULT_QUIET } from '@/lib/wellness/ics'
 import { getMySign, setMySign } from '@/lib/mySign'
 import { track } from '@/lib/analytics'
 import { useAnnounce } from '@/components/LiveRegion'
-import WhatsAppFollow from '@/components/WhatsAppFollow'
+import WhatsAppFollow, { whatsappChannel } from '@/components/WhatsAppFollow'
 
 const SKY_TIME = '08:15'
 function inQuiet(t, q) {
@@ -29,12 +31,20 @@ function inQuiet(t, q) {
 // An early reminder (e.g. 06:00) must not be silenced by the default quiet hours (until 07:00).
 const clampQuiet = (q, t) => (inQuiet(t, q) ? { ...q, end: t } : q)
 
-async function reminderSet(time) {
+// `fresh`: a new subscription made by this panel. On a profile device the list is Today's own shape
+// (every kind), with only the morning and the sky alert on; `prev` is Today's saved state before.
+// Otherwise (changing the time) Today's saved list is kept and only the morning time changes.
+const ONLY = new Set(['morning', 'sky'])
+async function reminderSet(time, fresh = false) {
   if (hasTodayProfile()) {
     const store = await import('@/lib/wellness/store')
     const s = store.getState()
-    const list = withDefaults(s.reminders).map((r) => (r.id === 'morning' ? { ...r, on: true, time } : r))
-    return { list, quiet: clampQuiet({ ...DEFAULT_QUIET, ...(s.notify?.quiet || {}) }, time), store }
+    const list = withDefaults(s.reminders).map((r) => {
+      if (r.id === 'morning') return { ...r, on: true, time }
+      return fresh ? { ...r, on: ONLY.has(r.id) } : r
+    })
+    const prev = fresh ? { r: Array.isArray(s.reminders) ? s.reminders : null, q: s.notify?.quiet || null } : undefined
+    return { list, quiet: clampQuiet({ ...DEFAULT_QUIET, ...(s.notify?.quiet || {}) }, time), store, prev }
   }
   return { list: [{ id: 'morning', time, on: true }, { id: 'sky', time: SKY_TIME, on: true }], quiet: clampQuiet({ ...DEFAULT_QUIET }, time), store: null }
 }
@@ -105,11 +115,12 @@ export default function SignReminderPanel({ slug, name, surface, preview, onClos
   const finishWith = (text, extra = '') => { setDone(text); setState('done'); announce?.(text + extra) }
 
   // Saves the whole reminder set with this sign (POST /api/push/subscribe replaces the set).
-  const save = async (sub, t) => {
-    const { list, quiet, store } = await reminderSet(t)
+  const save = async (sub, t, fresh = false) => {
+    const { list, quiet, store, prev } = await reminderSet(t, fresh)
     const res = await postJson('/api/push/subscribe', { ...subscribeBody(sub, { list, quiet, locale }), sign: slug })
     if (!res.ok) throw new Error(`subscribe ${res.status}`)
     if (store) { store.actions.setReminders(list); store.actions.setNotify({ quiet }) }
+    return prev
   }
 
   const turnOn = () => run(async () => {
@@ -118,10 +129,10 @@ export default function SignReminderPanel({ slug, name, surface, preview, onClos
     const { permission, sub } = await requestSubscription()
     track('push_perm', permission === 'default' ? 'dismissed' : permission)
     if (permission === 'denied') { track('sign_push', 'denied'); setState('denied'); return }
-    if (!sub) { setNote(a('fine')); return } // dismissed: the ask stays, no retry loop
-    await save(sub, time)
+    if (!sub) { setNote(k('dismissed')); return } // dismissed: the ask stays, no retry loop
+    const prev = await save(sub, time, true)
     claimSeen() // turning reminders on is not "opened the app today"
-    writeSignPush({ slug, time, by: 'sign' })
+    writeSignPush({ slug, time, by: 'sign', prev })
     const extra = remember()
     updateAsk(finish) // Today's own soft ask is not offered again
     track('push_on')
@@ -174,6 +185,7 @@ export default function SignReminderPanel({ slug, name, surface, preview, onClos
   const onKeyDown = (e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }
 
   const valid = morningTime(time)
+  const wa = Boolean(whatsappChannel(locale)) // the WhatsApp line only when the channel link exists
   const timeRow = (
     <>
       <div className="push-ask-row">
@@ -202,7 +214,7 @@ export default function SignReminderPanel({ slug, name, surface, preview, onClos
       <>
         <p id={ids.text} className="small muted mb-3">{k('text')}</p>
         {pv && (
-          <figure className="push-preview mb-3" aria-label={a('previewLabel')}>
+          <figure className={`push-preview ${preview.dos?.length ? 'mb-3' : 'mb-1'}`} aria-label={a('previewLabel')}>
             <img src="/icons/icon-192.png" alt="" width="36" height="36" className="push-preview-icon" />
             <figcaption className="push-preview-text">
               <span className="push-preview-head"><span>ZodiacSign</span><span>{a('now')}</span></span>
@@ -211,6 +223,7 @@ export default function SignReminderPanel({ slug, name, surface, preview, onClos
             </figcaption>
           </figure>
         )}
+        {pv && !preview.dos?.length && <p className="kit-signpush-fine muted mb-3">{k('previewNote')}</p>}
         {timeRow}
         <div className="push-ask-actions mt-3">
           <button type="button" className="btn btn-gold push-ask-btn" style={{ color: '#0d0221' }} onClick={turnOn} disabled={busy || !valid}>
@@ -219,7 +232,10 @@ export default function SignReminderPanel({ slug, name, surface, preview, onClos
           {closeBtn(a('later'))}
         </div>
         {note && <p className="small mt-2 mb-0" role="status">{note}</p>}
-        <p className="kit-signpush-fine muted mt-2 mb-0">{getMySign() !== slug && <>{k('saves', { sign: name })} </>}{k('fine')}</p>
+        <p className="kit-signpush-fine muted mt-2 mb-0">
+          {getMySign() !== slug && <>{k('saves', { sign: name })} </>}{k('fine')}{' '}
+          <Link href="/privacy" prefetch={false} className="kit-link">{k('privacy')}</Link>
+        </p>
       </>
     )
   } else if (state === 'ios') {
@@ -238,10 +254,10 @@ export default function SignReminderPanel({ slug, name, surface, preview, onClos
   } else if (state === 'denied' || state === 'unsupported') {
     body = (
       <>
-        <p className="small mb-3 d-flex gap-2">{icon('fa-circle-info')}<span>{state === 'denied' ? app('pushDenied') : k('unsupported')}</span></p>
+        <p className="small mb-3 d-flex gap-2">{icon('fa-circle-info')}<span>{state === 'denied' ? app('pushDenied') : wa ? k('unsupported') : k('unsupportedBookmark', { sign: name })}</span></p>
         <div className="push-ask-actions">
           {closeBtn()}
-          {state === 'unsupported' && <WhatsAppFollow compact />}
+          {state === 'unsupported' && wa && <WhatsAppFollow compact />}
         </div>
       </>
     )
