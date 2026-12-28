@@ -1,12 +1,13 @@
 # Automated checks: unit tests, production build, browser smoke test and Lighthouse CI.
-# Runs on every push to main and v2, on pull requests, and by hand (Actions tab).
+# Manual only for now (Actions tab -> CI -> Run workflow): GitHub Actions is paused on this account.
+# To run on every push again, put back under `on:`:
+#   push:
+#     branches: [main, v2]
+#   pull_request:
 # Nothing here needs a secret: the app is built and served on the runner only.
 name: CI
 
 on:
-  push:
-    branches: [main, v2]
-  pull_request:
   workflow_dispatch:
 
 permissions:

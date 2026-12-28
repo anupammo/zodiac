@@ -234,7 +234,7 @@ These are the rules every release must meet. Each standard has a check, so "prof
 
 ### 10.6 Automated checks
 
-GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and `v2`, on every pull request, and by hand from the Actions tab. A newer push to the same branch cancels the older run. It needs no secrets.
+GitHub Actions (`.github/workflows/ci.yml`) is set to run by hand only (Actions tab → CI → Run workflow) while Actions is paused on the GitHub account for billing. Once billing is sorted, put back the `push` (main, v2) and `pull_request` triggers in the file so it runs on every push and pull request again. A newer push to the same branch cancels the older run. It needs no secrets.
 
 | Job | What it checks | Fails the run when |
 |---|---|---|
