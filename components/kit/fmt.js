@@ -3,7 +3,7 @@
 import { useLocale } from 'next-intl'
 import { intlLocale, timeOptions } from '@/i18n/routing'
 import { SIGNS } from '@/lib/cosmic/data'
-import { getSignBySlug } from '@/lib/zodiacData'
+import { getSignBySlug } from '@/lib/signs'
 
 const utcNoon = (key) => { const [y, m, d] = key.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d, 12)) }
 

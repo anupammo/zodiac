@@ -4,7 +4,7 @@
 // The stylesheets are imported by those two files, first, from app/site-styles.js.
 import { NextIntlClientProvider } from 'next-intl'
 import { getMessages, getTranslations } from 'next-intl/server'
-import { pickMessages } from '@/i18n/clientNamespaces'
+import { pickMessages, DOCUMENT_NAMESPACES } from '@/i18n/clientNamespaces'
 import { siteUrl, alternatesFor } from '@/lib/site'
 import { buildMetadata } from '@/lib/seo'
 import { startupImages } from '@/lib/pwa/splash'
@@ -114,7 +114,7 @@ export default async function LocaleDocument({ locale, notFound = false, childre
         <meta name="apple-mobile-web-app-capable" content="yes" />
       </head>
       <body>
-        <NextIntlClientProvider locale={locale} messages={pickMessages(messages)}>
+        <NextIntlClientProvider locale={locale} messages={pickMessages(messages, DOCUMENT_NAMESPACES)}>
           <AnnounceProvider>
           <PageChromeProvider notFound={notFound}>
             <LocaleCookieSync />

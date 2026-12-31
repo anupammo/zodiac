@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
-import { getAllSigns } from '@/lib/zodiacData'
+import { getAllSigns } from '@/lib/signs'
 import { getZodiacSign } from '@/lib/zodiacLogic'
 import { decodeInvite } from '@/lib/invite'
 import { withRef } from '@/lib/wellness/referral'

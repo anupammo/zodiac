@@ -3,7 +3,7 @@
 import { useTranslations, useLocale } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import SignGlyph from '@/components/SignGlyph'
-import { getSignBySlug } from '@/lib/zodiacData'
+import { getSignBySlug } from '@/lib/signs'
 import { signMatches } from '@/lib/kit/matches'
 
 function Row({ me, row, locale }) {

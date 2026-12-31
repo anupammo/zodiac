@@ -54,12 +54,15 @@ export default function TodayView() {
   const [fromKit, setFromKit] = useState(false)
   useEffect(() => { setFromKit(new URLSearchParams(window.location.search).get('from') === 'kit') }, [])
 
-  if (!state) return <AppShell><Skeleton variant="today" /></AppShell>
-
-  if (!state.members.length) {
+  // Before the profiles are read (server render and first paint): the empty screen for a
+  // new visitor, the skeleton for someone with saved profiles. ProfilesScript marks <html>
+  // before paint, so each sees only theirs and the text paints with the page.
+  if (!state || !state.members.length) {
+    const pre = state ? '' : ' pre-new'
     return (
       <AppShell>
-        <section className="glass empty-hero" aria-labelledby="today-title">
+        {!state && <div className="pre-returning"><Skeleton variant="today" /></div>}
+        <section id="today-empty" className={`glass empty-hero${pre}`} aria-labelledby="today-title">
           <div className="icon-cluster" aria-hidden="true">
             {['star', 'moon', 'palette', 'gem', 'planet', 'om'].map((n) => <Icon3D key={n} name={n} size={56} />)}
           </div>
@@ -75,7 +78,7 @@ export default function TodayView() {
           </button>
         </section>
         <MemberSheet open={sheet} isFirst onClose={() => setSheet(false)} />
-        <Disclaimer />
+        <Disclaimer className={pre} />
       </AppShell>
     )
   }

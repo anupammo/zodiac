@@ -11,6 +11,7 @@ import ShareBar from '@/components/ShareBar'
 import Icon3D from '@/components/Icon3D'
 import { HomePill, HomeToday } from '@/components/kit/MySignHome'
 import MySignScript from '@/components/kit/MySignScript'
+import RouteMessages from '@/components/RouteMessages'
 
 export async function generateMetadata({ params }) {
   const { locale } = await params
@@ -60,7 +61,7 @@ export default async function HomePage({ params }) {
   ]
 
   return (
-    <>
+    <RouteMessages locale={locale} route="">
       <JsonLd data={graph} />
       {/* The home HTML is large, so Chrome can paint before the whole hero has been
           parsed: a half-built hero is centred lower, then jumps up (a layout shift).
@@ -93,7 +94,7 @@ export default async function HomePage({ params }) {
               <p className="hero-subtitle">
                 {t('heroSubtitle')}
               </p>
-              <ZodiacFinder />
+              <ZodiacFinder traits={Object.fromEntries(signs.map((s) => [s.slug, s.traits.positive.slice(0, 3)]))} />
             </div>
 
             <div className="col-lg-6 hero-wheel-col">
@@ -224,6 +225,6 @@ export default async function HomePage({ params }) {
       </section>
 
       <ShareBar url={absoluteUrl(locale)} title={meta('homeTitle')} />
-    </>
+    </RouteMessages>
   )
 }

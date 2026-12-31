@@ -3,8 +3,7 @@ import { useEffect } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { useSaveStatus } from '@/lib/wellness/store'
 import { useAnnounce } from '@/components/LiveRegion'
-import { getZodiacSign } from '@/lib/zodiacLogic'
-import { getSignBySlug } from '@/lib/zodiacData'
+import { memberSign } from '@/lib/zodiacLogic'
 import SignGlyph from '@/components/SignGlyph'
 import { intlLocale } from '@/i18n/routing'
 
@@ -12,10 +11,7 @@ export const COLORS = ['#7c3aed', '#db2777', '#ea580c', '#d4a017', '#16a34a', '#
 // Names for COLORS, in the same order (keys under app.colors).
 export const COLOR_NAMES = ['violet', 'pink', 'orange', 'gold', 'green', 'teal', 'blue', 'slate']
 
-export function memberSign(member, locale) {
-  const slug = getZodiacSign(member.dob, member.system || 'tropical')
-  return slug ? getSignBySlug(slug, locale) : null
-}
+export { memberSign }
 
 export function activeMember(state) {
   return state.members.find((m) => m.id === state.activeId) || state.members[0] || null
@@ -62,10 +58,10 @@ export function useFormat() {
   }
 }
 
-export function Disclaimer() {
+export function Disclaimer({ className = '' }) {
   const t = useTranslations('app')
   return (
-    <p className="muted small mt-4 mb-0 d-flex gap-2">
+    <p className={`muted small mt-4 mb-0 d-flex gap-2${className}`}>
       <i className="fas fa-circle-info mt-1" aria-hidden="true" />
       <span>{t('disclaimer')} {t('privacyNote')}</span>
     </p>

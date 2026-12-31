@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
-import { getAllSigns } from '@/lib/zodiacData'
+import { getAllSigns } from '@/lib/signs'
 import SignGlyph from '@/components/SignGlyph'
 import { matchFor } from '@/lib/compat'
 import { getMySign } from '@/lib/mySign'

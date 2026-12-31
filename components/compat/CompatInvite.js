@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
-import { getAllSigns } from '@/lib/zodiacData'
+import { getAllSigns } from '@/lib/signs'
 import { encodeInvite, cleanName } from '@/lib/invite'
 import { withRef } from '@/lib/wellness/referral'
 import { localePath } from '@/lib/site'

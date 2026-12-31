@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import HoroscopeCard from '@/components/HoroscopeCard'
-import { getAllSigns } from '@/lib/zodiacData'
+import { getAllSigns } from '@/lib/signs'
 import { getDailyHoroscope } from '@/lib/dailyHoroscope'
 import { siteDayKey, noonOf, yearShown } from '@/lib/siteDay'
 import { absoluteUrl } from '@/lib/seo'

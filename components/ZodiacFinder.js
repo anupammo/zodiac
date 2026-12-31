@@ -7,7 +7,7 @@
 import { useState, useEffect, useRef, useSyncExternalStore } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { getZodiacSign } from '@/lib/zodiacLogic'
-import { getSignBySlug, getAllSlugs } from '@/lib/zodiacData'
+import { getSignBySlug, getAllSlugs } from '@/lib/signs'
 import { scrollBehavior } from '@/lib/motion'
 import { intlLocale } from '@/i18n/routing'
 import { track } from '@/lib/analytics'
@@ -46,7 +46,9 @@ function bringWheelIntoView() {
   return behavior === 'smooth'
 }
 
-export default function ZodiacFinder() {
+// traits: { [slug]: the sign's first three strengths in this language }, from the page
+// (the full sign texts stay on the server).
+export default function ZodiacFinder({ traits = {} }) {
   const t = useTranslations('finder')
   const terms = useTranslations('terms')
   const locale = useLocale()
@@ -105,7 +107,7 @@ export default function ZodiacFinder() {
     const born = new Intl.DateTimeFormat(intlLocale(locale), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(at)
     revealSign({
       i: SLUGS.indexOf(slug), slug, name: sign.name, element: terms(`elements.${sign.element}`), dates,
-      traits: sign.traits.positive.slice(0, 3), system: sys, birthDate, born,
+      traits: traits[slug] || [], system: sys, birthDate, born,
       wait: scroll ? bringWheelIntoView() : false, nudge,
     })
     setSaid(t('announce', { sign: sign.name, dates }))
