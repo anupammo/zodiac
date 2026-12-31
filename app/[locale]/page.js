@@ -115,8 +115,8 @@ export default async function HomePage({ params }) {
         </div>
 
         {/* Wave separator */}
-        <div style={{ position: 'absolute', bottom: -2, left: 0, right: 0, lineHeight: 0 }}>
-          <svg viewBox="0 0 1440 60" preserveAspectRatio="none" style={{ width: '100%', height: 60, fill: 'var(--color-bg-dark)' }}>
+        <div className="wave-sep">
+          <svg viewBox="0 0 1440 60" preserveAspectRatio="none">
             <path d="M0,30 C360,60 1080,0 1440,30 L1440,60 L0,60 Z" />
           </svg>
         </div>
@@ -131,7 +131,7 @@ export default async function HomePage({ params }) {
             </div>
             <div>
               <span className="badge-gold mb-2 d-inline-block">{t('teaserBadge')}</span>
-              <h2 id="teaser-title" className="section-title mb-2" style={{ textAlign: 'inherit' }}>{t('teaserTitle')}</h2>
+              <h2 id="teaser-title" className="section-title mb-2 text-align-inherit">{t('teaserTitle')}</h2>
               <p className="muted mb-3">{t('teaserText')}</p>
               <Link href="/today" className="btn btn-outline-cosmic px-4">
                 <i className="fas fa-circle-check me-2" aria-hidden="true" />{t('teaserCta')}
@@ -149,7 +149,7 @@ export default async function HomePage({ params }) {
               {t('signsTitleStart')} <span className="shimmer-text">{t('signsTitleHighlight')}</span>
             </h2>
             <div className="section-divider" />
-            <p style={{ color: 'var(--color-text-muted)', maxWidth: 500, margin: '0 auto' }}>
+            <p className="text-muted-cosmic mw-500 m-0 mx-auto">
               {t('signsSubtitle')}
             </p>
           </div>
@@ -196,17 +196,13 @@ export default async function HomePage({ params }) {
       <section className="py-5 section-gradient" aria-labelledby="cta-title">
         <div className="container">
           <div
-            className="text-center p-5 rounded-4"
-            style={{
-              background: 'linear-gradient(135deg, rgba(108,63,197,0.2), rgba(212,175,55,0.1))',
-              border: '1px solid rgba(212,175,55,0.2)',
-            }}
+            className="text-center p-5 rounded-4 cta-panel"
           >
-            <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🌟</div>
-            <h2 id="cta-title" style={{ fontFamily: 'var(--font-heading)', fontSize: 'clamp(1.5rem, 3vw, 2.2rem)', marginBottom: '1rem' }}>
+            <div className="emoji-xl mb-3">🌟</div>
+            <h2 id="cta-title" className="cta-panel-title">
               {t('ctaTitleStart')} <span className="shimmer-text">{t('ctaTitleHighlight')}</span>
             </h2>
-            <p style={{ color: 'var(--color-text-muted)', maxWidth: 480, margin: '0 auto 2rem', lineHeight: 1.8 }}>
+            <p className="lead-muted mw-480">
               {t('ctaText')}
             </p>
             <div className="d-flex gap-3 justify-content-center flex-wrap">

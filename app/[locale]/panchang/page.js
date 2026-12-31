@@ -33,10 +33,10 @@ export default async function PanchangPage({ params }) {
       <JsonLd data={graph} />
       <PageHeader crumbs={crumbs} title={t('panchangPageTitle')} subtitle={meta('panchangDescription')} width={1100} />
       <section className="section-dark py-4">
-        <div className="container" style={{ maxWidth: 1100 }}>
+        <div className="container mw-1100">
           <PanchangView initialKey={key} initialCity={city} />
           <div className="text-center mt-4">
-            <Link href="/kundli" className="btn btn-gold px-4" style={{ color: '#1a0533' }}><i className="fas fa-dharmachakra me-2" aria-hidden="true" />{t('kundliCta')}</Link>
+            <Link href="/kundli" className="btn btn-gold px-4"><i className="fas fa-dharmachakra me-2" aria-hidden="true" />{t('kundliCta')}</Link>
           </div>
         </div>
       </section>

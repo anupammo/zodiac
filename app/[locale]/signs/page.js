@@ -54,13 +54,13 @@ export default async function SignsPage({ params }) {
         <div className="container">
           {elementGroups.map(({ element, color, signs: groupSigns }) => (
             <section key={element} className="mb-5" aria-labelledby={`element-${element}`}>
-              <div className="d-flex align-items-center gap-3 mb-4">
-                <ElementIcon element={element} style={{ fontSize: '1.6rem', color, width: '2rem', textAlign: 'center' }} />
+              <div className="d-flex align-items-center gap-3 mb-4" style={{ '--el': color }}>
+                <ElementIcon element={element} className="el-head-icon" />
                 <div>
-                  <h2 id={`element-${element}`} style={{ fontFamily: 'var(--font-heading)', color, margin: 0, fontSize: '1.4rem' }}>
+                  <h2 id={`element-${element}`} className="el-head-title">
                     {t('elementSigns', { element: terms(`elements.${element}`) })}
                   </h2>
-                  <p style={{ color: 'var(--color-text-muted)', margin: 0, fontSize: '0.85rem' }}>
+                  <p className="el-head-sub">
                     {t(`${element.toLowerCase()}Desc`)}
                   </p>
                 </div>
@@ -80,10 +80,10 @@ export default async function SignsPage({ params }) {
       {/* CTA */}
       <section className="section-accent py-5" aria-labelledby="find-cta">
         <div className="container text-center">
-          <h2 id="find-cta" style={{ fontFamily: 'var(--font-heading)', marginBottom: '1rem' }}>
+          <h2 id="find-cta" className="heading-lead">
             {t('dontKnow')}
           </h2>
-          <p style={{ color: 'var(--color-text-muted)', marginBottom: '2rem' }}>
+          <p className="notice-text">
             {t('dontKnowText')}
           </p>
           <Link href="/" className="btn btn-gold px-5">

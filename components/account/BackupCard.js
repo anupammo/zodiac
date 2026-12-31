@@ -22,8 +22,8 @@ export default function BackupCard({ members }) {
   return (
     <section className="col-12" aria-labelledby="backup-title">
       <div className="glass p-3 p-md-4 d-flex flex-wrap align-items-center gap-3">
-        <i className="fas fa-cloud-arrow-up fa-2x" style={{ color: 'var(--color-gold)' }} aria-hidden="true" />
-        <div className="flex-grow-1" style={{ minWidth: 220 }}>
+        <i className="fas fa-cloud-arrow-up fa-2x text-gold" aria-hidden="true" />
+        <div className="flex-grow-1 min-w-220">
           <h2 id="backup-title" className="app-section-title mb-1">{t('nudgeTitle')}</h2>
           <p className="small muted mb-0">{t('nudgeText', { count: members })}</p>
         </div>

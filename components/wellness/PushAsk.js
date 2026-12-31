@@ -164,7 +164,7 @@ export default function PushAsk({ state, held = false, onSubscribed }) {
           <input id="ask-time" type="time" className="form-control reminder-time" value={time} min={MORNING_MIN} max={MORNING_MAX} aria-describedby="ask-range"
             aria-invalid={!morningTime(time)} onChange={(e) => setTime(e.target.value || time)} required />
         </div>
-        <p id="ask-range" className={`mt-1 mb-0 ${morningTime(time) ? 'muted' : ''}`} style={{ fontSize: 'var(--fs-caption)', ...(morningTime(time) ? {} : { color: '#fca5a5' }) }}>
+        <p id="ask-range" className={`mt-1 mb-0 fs-caption ${morningTime(time) ? 'muted' : 'text-bad-soft'}`}>
           {t('timeRange', { from: clockLabel(locale, MORNING_MIN), to: clockLabel(locale, MORNING_MAX) })}
         </p>
         <div className="push-ask-actions mt-3">
@@ -173,8 +173,8 @@ export default function PushAsk({ state, held = false, onSubscribed }) {
           </button>
           <button type="button" className="btn btn-cosmic push-ask-btn" onClick={notNow} disabled={busy}>{t('later')}</button>
         </div>
-        <p className="muted mt-2 mb-0" style={{ fontSize: 'var(--fs-caption)' }}>{t('fine')}</p>
-        {error && <p className="small mt-2 mb-0" role="alert" style={{ color: '#fca5a5' }}>{appT('pushError')}</p>}
+        <p className="muted mt-2 mb-0 fs-caption">{t('fine')}</p>
+        {error && <p className="small mt-2 mb-0 text-bad-soft" role="alert">{appT('pushError')}</p>}
       </div>
     </section>
   )

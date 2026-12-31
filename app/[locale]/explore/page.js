@@ -32,7 +32,7 @@ export default async function ExplorePage({ params }) {
   return (
     <div className="app-shell">
       <JsonLd data={graph} />
-      <div className="container" style={{ maxWidth: 760 }}>
+      <div className="container mw-760">
         <PageHeader band={false} crumbs={crumbs} title={t('title')} subtitle={t('subtitle')} />
         <ListRows rows={tools} label={t('title')} className="mb-4" />
         <h2 id="explore-progress" className="app-section-title">{t('progress')}</h2>

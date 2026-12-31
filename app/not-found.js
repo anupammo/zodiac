@@ -16,10 +16,10 @@ export default async function RootNotFound() {
   return (
     <html lang={routing.defaultLocale} data-bs-theme="dark">
       <head><ViewTransitionGuard /></head>
-      <body style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
+      <body className="root-notice">
         <main>
-          <h1 style={{ fontFamily: 'var(--font-heading)' }}>{t('title')}</h1>
-          <p style={{ color: 'var(--color-text-muted)' }}>{t('text')}</p>
+          <h1>{t('title')}</h1>
+          <p className="text-muted-cosmic">{t('text')}</p>
           <a href="/" className="btn btn-gold px-4">{t('home')}</a>
         </main>
       </body>

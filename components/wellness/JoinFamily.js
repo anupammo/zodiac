@@ -34,7 +34,7 @@ export default function JoinFamily() {
 
   return (
     <div className="app-shell">
-      <div className="container" style={{ maxWidth: 640 }}>
+      <div className="container mw-640">
         <section className="glass empty-hero" aria-labelledby="join-title">
           <div className="icon-cluster" aria-hidden="true">{['family', 'heart', 'star'].map((n) => <Icon3D key={n} name={n} size={56} />)}</div>
           <h1 id="join-title" className="app-title mb-3">{t('joinTitle')}</h1>
@@ -57,7 +57,7 @@ export default function JoinFamily() {
               {state?.family && state.family.id !== preview.cred.id && <p className="small text-warning">{t('joinReplace')}</p>}
               <span className="e2e-pill mb-3 d-inline-block"><i className="fas fa-lock me-1" aria-hidden="true" />{t('e2e')}</span>
               <div className="d-flex justify-content-center gap-2 mt-2">
-                <button type="button" className="btn btn-gold px-4" style={{ color: '#1a0533' }} onClick={join} disabled={busy || !state}>{t('joinButton')}</button>
+                <button type="button" className="btn btn-gold px-4" onClick={join} disabled={busy || !state}>{t('joinButton')}</button>
                 <button type="button" className="btn btn-outline-cosmic px-4" onClick={() => router.push('/')}>{t('joinCancel')}</button>
               </div>
             </>

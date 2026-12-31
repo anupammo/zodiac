@@ -59,8 +59,8 @@ export default function InviteMatch() {
     <div className="cosmic-card-glass p-4 p-md-5 rounded-4">
       <div className="text-center mb-4">
         <SignGlyph sign={theirs} size={72} className="mb-2" />
-        <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.6rem' }}>{t('invitedHeading', { name })}</h2>
-        <p style={{ color: 'var(--color-text-muted)' }} className="mb-0">{t('invitedSub', { name, sign: theirs.name })}</p>
+        <h2 className="invited-title">{t('invitedHeading', { name })}</h2>
+        <p className="mb-0 text-muted-cosmic">{t('invitedSub', { name, sign: theirs.name })}</p>
       </div>
       <form className="row g-3" onSubmit={see}>
         <div className="col-md-6">

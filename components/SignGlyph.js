@@ -3,7 +3,7 @@
 // No hooks: safe in server and client components.
 
 /** The sign's artwork. Decorative by default: the sign name is always printed next to it. */
-export default function SignGlyph({ sign, size = 48, className = '', style, alt = '' }) {
+export default function SignGlyph({ sign, size = 48, className = '', alt = '' }) {
   if (!sign?.image) return null
   return (
     <img
@@ -14,7 +14,6 @@ export default function SignGlyph({ sign, size = 48, className = '', style, alt 
       decoding="async"
       loading="lazy"
       className={`sign-glyph ${className}`.trim()}
-      style={style}
     />
   )
 }
@@ -28,8 +27,8 @@ const ELEMENT_ICONS = {
 }
 
 /** Font Awesome glyph for an element (Fire, Earth, Air, Water). Decorative. */
-export function ElementIcon({ element, className = '', style }) {
+export function ElementIcon({ element, className = '' }) {
   const icon = ELEMENT_ICONS[element]
   if (!icon) return null
-  return <i className={`${icon} ${className}`.trim()} style={style} aria-hidden="true" />
+  return <i className={`${icon} ${className}`.trim()} aria-hidden="true" />
 }

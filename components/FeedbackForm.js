@@ -51,7 +51,7 @@ export default function FeedbackForm() {
   if (state === 'sent') {
     return (
       <div className="glass p-3 p-md-4 text-center" role="status">
-        <div style={{ fontSize: '2.5rem' }} aria-hidden="true">🙏</div>
+        <div className="emoji-lg" aria-hidden="true">🙏</div>
         <h2 className="h4 mt-2">{t('thanks')}</h2>
         <p className="muted mb-3">{t('thanksSub')}</p>
         <button type="button" className="btn btn-outline-cosmic btn-sm" onClick={() => { setMessage(''); setRating(0); setState('idle') }}>{t('another')}</button>
@@ -104,7 +104,7 @@ export default function FeedbackForm() {
         <div id="fb-contact-hint" className="form-text muted">{t('contactHint')}</div>
       </div>
       {/* Honeypot: hidden from people and screen readers. */}
-      <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
+      <div aria-hidden="true" className="hp-field">
         <label htmlFor="fb-website">Website</label>
         <input id="fb-website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
       </div>

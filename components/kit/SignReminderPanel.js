@@ -226,7 +226,7 @@ export default function SignReminderPanel({ slug, name, surface, preview, onClos
         {pv && !preview.dos?.length && <p className="kit-signpush-fine muted mb-3">{k('previewNote')}</p>}
         {timeRow}
         <div className="push-ask-actions mt-3">
-          <button type="button" className="btn btn-gold push-ask-btn" style={{ color: '#0d0221' }} onClick={turnOn} disabled={busy || !valid}>
+          <button type="button" className="btn btn-gold push-ask-btn" onClick={turnOn} disabled={busy || !valid}>
             <i className="fas fa-bell me-2" aria-hidden="true" />{busy ? app('pushWorking') : a('yes')}
           </button>
           {closeBtn(a('later'))}
@@ -282,7 +282,7 @@ export default function SignReminderPanel({ slug, name, surface, preview, onClos
       <>
         {profile && <p className="small muted mb-3">{k('profileFirst')}</p>}
         <div className="push-ask-actions">
-          <button type="button" className="btn btn-gold push-ask-btn" style={{ color: '#0d0221' }} onClick={use} disabled={busy}>
+          <button type="button" className="btn btn-gold push-ask-btn" onClick={use} disabled={busy}>
             <i className="fas fa-bell me-2" aria-hidden="true" />{busy ? app('pushWorking') : k('use', { sign: name })}
           </button>
           {closeBtn(a('later'))}

@@ -52,7 +52,7 @@ function TodaySkeleton() {
   return (
     <div aria-hidden="true">
       <div className="d-flex align-items-end justify-content-between gap-2 mb-3">
-        <div className="flex-grow-1" style={{ maxWidth: 360 }}>
+        <div className="flex-grow-1 mw-360">
           <span className="skeleton-line skeleton-line-lg w-75" />
           <span className="skeleton-line skeleton-line-sm w-50" />
         </div>

@@ -26,7 +26,7 @@ export default async function KundliPage({ params }) {
       <JsonLd data={graph} />
       <PageHeader crumbs={crumbs} title={t('kundliTitle')} subtitle={t('kundliSub')} width={1100} />
       <section className="section-dark py-4">
-        <div className="container" style={{ maxWidth: 1100 }}>
+        <div className="container mw-1100">
           <KundliView />
           <div className="text-center mt-4">
             <Link href="/panchang" className="btn btn-cosmic px-4"><i className="fas fa-om me-2" aria-hidden="true" />{t('panchangCta')}</Link>

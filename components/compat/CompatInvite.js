@@ -49,15 +49,15 @@ export default function CompatInvite() {
   return (
     <section className="cosmic-card-glass p-4 p-md-5 rounded-4 mt-4" aria-labelledby="invite-title">
       <div className="text-center mb-3">
-        <div style={{ fontSize: '2.2rem' }} aria-hidden="true">💌</div>
-        <h2 id="invite-title" style={{ fontFamily: 'var(--font-heading)', fontSize: '1.5rem' }}>{t('inviteTitle')}</h2>
-        <p style={{ color: 'var(--color-text-muted)' }} className="mb-0">{t('inviteText')}</p>
+        <div className="emoji-md" aria-hidden="true">💌</div>
+        <h2 id="invite-title" className="invite-title">{t('inviteTitle')}</h2>
+        <p className="mb-0 text-muted-cosmic">{t('inviteText')}</p>
       </div>
       <form className="row g-3" onSubmit={make}>
         <div className="col-md-6">
           <label className="form-label-cosmic d-block mb-2" htmlFor="inv-name">{t('inviteName')}</label>
           <input id="inv-name" className="form-control form-control-cosmic" maxLength={24} value={name} onChange={(e) => { setName(e.target.value); setLink('') }} aria-describedby="inv-name-hint" autoComplete="given-name" />
-          <small id="inv-name-hint" style={{ color: 'var(--color-text-muted)' }}>{t('inviteNameHint')}</small>
+          <small id="inv-name-hint" className="text-muted-cosmic">{t('inviteNameHint')}</small>
         </div>
         <div className="col-md-6">
           <label className="form-label-cosmic d-block mb-2" htmlFor="inv-sign">{t('inviteSign')}</label>

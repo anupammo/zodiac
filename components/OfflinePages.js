@@ -63,21 +63,21 @@ export default function OfflinePages({ labels }) {
   }
 
   return (
-    <section className="cosmic-card p-4 mt-4 mx-auto text-start" style={{ maxWidth: 520 }} aria-labelledby="offline-pages" lang={state.lang}>
-      <h2 id="offline-pages" style={{ fontFamily: 'var(--font-heading)', fontSize: '1.1rem', color: 'var(--color-gold)' }}>{l.title}</h2>
+    <section className="cosmic-card p-4 mt-4 mx-auto text-start mw-520" aria-labelledby="offline-pages" lang={state.lang}>
+      <h2 id="offline-pages" className="offline-pages-title">{l.title}</h2>
       {state.paths.length ? (
         <ul className="list-unstyled d-flex flex-column gap-2 mb-0">
           {state.paths.map((p) => (
             <li key={p}>
               <a href={p} className="footer-link">
-                <i className="fas fa-chevron-right me-2" style={{ fontSize: '0.65rem' }} aria-hidden="true" />
+                <i className="fas fa-chevron-right me-2 icon-xxs" aria-hidden="true" />
                 {label(p)}
               </a>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="mb-0" style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>{l.none}</p>
+        <p className="mb-0 offline-pages-none">{l.none}</p>
       )}
     </section>
   )
