@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { buildMetadata } from '@/lib/seo'
 import TodayView from '@/components/wellness/TodayView'
+import ProfilesScript from '@/components/wellness/ProfilesScript'
 
 // Personal, on-device dashboard: useful to people, not to search results.
 export async function generateMetadata({ params }) {
@@ -15,5 +16,5 @@ export async function generateMetadata({ params }) {
 export default async function Page({ params }) {
   const { locale } = await params
   setRequestLocale(locale)
-  return <TodayView />
+  return <><ProfilesScript /><TodayView /></>
 }

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import * as lite from '../../lib/signs.js'
 import * as full from '../../lib/zodiacData.js'
 import { memberSign } from '../../lib/zodiacLogic.js'
+import fs from 'node:fs'
 import en from '../../content/signs/en.json' with { type: 'json' }
 import hi from '../../content/signs/hi.json' with { type: 'json' }
 import bn from '../../content/signs/bn.json' with { type: 'json' }
@@ -36,4 +37,21 @@ test('memberSign: sun sign of a profile by its zodiac system', () => {
   assert.equal(memberSign({ dob: '1990-08-10' }, 'en').slug, 'leo')
   assert.equal(memberSign({ dob: '1990-08-10', system: 'sidereal' }, 'hi').name, 'कर्क')
   assert.equal(memberSign({ dob: '' }, 'en'), null)
+})
+
+// The inline script's source, as the page sends it (the component file is JSX).
+const PROFILES_SCRIPT = JSON.parse(/const SCRIPT = (".*")\n/.exec(fs.readFileSync(new URL('../../components/wellness/ProfilesScript.js', import.meta.url), 'utf8'))[1])
+
+test('ProfilesScript marks <html> only when profiles are saved', () => {
+  const run = (stored) => {
+    const attrs = {}
+    const localStorage = { getItem: () => stored }
+    const document = { documentElement: { setAttribute: (k, v) => { attrs[k] = v } } }
+    new Function('localStorage', 'document', PROFILES_SCRIPT)(localStorage, document)
+    return attrs['data-profiles'] === '1'
+  }
+  assert.equal(run(null), false)
+  assert.equal(run('{"members":[]}'), false)
+  assert.equal(run('not json'), false)
+  assert.equal(run('{"members":[{"id":"a","name":"A"}]}'), true)
 })

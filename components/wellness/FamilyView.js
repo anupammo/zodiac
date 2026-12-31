@@ -21,6 +21,7 @@ import { intlLocale } from '@/i18n/routing'
 
 const REL_KEY = { self: 'relSelf', partner: 'relPartner', child: 'relChild', parent: 'relParent', grandparent: 'relGrandparent', sibling: 'relSibling', other: 'relOther' }
 const ELEMENTS = ['fire', 'earth', 'air', 'water']
+const NO_PROFILES = { members: [] }
 
 // traits: { [slug]: { positive, negative } } in this language, from the page (the full
 // sign texts stay on the server).
@@ -34,6 +35,9 @@ export default function FamilyView({ traits = {} }) {
   const announce = useAnnounce()
   const profiles = useProfiles(state?.members || [])
   const owner = state ? ownerId(state) : null
+  const pending = !state
+  const view = state || NO_PROFILES
+  const pre = pending ? ' pre-new' : ''
 
   const exportData = () => {
     const url = URL.createObjectURL(new Blob([actions.exportJson()], { type: 'application/json' }))
@@ -73,54 +77,54 @@ export default function FamilyView({ traits = {} }) {
           )}
         </header>
 
-        {!state ? <Skeleton variant="family" /> : (
-          <>
-            <SaveNotice />
-            {!state.members.length && (
-              <section className="glass empty-hero mb-4">
-                <div className="icon-cluster" aria-hidden="true">{['family', 'moon', 'star'].map((n) => <Icon3D key={n} name={n} size={56} />)}</div>
-                <h2 className="app-section-title">{t('emptyTitle')}</h2>
-                <p className="muted mx-auto" style={{ maxWidth: 520 }}>{t('emptyText')}</p>
-                <button type="button" className="btn btn-gold px-4" onClick={() => setSheet({ open: true, member: null })}>{t('addFirst')}</button>
-              </section>
-            )}
-
-            {state.members.length > 0 && <FamilyShare state={state} />}
-
-            <FamilyHarmony members={state.members} profiles={profiles} />
-
-            <ul className="list-unstyled d-grid gap-3 mb-0">
-              {state.members.map((m) => (
-                <MemberCard key={m.id} member={m} traits={traits} data={profiles?.[m.id]} loading={!profiles && Boolean(m.dob)}
-                  owner={m.id !== owner ? state.members.find((x) => x.id === owner) : null} ownerData={profiles?.[owner]}
-                  onEdit={() => setSheet({ open: true, member: m })} />
-              ))}
-            </ul>
-            {state.members.length >= MAX_MEMBERS && <p className="muted small mt-2">{t('maxMembers', { max: MAX_MEMBERS })}</p>}
-
-            <section className="glass p-3 p-md-4 mt-4" aria-labelledby="data-title">
-              <div className="d-flex align-items-center gap-3 mb-3">
-                <Icon3D name="calendar" size={44} />
-                <div>
-                  <h2 id="data-title" className="app-section-title m-0">{t('dataTitle')}</h2>
-                  <span className="muted small">{t('privacyNote')}</span>
-                </div>
-              </div>
-              <div className="d-flex flex-wrap gap-2">
-                <button type="button" className="btn btn-outline-cosmic btn-sm" onClick={exportData} disabled={!state.members.length}><i className="fas fa-download me-2" aria-hidden="true" />{t('exportData')}</button>
-                <button type="button" className="btn btn-outline-cosmic btn-sm" onClick={() => fileRef.current?.click()}><i className="fas fa-upload me-2" aria-hidden="true" />{t('importData')}</button>
-                <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={importData} aria-label={t('importData')} />
-                <button type="button" className="btn btn-sm btn-danger-soft" disabled={!state.members.length} onClick={() => setResetOpen(true)}>
-                  <i className="fas fa-trash me-2" aria-hidden="true" />{t('resetData')}
-                </button>
-              </div>
-              {/* Visual only: announce() speaks the same text through the shared live region. */}
-              {msg && <p className="small mt-2 mb-0" style={{ color: msg.ok ? '#86efac' : '#fca5a5' }}>{msg.text}</p>}
-              <AnalyticsSwitch t={t} />
-            </section>
-            <Disclaimer />
-          </>
+        {/* Before the profiles are read (server render and first paint): the empty screen for
+            a new visitor, the skeleton for someone with saved profiles. ProfilesScript marks
+            <html> before paint, so each sees only theirs and the text paints with the page. */}
+        {pending && <div className="pre-returning"><Skeleton variant="family" /></div>}
+        <SaveNotice />
+        {!view.members.length && (
+          <section className={`glass empty-hero mb-4${pre}`}>
+            <div className="icon-cluster" aria-hidden="true">{['family', 'moon', 'star'].map((n) => <Icon3D key={n} name={n} size={56} />)}</div>
+            <h2 className="app-section-title">{t('emptyTitle')}</h2>
+            <p className="muted mx-auto" style={{ maxWidth: 520 }}>{t('emptyText')}</p>
+            <button type="button" className="btn btn-gold px-4" onClick={() => setSheet({ open: true, member: null })}>{t('addFirst')}</button>
+          </section>
         )}
+
+        {view.members.length > 0 && <FamilyShare state={view} />}
+
+        <FamilyHarmony members={view.members} profiles={profiles} />
+
+        <ul className="list-unstyled d-grid gap-3 mb-0">
+          {view.members.map((m) => (
+            <MemberCard key={m.id} member={m} traits={traits} data={profiles?.[m.id]} loading={!profiles && Boolean(m.dob)}
+              owner={m.id !== owner ? view.members.find((x) => x.id === owner) : null} ownerData={profiles?.[owner]}
+              onEdit={() => setSheet({ open: true, member: m })} />
+          ))}
+        </ul>
+        {view.members.length >= MAX_MEMBERS && <p className="muted small mt-2">{t('maxMembers', { max: MAX_MEMBERS })}</p>}
+
+        <section className={`glass p-3 p-md-4 mt-4${pre}`} aria-labelledby="data-title">
+          <div className="d-flex align-items-center gap-3 mb-3">
+            <Icon3D name="calendar" size={44} />
+            <div>
+              <h2 id="data-title" className="app-section-title m-0">{t('dataTitle')}</h2>
+              <span className="muted small">{t('privacyNote')}</span>
+            </div>
+          </div>
+          <div className="d-flex flex-wrap gap-2">
+            <button type="button" className="btn btn-outline-cosmic btn-sm" onClick={exportData} disabled={!view.members.length}><i className="fas fa-download me-2" aria-hidden="true" />{t('exportData')}</button>
+            <button type="button" className="btn btn-outline-cosmic btn-sm" onClick={() => fileRef.current?.click()}><i className="fas fa-upload me-2" aria-hidden="true" />{t('importData')}</button>
+            <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={importData} aria-label={t('importData')} />
+            <button type="button" className="btn btn-sm btn-danger-soft" disabled={!view.members.length} onClick={() => setResetOpen(true)}>
+              <i className="fas fa-trash me-2" aria-hidden="true" />{t('resetData')}
+            </button>
+          </div>
+          {/* Visual only: announce() speaks the same text through the shared live region. */}
+          {msg && <p className="small mt-2 mb-0" style={{ color: msg.ok ? '#86efac' : '#fca5a5' }}>{msg.text}</p>}
+          <AnalyticsSwitch t={t} />
+        </section>
+        <Disclaimer className={pre} />
       </div>
       <MemberSheet open={sheet.open} member={sheet.member} isFirst={!state?.members.length} onClose={() => setSheet({ open: false, member: null })} />
       <ConfirmSheet open={resetOpen} title={t('resetConfirm')} message={t('resetText')} confirmLabel={t('deleteAllAction')}

@@ -58,10 +58,10 @@ export function useFormat() {
   }
 }
 
-export function Disclaimer() {
+export function Disclaimer({ className = '' }) {
   const t = useTranslations('app')
   return (
-    <p className="muted small mt-4 mb-0 d-flex gap-2">
+    <p className={`muted small mt-4 mb-0 d-flex gap-2${className}`}>
       <i className="fas fa-circle-info mt-1" aria-hidden="true" />
       <span>{t('disclaimer')} {t('privacyNote')}</span>
     </p>

@@ -1586,6 +1586,8 @@ input:focus-visible + .fb-face { outline: 2px solid var(--color-gold); outline-o
 .skeleton-tile { display: block; height: 3.6rem; border-radius: 18px; }
 .skeleton-icon { flex: 0 0 46px; height: 46px; border-radius: 14px; display: block; }
 .skeleton-check { flex: 0 0 44px; height: 44px; border-radius: 50%; display: block; }
+/* Today / Family before the profiles are read: html[data-profiles] (components/wellness/ProfilesScript.js) picks the skeleton or the new visitor's screen. */
+html[data-profiles] .pre-new, html:not([data-profiles]) .pre-returning { display: none !important; }
 .eclipse-item.is-skeleton { min-height: 4.95rem; }
 .eclipse-next.is-skeleton { background: rgba(255, 255, 255, 0.04); border-color: var(--glass-border); }
 .eclipse-icon { flex: 0 0 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; }
