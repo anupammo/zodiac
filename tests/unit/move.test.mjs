@@ -6,7 +6,7 @@ import {
   KEYS, MAX_ENCODED, readDevice, cleanDevice, hasData, buildPayload, validatePayload,
   encodePayload, decodePayload, parseMoveHash, moveHash, mergeDevice, toB64u, fromB64u,
 } from '@/lib/move/data.js'
-import { isCanonicalHost, CANONICAL_HOST } from '@/lib/move/host.js'
+import { hostCheck, isCanonicalHost, MOVE_ACTIVE, LEGACY_ORIGIN } from '@/lib/move/host.js'
 
 const member = (id, name, extra = {}) => ({ id, name, color: '#7c3aed', dob: '1990-05-01', createdAt: '2026-01-01', hidden: [], updatedAt: 1000, ...extra })
 const wellness = (extra = {}) => ({
@@ -127,10 +127,15 @@ test('merge: settings follow the newer side; a family link here is never replace
   assert.equal(next.hint, '08:00')
   assert.equal(next.w.reminders[0].time, '06:00')
   assert.equal(next.w.family.id, fam('here').id)
-  assert.deepEqual(summary.notes, ['family-kept'])
-  // nothing here yet: everything moved is taken as it is
+  assert.deepEqual(summary.notes, ['family-kept', 'settings-kept'])
+  assert.equal(summary.familyPending, false, 'a family here: the moved one is not offered')
+  // nothing here yet: everything moved is taken as it is, except the family link, which is
+  // only offered (pendingFamily) for the person to join through the family's invite page
   const fresh = mergeDevice({}, moved, { at: 1 })
-  assert.equal(fresh.next.w.family.id, fam('there').id)
+  assert.equal(fresh.next.w.family, null)
+  assert.deepEqual(fresh.pendingFamily, { id: fam('there').id, key: 'k'.repeat(43) })
+  assert.equal(fresh.summary.family, false)
+  assert.equal(fresh.summary.familyPending, true)
   assert.equal(fresh.next.mySign, 'leo')
   // merging the same data twice changes nothing (a reload of the move page is harmless)
   const twice = mergeDevice(fresh.next, moved, { at: 2 })
@@ -139,10 +144,73 @@ test('merge: settings follow the newer side; a family link here is never replace
 })
 
 test('canonical host: the configured origin and local hosts only', () => {
-  assert.ok(CANONICAL_HOST)
-  assert.equal(isCanonicalHost(CANONICAL_HOST), true)
-  assert.equal(isCanonicalHost('localhost:3000'), true)
-  assert.equal(isCanonicalHost('127.0.0.1:4200'), true)
-  assert.equal(isCanonicalHost('app.localhost'), true)
-  assert.equal(isCanonicalHost('old-copy.example.com'), false)
+  const { active, isCanonicalHost: check } = hostCheck({ canonical: 'https://zodiac.anupammondal.in', legacy: 'https://zodiac-ruddy.vercel.app' })
+  assert.equal(active, true)
+  assert.equal(check('zodiac.anupammondal.in'), true)
+  assert.equal(check('ZODIAC.anupammondal.in'), true)
+  assert.equal(check('localhost:3000'), true)
+  assert.equal(check('127.0.0.1:4200'), true)
+  assert.equal(check('app.localhost'), true)
+  assert.equal(check('zodiac-ruddy.vercel.app'), false)
+  assert.equal(check('old-copy.example.com'), false)
+  // a preview build keeps its own address
+  assert.equal(hostCheck({ canonical: 'https://zodiac.anupammondal.in', legacy: 'https://zodiac-ruddy.vercel.app', preview: true }).isCanonicalHost('x.vercel.app'), true)
+})
+
+test('canonical host: no canonical origin other than the old address turns the move off', () => {
+  // NEXT_PUBLIC_SITE_URL unset: siteUrl falls back to the old address
+  for (const canonical of ['https://zodiac-ruddy.vercel.app', '', 'not a url']) {
+    const { active, isCanonicalHost: check } = hostCheck({ canonical, legacy: 'https://zodiac-ruddy.vercel.app' })
+    assert.equal(active, false, canonical)
+    for (const h of ['zodiac.anupammondal.in', 'zodiac-ruddy.vercel.app', 'old-copy.example.com']) assert.equal(check(h), true, `${canonical} ${h}`)
+  }
+  // this test run has no NEXT_PUBLIC_SITE_URL: the module's own check is off too
+  if (!process.env.NEXT_PUBLIC_SITE_URL && !process.env.NEXT_PUBLIC_MOVE_CANONICAL) {
+    assert.equal(MOVE_ACTIVE, false)
+    assert.equal(isCanonicalHost(new URL(LEGACY_ORIGIN).host), true)
+    assert.equal(isCanonicalHost('zodiac.anupammondal.in'), true)
+  }
+})
+
+test('merge: credentials in a crafted link are never adopted (family link, invite code)', () => {
+  const fam = { id: 'A'.repeat(22), key: 'B'.repeat(43), version: 1 }
+  const referral = { code: 'ATTACKER', device: 'd'.repeat(22), via: null, sent: true, dates: ['2026-12-01'], checkedAt: 1 }
+  const crafted = cleanDevice({ w: wellness({ members: [], logs: {}, seenBadges: {}, family: fam, referral }) })
+  const victim = cleanDevice({ w: wellness({ members: [member('v1', 'Victim', { updatedAt: Date.now() })], logs: {}, family: null, referral: null, reminders: null }) })
+  const { next, pendingFamily } = mergeDevice(victim, crafted)
+  assert.equal(next.w.family, null, 'no family is joined by the link')
+  assert.equal(next.w.referral, null, 'the invite code is not replaced')
+  assert.deepEqual(pendingFamily, { id: fam.id, key: fam.key })
+  assert.deepEqual(next.w.members.map((m) => m.id), ['v1'])
+  // and an invite code already here stays
+  const mine = { ...referral, code: 'MINE2345', device: 'e'.repeat(22) }
+  assert.equal(mergeDevice(cleanDevice({ w: wellness({ referral: mine }) }), crafted).next.w.referral.code, 'MINE2345')
+})
+
+test('merge: an old address with no dated activity never overrides choices made here', () => {
+  // the canonical phone: Leo saved, a profile edited an hour ago, reminders at 06:00
+  const here = cleanDevice({ w: wellness({ members: [member('n1', 'New', { updatedAt: Date.now() - 3600e3 })], logs: {}, reminders: [{ id: 'morning', time: '06:00', on: true }] }), mySign: 'leo', place: { id: 'delhi' } })
+  // the old address: only a saved sign and a place, or profiles with no edit time
+  const onlySign = cleanDevice({ mySign: 'aries', place: { id: 'kolkata' } })
+  const undated = cleanDevice({ w: wellness({ members: [member('o1', 'Old', { updatedAt: 0 })], logs: {}, reminders: [{ id: 'morning', time: '09:00', on: true }] }), mySign: 'aries' })
+  for (const moved of [onlySign, undated]) {
+    const { next, summary } = mergeDevice(here, moved)
+    assert.equal(next.mySign, 'leo')
+    assert.deepEqual(next.place, { id: 'delhi' })
+    assert.equal(next.w.reminders[0].time, '06:00')
+    assert.equal(summary.sign, null, 'the kept sign is not listed as moved')
+    assert.equal(summary.reminders, false)
+    assert.ok(summary.notes.includes('settings-kept'))
+  }
+  // neither side dated: still this phone's own
+  assert.equal(mergeDevice(cleanDevice({ mySign: 'virgo' }), onlySign).next.mySign, 'virgo')
+  // the summary lists a moved sign only when it was taken
+  const taken = mergeDevice(cleanDevice({}), onlySign)
+  assert.equal(taken.next.mySign, 'aries')
+  assert.equal(taken.summary.sign, 'aries')
+  assert.equal(taken.summary.notes.includes('settings-kept'), false)
+  // the same sign on both sides: nothing changed, nothing listed, nothing "kept"
+  const both = mergeDevice(cleanDevice({ mySign: 'aries' }), onlySign)
+  assert.equal(both.summary.sign, null)
+  assert.equal(both.summary.notes.includes('settings-kept'), false)
 })

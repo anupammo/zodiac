@@ -40,7 +40,7 @@ export default function MoveCard() {
   useEffect(() => { if (t && device && ref.current && !ref.current.open) ref.current.showModal() }, [t, device])
 
   if (!t || !device) return null
-  const lines = itemLines(summarize({}, device, { w: device.w }), t)
+  const lines = itemLines(summarize({}, device, device), t)
   const go = async () => {
     setBusy(true); setError(false)
     try { await startMove() } catch { setError(true); setBusy(false) }

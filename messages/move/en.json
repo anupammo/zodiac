@@ -51,7 +51,19 @@
     "installMenu": "Open your browser’s menu and choose “Install app” or “Add to Home screen”.",
     "installed": "The app is installed. You can remove the old one now.",
     "continue": "Continue",
-    "continueToday": "Continue to Today"
+    "continueToday": "Continue to Today",
+    "confirmTitle": "Add your data to this phone?",
+    "confirmLead": "This link brings the following from {from} to this phone:",
+    "confirmNothing": "Nothing new: this phone already has all of it.",
+    "confirmFamily": "The old address was linked to a family. You can choose to join it again after this.",
+    "confirmWarn": "Only add it if you tapped “Move my data and continue” on {from} yourself just now. Profiles and settings already on this phone are kept.",
+    "confirmButton": "Add to this phone",
+    "confirmCancel": "Not now",
+    "settingsKept": "Settings you had already chosen on this phone were kept.",
+    "familyTitle": "Rejoin your family",
+    "familyText": "The old address was linked to a family. Open the invite to see who is in it, then join again on this phone.",
+    "familyButton": "See the family",
+    "remOnRetry": "Reminders are on here. The old address hasn’t stopped sending yet, so a reminder may come twice for now. This phone will tell it again next time you open the app."
   },
   "signs": {
     "aries": "Aries",

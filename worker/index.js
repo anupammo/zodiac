@@ -17,6 +17,8 @@ const CACHE = 'zs-app'
 const STATUS_KEY = '/__zs/status.json'
 const OPS_KEY = '/__zs/ops.json'
 const PINGS_KEY = '/__zs/pings.json'
+// Written by an old address's page when its data moved (lib/move/client.js markMoved): { to: origin }.
+const MOVED_KEY = '/__zs/moved.json'
 const PING_PATHS = ['/api/push/opened', '/api/push/closed']
 const MAX_PINGS = 50
 // White glyph on transparent: Android draws the status-bar badge from the alpha channel only.
@@ -146,11 +148,25 @@ self.addEventListener('periodicsync', (event) => {
   if (event.tag === 'daily-refresh') event.waitUntil(refreshPages())
 })
 
+// After a move (docs/MOVE.md) this address's pages redirect and its data is no longer used, so a
+// tap here would be lost: open Today on the new address with the tick in the #fragment instead
+// (components/wellness/StatusSync.js applies it there). Null when this address has not moved.
+async function doneUrl(task, memberId, lang) {
+  const moved = await readJson(MOVED_KEY)
+  let to = ''
+  try { to = new URL(moved?.to).origin } catch { return null }
+  if (!to || to === self.location.origin) return null
+  const prefix = lang === 'hi' || lang === 'bn' ? `/${lang}` : ''
+  return `${to}${prefix}/today#zs-done=${encodeURIComponent(task)}.${encodeURIComponent(memberId)}.${localDay()}`
+}
+
 // "Done ✓" straight from the notification: queue it for the app to apply next
 // time it opens, and confirm with a quiet notification.
 async function quickLog(task, notification) {
   const st = await readJson(STATUS_KEY)
   if (!st?.memberId) return
+  const away = await doneUrl(task, st.memberId, notification.data?.lang)
+  if (away) { await self.clients.openWindow(away); return }
   const ops = (await readJson(OPS_KEY)) || []
   ops.push({ memberId: st.memberId, task, set: true, date: localDay() })
   await writeJson(OPS_KEY, ops)

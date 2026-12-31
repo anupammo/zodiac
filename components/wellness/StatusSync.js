@@ -2,7 +2,8 @@
 // Keeps an on-device "status snapshot" for the service worker, so notifications
 // can say "today's lucky colour is green" or "your 6-day streak is at risk"
 // without any personal data leaving the phone. Also applies "Done ✓" taps made
-// from notifications.
+// from notifications: queued by this address's service worker, or, from an old address's
+// notification after the move (docs/MOVE.md), passed in the #zs-done= fragment.
 import { useEffect, useState } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { useWellness, actions } from '@/lib/wellness/store'
@@ -12,6 +13,9 @@ import { memberSign } from '@/lib/zodiacLogic'
 
 export const STATUS_KEY = '/__zs/status.json'
 export const OPS_KEY = '/__zs/ops.json'
+// "#zs-done=<task>.<memberId>.<YYYY-MM-DD>" (worker/index.js doneUrl): a check task, a profile on
+// this phone, today or yesterday. Anything else is ignored; the fragment is removed either way.
+const DONE_RE = /(?:^#|&)zs-done=([a-z_]{1,24})\.([A-Za-z0-9_-]{1,16})\.(\d{4}-\d{2}-\d{2})(?:&|$)/
 const CACHE = 'zs-app'
 const COUNT_BADGE = { horoscope: ['cosmic_7', 7], panchang: ['panchang_7', 7], color: ['color_7', 7], mantra: ['mantra_21', 21], mood: ['mood_7', 7], intention: ['intention_7', 7], do: ['do_7', 7] }
 const dowOf = (key) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d).getDay() }
@@ -62,6 +66,26 @@ export default function StatusSync() {
       for (const op of ops) if (op.set && TASKS[op.task]?.kind === 'check') actions.log(op.memberId, op.task, true, op.date)
     })
   }, [state === null]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 1b. A "Done ✓" tap on an old address's notification after the move (worker/index.js).
+  useEffect(() => {
+    if (!state) return
+    const m = window.location.hash.match(DONE_RE)
+    if (!/zs-done=/.test(window.location.hash)) return
+    window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search)
+    if (!m) return
+    const [, task, memberId, date] = m
+    const today = dayKey()
+    if (TASKS[task]?.kind === 'check' && state.members.some((x) => x.id === memberId) && (date === today || date === addDays(today, -1))) actions.log(memberId, task, true, date)
+  }, [state === null]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 1c. After a move: the old address's reminders are stopped once reminders are on here; a stop
+  // that failed is retried (lib/move/stopOld.js, loaded only while one is pending).
+  useEffect(() => {
+    let raw = null
+    try { raw = window.localStorage.getItem('zs.move') } catch { /* storage blocked */ }
+    if (raw && raw.includes('"endpoint"') && raw.includes('"reminders":"on"')) import('@/lib/move/stopOld').then((x) => x.stopOld()).catch(() => {})
+  }, [])
 
   // 2. Write today's personalised lines whenever progress changes.
   useEffect(() => {

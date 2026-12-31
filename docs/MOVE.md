@@ -24,9 +24,9 @@ installed from it:
 | Old address, nothing on the phone | No sheet: `location.replace` to the same path and query on the canonical address. |
 | The button | Packs the data (below), sets `zs_moved=1` (path `/`, 1 year) on the old address, and opens `https://<canonical>/<locale>/move#d=…`. The old address keeps its data. |
 | Old address, "Sign in with Google" | Never starts NextAuth there: it starts the move (`lib/account/client.js` `signInWithGoogle`). With data, the move page leads with sign-in; with none, it opens the canonical `/account?signin=google`, which starts the sign-in at once. |
-| Canonical `/[locale]/move` | Reads the fragment, removes it at once (`history.replaceState`), validates it, merges it into this phone's copy and lists what moved. Then: **Sign in with Google to back up** (works, this is the canonical host), **Turn reminders back on**, **Install the app** (install prompt, or the iOS / browser-menu steps, and how to remove the old app), and Continue. `noindex, nofollow`, not in the sitemap. A visit without a fragment shows the saved summary ("Already moved") or "Nothing to move". |
+| Canonical `/[locale]/move` | Reads the fragment, removes it at once (`history.replaceState`) and validates it. Anyone can craft such a link, so nothing is saved yet: it shows what would be added ("Add your data to this phone?", from what would actually change here) with **Add to this phone** / **Not now**, and says to add it only if the person just tapped Move on the old address themselves. Until then the link waits in this tab's sessionStorage (`zs-move-pending`), so a reload still asks. Once confirmed it merges into this phone's copy and lists what moved. Then: **Sign in with Google to back up** (works, this is the canonical host), **Turn reminders back on**, **Rejoin your family** (when the old address had a family link and this phone has none: a link to the family's own invite page, `/family/join#…`, which shows who is in it and asks before joining), **Install the app** (install prompt, or the iOS / browser-menu steps, and how to remove the old app), and Continue. `noindex, nofollow`, not in the sitemap. A visit without a fragment shows the saved summary ("Already moved") or "Nothing to move". |
 | Canonical `/account?error=OAuthCallback` | Explains that the sign-in was started on the old address, that it works here, and links to the old address (`?move=1`) to bring the profiles over. On an old address any sign-in error says to open the canonical address. |
-| Old address with `zs_moved`, or a crawler | `middleware.js` answers page requests with a **308** to the same path and query on the canonical address. |
+| Old address with `zs_moved`, or a crawler | `middleware.js` answers page requests with a **308** to the same path and query on the canonical address. Crawlers are matched by name (`lib/move/crawler.js`: Googlebot, bingbot, link previews…) or by a `<name>bot/<version>` or `(compatible; …bot` token, never by a bare "bot" inside a word: phones such as the CUBOT KINGKONG carry it in their model name (`tests/unit/crawler.test.mjs`). |
 | Never redirected on the old address | `/api/*` (the push cron, subscribe/unsubscribe, NextAuth), `/_next/*`, `/_vercel/*`, any path with a file extension (`/sw.js`, `/workbox-*.js`, `/worker-*.js`, `/manifests/*.webmanifest`, icons, `/robots.txt`, `/sitemap.xml`, `/favicon*`), `/offline` and `/<locale>/offline` (the old service worker precaches it), and non-GET/HEAD requests. `?move=1` skips the cookie redirect so the sheet can show again. |
 
 The installed old app (a WebAPK of the old origin) opens its `start_url` on the old host; after
@@ -40,8 +40,13 @@ old one. The install banner (`components/InstallPrompt.js`) is never offered on 
 
 - `CANONICAL_ORIGIN` is `NEXT_PUBLIC_MOVE_CANONICAL` if set, else the origin of `siteUrl`
   (`NEXT_PUBLIC_SITE_URL`, falling back to `DEFAULT_SITE_URL`). In production only
-  `NEXT_PUBLIC_SITE_URL=https://zodiac.anupammondal.in` matters. If it were unset, the
-  fallback is the old address itself and the whole feature stays inert.
+  `NEXT_PUBLIC_SITE_URL=https://zodiac.anupammondal.in` matters.
+- The move is **off** unless `CANONICAL_ORIGIN` is known and differs from `LEGACY_ORIGIN`
+  (`hostCheck`, `MOVE_ACTIVE`): then every host counts as canonical, nothing redirects and no sheet
+  shows. That is what happens if `NEXT_PUBLIC_SITE_URL` is unset, because `siteUrl` then falls back
+  to the old address (`DEFAULT_SITE_URL`); without this guard the new domain would be treated as
+  an old address and sent back to `zodiac-ruddy.vercel.app`. Production has it set (the live
+  canonical tag is `https://zodiac.anupammondal.in`); a local build without it never moves anyone.
 - Local hosts (`localhost`, `127.0.0.1`, `[::1]`, `*.localhost`) always count as canonical, so
   `next dev`, `next start`, `npm run test:e2e` and Lighthouse never see the sheet. So does every
   host of a Vercel **preview** build (`NEXT_PUBLIC_VERCEL_ENV=preview`).
@@ -63,7 +68,7 @@ old one. The install banner (`components/InstallPrompt.js`) is never offered on 
 | localStorage | `zodiacsign.account` (who was signed in, sync version) | No: the session cookie belongs to the old host, so the person signs in again here; the phone's data then merges into the account as on any first sign-in |
 | localStorage | `zodiacsign.backupNudge`, `pwa-visits`, `pwa-dismissed`, `zs-warm-checked`, `zs.a.day`, `zs.push.seen` | No: device nudges and caches that should start fresh here (the install banner especially) |
 | sessionStorage | `zs-err`, `zs-chunk-reload`, `zs-sw-updated`, `zs-sw-reload`, `pwa-visits`, `pwa-banner-counted`, `zs-move-later` | No: per tab |
-| Cache Storage | `zs-app`: `/__zs/status.json` (notification lines, rebuilt from the data by `StatusSync` on every page), `/__zs/ops.json` ("Done" taps from notifications, applied by `StatusSync` when the old page opens, so they are in the logs before the move), `/__zs/pings.json` (notification tap counts waiting to be sent) | No |
+| Cache Storage | `zs-app`: `/__zs/moved.json` (written on the old address by the move, read by its service worker), `/__zs/status.json` (notification lines, rebuilt from the data by `StatusSync` on every page), `/__zs/ops.json` ("Done" taps from notifications, applied by `StatusSync` when the old page opens, so they are in the logs before the move), `/__zs/pings.json` (notification tap counts waiting to be sent) | No |
 | Cache Storage | `pages`, `pages-rsc`, `start-url`, Workbox precache and runtime caches | No: rebuilt by the new service worker |
 | IndexedDB | none used by the app | |
 | Push subscription | one per origin, held by the browser's push service and in Neon `push_subscriptions` | Re-made here by **Turn reminders back on** (below) |
@@ -92,7 +97,15 @@ old one. The install banner (`components/InstallPrompt.js`) is never offered on 
   move page removes it from the address bar and history before doing anything else. Nothing is
   stored server-side and no third party is involved.
 - `push.endpoint` is the old origin's push endpoint (already stored in our own database); it is
-  used only to delete that subscription once the new one is saved.
+  used only to delete that subscription once the new one is saved. (The delete route needs only
+  the endpoint, so a crafted link gains nothing by naming one; and it is used only after the person
+  confirmed the move and turned reminders on here.)
+- `from` (the old host) is kept for the payload's shape but never shown: the page always names
+  the real old address (`LEGACY_ORIGIN`), so a crafted link can't put its own words on the page.
+- The family link (`w.family`: id and key) and the invite code (`w.referral`) travel but are
+  **never taken** from the link. The invite code stays this phone's own; the family link is only
+  offered through the family's invite page (above). Otherwise a crafted link could make this phone
+  join an attacker's family and upload its profiles to it.
 
 ## Merging into data already on the canonical address
 
@@ -103,11 +116,13 @@ old one. The install banner (`components/InstallPrompt.js`) is never offered on 
   ticks merge per task by time, plans and removals as in family sync, badges are unioned.
 - The active profile here stays active.
 - A setting held on both sides (saved sign, kundli, place, timing hint, reminder times, quiet
-  hours) takes the side with the most recent activity (latest profile edit, tick, plan change or
-  removal; the move's own time stands in when the moved side has none). A setting held on one
-  side only is taken from it.
-- A family link already here is never replaced (the move page says so); an invite code here is
-  kept unless it was never used.
+  hours) takes the moved side only when its latest dated activity (profile edit, tick, plan change
+  or removal) is newer than this phone's. When the moved side has none, or neither has any, this
+  phone's own choice stays (picking a sign or reminder times leaves no date, so a stale old value
+  must not beat a choice made here). A setting held on one side only is taken from it. The page
+  lists a setting as moved only when it was taken, and says when settings here were kept.
+- The family link and the invite code are never taken (see "The packed data"); a family link
+  already here is never replaced (the move page says so).
 - Importing the same data twice changes nothing, so reloading the move page is harmless.
 - The result is saved through the store (`actions.adopt`), so open screens update at once, and
   a record `zs.move` keeps the summary and what is pending.
@@ -121,7 +136,10 @@ exactly as Today or the sign panel would, and writes the sign reminder record.
 
 Only after that subscription is saved, it deletes the old origin's subscription with the same
 `DELETE /api/push/subscribe` route the Reminders card uses, so reminders never stop and never
-arrive twice. This call is made from the canonical address with the old endpoint carried in the
+arrive twice. If that delete fails (offline, 429, 5xx), the record keeps the old endpoint
+(`zs.move` `pending.push`, `oldStopped: false`), the page says the old address hasn't stopped yet,
+and `lib/move/stopOld.js` tries again: on the move page, and from `StatusSync` on any page (loaded
+only while one is pending; at most once every 10 minutes) until it goes through. This call is made from the canonical address with the old endpoint carried in the
 fragment, not from a page on the old origin: after the move the old origin's pages redirect,
 an iframe of the old origin would get partitioned storage (no access to its service worker), and
 bouncing through it would break the flow. The browser-side subscription on the old origin is left
@@ -131,10 +149,20 @@ If the person doesn't turn reminders on again, nothing changes on the old addres
 subscription, its service worker and the cron keep working, and a tap on one of its notifications
 opens an old-address page, which redirects here.
 
+A **Done ✓** tap on an old-address notification would normally be queued in the old origin's
+Cache Storage and applied by `StatusSync` on an old-address page, which no longer opens after the
+move. So the move also writes `/__zs/moved.json` (`{ to: <canonical origin> }`) into the old
+origin's `zs-app` cache (`markMoved`), and the old service worker (`worker/index.js` `doneUrl`)
+then opens `https://<canonical>/<locale>/today#zs-done=<task>.<profile id>.<day>` instead.
+`StatusSync` there removes the fragment and ticks the task only if it is a check task, the profile
+is on this phone, and the day is today or yesterday.
+
 ## Tests
 
 - `npm test`: `tests/unit/move.test.mjs` (pack/unpack round trips with and without gzip,
-  strict validation, size caps including a decompression bomb, merge rules, canonical host).
+  strict validation, size caps including a decompression bomb, merge rules, credentials never
+  taken from a link, undated old settings never beating local ones, canonical host and the
+  "off when canonical is the old address" guard) and `tests/unit/crawler.test.mjs`.
 - Two-hostname browser test (scratch, not in the repo): build with
   `NEXT_PUBLIC_MOVE_CANONICAL=http://new.test:4201 NEXT_PUBLIC_MOVE_LEGACY=http://old.test:4201`,
   run `NEXTAUTH_URL=http://new.test:4201 AUTH_TEST_LOGIN=1 ACCOUNT_STORE=memory next start -p 4201`
