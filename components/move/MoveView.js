@@ -87,7 +87,8 @@ export default function MoveView({ messages }) {
   const from = record?.from || new URL(LEGACY_ORIGIN).host
   const oldLink = `${LEGACY_ORIGIN}${localePath(locale, '/')}?move=1`
   const pending = record?.pending || {}
-  const wantsReminders = Boolean(pending.signPush || pending.push?.on || summary?.reminders) && record?.reminders !== 'on'
+  // Offered until they are on here (then the step stays to say so).
+  const wantsReminders = rem === 'on' || (Boolean(pending.signPush || pending.push?.on || summary?.reminders) && record?.reminders !== 'on')
   const done = phase === 'moved' || phase === 'already'
 
   const signIn = accountsEnabled && !meta.user && (

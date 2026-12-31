@@ -72,7 +72,6 @@ export default function MoveCard() {
       {offline && <p className="small muted mb-2" role="status">{t('card.offline')}</p>}
       <button type="button" className="btn btn-gold btn-lg w-100" style={{ color: '#1a0533' }} onClick={go} disabled={busy || offline} aria-busy={busy}>
         {busy ? t('card.moving') : t('card.button')}
-        {!busy && <i className="fas fa-arrow-right ms-2" aria-hidden="true" />}
       </button>
       <p className="small muted mt-3 mb-1 d-flex gap-2">
         <i className="fas fa-mobile-screen mt-1" aria-hidden="true" />

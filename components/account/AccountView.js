@@ -123,7 +123,7 @@ export default function AccountView() {
         {error && (
           <div className="alert alert-cosmic mb-3" role="alert">
             {error}
-            {movedHint && <><br /><a className="footer-link fw-semibold" href={`${LEGACY_ORIGIN}${localePath(locale, '/')}?move=1`}>{t('moveFromOld')}</a></>}
+            {movedHint && <a className="d-block mt-2 fw-semibold text-reset" href={`${LEGACY_ORIGIN}${localePath(locale, '/')}?move=1`}>{t('moveFromOld')}</a>}
           </div>
         )}
 
