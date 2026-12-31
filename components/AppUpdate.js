@@ -12,7 +12,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { usePathname } from 'next/navigation'
-import { waitingWorker, applyUpdate, checkForUpdate, reloadOnce, reloadPage, applyingMode, settle, takeUpdatedFlag, pageIsCurrent } from '@/lib/pwa/update'
+import { registerWorker, waitingWorker, applyUpdate, checkForUpdate, reloadOnce, reloadPage, applyingMode, settle, takeUpdatedFlag, pageIsCurrent } from '@/lib/pwa/update'
 import { hasTouched, hasTyped, clearTyped } from '@/lib/pwa/activity'
 
 const CHECK_GAP_MS = 30 * 60 * 1000
@@ -37,7 +37,8 @@ export default function AppUpdate() {
   }, [pathname])
 
   useEffect(() => {
-    if (!('serviceWorker' in navigator)) return undefined
+    if (!('serviceWorker' in navigator) || !navigator.serviceWorker) return undefined
+    registerWorker()
     let cancelled = false
     let reg = null
     let hiddenTimer = null
