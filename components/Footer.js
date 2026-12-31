@@ -1,6 +1,6 @@
 import { useTranslations, useLocale } from 'next-intl'
 import { Link } from '@/i18n/navigation'
-import { getAllSigns } from '@/lib/zodiacData'
+import { getAllSigns } from '@/lib/signs'
 import SignGlyph from '@/components/SignGlyph'
 
 function FooterLinks({ links }) {

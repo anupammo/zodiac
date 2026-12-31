@@ -299,7 +299,7 @@ The **health content reviewer** matters: every goal and tip should be checked by
 
 1. Add the code to `locales`, `localeNames` and `ogLocales` in `i18n/routing.js`.
 2. Copy and translate (keeping the keys): `messages/en.json`, `content/signs/en.json`, `content/horoscope/en.js` and `content/pages/en.json`.
-3. Register the new files in `lib/zodiacData.js` (`content`), `lib/dailyHoroscope.js` (`pools`, `terms`) and `components/InfoPage.js` (`content`).
+3. Register the new files in `lib/zodiacData.js` (`content`), add the sign names to `NAMES` in `lib/signs.js`, `lib/dailyHoroscope.js` (`pools`, `terms`) and `components/InfoPage.js` (`content`).
 4. Add the launch date to `LOCALE_LAUNCH` in `lib/seo.js` (it becomes the translation's `datePublished`).
 5. If the script needs it, add a font in `SCRIPT_FONTS` (`app/[locale]/layout.js`) and an `html[lang='<code>']` rule in `app/globals.css`.
 6. Run `npm run build`, then the audit (all pages × all languages).

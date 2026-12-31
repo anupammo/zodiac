@@ -22,7 +22,9 @@ import { intlLocale } from '@/i18n/routing'
 const REL_KEY = { self: 'relSelf', partner: 'relPartner', child: 'relChild', parent: 'relParent', grandparent: 'relGrandparent', sibling: 'relSibling', other: 'relOther' }
 const ELEMENTS = ['fire', 'earth', 'air', 'water']
 
-export default function FamilyView() {
+// traits: { [slug]: { positive, negative } } in this language, from the page (the full
+// sign texts stay on the server).
+export default function FamilyView({ traits = {} }) {
   const state = useWellness()
   const t = useTranslations('app')
   const [sheet, setSheet] = useState({ open: false, member: null })
@@ -89,7 +91,7 @@ export default function FamilyView() {
 
             <ul className="list-unstyled d-grid gap-3 mb-0">
               {state.members.map((m) => (
-                <MemberCard key={m.id} member={m} data={profiles?.[m.id]} loading={!profiles && Boolean(m.dob)}
+                <MemberCard key={m.id} member={m} traits={traits} data={profiles?.[m.id]} loading={!profiles && Boolean(m.dob)}
                   owner={m.id !== owner ? state.members.find((x) => x.id === owner) : null} ownerData={profiles?.[owner]}
                   onEdit={() => setSheet({ open: true, member: m })} />
               ))}
@@ -127,7 +129,7 @@ export default function FamilyView() {
   )
 }
 
-function MemberCard({ member, data, loading, owner, ownerData, onEdit }) {
+function MemberCard({ member, traits, data, loading, owner, ownerData, onEdit }) {
   const t = useTranslations('app')
   const c = useTranslations('cosmic')
   const a = useTranslations('astro')
@@ -182,15 +184,15 @@ function MemberCard({ member, data, loading, owner, ownerData, onEdit }) {
                 <div className="wide" style={{ gridColumn: '1 / -1' }}><dt>{c('mantraL')}</dt><dd><span className="mantra">{c(`mantra.${p.remedy.planet}`)}</span></dd></div>
               </dl>
               {!p.moonSure && <p className="small muted mt-2 mb-0">* {c('moonUnsure')}</p>}
-              {sign?.traits && (
+              {sign && traits[sign.slug] && (
                 <div className="row g-2 mt-2">
                   <div className="col-sm-6">
                     <h4 className="small muted mb-1">{c('strengths')}</h4>
-                    <ul className="trait-chips">{sign.traits.positive.slice(0, 5).map((x) => <li key={x}>{x}</li>)}</ul>
+                    <ul className="trait-chips">{traits[sign.slug].positive.slice(0, 5).map((x) => <li key={x}>{x}</li>)}</ul>
                   </div>
                   <div className="col-sm-6">
                     <h4 className="small muted mb-1">{c('watchFor')}</h4>
-                    <ul className="trait-chips watch">{sign.traits.negative.slice(0, 4).map((x) => <li key={x}>{x}</li>)}</ul>
+                    <ul className="trait-chips watch">{traits[sign.slug].negative.slice(0, 4).map((x) => <li key={x}>{x}</li>)}</ul>
                   </div>
                 </div>
               )}

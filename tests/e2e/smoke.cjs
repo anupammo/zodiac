@@ -6,7 +6,11 @@
 // Needs the `playwright` package and a Chromium for it. It is not a dependency of the app:
 // CI installs it on the fly (see .github/workflows/ci.yml); locally a global install works.
 // Checks: key pages answer 200 with their main heading, no console errors, no page errors and
-// no failed same-origin requests; unknown pages answer 404.
+// no failed same-origin requests; unknown pages answer 404. Then every page in all three
+// languages (and Today, Family and Achievements with a saved profile) is checked for
+// missing messages: a MISSING_MESSAGE in the console or a raw "namespace.key" on screen
+// means a client component reads a namespace its route does not send
+// (i18n/clientNamespaces.js).
 const { spawn } = require('node:child_process')
 const path = require('node:path')
 
@@ -24,6 +28,14 @@ const BASE = (process.env.BASE || `http://localhost:${PORT}`).replace(/\/$/, '')
 
 const PAGES = ['/', '/signs/leo', '/horoscope', '/panchang', '/today', '/hi', '/hi/horoscope', '/bn/signs/leo']
 const NOT_FOUND = ['/zz-nope', '/signs/zz-nope', '/hi/zz-nope', '/bn/signs/zz-nope']
+const ROUTES = ['', '/about', '/account', '/achievements', '/compatibility', '/compatibility/invite', '/eclipse', '/explore',
+  '/family', '/family/join', '/feedback', '/horoscope', '/kundli', '/offline', '/panchang', '/privacy', '/signs', '/signs/leo',
+  '/terms', '/today', '/zz-nope']
+const WITH_PROFILE = ['/today', '/family', '/achievements']
+// One saved profile (lib/wellness/store.js), so Today, Family and Achievements draw their full screens.
+const PROFILE = JSON.stringify({ version: 2, activeId: 'e2e1', members: [{ id: 'e2e1', name: 'Asha', relation: 'self', dob: '1990-08-10', system: 'tropical', color: '#7c3aed', hidden: [] }], logs: {}, plans: {}, pastPlans: {}, deleted: {}, seenBadges: {} })
+const NAMESPACES = Object.keys(require(path.join(__dirname, '../../messages/en.json')))
+const RAW_KEY = new RegExp(`(?:^|[\\s(])(?:${NAMESPACES.join('|')})\\.[a-zA-Z][\\w.]*(?=$|[\\s).,:])`, 'm')
 
 async function waitFor(url, ms) {
   const end = Date.now() + ms
@@ -76,6 +88,29 @@ async function main() {
       ok(problems.length === 0, `${p} no console errors or failed requests`, problems.slice(0, 5).join(' | '))
       await page.close()
     }
+
+    // Missing messages, every page in every language.
+    const pages = []
+    for (const lang of ['', '/hi', '/bn']) for (const r of ROUTES) pages.push({ url: `${lang}${r}` || '/', profile: false })
+    for (const lang of ['', '/hi', '/bn']) for (const r of WITH_PROFILE) pages.push({ url: `${lang}${r}`, profile: true })
+    const msgCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })
+    await msgCtx.addInitScript(([key, value]) => {
+      if (sessionStorage.getItem('e2e-profile') === '1') localStorage.setItem(key, value)
+      else localStorage.removeItem(key)
+    }, ['zodiacsign.wellness', PROFILE])
+    for (const { url, profile } of pages) {
+      const page = await msgCtx.newPage()
+      const missing = []
+      page.on('console', (m) => { if (/MISSING_MESSAGE/.test(m.text())) missing.push(m.text().slice(0, 160)) })
+      if (profile) await page.addInitScript(() => sessionStorage.setItem('e2e-profile', '1'))
+      await page.goto(BASE + url, { waitUntil: 'load' })
+      await page.waitForTimeout(1200)
+      const text = await page.evaluate(() => document.body.innerText)
+      const raw = RAW_KEY.exec(text)
+      ok(missing.length === 0 && !raw, `${url}${profile ? ' (with a profile)' : ''} has all its messages`, [...missing.slice(0, 2), raw ? `shows "${raw[0].trim()}"` : ''].filter(Boolean).join(' | '))
+      await page.close()
+    }
+    await msgCtx.close()
 
     for (const p of NOT_FOUND) {
       const r = await fetch(BASE + p, { redirect: 'manual' })

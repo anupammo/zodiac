@@ -8,7 +8,7 @@ import { useTranslations, useLocale } from 'next-intl'
 import { useWellness, actions } from '@/lib/wellness/store'
 import { dayKey, addDays, targetsFor, evaluateDay, memberStats, familyStreakDays, TASKS, weekRecap, weekKey } from '@/lib/wellness/engine'
 import { personalNumbers, WEEKDAY_COLORS } from '@/lib/cosmic/data'
-import { memberSign } from './shared'
+import { memberSign } from '@/lib/zodiacLogic'
 
 export const STATUS_KEY = '/__zs/status.json'
 export const OPS_KEY = '/__zs/ops.json'
@@ -37,10 +37,11 @@ export function ownerOf(state) {
 
 export default function StatusSync() {
   const state = useWellness()
-  const s = useTranslations('smart')
-  const c = useTranslations('cosmic')
-  const tasksT = useTranslations('tasks')
-  const badgesT = useTranslations('badges')
+  // 'status' is built for this component by i18n/clientNamespaces.js statusMessages():
+  // the few strings the lines use, not the whole smart, cosmic, tasks and badges namespaces.
+  const st = useTranslations('status')
+  const s = (key, values) => st(`smart.${key}`, values)
+  const c = (key, values) => st(key, values) // colors.<key>, mantra.<planet>
   const locale = useLocale()
   const owner = state?.members?.length ? ownerOf(state) : null
   // The birth chart only changes when birth details do; the astronomy code loads on demand.
@@ -86,7 +87,7 @@ export default function StatusSync() {
     for (const [task, [badge, need]] of Object.entries(COUNT_BADGE)) {
       if (!(task in targets) || stats.badges[badge]) continue
       const remaining = need - (stats.counts?.[task] || 0)
-      if (remaining > 0 && (!near || remaining < near.left)) near = { left: remaining, badge: badgesT(`${badge}.name`) }
+      if (remaining > 0 && (!near || remaining < near.left)) near = { left: remaining, badge: st(`badges.${badge}.name`) }
     }
     const nearLine = near && near.left <= 3 ? ` ${s('badgeNear', near)}` : ''
 
@@ -125,7 +126,7 @@ export default function StatusSync() {
     writeCache(STATUS_KEY, {
       date: today, tomorrowDate: tomorrowKey, memberId: m.id, lines, tomorrow,
       actions: { mantra: 'mantra' in targets && !day.mantra ? { task: 'mantra', title: s('actionDone') } : null },
-      labels: { logged: s('logged'), loggedBody: tasksT('mantra.name') },
+      labels: { logged: s('logged'), loggedBody: st('mantraTask') },
     })
   }, [state, locale, profile]) // eslint-disable-line react-hooks/exhaustive-deps
 
