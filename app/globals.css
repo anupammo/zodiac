@@ -857,6 +857,12 @@ html.has-app-toast .net-status-region { bottom: calc(max(1rem, env(safe-area-ins
   .hf-system { margin-top: 0.9rem; }
   .hf-toggle { width: auto; }
 }
+/* The smallest phones (iPhone SE 1st gen, 320x568): the button ended about 2px under the
+   bottom tab bar. A slightly shorter field, button and gap above them keep it clear. */
+@media (max-width: 359.98px) and (max-height: 640px) {
+  .hero-home .hero-subtitle { margin-bottom: 1.25rem; }
+  .hf-input, .hf-cta { height: 3rem; }
+}
 /* Tablets and phones: the wheel and the caption under it (about 6.5rem) fit
    between the navbar and the bottom tab bar, so a reveal is seen whole on a
    short screen too (large browser zoom). On the shortest screens (phones on
