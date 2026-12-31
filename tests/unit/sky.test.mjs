@@ -94,3 +94,34 @@ test('Sky explainers: links show only while the event is near', () => {
   assert.deepEqual(currentExplainers('2027-03-10'), ['mercury-retrograde-february-2027'])
   assert.deepEqual(currentExplainers('2027-03-24'), [])
 })
+
+test('Bengali explainer text puts the part of the day before the time, so case endings join the digits', async () => {
+  const { skyVars, fill, skyContent } = await import('@/lib/sky/content.js')
+  const names = { mantra: () => 'মন্ত্র', nakshatra: () => 'নক্ষত্র' }
+  for (const slug of SKY_SLUGS) {
+    const text = JSON.stringify(fill(skyContent('bn').articles[slug], skyVars(slug, 'bn', names)))
+    for (const bad of ['রাত্রি-এ', 'রাত-এ', 'ভোর-এ', 'সকাল-এ', 'ভোর-এর', 'রাত্রি-এর', 'দুপুর-এ', 'বিকাল-এ', 'সন্ধ্যা-এ']) assert.ok(!text.includes(bad), `${slug}: ${bad}`)
+    assert.match(text, /(?:রাত|ভোর|সকাল|দুপুর|বিকাল|সন্ধ্যা) [০-৯]{1,2}:[০-৯]{2}/, slug)
+  }
+  const v = skyVars('mercury-retrograde-february-2027', 'bn', names)
+  assert.equal(v.retroTime, 'রাত ১১:০৫')
+  // Hindi and English are unchanged
+  assert.match(skyVars('lunar-eclipse-february-2027', 'hi', names).p1Time, /^रात 2:42$/)
+  assert.match(skyVars('lunar-eclipse-february-2027', 'en', names).p1Time, /^2:42\s?am$/i)
+})
+
+test('every page that lists sky explainers is rebuilt at least hourly and passes the day', async () => {
+  const { readFileSync, readdirSync, statSync } = await import('node:fs')
+  const { join } = await import('node:path')
+  const pages = []
+  const walk = (dir) => { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) walk(p); else if (f === 'page.js') pages.push(p) } }
+  walk('app')
+  const using = pages.filter((p) => readFileSync(p, 'utf8').includes("from '@/components/sky/SkyLinks'"))
+  assert.ok(using.length >= 4, using.join(','))
+  for (const p of using) {
+    const src = readFileSync(p, 'utf8')
+    const r = src.match(/export const revalidate = (\d+)/)
+    assert.ok(r && Number(r[1]) <= 3600, `${p}: export const revalidate (at most 3600)`)
+    for (const tag of src.match(/<SkyLinks\b[^>]*>/g)) assert.match(tag, /\bday=\{/, `${p}: ${tag}`)
+  }
+})

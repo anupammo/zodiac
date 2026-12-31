@@ -4,8 +4,12 @@ import PageHeader from '@/components/PageHeader'
 import JsonLd from '@/components/JsonLd'
 import ListRows from '@/components/ListRows'
 import SkyLinks from '@/components/sky/SkyLinks'
+import { siteDayKey } from '@/lib/siteDay'
 
 // Phone hub for the astrology pages that have no tab of their own.
+// The "coming up in the sky" links change with the day (lib/sky/explainers.js showFrom/showUntil).
+export const revalidate = 3600
+
 export async function generateMetadata({ params }) {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'meta' })
@@ -36,7 +40,7 @@ export default async function ExplorePage({ params }) {
       <div className="container mw-760">
         <PageHeader band={false} crumbs={crumbs} title={t('title')} subtitle={t('subtitle')} />
         <ListRows rows={tools} label={t('title')} className="mb-4" />
-        <SkyLinks id="explore-sky" className="mb-4" />
+        <SkyLinks day={siteDayKey()} id="explore-sky" className="mb-4" />
         <h2 id="explore-progress" className="app-section-title">{t('progress')}</h2>
         <ListRows rows={progress} labelledBy="explore-progress" />
       </div>

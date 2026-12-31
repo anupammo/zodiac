@@ -6,8 +6,12 @@ import ShareBar from '@/components/ShareBar'
 import EclipseView from '@/components/astro/Eclipses'
 import { Link } from '@/i18n/navigation'
 import SkyLinks from '@/components/sky/SkyLinks'
+import { siteDayKey } from '@/lib/siteDay'
 
 const FAQ = ['q1', 'q2', 'q3', 'q4']
+
+// The "coming up in the sky" links change with the day (lib/sky/explainers.js showFrom/showUntil).
+export const revalidate = 3600
 
 export async function generateMetadata({ params }) {
   const { locale } = await params
@@ -39,7 +43,7 @@ export default async function EclipsePage({ params }) {
         <section className="section-dark py-4">
           <div className="container mw-900">
             <EclipseView initialCity={city} />
-            <SkyLinks only="lunar" id="e-sky" className="mt-4" />
+            <SkyLinks day={siteDayKey()} only="lunar" id="e-sky" className="mt-4" />
             <div className="prose-cosmic mt-5">
               <section aria-labelledby="e-lunar">
                 <h2 id="e-lunar">{e('lunarH')}</h2>
