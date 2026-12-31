@@ -300,7 +300,8 @@ Tests live in `tests/`: `tests/unit/*.test.mjs`, their fixtures in `tests/fixtur
 - [x] Privacy and Terms updated for accounts: Claude (Reviewer still to check, p9)
 - [x] End-to-end test (two devices, account switch, 401/403/409, delete): Claude
 - [ ] Two real phones with real Google sign-in, then release: Claude and You
-- [ ] Monthly job: email, then delete accounts unused for 3 years (as the privacy policy says): Claude
+- [x] Monthly job: email, then delete accounts unused for 3 years (as the privacy policy says), report-only until enforced (docs/ACCOUNTS.md): Claude
+- [ ] Apply migration 010, create the `accounttick` function and monthly trigger, choose an email provider, then set `ACCOUNT_RETENTION_MODE=enforce`: You
 
 ### Soft launch (28 Dec 2026 – 14 Jan 2027)
 - [ ] Invite 50–100 friends and family through the app's invite links: You
