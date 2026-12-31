@@ -33,6 +33,13 @@ const runtimeCaching = [
     handler: 'NetworkFirst',
     options: { cacheName: 'pages-rsc', networkTimeoutSeconds: 4, expiration: { maxEntries: 64, maxAgeSeconds: WEEK } },
   },
+  // Web fonts: hashed file names, so a stored copy never goes stale. Replaces next-pwa's
+  // default font rule (4 entries), which a Hindi or Bengali page alone would overflow.
+  {
+    urlPattern: ({ url, sameOrigin }) => sameOrigin && /\.woff2$/.test(url.pathname),
+    handler: 'CacheFirst',
+    options: { cacheName: 'static-font-assets', expiration: { maxEntries: 32, maxAgeSeconds: 365 * 24 * 60 * 60 } },
+  },
   // Full page loads (and the offline warm-up fetches, which ask for text/html).
   // Same as the default 'pages' rule, but limited to HTML because it now runs
   // before the default image/font/script rules.
@@ -92,7 +99,14 @@ const withPWA = require('@ducanh2912/next-pwa').default({
     navigationPreload: true,
     // next-pwa's defaults, plus the .woff/.ttf font fallbacks: every browser with
     // service workers uses the .woff2 files, so the others would never render.
-    exclude: [/\/_next\/static\/.*(?<!\.p)\.woff2/, /\.map$/, /^manifest.*\.js$/, /\.(?:woff|ttf)$/,
+    // Fonts: only the Latin faces every page paints and the icon fonts are precached.
+    // The Devanagari, Bengali, latin-ext, Cyrillic and Vietnamese subsets (~580 kB)
+    // are cached when a page first uses them (the 'static-font-assets' rule above).
+    // Asset names here are "static/media/…" (next-pwa's default pattern expects
+    // "/_next/static/…" and so matched none of them).
+    // polyfills-*.js is loaded with nomodule: browsers that run a service worker never ask for it.
+    exclude: [/(?:^|\/)static\/media\/(?!(?:nunito|cinzel)-latin-\d|fa-)[^/]*\.woff2$/, /(?:^|\/)chunks\/polyfills-[^/]*\.js$/,
+      /\.map$/, /^manifest.*\.js$/, /\.(?:woff|ttf)$/,
       // Server route handlers (api/**) get client chunk stubs the browser never asks for.
       /\/chunks\/app\/api\//],
     runtimeCaching,
