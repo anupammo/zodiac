@@ -6,7 +6,9 @@ import { Link } from '@/i18n/navigation'
 import GoogleButton from './GoogleButton'
 import ListRows from '@/components/ListRows'
 import { useWellness } from '@/lib/wellness/store'
-import { accountsEnabled, accountStore, syncNow, signOutHere, signOutEverywhere, deleteAccount, refresh } from '@/lib/account/client'
+import { accountsEnabled, accountStore, syncNow, signOutHere, signOutEverywhere, deleteAccount, refresh, signInWithGoogle } from '@/lib/account/client'
+import { CANONICAL_HOST, LEGACY_ORIGIN, isCanonicalHost } from '@/lib/move/host'
+import { localePath } from '@/lib/site'
 import { intlLocale } from '@/i18n/routing'
 import { APP_VERSION, buildDate } from '@/lib/pwa/version'
 import { storageState, askPersist } from '@/lib/pwa/persist'
@@ -69,6 +71,9 @@ export default function AccountView() {
   const { meta, status } = useAccount()
   const [checking, setChecking] = useState(true)
   const [error, setError] = useState('')
+  // error=OAuthCallback: Google came back here but the sign-in was started on another address
+  // (NextAuth: "State cookie was missing"). Say so, and offer to bring the data from there.
+  const [movedHint, setMovedHint] = useState(false)
   const [busy, setBusy] = useState('')
   const dlg = useRef(null)
   const [, tick] = useState(0)
@@ -76,9 +81,15 @@ export default function AccountView() {
   // Confirm the session when the page opens, and surface sign-in errors from Google.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
-    if (q.get('error')) setError(t('errorSignIn'))
+    const canonical = isCanonicalHost(window.location.host)
+    const err = q.get('error')
+    if (err && !canonical) setError(t('errorOldHost', { host: CANONICAL_HOST }))
+    else if (err === 'OAuthCallback' || err === 'Callback') { setError(t('errorOAuthCallback', { old: new URL(LEGACY_ORIGIN).host, host: CANONICAL_HOST })); setMovedHint(true) }
+    else if (err) setError(t('errorSignIn'))
     if (!accountsEnabled) { setChecking(false); return }
-    refresh().catch(() => {}).finally(() => setChecking(false))
+    // ?signin=google: "Sign in" was tapped on an old address with nothing to move (lib/move/client.js).
+    const autoSignIn = canonical && q.get('signin') === 'google'
+    refresh().then((u) => { if (autoSignIn && !u) return signInWithGoogle(localePath(locale, '/account')) }).catch(() => {}).finally(() => setChecking(false))
     const id = setInterval(() => tick((n) => n + 1), 30_000)
     return () => clearInterval(id)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -109,7 +120,12 @@ export default function AccountView() {
           </div>
         </header>
 
-        {error && <div className="alert alert-cosmic mb-3" role="alert">{error}</div>}
+        {error && (
+          <div className="alert alert-cosmic mb-3" role="alert">
+            {error}
+            {movedHint && <a className="d-block mt-2 fw-semibold text-reset" href={`${LEGACY_ORIGIN}${localePath(locale, '/')}?move=1`}>{t('moveFromOld')}</a>}
+          </div>
+        )}
 
         {!accountsEnabled ? (
           <section className="glass p-3 p-md-4"><p className="mb-0">{t('comingSoon')}</p></section>

@@ -27,6 +27,7 @@ export const ROUTE_NAMESPACES = {
   feedback: ['feedback'],
   horoscope: ['app', 'cosmic', 'horoscope', 'kit', 'pushAsk', 'reminders', 'share', 'terms', 'whatsapp'],
   kundli: ['astro', 'share'],
+  move: ['account'],
   offline: [],
   panchang: ['astro', 'share'],
   privacy: ['share'],

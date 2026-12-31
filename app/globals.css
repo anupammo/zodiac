@@ -2352,3 +2352,8 @@ html[data-mysign] .kit-home-slot, .kit-home-card { min-height: 25.5rem; }
 /* --swatch: the colour shown (from data). */
 .swatch[style] { background: var(--swatch); }
 .swatch-chip .dot { background: var(--swatch); }
+
+/* Move from the old address (components/move). */
+.wrap-anywhere { overflow-wrap: anywhere !important; }
+.move-logo { border-radius: 12px; flex: none; }
+.move-item-icon { width: 18px; text-align: center; }

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import createMiddleware from 'next-intl/middleware'
 import { routing } from './i18n/routing'
 import { SIGN_SLUGS } from './lib/signSlugs'
+import { CANONICAL_ORIGIN, MOVED_COOKIE, isCanonicalHost } from './lib/move/host'
 
 const intl = createMiddleware(routing)
 const prefixed = new RegExp(`^/(${routing.locales.join('|')})(?=/|$)`)
@@ -14,7 +15,30 @@ const PATH_HEADER = 'x-zs-path'
 const signSlugs = new Set(SIGN_SLUGS)
 const signPage = new RegExp(`^/(?:${routing.locales.join('|')})/signs/([^/]+)/?$`)
 
+// Old addresses (docs/MOVE.md): search engines and link previews, and visitors whose data has
+// already moved (the zs_moved cookie), go to the same page on the canonical address. Pages
+// only: /api (the push cron calls the old address), /_next, the service worker, manifests,
+// icons and every other file never get here (see config.matcher) or are let through below,
+// and /offline stays, because the old address's service worker precaches it.
+// Googlebot, bingbot, Applebot, Twitterbot… all end in "bot"; WhatsApp's link preview sends a bare
+// "WhatsApp/2.x" (its in-app browsers send a Mozilla/… string and are not matched).
+const CRAWLER = /bot\b|crawler|spider|slurp|bingpreview|facebookexternalhit|embedly|quora link preview|vkshare|google-inspectiontool|googleother|storebot-google|feedfetcher|mediapartners-google|^whatsapp\//i
+const OFFLINE = new RegExp(`^(?:/(?:${routing.locales.join('|')}))?/offline/?$`)
+function movedAway(request) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return null
+  if (isCanonicalHost(request.headers.get('host'))) return null
+  const { pathname, search, searchParams } = request.nextUrl
+  if (/^\/(?:api|_next|_vercel)(?:\/|$)/.test(pathname) || /\.[^/]*$/.test(pathname) || OFFLINE.test(pathname)) return null
+  const ua = request.headers.get('user-agent') || ''
+  const crawler = CRAWLER.test(ua)
+  // ?move=1: the canonical address's "bring them from the old address" link, so the card can show again.
+  if (!crawler && (!request.cookies.has(MOVED_COOKIE) || searchParams.has('move'))) return null
+  return NextResponse.redirect(new URL(`${pathname}${search}`, CANONICAL_ORIGIN), 308)
+}
+
 export default function middleware(request) {
+  const moved = movedAway(request)
+  if (moved) return moved
   // The service worker precaches /offline once and shows it for every page that
   // can't load. It carries all three languages and picks one from the address
   // bar, so it must not follow the language cookie or Accept-Language (that made
