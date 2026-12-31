@@ -21,7 +21,7 @@ Neon scheduled trigger (monthly, UTC) ─▶ Neon Function "accounttick"
 ## Rules
 
 - **Notice due:** `last_seen` is at least 3 years minus 30 days ago, and there is no notice since
-  `last_seen` (a visit after a notice voids it). With an email provider, an earlier `'none'` notice is
+  `last_seen` (a visit after a notice voids it). Once an email path exists, an earlier `'none'` notice is
   sent again by email (and its 30 days restart).
 - **Delete due:** `last_seen` is at least 3 years ago **and** a notice since `last_seen` is at least
   30 days old **and** that notice was emailed (`channel = 'email'`). A `'none'` notice never leads
@@ -48,24 +48,23 @@ Neon scheduled trigger (monthly, UTC) ─▶ Neon Function "accounttick"
 | `?max=N` | Lowers both caps for that run (cannot raise them) |
 | `ACCOUNT_RETENTION_ALLOW_UNNOTIFIED=1` | Also delete after a `'none'` notice (see Rules) |
 
-## Notice sender (optional)
+## Notice sender
 
-No email provider is configured today. Then the notice is recorded with channel `'none'` and nothing is
-sent, so with the default settings **no account is ever deleted** until email is set up; the log shows
-how many accounts are waiting (`deleteBlocked`).
+No email path is built in, on purpose: user data stays with us, and the project uses no third-party
+services, so the code has no email provider (an earlier draft had a Resend path; it was removed
+before release). The notice is recorded with channel `'none'` and nothing is sent, so with the
+default settings **no account is ever deleted**; the log shows how many accounts are waiting
+(`deleteBlocked`).
 
-To send real emails, set both (Vercel, Production):
-
-| Name | Secret? | Value |
-|---|---|---|
-| `RESEND_API_KEY` | **yes** | API key from [Resend](https://resend.com) (plain HTTPS API, `POST https://api.resend.com/emails/batch`, 100 emails a call) |
-| `ACCOUNT_EMAIL_FROM` | no | e.g. `ZodiacSign <no-reply@anupammondal.in>` (the domain must be verified in Resend) |
-| `ACCOUNT_EMAIL_REPLY_TO` | no | optional reply-to address |
-
-The email (English, with one line in Hindi and Bengali) says the account will be deleted in 30 days
-and links to `${NEXTAUTH_URL}/account`; signing in once keeps it. Only the address and first name go to
-the provider, and only for accounts that are due. Using Resend makes it a processor of those
-addresses: add it to the privacy page when you turn it on.
+To send real notices later, the owner decides on a mail path they run themselves (for example their
+own mail server for `anupammondal.in`), records that decision in `docs/PRODUCT_PLAN.md` and on the
+privacy page, and adds it in `pickSender()` (`lib/account/retention.js`) as
+`{ channel: 'email', send(list) }`, where `send` gets `{ id, email, name }` for each due account and
+returns the set of ids whose email was accepted. The words are `NOTICE` in the same file (English,
+with one line in Hindi and Bengali): the account will be deleted in 30 days, with a link to
+`${NEXTAUTH_URL}/account`; signing in once keeps it. The database test
+(`tests/db/retention.test.mjs`, "email sender") covers the job's side of that interface with a
+stand-in sender.
 
 ## Schedule it (monthly, like `pushtick`)
 

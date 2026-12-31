@@ -154,17 +154,20 @@ test('cap on notices', async () => {
   assert.equal((await R.runRetention({ config: enforce(), sender: R.noneSender, sql })).warned, 1)
 })
 
+// { channel: 'email' } sender over `deliver(list) → accepted?` (the interface lib/account/retention.js expects).
+const mailSender = (deliver) => ({ channel: 'email', async send(list) { return (await deliver(list)) ? new Set(list.map((u) => u.id)) : new Set() } })
+
 test('email sender: emails due accounts (and upgrades "none" notices); a refused batch records nothing', async () => {
   await population()
   const calls = []
-  const ok = R.resendSender({ apiKey: 'k', from: 'ZodiacSign <no-reply@example.test>', url: 'https://example.test/account',
-    fetchImpl: async (u, init) => { calls.push({ u, body: JSON.parse(init.body), auth: init.headers.authorization }); return new Response('{}', { status: 200 }) } })
+  // A stand-in for an email path the owner runs (none is built in: no third-party services).
+  const ok = mailSender(async (list) => { calls.push(list.map((u) => ({ to: u.email, text: R.NOTICE.text(u.name, 'https://example.test/account') }))); return true })
   const s = await R.runRetention({ config: enforce(), sender: ok, sql })
   assert.equal(s.channel, 'email'); assert.equal(s.deleted, 1)
   // window, oldUnwarned, staleNotice and unnotified (old "none" notice, has an email) get an email now.
-  assert.equal(s.warned, 4); assert.equal(calls.length, 1); assert.equal(calls[0].u, 'https://api.resend.com/emails/batch')
-  assert.deepEqual(calls[0].body.map((m) => m.to[0]).sort(), ['oldUnwarned@example.test', 'staleNotice@example.test', 'unnotified@example.test', 'window@example.test'])
-  assert.match(calls[0].body[0].text, /https:\/\/example\.test\/account/)
+  assert.equal(s.warned, 4); assert.equal(calls.length, 1)
+  assert.deepEqual(calls[0].map((m) => m.to).sort(), ['oldUnwarned@example.test', 'staleNotice@example.test', 'unnotified@example.test', 'window@example.test'])
+  assert.match(calls[0][0].text, /https:\/\/example\.test\/account/)
   for (const l of ['window', 'oldUnwarned', 'staleNotice', 'unnotified']) assert.equal((await row(l)).retention_warn_channel, 'email')
   // The upgraded notice restarts the 30 days: unnotified is not deleted on the next run.
   const again = await R.runRetention({ config: enforce(), sender: ok, sql })
@@ -172,7 +175,7 @@ test('email sender: emails due accounts (and upgrades "none" notices); a refused
 
   await population()
   const before = await snapshot()
-  const bad = R.resendSender({ apiKey: 'k', from: 'x@example.test', url: 'u', fetchImpl: async () => new Response('no', { status: 500 }) })
+  const bad = mailSender(async () => false)
   const log = console.log; console.log = () => {}
   const f = await R.runRetention({ config: enforce({}, { ACCOUNT_RETENTION_MAX_DELETES: '0' }), sender: bad, sql })
   console.log = log

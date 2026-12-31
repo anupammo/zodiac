@@ -12,7 +12,7 @@ async function handle(request) {
   if (!authorizedCron(request)) return Response.json({ error: 'unauthorized' }, { status: 401 })
   if (!process.env.DATABASE_URL || process.env.ACCOUNT_STORE === 'memory') return Response.json({ error: 'accounts database not configured' }, { status: 503 })
   const q = Object.fromEntries(new URL(request.url).searchParams)
-  const stats = await runRetention({ config: retentionConfig(process.env, q), sender: pickSender(process.env) })
+  const stats = await runRetention({ config: retentionConfig(process.env, q), sender: pickSender() })
   console.log('account retention', JSON.stringify(stats))
   return Response.json({ ok: true, ...stats }, { headers: { 'cache-control': 'no-store' } })
 }
