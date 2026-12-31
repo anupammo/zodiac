@@ -28,10 +28,10 @@ const BASE = (process.env.BASE || `http://localhost:${PORT}`).replace(/\/$/, '')
 
 const PAGES = ['/', '/signs/leo', '/horoscope', '/panchang', '/today', '/hi', '/hi/horoscope', '/bn/signs/leo']
 const NO_SW_PAGES = ['/', '/signs/leo', '/today']
-const NOT_FOUND = ['/zz-nope', '/signs/zz-nope', '/hi/zz-nope', '/bn/signs/zz-nope']
+const NOT_FOUND = ['/zz-nope', '/signs/zz-nope', '/hi/zz-nope', '/bn/signs/zz-nope', '/sky/zz-nope']
 const ROUTES = ['', '/about', '/account', '/achievements', '/compatibility', '/compatibility/invite', '/eclipse', '/explore',
-  '/family', '/family/join', '/feedback', '/horoscope', '/kundli', '/offline', '/panchang', '/privacy', '/signs', '/signs/leo',
-  '/terms', '/today', '/zz-nope']
+  '/family', '/family/join', '/feedback', '/horoscope', '/kundli', '/move', '/offline', '/panchang', '/privacy', '/signs', '/signs/leo',
+  '/sky/mercury-retrograde-february-2027', '/sky/lunar-eclipse-february-2027', '/terms', '/today', '/zz-nope']
 const WITH_PROFILE = ['/today', '/family', '/achievements']
 // One saved profile (lib/wellness/store.js), so Today, Family and Achievements draw their full screens.
 const PROFILE = JSON.stringify({ version: 2, activeId: 'e2e1', members: [{ id: 'e2e1', name: 'Asha', relation: 'self', dob: '1990-08-10', system: 'tropical', color: '#7c3aed', hidden: [] }], logs: {}, plans: {}, pastPlans: {}, deleted: {}, seenBadges: {} })
