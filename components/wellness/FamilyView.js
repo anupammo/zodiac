@@ -61,7 +61,7 @@ export default function FamilyView({ traits = {} }) {
 
   return (
     <div className="app-shell">
-      <div className="container" style={{ maxWidth: 1100 }}>
+      <div className="container mw-1100">
         <header className="d-flex align-items-center justify-content-between gap-3 mb-4">
           <div className="d-flex align-items-center gap-3 min-w-0">
             <Icon3D name="family" size={60} />
@@ -86,7 +86,7 @@ export default function FamilyView({ traits = {} }) {
           <section id="family-empty" className={`glass empty-hero mb-4${pre}`}>
             <div className="icon-cluster" aria-hidden="true">{['family', 'moon', 'star'].map((n) => <Icon3D key={n} name={n} size={56} />)}</div>
             <h2 className="app-section-title">{t('emptyTitle')}</h2>
-            <p className="muted mx-auto" style={{ maxWidth: 520 }}>{t('emptyText')}</p>
+            <p className="muted mx-auto mw-520">{t('emptyText')}</p>
             <button type="button" className="btn btn-gold px-4" onClick={() => setSheet({ open: true, member: null })}>{t('addFirst')}</button>
           </section>
         )}
@@ -121,7 +121,7 @@ export default function FamilyView({ traits = {} }) {
             </button>
           </div>
           {/* Visual only: announce() speaks the same text through the shared live region. */}
-          {msg && <p className="small mt-2 mb-0" style={{ color: msg.ok ? '#86efac' : '#fca5a5' }}>{msg.text}</p>}
+          {msg && <p className={`small mt-2 mb-0 ${msg.ok ? 'text-ok-soft' : 'text-bad-soft'}`}>{msg.text}</p>}
           <AnalyticsSwitch t={t} />
         </section>
         <Disclaimer className={pre} />
@@ -184,8 +184,8 @@ function MemberCard({ member, traits, data, loading, owner, ownerData, onEdit })
                 {p.dasha && <div><dt>{c('dashaL')}</dt><dd>{c('dashaValue', { maha: a(`planets.${p.dasha.maha}`), sub: a(`planets.${p.dasha.sub || p.dasha.maha}`), until: dateF(p.dasha.subEnd || p.dasha.mahaEnd) })}</dd></div>}
                 <div><dt>{c('elementL')}</dt><dd>{c(`elements.${moonEl}`)}</dd></div>
                 <div><dt>{c('stoneL')}</dt><dd>{c(`stones.${p.remedy.stone}`)} · {c(`metals.${p.remedy.metal}`)}</dd></div>
-                <div className="wide" style={{ gridColumn: '1 / -1' }}><dt>{c('colorsL')}</dt><dd>{p.remedy.colors.map((k) => <Swatch key={k} color={k} label={c(`colors.${k}`)} />)}</dd></div>
-                <div className="wide" style={{ gridColumn: '1 / -1' }}><dt>{c('mantraL')}</dt><dd><span className="mantra">{c(`mantra.${p.remedy.planet}`)}</span></dd></div>
+                <div className="wide grid-full"><dt>{c('colorsL')}</dt><dd>{p.remedy.colors.map((k) => <Swatch key={k} color={k} label={c(`colors.${k}`)} />)}</dd></div>
+                <div className="wide grid-full"><dt>{c('mantraL')}</dt><dd><span className="mantra">{c(`mantra.${p.remedy.planet}`)}</span></dd></div>
               </dl>
               {!p.moonSure && <p className="small muted mt-2 mb-0">* {c('moonUnsure')}</p>}
               {sign && traits[sign.slug] && (
@@ -214,7 +214,7 @@ function MemberCard({ member, traits, data, loading, owner, ownerData, onEdit })
               <div className="tip">
                 <Icon3D name="heart" size={34} />
                 <div>
-                  <strong className="d-block small" style={{ color: 'var(--color-gold)' }}>{c('understandTitle', { name: member.name })}</strong>
+                  <strong className="d-block small text-gold">{c('understandTitle', { name: member.name })}</strong>
                   <span className="small">{c(`understand.${moonEl}`)}</span>
                 </div>
               </div>
@@ -222,7 +222,7 @@ function MemberCard({ member, traits, data, loading, owner, ownerData, onEdit })
                 <div className="tip">
                   <Icon3D name="family" size={34} />
                   <div>
-                    <strong className="d-block small" style={{ color: 'var(--color-gold)' }}>{c('getAlongTitle', { a: owner.name, b: member.name })} · {c(`harmonyLevel.${pair.score}`)}</strong>
+                    <strong className="d-block small text-gold">{c('getAlongTitle', { a: owner.name, b: member.name })} · {c(`harmonyLevel.${pair.score}`)}</strong>
                     <span className="small">{c(`getAlong.${pair.pair}`)} {c(`aspect.${pair.aspect}`)}</span>
                   </div>
                 </div>
@@ -297,7 +297,7 @@ function FamilyHarmony({ members, profiles }) {
         <li><strong>{c('bestPair', { a: best.x.name, b: best.y.name })}</strong><span className="d-block small">{c(`getAlong.${best.pair}`)}</span></li>
         {hard && <li><strong>{c('frictionPair', { a: hard.x.name, b: hard.y.name })}</strong><span className="d-block small">{c(`getAlong.${hard.pair}`)} {c(`aspect.${hard.aspect}`)}</span></li>}
       </ul>
-      <p className="muted mt-2 mb-0" style={{ fontSize: '0.75rem' }}>{c('harmonyNote')}</p>
+      <p className="muted mt-2 mb-0 fs-caption">{c('harmonyNote')}</p>
     </section>
   )
 }
@@ -321,7 +321,7 @@ function AnalyticsSwitch({ t }) {
           onChange={(e) => { setAnalytics(e.target.checked); setOn(e.target.checked) }} />
         <span className="small">{t('analyticsLabel')}</span>
       </label>
-      <span id="analytics-help" className="d-block muted" style={{ fontSize: '0.75rem' }}>{blocked ? t('analyticsBlocked') : t('analyticsHelp')}</span>
+      <span id="analytics-help" className="d-block muted fs-caption">{blocked ? t('analyticsBlocked') : t('analyticsHelp')}</span>
     </div>
   )
 }

@@ -35,8 +35,8 @@ export default function Matches({ sign, id = 'matches' }) {
   const m = signMatches(sign.slug)
   return (
     <section className="mb-5" aria-labelledby={id}>
-      <h2 id={id} className="kit-h2 mb-0"><i className="fas fa-heart me-2" style={{ color: 'var(--color-gold)' }} aria-hidden="true" />{k('matchesTitle')}</h2>
-      <div className="section-divider" style={{ margin: '0.5rem 0 1.25rem' }} />
+      <h2 id={id} className="kit-h2 mb-0"><i className="fas fa-heart me-2 text-gold" aria-hidden="true" />{k('matchesTitle')}</h2>
+      <div className="section-divider divider-start-sm" />
       <div className="cosmic-card p-3 p-md-4">
         <div className="row g-4">
           <div className="col-md-6">

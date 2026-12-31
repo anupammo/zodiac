@@ -60,7 +60,10 @@ const runtimeCaching = [
 
 const withPWA = require('@ducanh2912/next-pwa').default({
   dest: 'public',
-  register: true,
+  // next-pwa still creates window.workbox, but lib/pwa/update.js registerWorker() (called by
+  // AppUpdate) registers it: Workbox's own register() throws where registration is blocked
+  // or resolves to nothing (some privacy modes, Playwright's serviceWorkers: 'block').
+  register: false,
   // next-pwa would reload the page on every 'online' event, throwing away
   // half-filled forms on flaky networks. AccountSync/FamilySync resync instead.
   reloadOnOnline: false,

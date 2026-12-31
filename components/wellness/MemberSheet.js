@@ -168,7 +168,7 @@ export default function MemberSheet({ open, member, isFirst, onClose }) {
                 <span key={c}>
                   <input type="radio" className="visually-hidden" name="m-color" id={`m-color-${i}`} value={c}
                     checked={form.color === c} onChange={() => setForm((f) => ({ ...f, color: c }))} />
-                  <label htmlFor={`m-color-${i}`} className="swatch" style={{ background: c }} title={t(`colors.${COLOR_NAMES[i]}`)}>
+                  <label htmlFor={`m-color-${i}`} className="swatch" style={{ '--swatch': c }} title={t(`colors.${COLOR_NAMES[i]}`)}>
                     <span className="visually-hidden">{t(`colors.${COLOR_NAMES[i]}`)}</span>
                   </label>
                 </span>

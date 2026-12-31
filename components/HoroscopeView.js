@@ -111,28 +111,15 @@ export default function HoroscopeView({ initialDate, kitPools, skyFacts }) {
                       type="button"
                       aria-pressed={selectedSign === s.slug}
                       onClick={() => choose(s.slug)}
-                      style={{
-                        background: selectedSign === s.slug ? 'rgba(108,63,197,0.25)' : 'transparent',
-                        border: selectedSign === s.slug ? '1px solid rgba(108,63,197,0.5)' : '1px solid transparent',
-                        borderRadius: 10,
-                        padding: '0.5rem 0.75rem',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.6rem',
-                        transition: 'all 0.2s ease',
-                        width: '100%',
-                        textAlign: 'start',
-                        color: selectedSign === s.slug ? 'var(--color-text-primary)' : 'var(--color-text-muted)',
-                      }}
+                      className="hs-sign"
                     >
                       <SignGlyph sign={s} size={28} />
                       <div>
-                        <div style={{ fontFamily: 'var(--font-heading)', fontSize: '0.85rem', fontWeight: 600 }}>
+                        <div className="hs-sign-name">
                           {s.name}
                           {mine === s.slug && <i className="fas fa-star kit-mine-star" role="img" aria-label={k('remembered')} />}
                         </div>
-                        <div style={{ fontSize: 'var(--fs-footnote)', opacity: 0.8 }}>{s.dates.tropical}</div>
+                        <div className="hs-sign-dates">{s.dates.tropical}</div>
                       </div>
                     </button>
                   ))}
@@ -147,15 +134,15 @@ export default function HoroscopeView({ initialDate, kitPools, skyFacts }) {
                 <>
                   {/* Sign header */}
                   <div className="d-flex flex-wrap align-items-center gap-3 mb-4">
-                    <SignGlyph sign={sign} size={72} style={{ filter: 'drop-shadow(0 0 15px rgba(212,175,55,0.4))' }} />
+                    <SignGlyph sign={sign} size={72} className="glyph-glow" />
                     <div className="flex-grow-1">
-                      <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '2rem', margin: 0 }}>
+                      <h2 className="hs-title">
                         {isMine ? k('yourDay', { sign: sign.name }) : sign.name}
                       </h2>
-                      <p style={{ color: 'var(--color-text-muted)', margin: 0 }}>
+                      <p className="text-muted-cosmic m-0">
                         {sign.dates.tropical} · {t('ruledBy', { planet: terms(`planets.${sign.planet}`) })}
                       </p>
-                      <p style={{ color: 'var(--color-gold)', margin: 0, fontSize: '0.9rem' }}>
+                      <p className="hs-date">
                         <time dateTime={horoscope.date}>{t('forDate', { date: dateLabel })}</time>
                       </p>
                     </div>
@@ -180,7 +167,7 @@ export default function HoroscopeView({ initialDate, kitPools, skyFacts }) {
                         className={`nav-link ${period === id ? 'active' : ''}`}
                         onClick={() => { setPeriod(id); track('kit_tab', id) }}
                       >
-                        <i className={`fas ${icon} me-2`} style={{ fontSize: '0.8rem' }} aria-hidden="true" />
+                        <i className={`fas ${icon} me-2 icon-sm`} aria-hidden="true" />
                         {label}
                       </button>
                     ))}

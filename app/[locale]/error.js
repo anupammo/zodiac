@@ -20,9 +20,9 @@ export default function ErrorPage({ error, reset }) {
 
   return (
     <div className="app-shell">
-      <div className="container" style={{ maxWidth: 560 }}>
+      <div className="container mw-560">
         <section className="glass p-4 p-md-5 text-center" role="alert" aria-labelledby="error-title">
-          <div className="mb-3" aria-hidden="true" style={{ fontSize: '2.5rem', color: 'var(--color-gold)' }}>
+          <div className="mb-3 emoji-lg text-gold" aria-hidden="true">
             <i className="fas fa-meteor" />
           </div>
           <h1 id="error-title" className="h3 mb-2">{t('title')}</h1>

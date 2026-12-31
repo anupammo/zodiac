@@ -9,7 +9,7 @@ function FooterLinks({ links }) {
       {links.map(({ href, label }) => (
         <li key={href}>
           <Link href={href} className="footer-link">
-            <i className="fas fa-chevron-right me-2" style={{ fontSize: '0.65rem' }} aria-hidden="true" />
+            <i className="fas fa-chevron-right me-2 icon-xxs" aria-hidden="true" />
             {label}
           </Link>
         </li>
@@ -30,12 +30,12 @@ export default function Footer() {
         <div className="row g-5">
           <div className="col-lg-4">
             <p className="d-flex align-items-center gap-2 mb-3">
-              <span style={{ color: 'var(--color-gold)', fontSize: '1.5rem' }} aria-hidden="true">✦</span>
-              <span style={{ fontFamily: 'var(--font-brand)', fontSize: '1.3rem', color: 'var(--color-text-primary)' }}>
+              <span className="footer-brand-star" aria-hidden="true">✦</span>
+              <span className="footer-brand-name">
                 ZodiacSign
               </span>
             </p>
-            <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem', lineHeight: '1.8' }}>{t('about')}</p>
+            <p className="footer-about">{t('about')}</p>
           </div>
 
           <nav className="col-6 col-lg-2" aria-labelledby="footer-explore">
@@ -59,7 +59,7 @@ export default function Footer() {
             <ul className="row g-1 list-unstyled mb-0">
               {signs.map((sign) => (
                 <li className="col-6" key={sign.slug}>
-                  <Link href={`/signs/${sign.slug}`} className="footer-link d-flex align-items-center gap-2" style={{ fontSize: '0.85rem' }}>
+                  <Link href={`/signs/${sign.slug}`} className="footer-link d-flex align-items-center gap-2 footer-sign-link">
                     <SignGlyph sign={sign} size={22} />
                     {sign.name}
                   </Link>
@@ -81,14 +81,14 @@ export default function Footer() {
           </nav>
         </div>
 
-        <div className="mt-5 pt-4" style={{ borderTop: '1px solid rgba(212,175,55,0.1)' }}>
-          <p style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem', margin: 0 }}>
+        <div className="mt-5 pt-4 footer-bottom">
+          <p className="footer-credit">
             {t('rights', { year: new Date().getFullYear() })} {t('madeWith')}{' '}
-            <a href="https://anupammondal.in/" target="_blank" rel="noopener" className="footer-link" style={{ fontSize: 'inherit', textDecoration: 'underline' }}>
+            <a href="https://anupammondal.in/" target="_blank" rel="noopener" className="footer-link">
               {t('madeBy')}
             </a>
           </p>
-          <p style={{ color: 'var(--color-text-muted)', fontSize: '0.8rem', margin: '0.4rem 0 0' }}>
+          <p className="footer-note">
             <small className="legal-note">{t('disclaimer')}</small>
           </p>
         </div>

@@ -35,7 +35,7 @@ export default function PageHeader({
   return (
     <Tag className={cls}>
       <StarField density={stars} />
-      <div className="container" style={width ? { maxWidth: width } : undefined}>{inner}</div>
+      <div className={width ? `container mw-${width}` : 'container'}>{inner}</div>
     </Tag>
   )
 }

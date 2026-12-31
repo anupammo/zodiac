@@ -100,7 +100,7 @@ export default function AccountView() {
 
   return (
     <div className="app-shell">
-      <div className="container" style={{ maxWidth: 760 }}>
+      <div className="container mw-760">
         <header className="d-flex align-items-center gap-3 mb-4">
           <Icon3D name="star" size={60} />
           <div>
@@ -132,7 +132,7 @@ export default function AccountView() {
                 {user.image
                   ? <img src={user.image} alt="" width={56} height={56} className="account-avatar" referrerPolicy="no-referrer" />
                   : <span className="account-avatar account-avatar-letter" aria-hidden="true">{(user.name || user.email || '?').slice(0, 1).toUpperCase()}</span>}
-                <div className="flex-grow-1" style={{ minWidth: 0 }}>
+                <div className="flex-grow-1 min-w-0">
                   <h2 id="who-title" className="app-section-title m-0 text-truncate">{user.name || t('you')}</h2>
                   <p className="muted small mb-0 text-truncate">{user.email}</p>
                 </div>
@@ -178,7 +178,7 @@ export default function AccountView() {
               </button>
             </section>
 
-            <dialog ref={dlg} className="sheet" aria-labelledby="del-title" style={{ maxWidth: 440 }}>
+            <dialog ref={dlg} className="sheet mw-440" aria-labelledby="del-title">
               <h2 id="del-title" className="app-section-title">{t('deleteConfirmTitle')}</h2>
               <p>{t('deleteConfirmText')}</p>
               <form method="dialog" className="d-flex flex-wrap justify-content-end gap-2">

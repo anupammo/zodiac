@@ -57,7 +57,7 @@ export default function HomeTodayCard({ sign }) {
         <DayLuck luck={luck} compact />
       </div>
       <div className="kit-home-actions">
-        <Link href={`/horoscope?sign=${sign.slug}`} prefetch={false} className="btn btn-gold btn-sm" style={{ color: '#0d0221' }} onClick={() => track('kit_today', 'home')}>
+        <Link href={`/horoscope?sign=${sign.slug}`} prefetch={false} className="btn btn-gold btn-sm" onClick={() => track('kit_today', 'home')}>
           {k('openDay')}<span aria-hidden="true">&nbsp;→</span>
         </Link>
         <button ref={notMineBtn} type="button" className="btn btn-outline-cosmic btn-sm" onClick={askNotMine} disabled={asking}>{k('notMySign')}</button>

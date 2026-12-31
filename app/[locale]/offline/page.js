@@ -41,20 +41,20 @@ export default async function OfflinePage({ params }) {
   }
 
   return (
-    <section className="hero-section offline-hero" style={{ minHeight: '100vh', background: 'var(--gradient-hero)' }}>
+    <section className="hero-section offline-hero">
       <script dangerouslySetInnerHTML={{ __html: pickLanguage }} />
       <StarField />
-      <div className="container text-center py-5" style={{ position: 'relative', zIndex: 2 }}>
-        <div className="animate-float mb-4" style={{ fontSize: '5rem' }} aria-hidden="true">🌌</div>
+      <div className="container text-center py-5 layer-above">
+        <div className="animate-float mb-4 emoji-3xl" aria-hidden="true">🌌</div>
         {blocks.map(({ l, t }) => (
           <div key={l} lang={l} className="offline-block">
-            <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 'clamp(2rem, 5vw, 3.5rem)', marginBottom: '1rem' }}>
+            <h1 className="offline-title">
               {t.titleStart} <span className="shimmer-text">{t.titleHighlight}</span>
             </h1>
-            <p style={{ color: 'var(--color-text-muted)', fontSize: '1.1rem', maxWidth: 480, margin: '0 auto 2rem', lineHeight: 1.8 }}>{t.text}</p>
-            <div className="p-4 rounded-4 d-inline-block mb-4" style={{ background: 'rgba(108,63,197,0.15)', border: '1px solid rgba(212,175,55,0.2)' }}>
-              <p style={{ color: 'var(--color-text-muted)', margin: 0, fontSize: '0.9rem' }}>
-                <i className="fas fa-wifi me-2" style={{ color: '#e74c3c' }} aria-hidden="true" />
+            <p className="offline-text">{t.text}</p>
+            <div className="p-4 rounded-4 d-inline-block mb-4 offline-box">
+              <p>
+                <i className="fas fa-wifi me-2 text-love" aria-hidden="true" />
                 {t.noConnection}
               </p>
             </div>

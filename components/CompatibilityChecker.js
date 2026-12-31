@@ -45,7 +45,7 @@ export default function CompatibilityChecker({ preselected }) {
         ].map(({ value, setter, label }, idx) => (
           <div className="col-12 col-md-5" key={idx}>
             <label className="form-label-cosmic d-block mb-2" htmlFor={`compat-sign-${idx}`}>
-              <i className={idx === 0 ? 'fas fa-user me-2' : 'fas fa-heart me-2'} style={{ color: 'var(--color-gold)' }} aria-hidden="true" />
+              <i className={idx === 0 ? 'fas fa-user me-2 text-gold' : 'fas fa-heart me-2 text-gold'} aria-hidden="true" />
               {label}
             </label>
             <select
@@ -64,16 +64,15 @@ export default function CompatibilityChecker({ preselected }) {
         ))}
 
         <div className="col-12 col-md-2 d-flex align-items-end justify-content-center">
-          <div className="text-center mb-1" style={{ color: 'var(--color-gold)', fontSize: '1.5rem' }}>✦</div>
+          <div className="text-center mb-1 compat-star">✦</div>
         </div>
       </div>
 
       <button
         type="button"
-        className="btn btn-gold w-100 py-3"
+        className="btn btn-gold w-100 py-3 fs-body"
         onClick={handleCheck}
         disabled={!sign1 || !sign2}
-        style={{ fontSize: '1rem' }}
       >
         <i className="fas fa-heart me-2" aria-hidden="true" />
         {t('check')}
@@ -92,22 +91,22 @@ export function MatchResult({ sign1Data, sign2Data, result, names }) {
       <div className="d-flex justify-content-center align-items-center gap-4 mb-4">
         <div className="text-center">
           <SignGlyph sign={sign1Data} size={64} className="mb-1" />
-          <div style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-text-primary)' }}>{sign1Data.name}</div>
+          <div className="match-name">{sign1Data.name}</div>
           {names?.[0] && <div className="small muted">{names[0]}</div>}
         </div>
-        <div style={{ color: '#e74c3c', fontSize: '2rem' }}>♥</div>
+        <div className="match-heart">♥</div>
         <div className="text-center">
           <SignGlyph sign={sign2Data} size={64} className="mb-1" />
-          <div style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-text-primary)' }}>{sign2Data.name}</div>
+          <div className="match-name">{sign2Data.name}</div>
           {names?.[1] && <div className="small muted">{names[1]}</div>}
         </div>
       </div>
 
-      <div className="text-center mb-3">
-        <div style={{ fontSize: '3rem', fontFamily: 'var(--font-heading)', color: result.color, fontWeight: 700 }}>
+      <div className="text-center mb-3" style={{ '--tone': result.color }}>
+        <div className="match-score">
           {result.score}%
         </div>
-        <div style={{ color: result.color, fontWeight: 700, fontSize: '1.1rem' }}>{t(result.labelKey)}</div>
+        <div className="match-label">{t(result.labelKey)}</div>
       </div>
 
       <div className="compatibility-meter mb-2">
@@ -122,10 +121,10 @@ export function MatchResult({ sign1Data, sign2Data, result, names }) {
             { icon: 'fa-briefcase', label: t('work'), score: subscores.work },
           ].map(({ icon, label, score: s }) => (
             <div className="col-4" key={label}>
-              <div className="text-center p-3" style={{ background: 'rgba(212,175,55,0.05)', borderRadius: 12, border: '1px solid rgba(212,175,55,0.15)' }}>
-                <i className={`fas ${icon} mb-2 d-block`} style={{ color: 'var(--color-gold)' }} aria-hidden="true" />
-                <div style={{ fontWeight: 700, color: 'var(--color-text-primary)' }}>{s}%</div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>{label}</div>
+              <div className="text-center p-3 stat-tile">
+                <i className={`fas ${icon} mb-2 d-block text-gold`} aria-hidden="true" />
+                <div className="stat-tile-value">{s}%</div>
+                <div className="stat-tile-label">{label}</div>
               </div>
             </div>
           ))}

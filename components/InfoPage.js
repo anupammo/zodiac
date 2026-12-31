@@ -50,7 +50,7 @@ export function infoPage(page) {
             width={820}
           />
           <div className="section-dark py-5">
-            <div className="container prose-cosmic" style={{ maxWidth: 820 }}>
+            <div className="container prose-cosmic mw-820">
               {body.sections.map((s, i) => (
                 <section key={i} aria-labelledby={`${page}-s${i}`}>
                   <h2 id={`${page}-s${i}`}>{s.h}</h2>

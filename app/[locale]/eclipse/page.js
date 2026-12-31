@@ -36,7 +36,7 @@ export default async function EclipsePage({ params }) {
       <article>
         <PageHeader crumbs={crumbs} title={e('title')} subtitle={e('sub')} dates={pageDates('eclipse', locale)} width={900} />
         <section className="section-dark py-4">
-          <div className="container" style={{ maxWidth: 900 }}>
+          <div className="container mw-900">
             <EclipseView initialCity={city} />
             <div className="prose-cosmic mt-5">
               <section aria-labelledby="e-lunar">

@@ -144,7 +144,7 @@ export function GuidanceCard({ data, member, initialTab = 'day', children }) {
                 <li key={d.key} className={d.caution ? 'caution' : d.good ? 'good' : ''}>
                   <span className="small">{f.dayKey(d.key)}</span>
                   <strong>{d.caution ? c('cautionShort') : d.good ? c('goodShort') : c('neutralShort')}</strong>
-                  <span className="muted" style={{ fontSize: '0.72rem' }}>{c('moonIn', { ord: ORD(c, d.moonHouse) })}</span>
+                  <span className="muted fs-tiny">{c('moonIn', { ord: ORD(c, d.moonHouse) })}</span>
                 </li>
               ))}
             </ol>
@@ -176,7 +176,7 @@ export function GuidanceCard({ data, member, initialTab = 'day', children }) {
           </div>
         )}
         {children && <div className="mt-3">{children}</div>}
-        <p className="muted mt-3 mb-0" style={{ fontSize: '0.75rem' }}>{c('method')}</p>
+        <p className="muted mt-3 mb-0 fs-caption">{c('method')}</p>
       </div>
     </section>
   )
@@ -236,7 +236,7 @@ export function PlanetsCard({ data }) {
             </tbody>
           </table>
         </div>
-        <p className="muted mt-2 mb-0" style={{ fontSize: '0.75rem' }}>{c('planetsHelp')}</p>
+        <p className="muted mt-2 mb-0 fs-caption">{c('planetsHelp')}</p>
       </div>
     </section>
   )
@@ -268,7 +268,7 @@ export function RemediesCard({ data, compact = false }) {
           <div><dt>{c('numberL')}</dt><dd>{r.number}</dd></div>
           <div className="wide"><dt>{c('mantraL')}</dt><dd><span className="mantra">{c(`mantra.${r.planet}`)}</span> <span className="small muted">{c('mantraHow', { vara })}</span></dd></div>
         </dl>
-        <p className="muted mb-0" style={{ fontSize: '0.75rem' }}><i className="fas fa-circle-info me-1" aria-hidden="true" />{c('gemCaution')}</p>
+        <p className="muted mb-0 fs-caption"><i className="fas fa-circle-info me-1" aria-hidden="true" />{c('gemCaution')}</p>
       </div>
     </section>
   )
@@ -304,7 +304,7 @@ export function MoodCard({ data, logs }) {
             {ins.worst && ins.worst.house !== ins.best?.house && <li>{c('moodWorst', { ord: ORD(c, ins.worst.house), area: c(`houseArea.${ins.worst.house}`) })}</li>}
           </ul>
         )}
-        <p className="muted mt-2 mb-0" style={{ fontSize: '0.75rem' }}>{c('moodPrivacy')}</p>
+        <p className="muted mt-2 mb-0 fs-caption">{c('moodPrivacy')}</p>
       </div>
     </section>
   )

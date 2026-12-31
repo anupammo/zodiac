@@ -857,6 +857,12 @@ html.has-app-toast .net-status-region { bottom: calc(max(1rem, env(safe-area-ins
   .hf-system { margin-top: 0.9rem; }
   .hf-toggle { width: auto; }
 }
+/* The smallest phones (iPhone SE 1st gen, 320x568): the button ended about 2px under the
+   bottom tab bar. A slightly shorter field, button and gap above them keep it clear. */
+@media (max-width: 359.98px) and (max-height: 640px) {
+  .hero-home .hero-subtitle { margin-bottom: 1.25rem; }
+  .hf-input, .hf-cta { height: 3rem; }
+}
 /* Tablets and phones: the wheel and the caption under it (about 6.5rem) fit
    between the navbar and the bottom tab bar, so a reveal is seen whole on a
    short screen too (large browser zoom). On the shortest screens (phones on
@@ -2178,3 +2184,171 @@ html[data-mysign] .kit-home-slot, .kit-home-card { min-height: 25.5rem; }
 .kit-tabs { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; }
 .kit-tabs .nav-link { white-space: nowrap; }
 @media (max-width: 420px) { .kit-tabs .nav-link { padding-left: 0.6rem !important; padding-right: 0.6rem !important; font-size: 0.85rem; } }
+
+/* ── Moved from inline styles ─────────────────────────────────────
+   Small shared pieces that pages and components used to set with style={{…}}.
+   Values that come from data (an element's or a sign's colour, a member's colour)
+   are passed in as CSS custom properties on the element instead. The one-job
+   helpers just below are !important, like Bootstrap's utilities: the inline styles
+   they replace beat every rule. */
+.fs-caption { font-size: var(--fs-caption) !important; }
+.fs-body { font-size: var(--fs-body) !important; }
+.fs-footnote { font-size: var(--fs-footnote) !important; }
+.icon-xxs { font-size: 0.65rem !important; }
+.icon-xs { font-size: 0.7rem !important; }
+.icon-sm { font-size: 0.8rem !important; }
+.icon-md { font-size: 0.9rem !important; }
+.emoji-md { font-size: 2.2rem !important; }
+.emoji-lg { font-size: 2.5rem !important; }
+.emoji-xl { font-size: 3rem !important; }
+.emoji-2xl { font-size: 4rem !important; }
+.emoji-3xl { font-size: 5rem !important; }
+.text-body-cosmic { color: var(--color-text-body) !important; }
+.text-love { color: #e74c3c !important; }
+.text-good { color: #2ecc71 !important; }
+.text-ok-soft { color: #86efac !important; }
+.text-bad-soft { color: #fca5a5 !important; }
+.text-warning-cosmic { color: var(--warning) !important; }
+.text-align-inherit { text-align: inherit !important; }
+.min-w-0 { min-width: 0 !important; }
+.min-w-220 { min-width: 220px !important; }
+.min-h-44 { min-height: 44px !important; }
+.mw-360 { max-width: 360px !important; }
+.mw-440 { max-width: 440px !important; }
+.mw-480 { max-width: 480px !important; }
+.mw-500 { max-width: 500px !important; }
+.mw-520 { max-width: 520px !important; }
+.mw-560 { max-width: 560px !important; }
+.mw-640 { max-width: 640px !important; }
+.mw-680 { max-width: 680px !important; }
+.mw-760 { max-width: 760px !important; }
+.mw-820 { max-width: 820px !important; }
+.mw-900 { max-width: 900px !important; }
+.mw-1100 { max-width: 1100px !important; }
+.min-vh-80 { min-height: 80vh !important; }
+.layer-above { position: relative !important; z-index: 2 !important; }
+.grid-full { grid-column: 1 / -1 !important; }
+.scroll-mt-5 { scroll-margin-top: 5rem !important; }
+.section-divider.divider-start { margin: 0.5rem 0 1.5rem; }
+.section-divider.divider-start-sm { margin: 0.5rem 0 1.25rem; }
+/* Section headings in long reads (sign profiles, the lucky kit). */
+.sec-h2 { font-family: var(--font-heading); font-size: 1.6rem; margin-bottom: 0.5rem; }
+.heading-lead { font-family: var(--font-heading); margin-bottom: 1rem; }
+.lead-muted { color: var(--color-text-muted); margin: 0 auto 2rem; line-height: 1.8; }
+/* Gold-edged call-to-action panel (home banner, sign profile sidebar). */
+.cta-panel { background: linear-gradient(135deg, rgba(108,63,197,0.2), rgba(212,175,55,0.1)); border: 1px solid rgba(212,175,55,0.2); }
+.cta-panel-title { font-family: var(--font-heading); font-size: clamp(1.5rem, 3vw, 2.2rem); margin-bottom: 1rem; }
+/* Small stat tile (lucky colour, number, stone; compatibility sub-scores). */
+.stat-tile { background: rgba(212,175,55,0.05); border-radius: 12px; border: 1px solid rgba(212,175,55,0.15); }
+.stat-tile-icon { color: var(--color-gold); margin-bottom: 0.5rem; display: block; }
+.stat-tile-value { color: var(--color-text-primary); font-weight: 700; }
+.stat-tile-label { color: var(--color-text-muted); font-size: 0.75rem; }
+.glyph-glow { filter: drop-shadow(0 0 15px rgba(212,175,55,0.4)); }
+.glyph-glow-lg { filter: drop-shadow(0 0 20px rgba(212,175,55,0.45)); }
+/* Spam trap in the feedback form: off screen, never shown. */
+.hp-field { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.wave-sep { position: absolute; bottom: -2px; left: 0; right: 0; line-height: 0; }
+.wave-sep svg { width: 100%; height: 60px; fill: var(--color-bg-dark); }
+
+/* Sign profile (app/[locale]/signs/[slug]). --sign-tint is the sign's colour at 20%. */
+.sign-hero { background: linear-gradient(135deg, #0d0221 0%, #1a0533 40%, var(--sign-tint) 100%); }
+.sign-hero-title { font-family: var(--font-heading); font-size: clamp(2.5rem, 6vw, 4rem); margin: 0; }
+.sign-hero-sub { color: var(--color-text-muted); margin: 0; font-size: 1rem; }
+.sign-hero-desc { color: var(--color-text-body); line-height: 1.8; font-size: 1.05rem; margin-bottom: 2rem; }
+.sign-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.sign-fact { background: rgba(212,175,55,0.05); border-radius: 12px; padding: 0.75rem; border: 1px solid rgba(212,175,55,0.1); }
+.sign-fact-icon { color: var(--color-gold); font-size: 0.9rem; }
+.sign-fact-value { font-size: 0.85rem; color: var(--color-text-primary); font-weight: 600; margin: 0; }
+.trait-h3 { font-family: var(--font-heading); margin-bottom: 1rem; font-size: 1.1rem; }
+.sec-body { color: var(--color-text-body); line-height: 1.9; margin: 0; }
+.sign-cta-emoji { font-size: 2.5rem; margin-bottom: 0.75rem; }
+.sign-cta-title { font-family: var(--font-heading); margin-bottom: 0.75rem; font-size: 1.25rem; }
+.sign-cta-text { color: var(--color-text-muted); font-size: 0.85rem; margin-bottom: 1rem; }
+
+/* Sign card (components/ZodiacCard.js): tinted by element. */
+.sign-card.el-fire { background: rgba(255,69,0,0.08); border-color: rgba(255,69,0,0.2); }
+.sign-card.el-earth { background: rgba(34,139,34,0.08); border-color: rgba(34,139,34,0.2); }
+.sign-card.el-air { background: rgba(0,206,209,0.08); border-color: rgba(0,206,209,0.2); }
+.sign-card.el-water { background: rgba(30,144,255,0.08); border-color: rgba(30,144,255,0.2); }
+.sign-card .element-badge { padding: 0.25rem 0.6rem; }
+.sign-card-traits { font-size: 0.78rem; color: var(--color-text-muted); line-height: 1.5; }
+
+/* Signs index: one heading row per element (--el is the element's colour). */
+.el-head-icon { font-size: 1.6rem; color: var(--el); width: 2rem; text-align: center; }
+.el-head-title { font-family: var(--font-heading); color: var(--el); margin: 0; font-size: 1.4rem; }
+.el-head-sub { color: var(--color-text-muted); margin: 0; font-size: 0.85rem; }
+
+/* Horoscope page: sign list and sign header. */
+.hs-sign {
+  background: transparent; border: 1px solid transparent; border-radius: 10px; padding: 0.5rem 0.75rem; cursor: pointer;
+  display: flex; align-items: center; gap: 0.6rem; transition: all 0.2s ease; width: 100%; text-align: start; color: var(--color-text-muted);
+}
+.hs-sign[aria-pressed='true'] { background: rgba(108,63,197,0.25); border-color: rgba(108,63,197,0.5); color: var(--color-text-primary); }
+.hs-sign-name { font-family: var(--font-heading); font-size: 0.85rem; font-weight: 600; }
+.hs-sign-dates { font-size: var(--fs-footnote); opacity: 0.8; }
+.hs-title { font-family: var(--font-heading); font-size: 2rem; margin: 0; }
+.hs-date { color: var(--color-gold); margin: 0; font-size: 0.9rem; }
+
+/* Horoscope card (components/HoroscopeCard.js). Each area sets --tone. */
+.hc-tone-general { --tone: var(--color-primary); }
+.hc-tone-love { --tone: #e74c3c; }
+.hc-tone-career { --tone: var(--color-gold); }
+.hc-tone-health { --tone: #2ecc71; }
+.hc-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--tone); flex-shrink: 0; }
+.hc-tone-love .hc-icon { background: #e74c3c22; border: 1px solid #e74c3c44; }
+.hc-tone-health .hc-icon { background: #2ecc7122; border: 1px solid #2ecc7144; }
+.hc-title { font-family: var(--font-heading); margin: 0; font-size: 1rem; color: var(--tone); }
+.hc-text { color: var(--color-text-body); line-height: 1.8; margin: 0; }
+.hc-h3 { font-family: var(--font-heading); color: var(--color-gold); margin-bottom: 1rem; }
+.hc-period-text { color: var(--color-text-muted); line-height: 1.8; margin: 0; }
+
+/* Compatibility: checker result and the page's pairing and guide cards. --tone is the result's colour. */
+.match-name { font-family: var(--font-heading); color: var(--color-text-primary); }
+.match-heart { color: #e74c3c; font-size: 2rem; }
+.match-score { font-size: 3rem; font-family: var(--font-heading); color: var(--tone); font-weight: 700; }
+.match-label { color: var(--tone); font-weight: 700; font-size: 1.1rem; }
+.compat-star { color: var(--color-gold); font-size: 1.5rem; }
+.calc-title { font-family: var(--font-heading); font-size: 1.8rem; }
+.pair-title { font-family: var(--font-heading); color: var(--color-text-primary); margin-bottom: 0.3rem; font-size: 0.95rem; }
+.pair-score { color: var(--color-gold); font-weight: 700; font-size: 1.5rem; font-family: var(--font-heading); }
+.pair-label { color: var(--color-text-muted); font-size: 0.8rem; }
+.guide-icons { font-size: 1.4rem; color: var(--color-gold); }
+.guide-title { font-family: var(--font-heading); color: var(--color-text-primary); font-size: 1rem; margin: 0; }
+.guide-score { color: var(--color-gold); font-weight: 700; font-size: 0.9rem; }
+.guide-text { color: var(--color-text-muted); font-size: 0.9rem; line-height: 1.7; margin: 0; }
+.invite-title { font-family: var(--font-heading); font-size: 1.5rem; }
+.invited-title { font-family: var(--font-heading); font-size: 1.6rem; }
+
+/* Site footer (components/Footer.js). */
+.footer-brand-star { color: var(--color-gold); font-size: 1.5rem; }
+.footer-brand-name { font-family: var(--font-brand); font-size: 1.3rem; color: var(--color-text-primary); }
+.footer-about { color: var(--color-text-muted); font-size: 0.9rem; line-height: 1.8; }
+.footer-cosmic .footer-sign-link { font-size: 0.85rem; }
+.footer-bottom { border-top: 1px solid rgba(212,175,55,0.1); }
+.footer-credit { color: var(--color-text-muted); font-size: 0.85rem; margin: 0; }
+.footer-cosmic .footer-credit .footer-link { font-size: inherit; text-decoration: underline; }
+.footer-note { color: var(--color-text-muted); font-size: 0.8rem; margin: 0.4rem 0 0; }
+
+/* Full-screen notices: 404 and the offline page. */
+.notice-title { font-family: var(--font-heading); font-size: clamp(1.8rem, 4vw, 3rem); margin-bottom: 1rem; }
+.offline-hero { min-height: 100vh; background: var(--gradient-hero); }
+.offline-title { font-family: var(--font-heading); font-size: clamp(2rem, 5vw, 3.5rem); margin-bottom: 1rem; }
+.offline-text { color: var(--color-text-muted); font-size: 1.1rem; max-width: 480px; margin: 0 auto 2rem; line-height: 1.8; }
+.offline-box { background: rgba(108,63,197,0.15); border: 1px solid rgba(212,175,55,0.2); }
+.offline-box p { color: var(--color-text-muted); margin: 0; font-size: 0.9rem; }
+.offline-pages-title { font-family: var(--font-heading); font-size: 1.1rem; color: var(--color-gold); }
+.offline-pages-none { color: var(--color-text-muted); font-size: 0.9rem; }
+.notice-text { color: var(--color-text-muted); margin-bottom: 2rem; }
+/* app/not-found.js: the root fallback document. */
+.root-notice { min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; }
+.fs-tiny { font-size: 0.72rem !important; }
+.border-glass { border-color: var(--glass-border) !important; }
+/* Today, achievements and family screens. */
+.avatar.avatar-add { --avatar: rgba(255,255,255,0.12); }
+.task-progress.is-gold-pink > span { --bar: linear-gradient(90deg,#d4af37,#f472b6); }
+.level-title { font-size: 1.8rem; }
+.stat-pill .freeze-title { font-size: 0.9rem; }
+.rank-no { width: 1.6rem; }
+/* --swatch: the colour shown (from data). */
+.swatch[style] { background: var(--swatch); }
+.swatch-chip .dot { background: var(--swatch); }

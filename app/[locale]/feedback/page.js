@@ -20,7 +20,7 @@ export default async function FeedbackPage({ params }) {
     <>
       <PageHeader crumbs={crumbs} title={t('title')} subtitle={t('sub')} width={680} />
       <section className="section-dark py-4">
-        <div className="container" style={{ maxWidth: 680 }}>
+        <div className="container mw-680">
           <FeedbackForm />
           {supportEmail && (
             <p className="text-center muted small mt-4">

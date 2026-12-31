@@ -6,11 +6,11 @@
 // Needs the `playwright` package and a Chromium for it. It is not a dependency of the app:
 // CI installs it on the fly (see .github/workflows/ci.yml); locally a global install works.
 // Checks: key pages answer 200 with their main heading, no console errors, no page errors and
-// no failed same-origin requests; unknown pages answer 404. Then every page in all three
-// languages (and Today, Family and Achievements with a saved profile) is checked for
-// missing messages: a MISSING_MESSAGE in the console or a raw "namespace.key" on screen
-// means a client component reads a namespace its route does not send
-// (i18n/clientNamespaces.js).
+// no failed same-origin requests, also with service workers blocked; unknown pages answer
+// 404. Then every page in all three languages (and Today, Family and Achievements with a
+// saved profile) is checked for missing messages: a MISSING_MESSAGE in the console or a raw
+// "namespace.key" on screen means a client component reads a namespace its route does not
+// send (i18n/clientNamespaces.js).
 const { spawn } = require('node:child_process')
 const path = require('node:path')
 
@@ -27,6 +27,7 @@ const PORT = Number(process.env.PORT || 4174)
 const BASE = (process.env.BASE || `http://localhost:${PORT}`).replace(/\/$/, '')
 
 const PAGES = ['/', '/signs/leo', '/horoscope', '/panchang', '/today', '/hi', '/hi/horoscope', '/bn/signs/leo']
+const NO_SW_PAGES = ['/', '/signs/leo', '/today']
 const NOT_FOUND = ['/zz-nope', '/signs/zz-nope', '/hi/zz-nope', '/bn/signs/zz-nope']
 const ROUTES = ['', '/about', '/account', '/achievements', '/compatibility', '/compatibility/invite', '/eclipse', '/explore',
   '/family', '/family/join', '/feedback', '/horoscope', '/kundli', '/offline', '/panchang', '/privacy', '/signs', '/signs/leo',
@@ -68,9 +69,8 @@ async function main() {
     await waitFor(`${BASE}/api/version`, 60_000)
     browser = await chromium.launch({ headless: true })
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } })
-
-    for (const p of PAGES) {
-      const page = await ctx.newPage()
+    const visit = async (context, p, label = '') => {
+      const page = await context.newPage()
       const problems = []
       page.on('console', (m) => { if (m.type() === 'error') problems.push(`console: ${m.text()}`) })
       page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`))
@@ -83,11 +83,19 @@ async function main() {
       const res = await page.goto(BASE + p, { waitUntil: 'load' })
       await page.waitForTimeout(2000) // hydration, client data and the service worker's first steps
       const h1 = await page.locator('h1').first().textContent({ timeout: 5000 }).catch(() => '')
-      ok(res?.status() === 200, `${p} 200`, `(${res?.status()})`)
-      ok(Boolean(h1 && h1.trim()), `${p} has an h1`, h1 ? `"${h1.trim().slice(0, 40)}"` : '')
-      ok(problems.length === 0, `${p} no console errors or failed requests`, problems.slice(0, 5).join(' | '))
+      ok(res?.status() === 200, `${label}${p} 200`, `(${res?.status()})`)
+      ok(Boolean(h1 && h1.trim()), `${label}${p} has an h1`, h1 ? `"${h1.trim().slice(0, 40)}"` : '')
+      ok(problems.length === 0, `${label}${p} no console errors or failed requests`, problems.slice(0, 5).join(' | '))
       await page.close()
     }
+
+    for (const p of PAGES) await visit(ctx, p)
+
+    // Service workers blocked (some privacy modes and embedded browsers): the update and
+    // offline code must stay quiet, with no errors.
+    const noSw = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })
+    for (const p of NO_SW_PAGES) await visit(noSw, p, '[no service worker] ')
+    await noSw.close()
 
     // Missing messages, every page in every language.
     const pages = []

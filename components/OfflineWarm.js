@@ -17,7 +17,7 @@ export default function OfflineWarm() {
   const locale = useLocale()
 
   useEffect(() => {
-    if (!('serviceWorker' in navigator) || !('caches' in window)) return
+    if (!('serviceWorker' in navigator) || !navigator.serviceWorker || !('caches' in window)) return
     if (navigator.connection?.saveData) return
     let cancelled = false
     let idle = null
@@ -73,7 +73,7 @@ export default function OfflineWarm() {
     const periodic = async () => {
       if (!window.matchMedia?.('(display-mode: standalone)').matches) return
       const reg = await navigator.serviceWorker.ready
-      if (!reg.periodicSync) return
+      if (!reg?.periodicSync) return
       const perm = await navigator.permissions?.query({ name: 'periodic-background-sync' }).catch(() => null)
       if (perm?.state !== 'granted') return
       await reg.periodicSync.register('daily-refresh', { minInterval: 12 * 60 * 60 * 1000 })

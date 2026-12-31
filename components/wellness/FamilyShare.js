@@ -73,7 +73,7 @@ export default function FamilyShare({ state }) {
       <p className="muted small mb-3">{t('text')}</p>
 
       {!fam ? (
-        <button type="button" className="btn btn-gold px-4" style={{ color: '#1a0533' }} onClick={invite} disabled={busy || !state.members.length}>
+        <button type="button" className="btn btn-gold px-4" onClick={invite} disabled={busy || !state.members.length}>
           <i className="fas fa-user-plus me-2" aria-hidden="true" />{busy ? t('creating') : t('invite')}
         </button>
       ) : (
@@ -81,7 +81,7 @@ export default function FamilyShare({ state }) {
           <div className="col-md-7">
             <label htmlFor="invite-link" className="small muted mb-1">{t('linkLabel')}</label>
             <div className="d-flex gap-2 mb-2">
-              <input id="invite-link" className="form-control form-control-sm bg-transparent text-reset" readOnly value={url} onFocus={(e) => e.target.select()} style={{ borderColor: 'var(--glass-border)' }} />
+              <input id="invite-link" className="form-control form-control-sm bg-transparent text-reset border-glass" readOnly value={url} onFocus={(e) => e.target.select()} />
               <button type="button" className="btn btn-sm btn-outline-cosmic text-nowrap" onClick={copy}>{copied ? t('copied') : t('copy')}</button>
             </div>
             <div className="d-flex flex-wrap gap-2 mb-2">

@@ -185,8 +185,8 @@ export default function ShareCardSheet({ open, data, onClose }) {
       </div>
       <canvas ref={canvasRef} className={`share-canvas ${format}`} role="img" aria-label={t('preview')} />
       <div className="d-flex flex-wrap gap-2 justify-content-center mt-3">
-        {canShareFiles && <button type="button" className="btn btn-gold px-4" style={{ color: '#1a0533' }} onClick={share}><i className="fas fa-share-nodes me-2" aria-hidden="true" />{t('share')}</button>}
-        <button type="button" className={`btn ${canShareFiles ? 'btn-outline-cosmic' : 'btn-gold'} px-4`} style={canShareFiles ? undefined : { color: '#1a0533' }} onClick={download}><i className="fas fa-download me-2" aria-hidden="true" />{t('download')}</button>
+        {canShareFiles && <button type="button" className="btn btn-gold px-4" onClick={share}><i className="fas fa-share-nodes me-2" aria-hidden="true" />{t('share')}</button>}
+        <button type="button" className={`btn ${canShareFiles ? 'btn-outline-cosmic' : 'btn-gold'} px-4`} onClick={download}><i className="fas fa-download me-2" aria-hidden="true" />{t('download')}</button>
         <form method="dialog"><button className="btn btn-outline-secondary px-3" aria-label={common('close')}><span aria-hidden="true">✕</span></button></form>
       </div>
     </dialog>

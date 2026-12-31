@@ -23,14 +23,14 @@ export default function AchievementsView() {
   const t = useTranslations('app')
   return (
     <div className="app-shell">
-      <div className="container" style={{ maxWidth: 1100 }}>
+      <div className="container mw-1100">
         {!state ? <Skeleton variant="card" />
           : !state.members.length ? (
             <section className="glass empty-hero">
               <div className="icon-cluster" aria-hidden="true">{['trophy', 'crown', 'flame', 'medal'].map((n) => <Icon3D key={n} name={n} size={56} />)}</div>
               <h1 className="app-title mb-3">{t('awardsTitle')}</h1>
-              <p className="muted mx-auto mb-4" style={{ maxWidth: 520 }}>{t('emptyText')}</p>
-              <Link href="/today" className="btn btn-gold px-4" style={{ color: '#1a0533' }}>{t('addFirst')}</Link>
+              <p className="muted mx-auto mb-4 mw-520">{t('emptyText')}</p>
+              <Link href="/today" className="btn btn-gold px-4">{t('addFirst')}</Link>
             </section>
           ) : <Awards state={state} />}
         <Disclaimer />
@@ -86,7 +86,7 @@ function Awards({ state }) {
               <Icon3D name={RANK_ICON[stats.rank]} size={110} tier={stats.level >= 10 ? 'gold' : stats.level >= 5 ? 'silver' : 'bronze'} className="celebration-icon" />
             </div>
             <div className="flex-grow-1 w-100">
-              <h2 id="lvl-title" className="app-title" style={{ fontSize: '1.8rem' }}>{t('level', { level: stats.level })} · {ranksT(stats.rank)}</h2>
+              <h2 id="lvl-title" className="app-title level-title">{t('level', { level: stats.level })} · {ranksT(stats.rank)}</h2>
               <p className="muted mb-2">{t('xp', { xp: stats.xp })} · {t('toNext', { xp: stats.levelCeil - stats.xp, next: stats.level + 1 })}</p>
               <div className="xp-bar mb-3" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} aria-label={t('level', { level: stats.level })}>
                 <span style={{ width: `${progress * 100}%` }} />
@@ -95,7 +95,7 @@ function Awards({ state }) {
                 <div className="col-6"><div className="stat-pill"><Icon3D name="flame" size={34} /><span><strong>{t('days', { count: stats.streak })}</strong><small>{t('streak')}</small></span></div></div>
                 <div className="col-6"><div className="stat-pill"><Icon3D name="trophy" size={34} /><span><strong>{t('days', { count: stats.longestStreak })}</strong><small>{t('longest')}</small></span></div></div>
               </div>
-              <button type="button" className="btn btn-gold btn-sm px-3 mt-3" style={{ color: '#1a0533' }} onClick={() => {
+              <button type="button" className="btn btn-gold btn-sm px-3 mt-3" onClick={() => {
                 const logs = state.logs[member.id] || {}
                 const day = logs[today] || {}
                 setCard({
@@ -131,7 +131,7 @@ function Awards({ state }) {
             </ul>
             <div className="stat-pill mt-2">
               <Icon3D name="freeze" size={34} />
-              <span><strong className="small d-block" style={{ fontSize: '0.9rem' }}>{stats.freezesLeft > 0 ? t('freezeReady') : t('freezeUsed')}</strong><small>{t('freezeHelp')}</small></span>
+              <span><strong className="small d-block freeze-title">{stats.freezesLeft > 0 ? t('freezeReady') : t('freezeUsed')}</strong><small>{t('freezeHelp')}</small></span>
             </div>
           </div>
         </section>
@@ -154,7 +154,7 @@ function Awards({ state }) {
                       <Icon3D name={BADGES[b].icon} tier={on ? BADGES[b].tier : undefined} size={64} locked={!on} />
                       <h3>{badgesT(`${b}.name`)}</h3>
                       <p>{badgesT(`${b}.desc`)}</p>
-                      <p className="mt-1" style={{ color: on ? 'var(--color-gold)' : undefined }}>
+                      <p className={on ? 'mt-1 text-gold' : 'mt-1'}>
                         {on ? t('earnedOn', { date: fmt.date(on) }) : <><i className="fas fa-lock me-1" aria-hidden="true" />{t('lockedHint')}</>}
                       </p>
                     </div>
@@ -172,10 +172,10 @@ function Awards({ state }) {
               <ol className="list-unstyled d-grid gap-2 mb-0">
                 {board.map(({ m, s }, i) => (
                   <li key={m.id} className="task">
-                    <span className="fw-bold" style={{ width: '1.6rem', color: i === 0 ? 'var(--color-gold)' : undefined }}>{i + 1}</span>
+                    <span className={`fw-bold rank-no${i === 0 ? ' text-gold' : ''}`}>{i + 1}</span>
                     <Avatar member={m} />
                     <span className="task-body"><span className="task-name d-block">{m.name}</span><span className="task-meta d-block mb-0">{t('level', { level: s.level })} · {ranksT(s.rank)}</span></span>
-                    <span className="text-end small"><strong className="d-block">{t('xp', { xp: s.xp })}</strong><span className="muted"><i className="fas fa-fire me-1" style={{ color: 'var(--warning)' }} aria-hidden="true" />{fmt.num(s.streak)}<span className="visually-hidden"> {t('streak')}</span></span></span>
+                    <span className="text-end small"><strong className="d-block">{t('xp', { xp: s.xp })}</strong><span className="muted"><i className="fas fa-fire me-1 text-warning-cosmic" aria-hidden="true" />{fmt.num(s.streak)}<span className="visually-hidden"> {t('streak')}</span></span></span>
                   </li>
                 ))}
               </ol>
@@ -220,7 +220,7 @@ function WeekRecap({ state, member, stats, onShare }) {
   })
 
   return (
-    <section id="week" className="col-12" aria-labelledby="week-title" style={{ scrollMarginTop: '5rem' }}>
+    <section id="week" className="col-12 scroll-mt-5" aria-labelledby="week-title">
       <div className="glass p-3 p-md-4">
         <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
           <div>
@@ -260,7 +260,7 @@ function WeekRecap({ state, member, stats, onShare }) {
               {prev.tasksDone ? (delta > 0 ? t('better', { count: delta }) : delta < 0 ? t('fewer', { count: -delta }) : t('same')) : t('firstWeek')}
               {r.best && <> · {t('bestDay', { day: fmt.date(r.best.key) })}</>}
             </p>
-            <button type="button" className="btn btn-gold btn-sm px-3" style={{ color: '#1a0533' }} onClick={share} disabled={!r.tasksDone}>
+            <button type="button" className="btn btn-gold btn-sm px-3" onClick={share} disabled={!r.tasksDone}>
               <i className="fas fa-image me-2" aria-hidden="true" />{t('shareWeek')}
             </button>
             <Link href="/feedback?from=recap" className="btn btn-link btn-sm muted ms-2">{fb('recapCta')}</Link>
@@ -313,7 +313,7 @@ function InviteFriends({ state }) {
           <strong>{t('joined', { count: joins })}</strong>
           {next ? <span className="muted"> · {t('nextTier', { count: next - joins, tier: t(`tier${next}`) })}</span> : <span className="muted"> · {t('allTiers')}</span>}
         </p>
-        <p className="muted mb-0 mt-1" style={{ fontSize: '0.75rem' }}>{t('invitePrivacy')}</p>
+        <p className="muted mb-0 mt-1 fs-caption">{t('invitePrivacy')}</p>
       </div>
     </section>
   )

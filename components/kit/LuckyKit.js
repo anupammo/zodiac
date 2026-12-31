@@ -34,7 +34,7 @@ export default function LuckyKit({ sign, id = 'kit' }) {
         <h2 id={id} className="kit-h2 mb-0">{k('kitTitle')}</h2>
       </div>
       <p className="kit-lead">{k('kitSub')}</p>
-      <div className="section-divider" style={{ margin: '0.5rem 0 1.25rem' }} />
+      <div className="section-divider divider-start-sm" />
       <div className="cosmic-card p-3 p-md-4">
         <table className="kit-table">
           <caption className="visually-hidden">{k('kitTitle')}</caption>

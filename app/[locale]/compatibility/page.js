@@ -52,11 +52,11 @@ export default async function CompatibilityPage({ params }) {
             <div className="col-lg-8">
               <div className="cosmic-card-glass p-4 p-md-5 rounded-4">
                 <div className="text-center mb-4">
-                  <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>💞</div>
-                  <h2 id="calc-title" style={{ fontFamily: 'var(--font-heading)', fontSize: '1.8rem' }}>
+                  <div className="emoji-lg mb-2">💞</div>
+                  <h2 id="calc-title" className="calc-title">
                     {t('calcTitleStart')} <span className="shimmer-text">{t('calcTitleHighlight')}</span>
                   </h2>
-                  <p style={{ color: 'var(--color-text-muted)' }}>
+                  <p className="text-muted-cosmic">
                     {t('calcSubtitle')}
                   </p>
                 </div>
@@ -74,7 +74,7 @@ export default async function CompatibilityPage({ params }) {
           <div className="text-center mb-5">
             <h2 className="section-title" id="pairings-title">{t('pairingsTitleStart')} <span className="shimmer-text">{t('pairingsTitleHighlight')}</span></h2>
             <div className="section-divider" />
-            <p style={{ color: 'var(--color-text-muted)' }}>{t('pairingsSubtitle')}</p>
+            <p className="text-muted-cosmic">{t('pairingsSubtitle')}</p>
           </div>
           <div className="row g-4">
             {pairings.map(({ sign1, sign2, score, label }) => {
@@ -85,19 +85,19 @@ export default async function CompatibilityPage({ params }) {
                   <div className="cosmic-card p-4 text-center h-100">
                     <div className="d-flex justify-content-center align-items-center gap-3 mb-3">
                       <SignGlyph sign={s1} size={48} />
-                      <span style={{ color: '#e74c3c' }}>♥</span>
+                      <span className="text-love">♥</span>
                       <SignGlyph sign={s2} size={48} />
                     </div>
-                    <h3 style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-text-primary)', marginBottom: '0.3rem', fontSize: '0.95rem' }}>
+                    <h3 className="pair-title">
                       {s1?.name} & {s2?.name}
                     </h3>
-                    <div style={{ color: 'var(--color-gold)', fontWeight: 700, fontSize: '1.5rem', fontFamily: 'var(--font-heading)' }}>
+                    <div className="pair-score">
                       {score}%
                     </div>
                     <div className="compatibility-meter mt-2 mb-2">
                       <div className="compatibility-fill" style={{ width: `${score}%` }} />
                     </div>
-                    <div style={{ color: 'var(--color-text-muted)', fontSize: '0.8rem' }}>{label}</div>
+                    <div className="pair-label">{label}</div>
                   </div>
                 </div>
               )
@@ -130,13 +130,13 @@ export default async function CompatibilityPage({ params }) {
               <div className="col-md-6 col-lg-4" key={title}>
                 <div className="cosmic-card p-4 h-100">
                   <div className="d-flex align-items-center gap-3 mb-3">
-                    <span className="d-inline-flex gap-1" style={{ fontSize: '1.4rem', color: 'var(--color-gold)' }}><ElementIcon element={a} /><ElementIcon element={b} /></span>
+                    <span className="d-inline-flex gap-1 guide-icons"><ElementIcon element={a} /><ElementIcon element={b} /></span>
                     <div>
-                      <h3 style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-text-primary)', fontSize: '1rem', margin: 0 }}>{title}</h3>
-                      <div style={{ color: 'var(--color-gold)', fontWeight: 700, fontSize: '0.9rem' }}>{t('average', { score })}</div>
+                      <h3 className="guide-title">{title}</h3>
+                      <div className="guide-score">{t('average', { score })}</div>
                     </div>
                   </div>
-                  <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem', lineHeight: 1.7, margin: 0 }}>{desc}</p>
+                  <p className="guide-text">{desc}</p>
                 </div>
               </div>
             ))}
