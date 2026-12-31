@@ -140,11 +140,15 @@ Throughput and safety (`sendDue()` in `lib/push/server.js`):
   compare-and-set on `last_push_at` (if another run reached the device meanwhile, ours is dropped as
   `cap`), then every row's real `next_at` (= next local time + `jitter_s`) and `last_sent_at`.
   Writing back before sending means a crash can miss a reminder but never repeats one.
-- Send with a pool of 64 concurrent requests, each with a 10 s timeout; 404/410 deletes the subscription
+- Send with a pool of 128 concurrent requests, each with a 10 s timeout; 404/410 deletes the subscription
   (one statement per batch). A send that fails (5xx, network, timeout) is rolled back on the device
   (sent today, unopened, last push), so it doesn't use up the caps.
+- Sends stream (`stream()`): the next batch is claimed and decided while half of the current one is
+  still waiting, so a push service that hangs until the timeout holds one slot, not the whole batch.
 - Loop until nothing is due or ~45 s have passed; no send starts after that, and reminders that never
   started are put back as they were claimed. Counters go to `daily_counts` in one upsert per batch.
+- Capacity (measured locally, `tests/load/README.md`): one tick sends about 38 000 notifications
+  (~850 a second with 20–200 ms push latency); the 07:30 rush of 100 000 subscribers goes out in one tick.
 - Messages are localised (en / hi / bn) from `messages/*.json` → `reminders.*` and `astro.push.*`.
 
 Sky and festival days (`alertsOn(now, tz)` in `lib/astro`): retrograde stations and eclipses on the
