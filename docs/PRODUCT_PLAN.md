@@ -1,6 +1,6 @@
 # ZodiacSign: product plan, strategy and checklist
 
-_Last updated: 17 December 2026. Owner: product. Live app: https://zodiac-ruddy.vercel.app_
+_Last updated: 31 December 2026. Owner: product. Live app: https://zodiac.anupammondal.in (the old address, zodiac-ruddy.vercel.app, moves visitors there: docs/MOVE.md)_
 
 The launch dates, task status and owners are mirrored in the shared launch checklist page.
 This file is the long-range plan behind it.
@@ -53,7 +53,7 @@ Our edge comes from things they are not built for:
 | Privacy | Works without an account; the family link is end-to-end encrypted; no ads that track people | Live |
 | Free core | All daily guidance free, with no paywalled horoscopes | Live |
 | Native languages | Full app, notifications and share cards in Hindi and Bengali, with native digits | Live |
-| Fast and light | Installable app, works offline, fast on low-cost phones | Live (Lighthouse 74–80, target 90) |
+| Fast and light | Installable app, works offline, fast on low-cost phones | Live (Lighthouse mobile 92–99 on public pages, 31 Dec) |
 | Shareable | WhatsApp-ready guidance, cards and invite links | Live |
 
 **What we don't do:** fear-based predictions, paid "dosha removal", dark patterns or selling data.
@@ -204,7 +204,7 @@ These are the rules every release must meet. Each standard has a check, so "prof
 | Area | Standard | Status |
 |---|---|---|
 | Architecture | Local-first: calculations and personal data live on the phone; the server stores the least possible | Done |
-| Performance | Lighthouse mobile ≥ 90; JS per route ≤ 200 kB; heavy maths in a Web Worker; CSS trimmed and inlined | Worker and CSS done; 74–80 now |
+| Performance | Lighthouse mobile ≥ 90; JS per route ≤ 200 kB; heavy maths in a Web Worker; CSS trimmed and inlined | Done: 95–99 on Home, Today, Family and sign pages (31 Dec); JS per route ≤ 191 kB |
 | Offline | Service worker caches the app shell and pages; offline page in each language | Done |
 | Security | HTTPS and HSTS; rate limits on every write endpoint; input validation; no secrets in code; encrypted family sync | Done |
 | Privacy | No tracking cookies; aggregate counts only; accounts optional, with export and delete | Done |
@@ -212,8 +212,8 @@ These are the rules every release must meet. Each standard has a check, so "prof
 | Observability | Error alerts on server errors; weekly review of push delivery and costs | Open (p13) |
 | Data | Versioned on-device store with migrations; database changes as numbered SQL files, tried on a Neon branch first | Done |
 | Releases | Work on `v2`, preview deploy, tests and Lighthouse, then fast-forward `main` (production) | Done |
-| Testing | Unit tests for astronomy, cosmic and ritual engines; browser tests for key journeys; accessibility audit | Done; checked by CI on every push (§10.6) |
-| Scale | Static and cached pages; stateless API; database pooled; usage checked monthly | Done; load test before paid ads |
+| Testing | Unit tests for astronomy, cosmic and ritual engines; browser tests for key journeys; accessibility audit | Done; CI runs by hand while GitHub Actions is paused for billing (§10.6) |
+| Scale | Static and cached pages; stateless API; database pooled; usage checked monthly | Done; load-tested to 100 000 push subscribers (tests/load/README.md) |
 
 ### 10.4 Quality checklist (each release)
 - [ ] Unit tests pass (astronomy, cosmic, ritual, schedule, sync)
@@ -225,12 +225,14 @@ These are the rules every release must meet. Each standard has a check, so "prof
 - [ ] After release: health check shows the new version; errors watched for an hour
 
 ### 10.5 Quality backlog
-- [ ] Move the remaining inline styles into design tokens and classes: Claude
-- [x] Automated checks on every push (GitHub Actions: tests, build, Lighthouse CI): Claude
+- [x] Move the remaining inline styles into design tokens and classes: Claude
+- [x] Automated checks (GitHub Actions: tests, build, smoke test, Lighthouse CI): Claude. Run by hand only while Actions is paused for billing (§10.6)
 - [ ] Error alerts (Vercel or Sentry) and a rollback drill (p13): You, with Claude's help
 - [ ] Screen-reader pass with TalkBack and VoiceOver: Reviewer
-- [ ] Load test of the push sender and APIs before paid ads: Claude
-- [ ] Reach Lighthouse 90 on mobile (fonts and JS on first paint): Claude
+- [x] Load test of the push sender and APIs before paid ads (100 000 subscribers: the morning rush goes out in one tick): Claude
+- [x] Reach Lighthouse 90 on mobile (fonts and JS on first paint): Claude
+- [x] No errors where service workers are blocked (private modes, embedded browsers): Claude
+- [x] Home hero button clear of the tab bar on small phones (iPhone SE, 320×568): Claude
 
 ### 10.6 Automated checks
 
@@ -240,7 +242,7 @@ GitHub Actions (`.github/workflows/ci.yml`) is set to run by hand only (Actions 
 |---|---|---|
 | Unit tests | `npm test`: lucky kit, matches, day/month/year composers, sign texts, push payloads (golden file) and the worker's payload parsing, in en, hi and bn | any test fails |
 | Build | `next build` with `ACCOUNT_STORE=memory` and the public VAPID key | the build fails |
-| Smoke test | `npm run test:e2e`: 8 key pages in en, hi and bn answer 200 with a heading, no console errors and no failed requests; unknown pages answer 404 | any check fails |
+| Smoke test | `npm run test:e2e`: 8 key pages in en, hi and bn answer 200 with a heading, no console errors and no failed requests, also with service workers blocked; unknown pages answer 404; every page in en, hi and bn has all its messages | any check fails |
 | Lighthouse CI | Mobile Lighthouse, 3 runs each on `/`, `/signs/leo`, `/horoscope` and `/hi` (`lighthouserc.json`) | Accessibility or Best Practices below 95. Performance below 85 and SEO below 90 only warn, because CI machines vary |
 
 The Lighthouse reports are kept as the `lighthouse-reports` artifact of each run for 14 days. They are never uploaded to a public server.
@@ -278,11 +280,12 @@ Tests live in `tests/`: `tests/unit/*.test.mjs`, their fixtures in `tests/fixtur
 ### Before soft launch (by 24 Dec 2026)
 - [x] Production deploys from `main`: Claude
 - [ ] Create WhatsApp channel(s) and send the links (due 17 Dec): You
-- [ ] Choose the brand name and buy the domain (due 18 Dec): You
+- [x] Choose the brand name and buy the domain: zodiac.anupammondal.in: You
 - [ ] Test on real phones: install, push, family invite (due 18 Dec): You
-- [ ] Move the site to the new domain (due 19 Dec): Claude, after the domain
+- [x] Move the site to the new domain: Claude
+- [x] Move visitors and their data from the old address to the new domain; Google sign-in finishes there (docs/MOVE.md): Claude
 - [ ] Support email address (due 19 Dec): You
-- [ ] Speed: Lighthouse 90 on mobile (due 20 Dec): Claude
+- [x] Speed: Lighthouse 90 on mobile (95–99 on Home, Today, Family and sign pages): Claude
 - [ ] Hindi and Bengali native-speaker review (due 22 Dec): Reviewer
 - [ ] Panchang almanac cross-check (due 22 Dec): Reviewer
 - [ ] Legal review of Privacy and Terms (due 23 Dec): Reviewer
@@ -291,7 +294,7 @@ Tests live in `tests/`: `tests/unit/*.test.mjs`, their fixtures in `tests/fixtur
 
 ### Accounts (Google sign-in), Dec 2026 – Jan 2027
 - [x] Decide who can read stored data: server-readable (option A), chosen 17 Dec
-- [ ] Create the Google OAuth client and add its keys in Vercel: You (the sign-in button stays hidden until then)
+- [x] Create the Google OAuth client and add its keys in Vercel: You
 - [x] Auth (NextAuth, JWT sessions) and tables (migration 006), tested on a Neon test branch: Claude
 - [x] Sign-in button, account menu, Account page in three languages: Claude
 - [x] First sign-in upload, merge and background sync; conflict-safe versions: Claude
@@ -319,8 +322,9 @@ Tests live in `tests/`: `tests/unit/*.test.mjs`, their fixtures in `tests/fixtur
 
 ### First 30 days (to 14 Feb 2027)
 - [ ] Set retention targets from real data: You
+- [x] Mercury retrograde explainer page in en, hi and bn (/sky/mercury-retrograde-february-2027): Claude
 - [ ] Mercury retrograde explainer post (9 Feb): You
-- [ ] Lunar eclipse post (20–21 Feb): Claude
+- [x] Lunar eclipse explainer page in en, hi and bn (/sky/lunar-eclipse-february-2027): Claude
 - [ ] AI coach in three languages (choose the AI provider and approve the cost): Claude, after your choice
 - [ ] Android app on Google Play (needs the domain and a Play Console account): Claude
 
