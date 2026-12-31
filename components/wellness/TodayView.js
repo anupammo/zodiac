@@ -62,7 +62,7 @@ export default function TodayView() {
     return (
       <AppShell>
         {!state && <div className="pre-returning"><Skeleton variant="today" /></div>}
-        <section className={`glass empty-hero${pre}`} aria-labelledby="today-title">
+        <section id="today-empty" className={`glass empty-hero${pre}`} aria-labelledby="today-title">
           <div className="icon-cluster" aria-hidden="true">
             {['star', 'moon', 'palette', 'gem', 'planet', 'om'].map((n) => <Icon3D key={n} name={n} size={56} />)}
           </div>

@@ -83,7 +83,7 @@ export default function FamilyView({ traits = {} }) {
         {pending && <div className="pre-returning"><Skeleton variant="family" /></div>}
         <SaveNotice />
         {!view.members.length && (
-          <section className={`glass empty-hero mb-4${pre}`}>
+          <section id="family-empty" className={`glass empty-hero mb-4${pre}`}>
             <div className="icon-cluster" aria-hidden="true">{['family', 'moon', 'star'].map((n) => <Icon3D key={n} name={n} size={56} />)}</div>
             <h2 className="app-section-title">{t('emptyTitle')}</h2>
             <p className="muted mx-auto" style={{ maxWidth: 520 }}>{t('emptyText')}</p>
