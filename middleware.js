@@ -3,6 +3,7 @@ import createMiddleware from 'next-intl/middleware'
 import { routing } from './i18n/routing'
 import { SIGN_SLUGS } from './lib/signSlugs'
 import { CANONICAL_ORIGIN, MOVED_COOKIE, isCanonicalHost } from './lib/move/host'
+import { SKY_SLUGS } from './lib/sky/explainers'
 
 const intl = createMiddleware(routing)
 const prefixed = new RegExp(`^/(${routing.locales.join('|')})(?=/|$)`)
@@ -14,6 +15,9 @@ const PATH_HEADER = 'x-zs-path'
 // The twelve /signs/<slug> pages (lib/zodiacData.js checks its list against this one).
 const signSlugs = new Set(SIGN_SLUGS)
 const signPage = new RegExp(`^/(?:${routing.locales.join('|')})/signs/([^/]+)/?$`)
+// The same for the sky explainers (/sky/<slug>, lib/sky/explainers.js).
+const skySlugs = new Set(SKY_SLUGS)
+const skyPage = new RegExp(`^/(?:${routing.locales.join('|')})/sky/([^/]+)/?$`)
 
 // Old addresses (docs/MOVE.md): search engines and link previews, and visitors whose data has
 // already moved (the zs_moved cookie), go to the same page on the canonical address. Pages
@@ -62,7 +66,8 @@ export default function middleware(request) {
   if (rewrite) {
     const target = new URL(rewrite, request.url)
     const sign = target.pathname.match(signPage)
-    if (sign && !signSlugs.has(sign[1])) {
+    const sky = target.pathname.match(skyPage)
+    if ((sign && !signSlugs.has(sign[1])) || (sky && !skySlugs.has(sky[1]))) {
       target.pathname = `/${routing.defaultLocale}/_404`
       response.headers.set('x-middleware-rewrite', target.toString())
     }

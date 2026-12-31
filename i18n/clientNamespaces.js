@@ -33,6 +33,7 @@ export const ROUTE_NAMESPACES = {
   privacy: ['share'],
   signs: ['share'],
   'signs/[slug]': ['app', 'kit', 'pushAsk', 'reminders', 'whatsapp'],
+  'sky/[slug]': ['share'],
   terms: ['share'],
   today: ['account', 'app', 'astro', 'badges', 'common', 'cosmic', 'finder', 'plans', 'pushAsk', 'ranks', 'regional', 'reminders', 'shareCard', 'smart', 'tasks', 'whatsapp'],
 }

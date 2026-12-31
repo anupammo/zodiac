@@ -28,6 +28,7 @@ import { factsAround, siteDayKey } from '@/lib/kit/sky'
 import { noonOf, yearShown } from '@/lib/siteDay'
 import DayFresh from '@/components/kit/DayFresh'
 import WhatsAppFollow from '@/components/WhatsAppFollow'
+import SkyLinks from '@/components/sky/SkyLinks'
 
 // Regenerate hourly so "Today for {sign}", the month and the year follow the calendar (India time).
 export const revalidate = 3600
@@ -275,6 +276,7 @@ export default async function SignPage({ params }) {
                   <YearBlock year={year} />
                   <p className="kit-note mt-3 mb-0"><i className="fas fa-circle-info me-1" aria-hidden="true" />{k('method')}</p>
                 </div>
+                <SkyLinks day={today} id="year-sky" className="mt-3" />
               </section>
 
               {/* Life Sections */}
