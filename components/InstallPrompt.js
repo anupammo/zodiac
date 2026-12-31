@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
 import { track } from '@/lib/analytics'
+import { isCanonicalHost } from '@/lib/move/host'
 
 // Ask only once someone has shown interest: from the second visit, or after the
 // first ritual is ticked or the first profile is added. A dismissal lasts 30 days.
@@ -86,7 +87,8 @@ export default function InstallPrompt() {
   const [openIn, setOpenIn] = useState(null)
 
   useEffect(() => {
-    if (getIsStandalone()) return undefined
+    // An old address asks to move instead (components/move/MoveCard.js): never offer to install it.
+    if (getIsStandalone() || !isCanonicalHost(window.location.host)) return undefined
     const ios = getIsIOS()
     const inApp = inAppBrowser(window.navigator.userAgent)
     setIsIOS(ios)

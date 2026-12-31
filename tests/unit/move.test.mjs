@@ -1,0 +1,148 @@
+// Moving device data to the canonical address (lib/move/data.js, lib/move/host.js; docs/MOVE.md).
+// Run: npm test
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  KEYS, MAX_ENCODED, readDevice, cleanDevice, hasData, buildPayload, validatePayload,
+  encodePayload, decodePayload, parseMoveHash, moveHash, mergeDevice, toB64u, fromB64u,
+} from '@/lib/move/data.js'
+import { isCanonicalHost, CANONICAL_HOST } from '@/lib/move/host.js'
+
+const member = (id, name, extra = {}) => ({ id, name, color: '#7c3aed', dob: '1990-05-01', createdAt: '2026-01-01', hidden: [], updatedAt: 1000, ...extra })
+const wellness = (extra = {}) => ({
+  version: 2, activeId: 'a1', members: [member('a1', 'Asha', { relation: 'self' }), member('b2', 'Bina')],
+  logs: { a1: { '2026-12-01': { horoscope: true, _ts: { horoscope: 2000 }, _t: { horoscope: 1 }, _first: '2026-12-01T07:00:00' } } },
+  plans: {}, pastPlans: {}, deleted: {}, seenBadges: { a1: ['first_day'] },
+  reminders: [{ id: 'morning', time: '07:30', on: true }], notify: { quiet: { on: true, start: '22:00', end: '07:00' } },
+  family: null, referral: null, ...extra,
+})
+const storage = (obj) => { const m = new Map(Object.entries(obj)); return (k) => (m.has(k) ? m.get(k) : null) }
+const oldPhone = () => storage({
+  [KEYS.wellness]: JSON.stringify(wellness()),
+  [KEYS.mySign]: JSON.stringify({ slug: 'leo', v: 1 }),
+  [KEYS.signPush]: JSON.stringify({ slug: 'leo', time: '07:30', by: 'sign', prev: { r: null, q: null }, v: 1 }),
+  [KEYS.kundli]: JSON.stringify({ name: 'Asha', date: '1990-05-01', time: '06:15', unknown: false, city: 'kolkata', memberId: 'a1' }),
+  [KEYS.place]: JSON.stringify({ id: 'kolkata' }),
+  [KEYS.opens]: JSON.stringify([{ d: '2026-12-01', m: 430 }]),
+  [KEYS.analytics]: 'off',
+  [KEYS.first]: '2026-01-02',
+  'pwa-dismissed': '123', // not moved
+})
+
+test('readDevice picks every known store and drops what does not validate', () => {
+  const d = readDevice(oldPhone())
+  assert.equal(d.w.members.length, 2)
+  assert.equal(d.mySign, 'leo')
+  assert.deepEqual(d.signPush, { slug: 'leo', time: '07:30', by: 'sign' })
+  assert.equal(d.kundli.city, 'kolkata')
+  assert.deepEqual(d.place, { id: 'kolkata' })
+  assert.equal(d.analyticsOff, true)
+  assert.equal(d.first, '2026-01-02')
+  assert.ok(!('pwa' in d))
+  const bad = readDevice(storage({ [KEYS.mySign]: '{"slug":"pluto"}', [KEYS.wellness]: '{not json', [KEYS.place]: '{"id":"../x"}' }))
+  assert.deepEqual(bad, {})
+})
+
+test('hasData: profiles, ticks or a saved sign count; analytics and open times alone do not', () => {
+  assert.equal(hasData(readDevice(oldPhone())), true)
+  assert.equal(hasData(readDevice(storage({ [KEYS.first]: '2026-01-01', [KEYS.opens]: '[{"d":"2026-12-01","m":400}]' }))), false)
+  assert.equal(hasData(readDevice(storage({ [KEYS.mySign]: '{"slug":"aries","v":1}' }))), true)
+  assert.equal(hasData({}), false)
+})
+
+test('pack and unpack round-trip, gzip and plain, and the hash carries only d and s', async () => {
+  const payload = buildPayload(readDevice(oldPhone()), { at: 5000, from: 'old.test', push: { on: true, endpoint: 'https://push.example/abc' } })
+  for (const gzip of [true, false]) {
+    const enc = await encodePayload(payload, { gzip })
+    assert.match(enc, gzip ? /^g[A-Za-z0-9_-]+$/ : /^j[A-Za-z0-9_-]+$/)
+    const hash = moveHash(enc, { signIn: true })
+    const { d, signIn } = parseMoveHash(hash)
+    assert.equal(signIn, true)
+    const out = await decodePayload(d)
+    assert.equal(out.ok, true, out.error)
+    assert.deepEqual(out.data, payload)
+  }
+  const small = await encodePayload(payload, { gzip: true })
+  const plain = await encodePayload(payload, { gzip: false })
+  assert.ok(small.length < plain.length, 'gzip is smaller')
+})
+
+test('validate is strict: version, unknown keys, broken data, size caps', async () => {
+  const ok = buildPayload(readDevice(oldPhone()), { at: 1, from: 'x' })
+  assert.equal(validatePayload(ok).ok, true)
+  assert.equal(validatePayload({ ...ok, v: 2 }).error, 'version')
+  assert.equal(validatePayload({ ...ok, extra: 1 }).error, 'key:extra')
+  assert.equal(validatePayload({ ...ok, s: { ...ok.s, token: 'x' } }).error, 'key:s.token')
+  assert.equal(validatePayload({ ...ok, s: { w: { version: 9 } } }).error, 'wellness')
+  assert.equal(validatePayload(null).ok, false)
+  assert.equal(validatePayload({ ...ok, at: 'now' }).ok, false)
+  // nested junk is dropped, not passed through
+  const w = wellness({ members: [member('a1', 'A', { evil: undefined }), { id: 'x', name: 1 }], logs: { a1: { 'not-a-day': {}, '2026-12-02': { horoscope: { deep: 1 }, mood: 3 } } }, token: 'secret' })
+  const v = validatePayload({ ...ok, s: { w } })
+  assert.equal(v.ok, true)
+  assert.equal(v.data.s.w.members.length, 1)
+  assert.deepEqual(Object.keys(v.data.s.w.logs.a1), ['2026-12-02'])
+  assert.deepEqual(v.data.s.w.logs.a1['2026-12-02'], { mood: 3 })
+  assert.ok(!('token' in v.data.s.w))
+  // corrupt or oversized input never throws
+  assert.equal((await decodePayload('g' + 'A'.repeat(40))).ok, false)
+  assert.equal((await decodePayload('j$$$')).ok, false)
+  assert.equal((await decodePayload('x' + toB64u(new TextEncoder().encode('{}')))).error, 'kind')
+  assert.equal((await decodePayload('j' + 'A'.repeat(MAX_ENCODED))).error, 'too-large')
+  assert.equal((await decodePayload('')).ok, false)
+  // a tiny gzip that inflates past the cap is refused
+  const bomb = await encodePayload({ pad: ' '.repeat(5_000_000) }, { gzip: true })
+  assert.ok(bomb.length < 20000)
+  assert.equal((await decodePayload(bomb)).error, 'too-large')
+  assert.deepEqual([...fromB64u(toB64u(new Uint8Array([0, 255, 128])))], [0, 255, 128])
+})
+
+test('merge keeps profiles from both sides, de-duplicated by id, newest copy wins', () => {
+  const here = cleanDevice({ w: wellness({ activeId: 'c3', members: [member('c3', 'Chandan', { updatedAt: 500 }), member('a1', 'Asha (old name)', { updatedAt: 10 })], logs: { a1: { '2026-12-01': { mantra: true, _ts: { mantra: 900 } } } }, seenBadges: { a1: ['streak_3'] }, reminders: null }), mySign: 'aries' })
+  const moved = readDevice(oldPhone())
+  const { next, summary } = mergeDevice(here, moved, { at: 5000 })
+  const names = next.w.members.map((m) => m.name).sort()
+  assert.deepEqual(names, ['Asha', 'Bina', 'Chandan'])
+  assert.equal(next.w.activeId, 'c3', 'the active profile here stays active')
+  assert.deepEqual(next.w.logs.a1['2026-12-01'].horoscope, true)
+  assert.deepEqual(next.w.logs.a1['2026-12-01'].mantra, true)
+  assert.deepEqual(next.w.seenBadges.a1.sort(), ['first_day', 'streak_3'])
+  assert.deepEqual(next.w.reminders, [{ id: 'morning', time: '07:30', on: true }], 'only one side had reminders')
+  assert.equal(next.mySign, 'leo', 'the moved side was active more recently')
+  assert.equal(next.analyticsOff, true)
+  assert.equal(summary.profiles, 2)
+  assert.equal(summary.newProfiles, 1)
+  assert.equal(summary.total, 3)
+  assert.equal(summary.ritualDays, 1)
+  assert.equal(summary.sign, 'leo')
+  assert.equal(summary.reminders, true)
+})
+
+test('merge: settings follow the newer side; a family link here is never replaced', () => {
+  const fam = (id) => ({ id: id.padEnd(22, 'x'), key: 'k'.repeat(43), version: 3 })
+  const here = cleanDevice({ w: wellness({ members: [member('a1', 'Asha', { updatedAt: 99999 })], family: fam('here'), reminders: [{ id: 'morning', time: '06:00', on: true }] }), mySign: 'virgo', hint: '08:00' })
+  const moved = cleanDevice({ w: wellness({ family: fam('there') }), mySign: 'leo', hint: '07:00' })
+  const { next, summary } = mergeDevice(here, moved, { at: 5000 })
+  assert.equal(next.mySign, 'virgo')
+  assert.equal(next.hint, '08:00')
+  assert.equal(next.w.reminders[0].time, '06:00')
+  assert.equal(next.w.family.id, fam('here').id)
+  assert.deepEqual(summary.notes, ['family-kept'])
+  // nothing here yet: everything moved is taken as it is
+  const fresh = mergeDevice({}, moved, { at: 1 })
+  assert.equal(fresh.next.w.family.id, fam('there').id)
+  assert.equal(fresh.next.mySign, 'leo')
+  // merging the same data twice changes nothing (a reload of the move page is harmless)
+  const twice = mergeDevice(fresh.next, moved, { at: 2 })
+  assert.deepEqual(twice.next.w.members, fresh.next.w.members)
+  assert.deepEqual(twice.next.w.logs, fresh.next.w.logs)
+})
+
+test('canonical host: the configured origin and local hosts only', () => {
+  assert.ok(CANONICAL_HOST)
+  assert.equal(isCanonicalHost(CANONICAL_HOST), true)
+  assert.equal(isCanonicalHost('localhost:3000'), true)
+  assert.equal(isCanonicalHost('127.0.0.1:4200'), true)
+  assert.equal(isCanonicalHost('app.localhost'), true)
+  assert.equal(isCanonicalHost('old-copy.example.com'), false)
+})
