@@ -1,6 +1,7 @@
 import { getAllSlugs } from '@/lib/zodiacData'
 import { routing } from '@/i18n/routing'
 import { pageDates, absoluteUrl } from '@/lib/seo'
+import { SKY_SLUGS } from '@/lib/sky/explainers'
 
 // One entry per page per language: address, date and priority. The date matches
 // the page's dateModified in JSON-LD. Translations (hreflang) are in each page's
@@ -15,6 +16,7 @@ export default function sitemap() {
     { path: '/kundli', page: 'kundli', priority: 0.8 },
     { path: '/eclipse', page: 'eclipse', priority: 0.7 },
     { path: '/explore', page: 'explore', priority: 0.6 },
+    ...SKY_SLUGS.map((slug) => ({ path: `/sky/${slug}`, page: 'sky', priority: 0.7 })),
     ...getAllSlugs().map((slug) => ({ path: `/signs/${slug}`, page: 'sign', priority: 0.9 })),
     { path: '/about', page: 'about', priority: 0.4 },
     { path: '/privacy', page: 'privacy', priority: 0.2 },

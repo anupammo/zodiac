@@ -9,6 +9,7 @@ import { absoluteUrl } from '@/lib/seo'
 import MySignScript from '@/components/kit/MySignScript'
 import { poolsFor } from '@/lib/kit/pools'
 import { factsAround, siteDayKey } from '@/lib/kit/sky'
+import SkyLinks from '@/components/sky/SkyLinks'
 
 // Regenerate hourly so the server-rendered reading follows the calendar.
 export const revalidate = 3600
@@ -44,7 +45,7 @@ export default async function HoroscopePage({ params }) {
       {/* This language's do/don't pools (about 9–11 kB gzipped) and a few kB of planet
           facts reach the browser, so it can compose the current site day itself. */}
       <HoroscopeView initialDate={today} kitPools={poolsFor(locale)} skyFacts={factsAround(today)} />
-      <div className="container" style={{ maxWidth: 900 }}><WhatsAppFollow /></div>
+      <div className="container" style={{ maxWidth: 900 }}><SkyLinks day={today} className="mb-4" /><WhatsAppFollow /></div>
       <ShareBar url={absoluteUrl(locale, '/horoscope')} title={meta('horoscopeTitle')} />
     </>
   )
