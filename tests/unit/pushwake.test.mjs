@@ -150,6 +150,75 @@ test('force runs the sender and drops the cached state', async () => {
   assert.equal(store.entries.size, 0)
 })
 
+// A held reminder must survive whatever drops the chain before the safety net fires: another device's
+// save (a good invalidation), ?force=1, or a manual purge. Each scenario: a reminder is held back by a
+// stale state, then the chain is dropped at `dropMin`; the reminder still goes out, not as stale.
+async function heldThenDropped({ dueMin, dropMin, how, race = false }) {
+  const db = fakeDb([T0 + 24 * 60 * MIN])
+  const store = W.memoryStore()
+  if (race) {
+    // Root race: the lookup runs before the write commits, the root is stored after its invalidation.
+    const lookup = db.lookup
+    db.lookup = async () => { const r = await lookup(); db.times.push(T0 + dueMin * MIN); return r }
+    await call(db, store, T0)
+    db.lookup = lookup
+  } else {
+    await call(db, store, T0)
+    db.times.push(T0 + dueMin * MIN)
+    store.loseResets(1)
+    store.reset() // lost
+  }
+  for (let t = T0 + 5 * MIN; t <= T0 + 6 * 60 * MIN; t += 5 * MIN) {
+    if (t === T0 + dropMin * MIN) {
+      if (how === 'force') { await W.runGate({ store, now: t, clock: () => t, lookup: db.lookup, tick: db.tickAt(t), force: true }); continue }
+      if (how === 'save') { db.times.push(t + 20 * 60 * MIN); store.reset() } // another device saves its times
+      if (how === 'purge') store.reset()
+    }
+    await call(db, store, t)
+    if (db.sent.some((s) => s.t === T0 + dueMin * MIN)) break
+  }
+  return db.sent.find((s) => s.t === T0 + dueMin * MIN)
+}
+
+test('a lost invalidation, then a good one from another device: the held reminder still goes out', async () => {
+  for (const [dueMin, dropMin] of [[30, 80], [5, 45], [10, 175], [60, 100]]) {
+    const s = await heldThenDropped({ dueMin, dropMin, how: 'save' })
+    assert.ok(s, `due +${dueMin}, drop +${dropMin}: never sent`)
+    assert.equal(s.stale, false, `due +${dueMin}, drop +${dropMin}: dropped as stale`)
+  }
+})
+
+test('the root race, then another invalidation: the held reminder still goes out', async () => {
+  for (const dropMin of [45, 100, 170]) {
+    const s = await heldThenDropped({ dueMin: 5, dropMin, how: 'save', race: true })
+    assert.ok(s && !s.stale, `drop +${dropMin}: ${JSON.stringify(s)}`)
+  }
+  const s = await heldThenDropped({ dueMin: 5, dropMin: 0, how: 'none', race: true }) // the safety net alone
+  assert.ok(s && !s.stale)
+})
+
+test('a held reminder, then ?force=1 or a manual purge: it goes out, not dropped', async () => {
+  for (const how of ['force', 'purge']) {
+    for (const [dueMin, dropMin] of [[30, 75], [5, 180]]) {
+      const s = await heldThenDropped({ dueMin, dropMin, how })
+      assert.ok(s && !s.stale, `${how} due +${dueMin} drop +${dropMin}: ${JSON.stringify(s)}`)
+    }
+  }
+})
+
+test('rootGrace: rows due before a fresh root was read get the long window, back to GRACE_LOOKBACK_MS', () => {
+  const overdue = W.wakeState(T0 - 40 * MIN, T0) // root read at T0, a row 40 min overdue
+  const g = W.rootGrace(overdue, T0)
+  assert.equal(W.staleLimitFor(g, T0 - 40 * MIN), W.GRACE_STALE_MS)
+  assert.equal(W.staleLimitFor(g, T0 - W.GRACE_LOOKBACK_MS + MIN), W.GRACE_STALE_MS)
+  assert.equal(W.staleLimitFor(g, T0 - W.GRACE_LOOKBACK_MS - MIN), undefined)
+  assert.equal(W.staleLimitFor(g, T0 + 10 * MIN), undefined) // due after the read: the normal rule
+  const ahead = W.rootGrace(W.wakeState(T0 + 100 * MIN, T0), T0)
+  assert.equal(W.staleLimitFor(ahead, T0 + 20 * MIN), W.GRACE_STALE_MS) // like graceFor: written after the read
+  assert.equal(W.staleLimitFor(ahead, T0 + 100 * MIN), undefined)
+  assert.ok(W.GRACE_LOOKBACK_MS < W.GRACE_STALE_MS)
+})
+
 test('scheduleChanged outside a request is a no-op, and the test hook sees it', () => {
   W.__setInvalidate(null)
   assert.doesNotThrow(() => W.scheduleChanged('x'))
