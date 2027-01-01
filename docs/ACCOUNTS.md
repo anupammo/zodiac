@@ -83,22 +83,34 @@ There is no scheduler of its own: no Neon function, no trigger, no second copy o
 - **After the sender, time-boxed:** it starts only if at least 5 s of the route's 60 s are left and waits
   at most 20 s (the sender's budget is 45 s). A failure or timeout is caught and logged
   (`account retention failed|timeout (retried tomorrow)`), never fails the tick, and the reminders of
-  that tick are already out.
+  that tick are already out. A timeout stops the wait, not the job: it goes on until it ends or the
+  function is stopped at the route's `maxDuration`; the day claim keeps a second start off until the
+  next UTC day.
 - **Mode:** `ACCOUNT_RETENTION_MODE` as always: report-only unless it is `enforce` (it is not set).
-  Caps from the environment; `?dry` / `?max` exist only on the manual endpoint.
+  Caps from the environment, per run; `?dry` / `?max` exist only on the manual endpoint. A failed or
+  timed-out run is retried once a day, so a bad month can add one capped run a day.
+- **Needs push configured:** the route answers 503 `push not configured` before the gate when the VAPID
+  keys are missing, and then the job never starts either. Without push keys, run it by hand
+  (`/api/account/retention`) or restore the keys.
 - **"Already ran" markers** (Next.js Data Cache, tag `account-retention`, never the database):
   `month(YYYY-MM)` when the month's run finished, and `day(YYYY-MM-DD)`, the claim of the day's attempt,
-  so a failed run is retried the next day rather than on every tick, and two cron calls on one day don't
-  both run. With the month marker present a tick does one cache read and no query.
+  so a failed or timed-out run is retried the next UTC day rather than on every tick that queries. With
+  the month marker present a tick does one cache read and no query; with today's claim present, two
+  cache reads and no query. Each marker is read on its own, never from inside another cached callback:
+  Next.js skips the read of an `unstable_cache` called inside another one's callback, so a nested claim
+  would never be seen (`tests/load/wake-http.mjs` step 10 checks this on a real `next start`).
 - **If a marker is lost** (cache eviction or purge, a deployment whose cache key differs, a Preview
   cache), the job runs again later that month. That is harmless by design of `runRetention()`: report
   mode writes nothing; enforce records a notice only when there is none since the account's last visit
   (so no second notice; a run in the same day or month finds it recorded), and deletes only accounts
   whose recorded notice is at least 30 days old. Deletes re-check the conditions on locked rows.
-  The one overlap that is not fully covered: two cron calls racing on a cache miss could both send
-  notices before either records them. The cron is one trigger every 5 minutes, and today's sender is
-  `'none'` (nothing is sent), so this matters only once an email path exists; that sender should then
-  skip a recipient it emailed in the last day.
+- **Two runs at once** (two cron calls that both miss the day claim at the same moment: the cache has no
+  compare-and-set; or the manual endpoint during a cron run): notices are claimed in one statement on
+  locked rows (`FOR UPDATE SKIP LOCKED`) before anything is sent, so the runs never pick the same
+  account and no one is mailed twice (`tests/db/retention.test.mjs`). A claim is a `'none'` notice; the
+  email sender upgrades it to `'email'` once sent, undoes it if the send is refused, and a run stopped in
+  between leaves a `'none'` notice that an email sender picks up again after an hour (and that never
+  allows a delete unless `ACCOUNT_RETENTION_ALLOW_UNNOTIFIED=1`).
 - **Migration 010 not applied yet:** the run fails with "column does not exist"; that is recorded as the
   month's run with a warning (`account retention skipped: … not migrated`), not an error on every tick.
   Apply `neon/migrations/010_account_retention.sql` and the next month runs (or run it by hand).
