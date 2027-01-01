@@ -5,6 +5,7 @@ import { SIGN_SLUGS } from './lib/signSlugs'
 import { CANONICAL_ORIGIN, MOVED_COOKIE, isCanonicalHost } from './lib/move/host'
 import { SKY_SLUGS } from './lib/sky/explainers'
 import { isCrawler } from './lib/move/crawler'
+import { isYear, isSlug } from './lib/yearly/years'
 
 const intl = createMiddleware(routing)
 const prefixed = new RegExp(`^/(${routing.locales.join('|')})(?=/|$)`)
@@ -19,6 +20,9 @@ const signPage = new RegExp(`^/(?:${routing.locales.join('|')})/signs/([^/]+)/?$
 // The same for the sky explainers (/sky/<slug>, lib/sky/explainers.js).
 const skySlugs = new Set(SKY_SLUGS)
 const skyPage = new RegExp(`^/(?:${routing.locales.join('|')})/sky/([^/]+)/?$`)
+// The yearly forecast (/horoscope/<year>[/<slug>], /rashifal/<year>[/<slug>]; lib/yearly/years.js).
+const yearlyPage = new RegExp(`^/(?:${routing.locales.join('|')})/(?:horoscope|rashifal)/([^/]+)(?:/([^/]+))?/?$`)
+const badYearly = (m) => m && (!isYear(m[1]) || (m[2] !== undefined && !isSlug(m[2])))
 
 // Old addresses (docs/MOVE.md): search engines and link previews, and visitors whose data has
 // already moved (the zs_moved cookie), go to the same page on the canonical address. Pages
@@ -66,7 +70,7 @@ export default function middleware(request) {
     const target = new URL(rewrite, request.url)
     const sign = target.pathname.match(signPage)
     const sky = target.pathname.match(skyPage)
-    if ((sign && !signSlugs.has(sign[1])) || (sky && !skySlugs.has(sky[1]))) {
+    if ((sign && !signSlugs.has(sign[1])) || (sky && !skySlugs.has(sky[1])) || badYearly(target.pathname.match(yearlyPage))) {
       target.pathname = `/${routing.defaultLocale}/_404`
       response.headers.set('x-middleware-rewrite', target.toString())
     }
