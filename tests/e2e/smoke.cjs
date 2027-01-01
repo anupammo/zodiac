@@ -26,12 +26,15 @@ const ROOT = path.resolve(__dirname, '../..')
 const PORT = Number(process.env.PORT || 4174)
 const BASE = (process.env.BASE || `http://localhost:${PORT}`).replace(/\/$/, '')
 
-const PAGES = ['/', '/signs/leo', '/horoscope', '/panchang', '/today', '/hi', '/hi/horoscope', '/bn/signs/leo']
+const SANKRANTI = '/sky/makar-sankranti-january-2027'
+// English pages before the first /hi or /bn one: a visit there sets the language cookie, and
+// unprefixed addresses then follow it.
+const PAGES = ['/', '/signs/leo', '/horoscope', '/panchang', '/today', SANKRANTI, '/hi', '/hi/horoscope', `/hi${SANKRANTI}`, '/bn/signs/leo', `/bn${SANKRANTI}`]
 const NO_SW_PAGES = ['/', '/signs/leo', '/today']
 const NOT_FOUND = ['/zz-nope', '/signs/zz-nope', '/hi/zz-nope', '/bn/signs/zz-nope', '/sky/zz-nope']
 const ROUTES = ['', '/about', '/account', '/achievements', '/compatibility', '/compatibility/invite', '/eclipse', '/explore',
   '/family', '/family/join', '/feedback', '/horoscope', '/kundli', '/move', '/offline', '/panchang', '/privacy', '/signs', '/signs/leo',
-  '/sky/mercury-retrograde-february-2027', '/sky/lunar-eclipse-february-2027', '/terms', '/today', '/zz-nope']
+  '/sky/makar-sankranti-january-2027', '/sky/mercury-retrograde-february-2027', '/sky/lunar-eclipse-february-2027', '/terms', '/today', '/zz-nope']
 const WITH_PROFILE = ['/today', '/family', '/achievements']
 // One saved profile (lib/wellness/store.js), so Today, Family and Achievements draw their full screens.
 const PROFILE = JSON.stringify({ version: 2, activeId: 'e2e1', members: [{ id: 'e2e1', name: 'Asha', relation: 'self', dob: '1990-08-10', system: 'tropical', color: '#7c3aed', hidden: [] }], logs: {}, plans: {}, pastPlans: {}, deleted: {}, seenBadges: {} })
@@ -119,6 +122,18 @@ async function main() {
       await page.close()
     }
     await msgCtx.close()
+
+    // The Makar Sankranti explainer in each language: canonical, hreflang and share image point at
+    // the canonical site, and the computed IST moment (lib/sky/explainers.js) is on the page.
+    const SITE = 'https://zodiac.anupammondal.in'
+    for (const [lang, moment] of [['', '9:00 pm'], ['/hi', 'रात 9:00'], ['/bn', 'রাত ৯:০০']]) {
+      const html = await (await fetch(BASE + lang + SANKRANTI)).text()
+      const links = ['en', 'hi', 'bn', 'x-default'].map((h) => `hrefLang="${h}" href="${SITE}${h === 'hi' || h === 'bn' ? `/${h}` : ''}${SANKRANTI}"`)
+      const head = [`rel="canonical" href="${SITE}${lang}${SANKRANTI}"`, ...links, `property="og:image" content="${SITE}/og/makar-sankranti-january-2027.png"`]
+      const missing = head.filter((x) => !html.includes(x))
+      ok(missing.length === 0, `${lang}${SANKRANTI} canonical, hreflang and og:image`, missing.join(' | '))
+      ok(html.includes(moment), `${lang}${SANKRANTI} shows the IST moment`, `("${moment}")`)
+    }
 
     for (const p of NOT_FOUND) {
       const r = await fetch(BASE + p, { redirect: 'manual' })
