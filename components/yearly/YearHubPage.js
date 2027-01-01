@@ -16,7 +16,7 @@ import ZodiacWheel from '@/components/ZodiacWheel'
 import { getAllSigns } from '@/lib/zodiacData'
 import { pageGraph, absoluteUrl, itemList } from '@/lib/seo'
 import { siteUrl } from '@/lib/site'
-import { fill } from '@/lib/yearly/compose'
+import { fill, signVars } from '@/lib/yearly/compose'
 import { hubModel, hubPath, signPath, ogPath } from '@/lib/yearly/pages'
 import { otherSystem, CURRENT } from '@/lib/yearly/years'
 import EnergyStrip from './EnergyStrip'
@@ -40,24 +40,25 @@ export default async function YearHubPage({ locale, system, year }) {
   const graph = pageGraph({
     locale, path, page: 'yearly', pageType: 'CollectionPage', title, description: fill(t.meta.hubDescription[system], v), crumbs,
     image: `${siteUrl}${ogPath(system, year)}`,
-    mainEntity: itemList(locale, mine.map((c) => ({ name: fill(t.ui.crumbSign[system], { sign: c.name, year: fmt.year }), path: signPath(system, c.slug, year) }))),
+    mainEntity: itemList(locale, mine.map((c) => ({ name: fill(t.ui.crumbSign[system], signVars(t, system, c.slug, fmt)), path: signPath(system, c.slug, year) }))),
   })
   graph['@graph'].push({
     '@type': 'FAQPage', '@id': `${absoluteUrl(locale, path)}#faq`, inLanguage: locale,
     mainEntity: t.hub[system].faq.map(([q, a]) => ({ '@type': 'Question', name: fill(q, v), acceptedAnswer: { '@type': 'Answer', text: fill(a, v) } })),
   })
   const months = Array.from({ length: 12 }, (_, m) => fmt.month(m))
+  const monthLabels = Array.from({ length: 12 }, (_, m) => fmt.label(m))
   const signs = getAllSigns(locale)
 
   // The result card of every sign in both systems (the toggle switches between them).
   const slim = (sys) => cards[sys].map((c) => {
     const o = otherSystem(sys)
-    const alias = cards[o].find((x) => x.slug === c.slug).name
     return {
       slug: c.slug, name: c.name, headline: c.headline, summary: c.summary, best: c.best, pace: c.pace, energy: c.energy,
       bestText: c.bestText, paceText: c.paceText,
-      read: fill(t.ui.readFull, { sign: c.name, alias, year: fmt.year }), href: signPath(sys, c.slug, year),
-      other: { text: fill(t.ui.switchTo[o], { sign: alias, alias: c.name, year: fmt.year }), href: signPath(o, c.slug, year) },
+      // The card adds its own arrow.
+      read: fill(t.ui.readFull, signVars(t, sys, c.slug, fmt)).replace(/\s*→\s*$/, ''), href: signPath(sys, c.slug, year),
+      other: { text: fill(t.ui.switchTo[o], { ...signVars(t, o, c.slug, fmt), alias: c.name }), href: signPath(o, c.slug, year) },
     }
   })
   const revealCards = { western: slim('western'), vedic: slim('vedic') }
@@ -90,7 +91,7 @@ export default async function YearHubPage({ locale, system, year }) {
                 signs={signs.map((s, i) => ({
                   slug: s.slug, name: mine[i].name, dates: s.dates[ZODIAC[system]], element: s.element,
                   // Short: it sits in the wheel's centre, under the sign's name.
-                  read: fill(t.ui.crumbSign[system], { sign: mine[i].name, alias: cards[other][i].name, year: fmt.year }),
+                  read: fill(t.ui.crumbSign[system], signVars(t, system, s.slug, fmt)),
                 }))}
                 sunIn={signs.map((s, i) => home('sunIn', { sign: mine[i].name }))}
                 moonIn={signs.map((s, i) => home('moonIn', { sign: mine[i].name }))}
@@ -111,6 +112,7 @@ export default async function YearHubPage({ locale, system, year }) {
               <YearReveal
                 cards={revealCards}
                 months={months}
+                monthLabels={monthLabels}
                 labels={{
                   eyebrow: fill(t.ui.resultEyebrow, v), best: t.ui.best, pace: t.ui.pace, energy: t.ui.energy, energyHint: t.ui.energyHint,
                   prompt: fill(t.ui.gridLead, v), grid: fill(t.ui.gridTitle[system], v), again: home('wheelTryAnother'),
@@ -139,12 +141,12 @@ export default async function YearHubPage({ locale, system, year }) {
                     <div className="ye-card-head">
                       <img src={signs[i].image} alt="" width="44" height="44" loading="lazy" decoding="async" className="ye-card-img" />
                       <h3 className="ye-card-title">
-                        <Link href={signPath(system, c.slug, year)} prefetch={false} className="stretched-link">{fill(t.ui.crumbSign[system], { sign: c.name, year: fmt.year })}</Link>
+                        <Link href={signPath(system, c.slug, year)} prefetch={false} className="stretched-link">{fill(t.ui.crumbSign[system], signVars(t, system, c.slug, fmt))}</Link>
                       </h3>
                     </div>
                     <p className="ye-card-headline">{c.headline}</p>
                     <p className="ye-card-best"><i className="fas fa-star me-1" aria-hidden="true" /><span className="visually-hidden">{t.ui.best}: </span>{c.bestText}</p>
-                    <EnergyStrip energy={c.energy} months={months} best={c.best} pace={c.pace} label={`${t.ui.energy}: ${c.name}`} />
+                    <EnergyStrip energy={c.energy} months={months} labels={monthLabels} best={c.best} pace={c.pace} label={`${t.ui.energy}: ${c.name}`} />
                   </div>
                 </li>
               ))}

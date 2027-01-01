@@ -201,6 +201,8 @@ async function main() {
     await narrowY.close()
     // The calculator: the home spin reveals the right sign's card (cusps and the Vedic offset),
     // with Reduce Motion on and off; switching the toggle swaps to the other system's card.
+    // The finder form has React's event props once it is hydrated.
+    const hydrated = (pg) => pg.waitForFunction(() => { const f = document.querySelector('form.hf'); return !!f && Object.keys(f).some((k) => k.startsWith('__reactProps')) }, null, { timeout: 15000 }).catch(() => {})
     const CASES = [
       ['/horoscope/2027', '1990-03-20', 'pisces', '/horoscope/2027/'], ['/horoscope/2027', '1990-03-21', 'aries', '/horoscope/2027/'],
       ['/rashifal/2027', '1990-04-14', 'pisces', '/rashifal/2027/'], ['/rashifal/2027', '1990-04-15', 'aries', '/rashifal/2027/'],
@@ -213,6 +215,7 @@ async function main() {
         const errs = []
         page.on('pageerror', (e) => errs.push(e.message))
         await page.goto(BASE + p, { waitUntil: 'load' })
+        await hydrated(page) // a tap before hydration is the browser's own submit
         await page.fill('#birth-date', date)
         await page.click('.hf-cta')
         const shown = await page.waitForSelector('.ye-result.is-on', { timeout: 8000 }).then(() => true).catch(() => false)
@@ -230,6 +233,7 @@ async function main() {
       const hc = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: motion })
       const home = await hc.newPage()
       await home.goto(BASE + '/', { waitUntil: 'load' })
+      await hydrated(home)
       await home.fill('#birth-date', '1990-08-10')
       await home.click('.hf-cta')
       const landed = await home.waitForSelector('.zw.is-landed', { timeout: 8000 }).then(() => true).catch(() => false)

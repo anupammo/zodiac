@@ -21,7 +21,7 @@ const fill = (s, v) => String(s || '').replace(/\{(\w+)\}/g, (m, k) => v[k] ?? m
  * Card: { slug, name, headline, summary: string[3], best: number[], pace: number[], energy: number[12],
  *   bestText, paceText, read, href, other: { text, href } }
  */
-export default function YearReveal({ cards, months, labels }) {
+export default function YearReveal({ cards, months, monthLabels, labels }) {
   const me = useSyncExternalStore(subscribeReveal, getReveal, getServerReveal)
   const landed = useSyncExternalStore(subscribeReveal, getLanded, getServerLanded)
   const system = me && SYSTEM[me.system]
@@ -40,7 +40,7 @@ export default function YearReveal({ cards, months, labels }) {
             <div className="ye-months-best"><dt><i className="fas fa-star me-1" aria-hidden="true" />{labels.best}</dt><dd>{card.bestText}</dd></div>
             <div className="ye-months-pace"><dt><i className="fas fa-feather me-1" aria-hidden="true" />{labels.pace}</dt><dd>{card.paceText}</dd></div>
           </dl>
-          <EnergyStrip energy={card.energy} months={months} best={card.best} pace={card.pace} label={labels.energy} />
+          <EnergyStrip energy={card.energy} months={months} labels={monthLabels} best={card.best} pace={card.pace} label={labels.energy} />
           <p className="ye-hint">{labels.energyHint}</p>
           {system === 'vedic' && (
             <p className="ye-hint ye-moon-note">{fill(labels.moonNote, { sign: card.name })} <Link href="/kundli" prefetch={false}>{labels.moonLink}</Link></p>

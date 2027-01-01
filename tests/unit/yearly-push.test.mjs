@@ -3,12 +3,14 @@
 // ready, with the normal line as the fallback. No new kind, row or query.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import devText from '../fixtures/yearly-dev.mjs'
+import en from '../../content/yearly/en.js'
+import hi from '../../content/yearly/hi.js'
+import bn from '../../content/yearly/bn.js'
 const T = await import('@/lib/push/signText.js')
 const S = await import('@/lib/push/server.js')
 const { monthAheadDay } = await import('@/lib/push/policy.js')
 
-const fixture = devText()
+const TEXT = { en, hi, bn }
 const at = (key, hhmm = '07:30') => Date.parse(`${key}T${hhmm}:00+05:30`)
 const SIGNS = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces']
 
@@ -37,7 +39,7 @@ test('not ready: the normal morning line, and its usual link', () => {
 })
 
 test('ready: the month title (+ Lean into when it fits), ≤110 characters, linking to the month section', () => {
-  T.__setYearly(() => fixture)
+  T.__setYearly((l) => TEXT[l])
   for (const l of ['en', 'hi', 'bn']) {
     for (const slug of SIGNS) for (let m = 1; m <= 12; m++) {
       const key = `2027-${String(m).padStart(2, '0')}-01`
@@ -48,7 +50,7 @@ test('ready: the month title (+ Lean into when it fits), ≤110 characters, link
     }
   }
   const r = T.signMorning('aries', 'hi', 'Asia/Kolkata', at('2027-08-01'), new Map(), { monthAhead: true })
-  assert.equal(r.title.startsWith('Aries: '), true) // the fixture's names; the real hi file has मेष
+  assert.equal(r.title.startsWith('मेष'), true, r.title)
   const p = S.payloadFor('morning', 'hi', { sign: 'aries', signText: r })
   assert.equal(p.url, '/hi/horoscope/2027/aries?source=push-month#m08')
   assert.equal(p.kind, 'morning')

@@ -137,15 +137,18 @@ export const SCHEMA = obj({
   }),
 
   // A body in a house (whole-sign, from the sign): the month paragraphs. 2 variants each.
-  planet: bodies(PARAGRAPH_BODIES, houses(list(2, text({ words: [28, 58], ph: SIGN_PH })))),
+// {planet} / {planet_g} are the body's name in this system (hi: बृहस्पति on Western, गुरु on Vedic).
+  planet: bodies(PARAGRAPH_BODIES, houses(list(2, text({ words: [28, 58], ph: [...SIGN_PH, 'planet', 'planet_g'] })))),
   // Rahu in house N with Ketu opposite (N+6): Vedic pages only.
   nodes: houses(list(2, text({ words: [30, 62], ph: SIGN_PH }))),
   // Stations: the body turns retrograde / direct in a house. House-neutral text using {area}.
   station: bodies(STATION_BODIES, obj({
-    retro: list(2, text({ words: [12, 32], req: ['date'], ph: ['date', 'house', 'house_o', 'area', ...SIGN_PH] })),
-    direct: list(2, text({ words: [12, 32], req: ['date'], ph: ['date', 'house', 'house_o', 'area', ...SIGN_PH] })),
+    retro: list(2, text({ words: [12, 32], req: ['date'], ph: ['date', 'house', 'house_o', 'area', 'planet', 'planet_g', ...SIGN_PH] })),
+    direct: list(2, text({ words: [12, 32], req: ['date'], ph: ['date', 'house', 'house_o', 'area', 'planet', 'planet_g', ...SIGN_PH] })),
   })),
   // Eclipses by the house they fall in.
+  // {kind} is an adjective such as 'annular' or 'total': in English it follows 'The' or a date,
+  // never 'a' ('a annular'). hi/bn: ui.eclipseKind already reads as a prefix word.
   eclipse: obj({
     solar: houses(text({ words: [16, 38], req: ['date'], ph: ['date', 'kind', ...SIGN_PH] })),
     lunar: houses(text({ words: [16, 38], req: ['date'], ph: ['date', 'kind', ...SIGN_PH] })),
@@ -160,6 +163,7 @@ export const SCHEMA = obj({
 
   // ── Fact lines ("In the sky" under each month, the key dates list, the hub's sky list) ───
   fact: obj({
+    // inHouse / sunShift: {sign} / {sign_l} are the sign OF THAT HOUSE (where the body is), not the page's sign.
     inHouse: text({ words: [3, 16], req: ['planet', 'house_o'], ph: ['planet', 'planet_g', 'house', 'house_o', 'area', 'sign', 'sign_l'] }),
     ingress: text({ words: [4, 20], req: ['planet', 'date', 'house_o'], ph: ['planet', 'planet_g', 'date', 'sign', 'sign_g', 'sign_l', 'house', 'house_o', 'area'] }),
     ingressBack: text({ words: [4, 22], req: ['planet', 'date', 'house_o'], ph: ['planet', 'planet_g', 'date', 'sign', 'sign_g', 'sign_l', 'house', 'house_o', 'area'] }),
@@ -171,6 +175,7 @@ export const SCHEMA = obj({
     eclipseLunar: text({ words: [4, 18], req: ['date', 'kind'], ph: ['date', 'kind', 'sign', 'sign_l', 'house', 'house_o', 'area'] }),
     sunShift: text({ words: [4, 18], req: ['date', 'house_o'], ph: ['date', 'sign', 'sign_l', 'house', 'house_o', 'area'] }),
     // Hub list (no houses): "{date}: Jupiter enters Virgo".
+    // Also used for backward (retrograde) moves, e.g. Vedic Jupiter back into Karka: word it so 'enters' fits both.
     skyIngress: text({ words: [3, 14], req: ['planet', 'date', 'sign'], ph: ['planet', 'planet_g', 'date', 'sign', 'sign_l'] }),
     skyStation: obj({ retro: text({ words: [3, 14], req: ['planet', 'date'], ph: ['planet', 'planet_g', 'date', 'sign', 'sign_l'] }), direct: text({ words: [3, 14], req: ['planet', 'date'], ph: ['planet', 'planet_g', 'date', 'sign', 'sign_l'] }) }),
     skyEclipse: obj({ solar: text({ words: [3, 14], req: ['date', 'kind'], ph: ['date', 'kind', 'sign', 'sign_l'] }), lunar: text({ words: [3, 14], req: ['date', 'kind'], ph: ['date', 'kind', 'sign', 'sign_l'] }) }),
@@ -180,6 +185,7 @@ export const SCHEMA = obj({
   ui: obj({
     // Breadcrumb / link names.
     crumbHub: systems(text({ chars: [4, 40], req: ['year'], ph: ['year'] })),
+    // Also the hub grid card titles, the hub ItemList names, the wheel's centre link and prev/next links.
     crumbSign: systems(text({ chars: [4, 40], req: ['sign', 'year'], ph: [...SIGN_PH, 'year'] })),
     // Hub hero.
     hubEyebrow: systems(label(40)),
@@ -187,7 +193,8 @@ export const SCHEMA = obj({
     hubLead: systems(text({ words: [10, 35], ph: ['year'] })),
     resultEyebrow: text({ chars: [4, 40], ph: ['year', ...SIGN_PH] }),
     readFull: text({ chars: [8, 60], req: ['sign'], ph: [...SIGN_PH, 'year'] }),
-    otherSystem: text({ chars: [8, 80], req: ['system'], ph: ['system', ...SIGN_PH, 'year'] }),
+    // The hub's link to the other system's hub: no sign is known there.
+    otherSystem: text({ chars: [8, 80], req: ['system'], ph: ['system', 'year'] }),
     gridTitle: systems(text({ chars: [4, 60], ph: ['year'] })),
     gridLead: text({ words: [6, 30], ph: ['year'] }),
     skyTitle: text({ chars: [4, 60], ph: ['year'] }),
@@ -217,9 +224,11 @@ export const SCHEMA = obj({
     keyDatesLead: text({ words: [6, 30], ph: ['year', ...SIGN_PH] }),
     skyLink: label(32),
     faq: label(48),
+    // switchTo[other]: the link to the OTHER system's page of this sign. Inside it {sign}/{sign_g}/{sign_l}
+    // are the other system's name (the page the link goes to) and {alias} is this page's own name.
     switchTo: systems(text({ chars: [8, 90], req: ['sign'], ph: [...SIGN_PH, 'year'] })),
     // Vedic pages: rashifal is read from the Moon sign; the date-of-birth sign is the sidereal Sun sign.
-    moonSignNote: text({ words: [20, 60], ph: SIGN_PH }),
+    moonSignNote: text({ words: [20, 60], ph: ['sign'] }), // the hub card fills only {sign}
     moonSignLink: label(48),
     method: systems(text({ words: [25, 80], ph: ['year'] })),
     disclaimer: text({ words: [15, 50] }),

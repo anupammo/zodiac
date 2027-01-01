@@ -9,10 +9,24 @@ computed by code at build time. Branch `y-design` (from `v2`).
 routes with placeholder rendering, OG cards, sitemap and middleware entries are done and tested.
 Branch `y-engine` (from `y-design`) adds the page UI, the calculator (`YearReveal` with the home
 hero's `ZodiacFinder` and `ZodiacWheel`), the CTA island (`YearCta`), internal links, the evergreen
-redirects, the analytics events and the month-ahead push. Only the texts are still to do (the
-writers' `content/yearly/{en,hi,bn}.js`). For local work before they are ready:
-`node --import ./tests/alias.mjs tests/fixtures/yearly-dev.mjs > content/yearly/en.js` (never commit
-that file) gives a complete, schema-shaped English object with filler texts.
+redirects, the analytics events and the month-ahead push. The writers' texts
+(`content/yearly/{en,hi,bn}.js`, all `READY = true`) are merged into `y-engine`, so all three
+languages are live (indexable, in the sitemap and hreflang). The dev fixture is gone: the
+composition and push tests run on the real files.
+
+Integration notes (code side):
+- Fact lines without a sign of their own (a body's house on the 1st, the Sun's shift) fill
+  `{sign}` / `{sign_l}` with the sign of that house (whole-sign houses).
+- Every place that fills `ui.crumbSign` or `ui.switchTo` gets all sign forms (`signVars`);
+  `ui.otherSystem` (hub, no sign) and `ui.moonSignNote` (card: `{sign}` only) have tighter bounds.
+- `planet.*` and `station.*` may use `{planet}` / `{planet_g}` (hi: बृहस्पति on Western, गुरु on Vedic).
+- A station text (2 variants) or an eclipse text (1 per house) already used on a page falls
+  back to its plain fact line, so no sentence repeats on a page (Mercury stations 3× a year,
+  two Vedic lunar eclipses in Makara). A month's event lines are in date order.
+- Bengali dates use fixed short month names (`২৪ ডিসে`, `১৩ এপ্রিল`) instead of ICU's visarga
+  forms; the energy strip and month chips use per-language month labels (`fmt.label`), never a
+  code-unit slice that would cut a conjunct.
+- The hub card adds its own arrow: a trailing `→` in `ui.readFull` is dropped there.
 
 ## 0. Decisions at a glance
 

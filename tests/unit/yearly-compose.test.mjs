@@ -1,21 +1,24 @@
-// Composition (lib/yearly/compose.js) with a complete language object (the dev fixture):
+// Composition (lib/yearly/compose.js) with the real language files (content/yearly/*.js):
 // every slot filled, no placeholder left, the same structure in every language, and no
 // text shared between the twelve sign pages of a month.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { signYear, skyYear, allSignYears } from '../../lib/yearly/facts.js'
 import { planSign, composeSign, composeCard, composeSky, yearlyFmt, fill } from '../../lib/yearly/compose.js'
-import devText from '../fixtures/yearly-dev.mjs'
+import en from '../../content/yearly/en.js'
+import hi from '../../content/yearly/hi.js'
+import bn from '../../content/yearly/bn.js'
 
-const t = devText()
+const TEXT = { en, hi, bn }
+const t = en
 const LOCALES = ['en', 'hi', 'bn']
 
 test('a full page: every text filled, no {placeholder} or ⟨marker⟩ left, 12 months in order', () => {
-  for (const sy of allSignYears(2027)) {
-    const p = composeSign(sy, planSign(sy), t, yearlyFmt('en', 2027))
+  for (const l of LOCALES) for (const sy of allSignYears(2027)) {
+    const p = composeSign(sy, planSign(sy), TEXT[l], yearlyFmt(l, 2027))
     const all = JSON.stringify(p)
-    assert.ok(!/⟨[^⟩]+⟩/.test(all), `${sy.system} ${sy.slug}: a ⟨marker⟩ is left`)
-    assert.ok(!/\{[a-z_]+\}/.test(all), `${sy.system} ${sy.slug}: a {placeholder} is left: ${all.match(/\{[a-z_]+\}/)}`)
+    assert.ok(!/⟨[^⟩]+⟩/.test(all), `${l} ${sy.system} ${sy.slug}: a ⟨marker⟩ is left`)
+    assert.ok(!/\{[a-z_]+\}/.test(all), `${l} ${sy.system} ${sy.slug}: a {placeholder} is left: ${all.match(/\{[a-z_]+\}/)}`)
     assert.deepEqual(p.months.map((m) => m.id), Array.from({ length: 12 }, (_, i) => `m${String(i + 1).padStart(2, '0')}`))
     for (const m of p.months) {
       assert.equal(m.paras.length, 2)
@@ -30,11 +33,11 @@ test('a full page: every text filled, no {placeholder} or ⟨marker⟩ left, 12 
 test('the plan is language-neutral: en, hi and bn pages have the same months, paragraphs and key dates', () => {
   for (const sy of [signYear(2027, 'western', 'aries'), signYear(2027, 'vedic', 'cancer')]) {
     const shape = (l) => {
-      const p = composeSign(sy, planSign(sy), t, yearlyFmt(l, 2027))
+      const p = composeSign(sy, planSign(sy), TEXT[l], yearlyFmt(l, 2027))
       return { months: p.months.map((m) => [m.tone, m.energy, m.paras.map((x) => `${x.body}.${x.house}`), m.events.length, m.facts.length]), best: p.best, pace: p.pace, keys: p.keyDates.map((k) => [k.date, k.sky]) }
     }
-    const en = shape('en')
-    for (const l of LOCALES) assert.deepEqual(shape(l), en, l)
+    const base = shape('en')
+    for (const l of LOCALES) assert.deepEqual(shape(l), base, l)
   }
 })
 
@@ -88,4 +91,20 @@ test('formatting: Bengali digits from Intl, Hindi keeps Latin digits', () => {
   assert.equal(yearlyFmt('hi', 2027).year, '2027')
   assert.match(yearlyFmt('bn', 2027).date('2027-02-09'), /^৯ /)
   assert.equal(fill('{a} {b}', { a: 'x' }), 'x {b}')
+})
+
+test('on one page no month sentence repeats: paragraphs, station and eclipse lines (repeats fall back to the fact line)', () => {
+  for (const l of LOCALES) for (const sy of allSignYears(2027)) {
+    const p = composeSign(sy, planSign(sy), TEXT[l], yearlyFmt(l, 2027))
+    const lines = p.months.flatMap((m) => [m.intro, ...m.paras.map((x) => x.text), ...m.events, m.lean, m.gentle])
+    const dup = lines.filter((x, i) => lines.indexOf(x) !== i)
+    assert.deepEqual(dup, [], `${l} ${sy.system} ${sy.slug}`)
+  }
+})
+
+test('labels: month labels never cut a Devanagari or Bengali letter; fact lines name the sign of the house', () => {
+  for (const l of ['hi', 'bn']) for (let m = 0; m < 12; m++) assert.ok(!/[\u094d\u09cd]$/u.test(yearlyFmt(l, 2027).label(m)), `${l} ${m}`)
+  const p = composeSign(signYear(2027, 'western', 'aries'), planSign(signYear(2027, 'western', 'aries')), en, yearlyFmt('en', 2027))
+  assert.ok(p.months.every((m) => m.facts.every((f) => !/\{/.test(f))))
+  assert.equal(yearlyFmt('bn', 2027).date('2027-12-24'), '২৪ ডিসে')
 })

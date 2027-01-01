@@ -12,9 +12,8 @@ import ShareBar from '@/components/ShareBar'
 import { pageGraph, absoluteUrl } from '@/lib/seo'
 import { siteUrl } from '@/lib/site'
 import { SIGN_SLUGS } from '@/lib/signSlugs'
-import { fill } from '@/lib/yearly/compose'
+import { fill, signVars } from '@/lib/yearly/compose'
 import { signModel, hubPath, signPath, ogPath } from '@/lib/yearly/pages'
-import { yearlyText } from '@/lib/yearly/content'
 import { otherSystem, CURRENT } from '@/lib/yearly/years'
 import EnergyStrip from './EnergyStrip'
 import YearCta from './YearCta'
@@ -35,7 +34,7 @@ export default async function YearSignPage({ locale, system, year, slug }) {
   const { page: p, t, fmt, ready } = signModel(locale, system, year, slug)
   const nav = await getTranslations('nav')
   const path = signPath(system, slug, year)
-  const v = { sign: p.name, alias: p.alias, year: fmt.year }
+  const v = signVars(t, system, slug, fmt)
   const crumbs = [
     { name: nav('home'), path: '' },
     { name: nav('horoscope'), path: '/horoscope' },
@@ -51,9 +50,9 @@ export default async function YearSignPage({ locale, system, year, slug }) {
     mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
   })
   const months = p.months.map((m) => m.name)
+  const labels = p.months.map((m) => m.label)
   const other = otherSystem(system)
   const i = SIGN_SLUGS.indexOf(slug)
-  const names = yearlyText(locale).names.sign[system]
   const prev = SIGN_SLUGS[(i + 11) % 12], next = SIGN_SLUGS[(i + 1) % 12]
   // Key dates grouped by month, in order.
   const byMonth = []
@@ -80,11 +79,11 @@ export default async function YearSignPage({ locale, system, year, slug }) {
               <div className="ye-months-best"><dt><i className="fas fa-star me-1" aria-hidden="true" />{t.ui.best}</dt><dd>{p.best.map((m, k) => <span key={m}>{k > 0 && ', '}<a href={`#${p.months[m].id}`}>{months[m]}</a></span>)}</dd></div>
               <div className="ye-months-pace"><dt><i className="fas fa-feather me-1" aria-hidden="true" />{t.ui.pace}</dt><dd>{p.pace.map((m, k) => <span key={m}>{k > 0 && ', '}<a href={`#${p.months[m].id}`}>{months[m]}</a></span>)}</dd></div>
             </dl>
-            <EnergyStrip energy={p.energy} months={months} best={p.best} pace={p.pace} label={t.ui.energy} hrefFor={(m) => `#${p.months[m].id}`} />
+            <EnergyStrip energy={p.energy} months={months} labels={labels} best={p.best} pace={p.pace} label={t.ui.energy} hrefFor={(m) => `#${p.months[m].id}`} />
             <p className="ye-hint">{t.ui.energyHint}</p>
             {system === 'vedic' && <p className="ye-hint ye-moon-note">{fill(t.ui.moonSignNote, v)} <Link href="/kundli">{t.ui.moonSignLink}</Link></p>}
             <p className="ye-glance-links mb-0">
-              <Link href={signPath(other, slug, year)} prefetch={false}><i className={`fas ${other === 'vedic' ? 'fa-moon' : 'fa-sun'} me-2`} aria-hidden="true" />{fill(t.ui.switchTo[other], { ...v, sign: p.alias, alias: p.name })}</Link>
+              <Link href={signPath(other, slug, year)} prefetch={false}><i className={`fas ${other === 'vedic' ? 'fa-moon' : 'fa-sun'} me-2`} aria-hidden="true" />{fill(t.ui.switchTo[other], { ...signVars(t, other, slug, fmt), alias: p.name })}</Link>
               <a href="#keep"><i className="fas fa-bell me-2" aria-hidden="true" />{fill(t.ui.ctaTitle, v)}</a>
             </p>
           </section>
@@ -108,7 +107,7 @@ export default async function YearSignPage({ locale, system, year, slug }) {
           <h2 className="ye-h2" id="months">{fill(t.ui.months, v)}</h2>
           <nav className="ye-jump" aria-label={t.ui.jump}>
             <ol>
-              {p.months.map((m) => <li key={m.id}><a href={`#${m.id}`} className={`ye-chip ye-${m.tone}`}><span aria-hidden="true">{m.name.slice(0, 3)}</span><span className="visually-hidden">{m.name}: {t.ui.tone[m.tone]}</span></a></li>)}
+              {p.months.map((m) => <li key={m.id}><a href={`#${m.id}`} className={`ye-chip ye-${m.tone}`}><span aria-hidden="true">{m.label}</span><span className="visually-hidden">{m.name}: {t.ui.tone[m.tone]}</span></a></li>)}
             </ol>
           </nav>
           {p.months.map((m) => (
@@ -164,9 +163,9 @@ export default async function YearSignPage({ locale, system, year, slug }) {
           </section>
 
           <nav className="ye-signnav" aria-label={fill(t.ui.crumbHub[system], v)}>
-            <Link href={signPath(system, prev, year)} prefetch={false}>← {fill(t.ui.crumbSign[system], { sign: names[prev].n || prev, year: fmt.year })}</Link>
+            <Link href={signPath(system, prev, year)} prefetch={false}>← {fill(t.ui.crumbSign[system], signVars(t, system, prev, fmt))}</Link>
             <Link href={hubPath(system, year)} prefetch={false}>{fill(t.ui.crumbHub[system], v)}</Link>
-            <Link href={signPath(system, next, year)} prefetch={false}>{fill(t.ui.crumbSign[system], { sign: names[next].n || next, year: fmt.year })} →</Link>
+            <Link href={signPath(system, next, year)} prefetch={false}>{fill(t.ui.crumbSign[system], signVars(t, system, next, fmt))} →</Link>
           </nav>
           <p className="kit-note mt-4">{fill(t.ui.method[system], v)}</p>
           <p className="kit-note">{t.ui.disclaimer}</p>
