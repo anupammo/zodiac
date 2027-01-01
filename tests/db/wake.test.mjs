@@ -196,3 +196,99 @@ test('(5) a lost invalidation, then another device saves (a good invalidation): 
     assert.ok(victim.at <= t + 95 * MIN, `${drop}: sent at the first tick after the drop (${(victim.at - t) / MIN} min)`)
   }
 })
+
+// ── Monthly account retention on the push cron (lib/account/monthly.js, app/api/push/cron/route.js) ──
+const M = await import('@/lib/account/monthly.js')
+const R = await import('@/lib/account/retention.js')
+const A = await import('@/lib/account/server.js')
+A.__setDb(sql)
+/** What the cron route does: the gate, then (only if the tick queried anyway) the monthly job. */
+async function cronTick(now, rstore, run = () => R.runRetention({ config: R.retentionConfig({}, {}), sender: R.pickSender(), sql })) {
+  let queried = false
+  clock = now
+  const r = await W.runGate({
+    store, now, clock: () => now,
+    lookup: () => { queried = true; return W.earliestDue(sql) },
+    tick: (grace) => { queried = true; return S.sendDue(now, { grace, budgetMs: 20000 }) },
+  })
+  const retention = queried ? (await M.monthlyRetention({ now, store: rstore, run, log: { log() {}, warn() {}, error() {} } })).status : undefined
+  return { ...r, queried, retention }
+}
+const usersCalls = async () => {
+  const r = await sql.raw(`SELECT coalesce(sum(calls), 0)::int AS n FROM pg_stat_statements s JOIN pg_database d ON d.oid = s.dbid
+    WHERE d.datname = current_database() AND s.query ILIKE '%FROM users%' AND s.query NOT ILIKE '%pg_stat_statements%'`)
+  return r.rows[0].n
+}
+
+test('(6) monthly retention rides a tick that queried anyway: once a month, from the 2nd 03:20 UTC; idle ticks stay at zero queries', async () => {
+  await sql`DELETE FROM push_subscriptions`
+  await sql`DELETE FROM users`
+  store = W.memoryStore()
+  const rstore = M.memoryRetentionStore()
+  const t = Date.UTC(2027, 1, 1, 0, 0) // Mon 1 Feb 2027 00:00 UTC (05:30 India)
+  await S.saveSubscription(sub('m', [{ kind: 'morning', time: '07:30' }]), t - 60 * MIN)
+  const start = Date.UTC(2027, 1, 2, 3, 20)
+  let ran = []
+  let idleQueries = 0, idleTicks = 0, idlePg = 0
+  for (let x = t; x <= Date.UTC(2027, 1, 3, 12, 0); x += 5 * MIN) {
+    sql.resetStats(); await pgReset()
+    const r = await cronTick(x, rstore)
+    if (!r.queried) {
+      idleTicks++
+      idleQueries += sql.stats.queries
+      idlePg += await pgCalls()
+      assert.equal(r.retention, undefined)
+    }
+    if (r.retention === 'ran') ran.push(x)
+    if (x < start) assert.ok(r.retention === undefined || r.retention === 'not-yet', new Date(x).toISOString())
+  }
+  assert.ok(idleTicks > 300, `idle ticks ${idleTicks}`)
+  assert.equal(idleQueries, 0, 'client-side queries on idle ticks')
+  assert.equal(idlePg, 0, 'statements seen by Postgres on idle ticks')
+  assert.equal(ran.length, 1, `runs: ${ran.map((x) => new Date(x).toISOString())}`)
+  assert.ok(ran[0] >= start && ran[0] <= start + W.MAX_AGE_MS + W.TICK_MS, `ran at ${new Date(ran[0]).toISOString()}`)
+
+  // Later in the month: a tick that runs the sender finds the marker (no users query); idle ticks still make none.
+  const later = Date.UTC(2027, 1, 20, 0, 0)
+  await pgReset()
+  let sawDone = false
+  for (let x = later; x <= later + 6 * 60 * MIN; x += 5 * MIN) {
+    sql.resetStats()
+    const r = await cronTick(x, rstore)
+    if (!r.queried) assert.equal(sql.stats.queries, 0)
+    if (r.retention === 'done') sawDone = true
+    assert.notEqual(r.retention, 'ran')
+  }
+  assert.ok(sawDone)
+  assert.equal(await usersCalls(), 0, 'no retention query after this month\'s run')
+
+  // Next month: runs again once.
+  ran = []
+  for (let x = Date.UTC(2027, 2, 1, 0, 0); x <= Date.UTC(2027, 2, 2, 12, 0); x += 5 * MIN) {
+    const r = await cronTick(x, rstore)
+    if (r.retention === 'ran') ran.push(x)
+  }
+  assert.equal(ran.length, 1)
+  assert.ok(ran[0] >= Date.UTC(2027, 2, 2, 3, 20))
+})
+
+test('(7) a rerun after the month marker is lost is harmless (enforce, email sender): no second notice, no early delete', async () => {
+  await sql`DELETE FROM push_subscriptions`
+  await sql`DELETE FROM user_data`
+  await sql`DELETE FROM users`
+  await sql`INSERT INTO users (google_sub, email, name, last_seen) VALUES ('test:old', 'old@example.test', 'Old', now() - interval '3 years' + interval '10 days')`
+  await sql`INSERT INTO users (google_sub, email, name, last_seen) VALUES ('test:gone', 'gone@example.test', 'Gone', now() - interval '3 years' - interval '40 days')`
+  const mails = []
+  const sender = { channel: 'email', async send(list) { for (const u of list) mails.push(u.email); return new Set(list.map((u) => u.id)) } }
+  const run = () => R.runRetention({ config: R.retentionConfig({ ACCOUNT_RETENTION_MODE: 'enforce' }, {}), sender, sql })
+  const rstore = M.memoryRetentionStore()
+  const quiet = { log() {}, warn() {}, error() {} }
+  const now = Date.UTC(2027, 3, 2, 4, 0)
+  assert.equal((await M.monthlyRetention({ now, store: rstore, run, log: quiet })).status, 'ran')
+  assert.deepEqual(mails.sort(), ['gone@example.test', 'old@example.test'])
+  rstore.lose() // the Data Cache forgets the marker
+  assert.equal((await M.monthlyRetention({ now: now + 24 * 3600000, store: rstore, run, log: quiet })).status, 'ran')
+  assert.equal(mails.length, 2, 'no second notice')
+  const [{ n }] = await sql`SELECT count(*)::int AS n FROM users`
+  assert.equal(n, 2, 'nothing deleted: the notices are not 30 days old')
+})
