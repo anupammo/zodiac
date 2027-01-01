@@ -278,7 +278,9 @@ Neon's free plan gives about 100 compute-hours a month. The compute (0.25 CU) su
 - *Every tick runs the sender*: each answer has `hops` (cached states walked). If `ran` is `missing`
   or `walk-max`, the cache isn't keeping entries (Data Cache disabled or full); sends still happen,
   only the database stays awake as before.
-- *Clear the gate by hand*: `?force=1` as above, or `vercel cache invalidate --tag push-next`.
+- *Clear the gate by hand*: `?force=1` as above, or `vercel cache invalidate --tag push-next`. Do this
+  after restoring or replacing the database (a Neon branch restore, a new `DATABASE_URL`): the cached
+  state describes the old one, and without it reminders would wait for the 3-hour safety net.
 - *Locally*: `rm -rf .next/cache/fetch-cache` clears it; `tests/load/wake-http.mjs` runs the gate in
   `next start` and counts queries.
 

@@ -10,6 +10,7 @@
 // Never point this at the live site: it starts its own local server.
 import { spawn } from 'node:child_process'
 import { randomBytes, createECDH } from 'node:crypto'
+import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import webpush from 'web-push'
@@ -27,6 +28,9 @@ const BASE = `http://localhost:${PORT}`
 const CRON = randomBytes(16).toString('hex')
 
 await prepareDb(DB, { reset: true })
+// The gate's state lives in .next/cache and survives builds and restarts; an earlier run's state
+// would describe another (dropped) database. Start from an empty cache.
+fs.rmSync(path.join(ROOT, '.next/cache/fetch-cache'), { recursive: true, force: true })
 const vapid = webpush.generateVAPIDKeys()
 const env = {
   ...process.env,
