@@ -100,3 +100,30 @@ test('monthlyRetention: a run that outlives its budget is a timeout, and the tic
   assert.equal(store.entries.has('month:2027-08'), false, 'no month marker: tried again')
   assert.equal((await M.monthlyRetention({ now: at('2027-08-03T04:00:00Z'), store, run: async () => ({ mode: 'report' }), log })).status, 'ran')
 })
+
+test('memoryRetentionStore skips reads nested in another compute, as unstable_cache does', async () => {
+  const s = M.memoryRetentionStore()
+  assert.equal(await s.getMonth('2027-09'), undefined)
+  assert.equal(s.entries.has('month:2027-09'), false, 'a read writes nothing')
+  assert.deepEqual(await s.day('2027-09-02', async () => ({ by: 'a' })), { by: 'a' })
+  assert.deepEqual(await s.day('2027-09-02', async () => ({ by: 'b' })), { by: 'a' }, 'top level: the stored claim')
+  // Nested: the read is skipped, the compute runs (and writes), like Next.js 15's unstable_cache.
+  const nested = await s.day('2027-09-03', async () => s.day('2027-09-02', async () => ({ by: 'c' })))
+  assert.deepEqual(nested, { by: 'c' })
+})
+
+test('monthlyRetention never calls one store function inside another (Next.js would skip the inner read)', async () => {
+  const s = M.memoryRetentionStore()
+  let depth = 0, maxDepth = 0
+  const wrap = (f) => async (...a) => { depth++; maxDepth = Math.max(maxDepth, depth); try { return await f(...a) } finally { depth-- } }
+  const store = { getMonth: wrap(s.getMonth), setMonth: wrap(s.setMonth), day: wrap(s.day) }
+  const log = { log() {}, warn() {}, error() {} }
+  let runs = 0
+  const fail = async () => { runs++; throw new Error('db down') }
+  assert.equal((await M.monthlyRetention({ now: at('2027-10-02T04:00:00Z'), store, run: fail, log })).status, 'failed')
+  assert.equal((await M.monthlyRetention({ now: at('2027-10-02T09:00:00Z'), store, run: fail, log })).status, 'claimed')
+  assert.equal((await M.monthlyRetention({ now: at('2027-10-03T04:00:00Z'), store, run: async () => ({ mode: 'report' }), log })).status, 'ran')
+  assert.equal((await M.monthlyRetention({ now: at('2027-10-04T04:00:00Z'), store, run: fail, log })).status, 'done')
+  assert.equal(runs, 1)
+  assert.equal(maxDepth, 1)
+})

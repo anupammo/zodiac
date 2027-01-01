@@ -5,6 +5,8 @@
 // its time, that ?force=1 works, that a restart does not bring back a state from before an invalidation, and that /api/health makes no query by default.
 // Last, with the server's clock moved to the 15th of next month (tests/load/clock-offset.mjs), that the
 // monthly account retention runs once on a tick that queried anyway, and that idle ticks stay at zero.
+// Then, two months on with the accounts query failing, that a failed run is not retried the same day
+// (the day claim is really read from the Data Cache, also after a restart) and is retried the next day.
 //
 //   npx next build                                  (once)
 //   LOAD_PG=... PG_MODULE_DIR=... node tests/load/wake-http.mjs --port 4402
@@ -16,7 +18,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import webpush from 'web-push'
-import { prepareDb, pgUrl } from './lib/pg.mjs'
+import { prepareDb, pgUrl, loadPg } from './lib/pg.mjs'
 import { jitterFor } from '../../lib/push/policy.js'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -179,6 +181,35 @@ b = await queries()
 const man = await fetch(`${BASE}/api/account/retention?dry=1`, { method: 'POST', headers: { authorization: `Bearer ${CRON}` } })
 const mb = await man.json()
 check('manual /api/account/retention?dry=1 still works (one read query)', man.status === 200 && mb.ok === true && mb.mode === 'report' && (await queries()) - b === 1, `${man.status} ${JSON.stringify(mb)}`)
+
+// 10. A failed monthly run, with the real Data Cache: the day claim must hold for the rest of the UTC
+// day (also after a restart), and the next day the job runs. The clock moves to the 15th two months on;
+// `users` becomes a view whose every read fails (division by zero: an ordinary error, not a missing table).
+const pg = loadPg()
+const admin = new pg.Client({ connectionString: pgUrl(DB) })
+await admin.connect()
+await admin.query('ALTER TABLE users RENAME TO users_real; CREATE VIEW users AS SELECT * FROM users_real WHERE 1/0 = 1')
+const day15 = Date.UTC(real.getUTCFullYear(), real.getUTCMonth() + 2, 15, real.getUTCHours(), real.getUTCMinutes(), real.getUTCSeconds())
+env.LOAD_CLOCK_OFFSET_MS = String(day15 - real.getTime())
+await restart()
+let logAt2 = log.length
+r = await cron('?force=1')
+check('retention fails: the tick reports it and is not failed itself', r.status === 200 && r.body.ran === 'forced' && r.body.retention === 'failed' && r.q > forcedQ, `${r.status} q=${r.q} retention=${r.body.retention}`)
+check('…one error line', (log.slice(logAt2).match(/account retention failed/g) || []).length === 1, log.slice(logAt2).split('\n').find((l) => l.includes('account retention')) || 'no log line')
+logAt2 = log.length
+r = await cron('?force=1')
+check('retention: the same day a tick that queries finds the day claim: no second start, no accounts query', r.body.retention === 'claimed' && r.q === forcedQ && !/account retention/.test(log.slice(logAt2)), `q=${r.q} (a forced tick alone: ${forcedQ}) retention=${r.body.retention}`)
+await restart()
+r = await cron('?force=1')
+check('…also after a restart (the claim is on disk)', r.body.retention === 'claimed' && r.q === forcedQ, `q=${r.q} retention=${r.body.retention}`)
+await admin.query('DROP VIEW users; ALTER TABLE users_real RENAME TO users')
+env.LOAD_CLOCK_OFFSET_MS = String(day15 + 86400000 - real.getTime())
+await restart()
+r = await cron('?force=1')
+check('retention: the next day it runs', r.body.retention === 'ran' && r.q > forcedQ, `q=${r.q} retention=${r.body.retention}`)
+r = await cron('?force=1')
+check('…and then finds it done', r.body.retention === 'done' && r.q === forcedQ, `q=${r.q} retention=${r.body.retention}`)
+await admin.end()
 
 stop()
 console.log(`\n${results.length - failed}/${results.length} passed`)

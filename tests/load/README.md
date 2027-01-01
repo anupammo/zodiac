@@ -84,8 +84,11 @@ restart right after a subscribe does not bring back the old state, and
 `/api/health` makes no query without `?db=1`. Last, it restarts the server with its clock moved to the
 15th of next month (`clock-offset.mjs`, a test-only preload) and checks the monthly account retention on
 the cron: it runs once on the first tick that queries, later idle ticks make no query, a forced tick
-and a restart find it done (no rerun), and the manual `/api/account/retention?dry=1` still answers. It
-takes about a minute (it waits for a real minute to pass). Exit code 1 on any failed check.
+and a restart find it done (no rerun), and the manual `/api/account/retention?dry=1` still answers.
+Then, two months on, it makes every read of `users` fail (a view that divides by zero, restored
+afterwards) and checks that a failed run is not started again the same UTC day (`"retention":"claimed"`,
+no accounts query, also after a restart: the claim is really read from the Data Cache) and that the
+next day runs it. It takes about a minute (it waits for a real minute to pass). Exit code 1 on any failed check.
 
 `wake-month.mjs` seeds N subscribers (`lib/seed.mjs`), simulates app opens (most people, most days)
 and settings changes (2 % a day), and runs a month of 5-minute ticks through the gate with the real
