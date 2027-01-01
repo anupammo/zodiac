@@ -149,6 +149,62 @@ async function main() {
     }
     await narrow.close()
 
+    // The New Year 2027 wish (lib/newYear.js): on /, /hi and /bn while India's date is 1–10
+    // January 2027, gone otherwise (checked against the real clock, so this holds after the
+    // window too). Inside the window: the date form stays on the first phone screen, a close
+    // is remembered, and a device clock past the window hides it even on this (stale) page.
+    const istDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())
+    const nyOn = istDay >= '2027-01-01' && istDay <= '2027-01-10'
+    const WISH = { '': 'Happy New Year 2027', '/hi': 'नववर्ष 2027 की शुभकामनाएँ', '/bn': 'নতুন বছর ২০২৭-এর শুভেচ্ছা' }
+    for (const [w, h] of [[360, 640], [390, 844]]) {
+      const phone = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' })
+      for (const lang of ['', '/hi', '/bn']) {
+        const page = await phone.newPage()
+        await page.goto(BASE + (lang || '/'), { waitUntil: 'load' })
+        const wish = page.locator('aside.ny-wish')
+        const shown = await wish.isVisible()
+        const text = shown ? (await wish.innerText()).replace(/\s+/g, ' ') : ''
+        ok(nyOn ? shown && text.includes(WISH[lang]) : !shown, `${lang || '/'} ${w}x${h} New Year wish ${nyOn ? 'shown' : 'absent'} (IST ${istDay})`, text.slice(0, 60))
+        const fold = await page.evaluate(() => {
+          const cta = document.querySelector('.hf-cta')?.getBoundingClientRect()
+          const tab = document.querySelector('.tabbar')?.getBoundingClientRect()
+          return { cta: cta && Math.round(cta.bottom), limit: Math.round(tab ? tab.top : innerHeight) }
+        })
+        ok(fold.cta && fold.cta <= fold.limit, `${lang || '/'} ${w}x${h} date form on the first screen`, `(button ends ${fold.cta}, screen ${fold.limit})`)
+        await page.close()
+      }
+      await phone.close()
+    }
+    if (nyOn) {
+      // Its own context: a close is remembered for every page of the site.
+      const closing = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })
+      const page = await closing.newPage()
+      await page.goto(BASE + '/', { waitUntil: 'load' })
+      const wish = page.locator('aside.ny-wish')
+      const hf = page.locator('.hf-cta')
+      const before = await hf.boundingBox()
+      await page.locator('.ny-close').click()
+      ok(!(await wish.isVisible()), '/ New Year wish closes')
+      const focused = await page.evaluate(() => document.activeElement?.id)
+      ok(focused === 'home-title', '/ closing the wish leaves focus on the headline', `(${focused})`)
+      await page.reload({ waitUntil: 'load' })
+      ok(!(await wish.isVisible()), '/ New Year wish stays closed after a reload')
+      const after = await hf.boundingBox()
+      ok(Math.abs((after?.y ?? 0) - (before?.y ?? 0)) < 80, '/ closing the wish moves the form only a little', `(${Math.round(before?.y)} -> ${Math.round(after?.y)})`)
+      await page.goto(BASE + '/hi', { waitUntil: 'load' })
+      ok(!(await wish.isVisible()), '/hi the wish stays closed in another language')
+      await closing.close()
+    }
+    if (nyOn) {
+      const late = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })
+      const page = await late.newPage()
+      await page.clock.setFixedTime(new Date('2027-01-11T00:00:00+05:30'))
+      await page.goto(BASE + '/', { waitUntil: 'load' })
+      ok(!(await page.locator('aside.ny-wish').isVisible()), '/ a page served in the window hides the wish once the clock passes it')
+      ok(await page.locator('.hero-badge').first().isVisible(), '/ the hero badge is back when the wish is hidden')
+      await late.close()
+    }
+
     for (const p of NOT_FOUND) {
       const r = await fetch(BASE + p, { redirect: 'manual' })
       ok(r.status === 404, `${p} 404`, `(${r.status})`)

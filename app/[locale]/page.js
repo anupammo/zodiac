@@ -12,6 +12,12 @@ import Icon3D from '@/components/Icon3D'
 import { HomePill, HomeToday } from '@/components/kit/MySignHome'
 import MySignScript from '@/components/kit/MySignScript'
 import RouteMessages from '@/components/RouteMessages'
+import NewYearWish from '@/components/NewYearWish'
+import { newYearActive } from '@/lib/newYear'
+
+// Fully static otherwise; hourly so the date-bound New Year wish (lib/newYear.js) leaves
+// with its window without a deploy.
+export const revalidate = 3600
 
 export async function generateMetadata({ params }) {
   const { locale } = await params
@@ -74,6 +80,13 @@ export default async function HomePage({ params }) {
         <div className="container hero-home-inner">
           <div className="row align-items-center g-4 gx-lg-5">
             <div className="col-lg-6 hero-content animate-fade-in-up">
+              {/* 1–10 January 2027 (India time). It stands in for the badge below while shown. */}
+              {newYearActive() && (
+                <NewYearWish
+                  title={t.rich('nyTitle', { y: (c) => <span className="shimmer-text">{c}</span> })}
+                  text={t('nyText')} cta={t('nyCta')} close={t('nyClose')}
+                />
+              )}
               <HomePill names={Object.fromEntries(signs.map((s) => [s.slug, s.name]))}>
                 <span className="badge-gold hero-badge">
                   <i className="fas fa-star me-1" aria-hidden="true" />
