@@ -42,7 +42,11 @@ test('Mercury retrograde, February 2027: published stations, signs and shadow ma
 test('Makar Sankranti, January 2027: the moment, the festival day and the tropical sign match the sky and the app', async () => {
   const f = EXPLAINERS['makar-sankranti-january-2027'].facts
   const s = makarSankranti(2027)
-  near(f.ingress, s.ingress, 1, 'Sun enters sidereal Makara')
+  // The published moment follows the printed panchangs' Lahiri (Swiss Ephemeris: 2027-01-14
+  // 21:10:25 IST; Drik Panchang 21:14). lib/astro's mean ayanamsa runs about ten minutes early,
+  // so the app's own value is only checked to 15 minutes.
+  near(f.ingress, new Date('2027-01-14T21:10:25+05:30'), 5, 'Sun enters sidereal Makara (Swiss Ephemeris Lahiri)')
+  near(f.ingress, s.ingress, 15, 'Sun enters sidereal Makara (lib/astro)')
   assert.equal(s.tropicalSign, f.tropical.sign)
   assert.equal(Math.floor(s.tropicalDeg), f.tropical.deg)
   // December solstice: the Sun enters tropical Capricorn (astronomy-engine's own seasons agree).
@@ -59,8 +63,9 @@ test('Makar Sankranti, January 2027: the moment, the festival day and the tropic
   const { skyText } = await import('@/lib/push/server.js')
   assert.equal(skyText({ type: 'sankranti', sign: 9 }, 'en').title, 'Makar Sankranti today 🪁')
   // The years either side, for "14 or 15 January".
-  for (const [y, g] of [[2026, f.prev], [2028, f.next]]) {
-    near(g.ingress, makarSankranti(y).ingress, 1, `${y} Sun enters Makara`)
+  for (const [y, g, ref] of [[2026, f.prev, '2026-01-14T15:07:19'], [2028, f.next, '2028-01-15T03:24:01']]) {
+    near(g.ingress, new Date(`${ref}+05:30`), 5, `${y} Sun enters Makara (Swiss Ephemeris Lahiri)`)
+    near(g.ingress, makarSankranti(y).ingress, 15, `${y} Sun enters Makara (lib/astro)`)
     assert.deepEqual(sankranti(g.festival).map((e) => e.sign), [9], `${y} festival day`)
   }
   assert.ok(f.prev.festival.endsWith('-14') && f.next.festival.endsWith('-15'))
@@ -138,7 +143,7 @@ test('Bengali explainer text puts the part of the day before the time, so case e
   }
   const v = skyVars('mercury-retrograde-february-2027', 'bn', names)
   assert.equal(v.retroTime, 'রাত ১১:০৫')
-  assert.equal(skyVars('makar-sankranti-january-2027', 'bn', names).ingressTime, 'রাত ৯:০০')
+  assert.equal(skyVars('makar-sankranti-january-2027', 'bn', names).ingressTime, 'রাত ৯:১০')
   // Hindi and English are unchanged
   assert.match(skyVars('lunar-eclipse-february-2027', 'hi', names).p1Time, /^रात 2:42$/)
   assert.match(skyVars('lunar-eclipse-february-2027', 'en', names).p1Time, /^2:42\s?am$/i)
@@ -158,4 +163,34 @@ test('every page that lists sky explainers is rebuilt at least hourly and passes
     assert.ok(r && Number(r[1]) <= 3600, `${p}: export const revalidate (at most 3600)`)
     for (const tag of src.match(/<SkyLinks\b[^>]*>/g)) assert.match(tag, /\bday=\{/, `${p}: ${tag}`)
   }
+})
+
+test('Makar Sankranti in Hindi and Bengali: the Western sign is always called sayan, so it is not read as the Vedic Makara', () => {
+  for (const [c, word] of [[hi, 'सायन'], [bn, 'সায়ন']]) {
+    const text = JSON.stringify(c.articles['makar-sankranti-january-2027'])
+    const uses = text.match(/.{0,24}\{tropSign\}/g)
+    assert.ok(uses.length >= 3)
+    for (const u of uses) assert.ok(u.includes(word), `unqualified {tropSign}: …${u}`)
+  }
+})
+
+test('Makar Sankranti: Bengal\'s Poush Sankranti is not pinned to the pan-Indian festival day, and Magh is not said to begin "the next day"', () => {
+  const a = bn.articles['makar-sankranti-january-2027']
+  for (const s of [a.short, a.lead, a.description]) assert.ok(!/\{festivalDate\}[^।]*পৌষ সংক্রান্তি|পৌষ সংক্রান্তি[^।;]*\{festivalDate\}/.test(s), s)
+  assert.ok(!/বাংলায় এদিন পৌষ সংক্রান্তি/.test(a.lead))
+  for (const [c, bad] of [[en, 'Magh begins the next day'], [hi, 'अगले दिन से माघ'], [bn, 'পরদিন থেকে মাঘ']]) {
+    assert.ok(!JSON.stringify(c.articles['makar-sankranti-january-2027']).includes(bad), bad)
+  }
+})
+
+test('Sky explainers carry their own published and modified dates (page header, JSON-LD, sitemap)', async () => {
+  const { pageDates } = await import('@/lib/seo.js')
+  const d = (slug, locale = 'en') => pageDates('sky', locale, undefined, EXPLAINERS[slug])
+  assert.deepEqual(d('makar-sankranti-january-2027'), { published: '2027-01-01T00:00:00+05:30', modified: '2027-01-01T00:00:00+05:30' })
+  for (const slug of ['mercury-retrograde-february-2027', 'lunar-eclipse-february-2027']) {
+    assert.deepEqual(d(slug, 'bn'), { published: '2026-12-31T00:00:00+05:30', modified: '2026-12-31T00:00:00+05:30' }, slug)
+  }
+  for (const slug of SKY_SLUGS) assert.ok(EXPLAINERS[slug].published <= EXPLAINERS[slug].modified && EXPLAINERS[slug].modified <= EXPLAINERS[slug].showFrom.replace(/^2026-12-01$/, '9999'), slug)
+  const src = (await import('node:fs')).readFileSync('app/[locale]/sky/[slug]/page.js', 'utf8')
+  assert.equal((src.match(/own: EXPLAINERS\[slug\]|pageDates\('sky', locale, undefined, EXPLAINERS\[slug\]\)/g) || []).length, 3)
 })

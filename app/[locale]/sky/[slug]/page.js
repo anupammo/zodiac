@@ -31,7 +31,7 @@ export async function generateMetadata({ params }) {
   const { slug, locale } = await params
   const a = await article(slug, locale)
   return buildMetadata({
-    locale, path: `/sky/${slug}`, page: 'sky', type: 'article', title: a.metaTitle, description: a.description,
+    locale, path: `/sky/${slug}`, page: 'sky', own: EXPLAINERS[slug], type: 'article', title: a.metaTitle, description: a.description,
     image: `${siteUrl}/og/${slug}.png`, imageAlt: a.title,
   })
 }
@@ -49,7 +49,7 @@ export default async function SkyPage({ params }) {
     ? [{ name: nav('home'), path: '' }, { name: nav('eclipse'), path: '/eclipse' }, { name: a.title, path }]
     : [{ name: nav('home'), path: '' }, { name: nav('explore'), path: '/explore' }, { name: a.title, path }]
   const graph = pageGraph({
-    locale, path, page: 'sky', title: a.metaTitle, description: a.description, crumbs, image: `${siteUrl}/og/${slug}.png`,
+    locale, path, page: 'sky', own: EXPLAINERS[slug], title: a.metaTitle, description: a.description, crumbs, image: `${siteUrl}/og/${slug}.png`,
     article: { articleSection: ui.section, about: { '@type': 'Thing', name: a.title } },
   })
   graph['@graph'].push({
@@ -71,7 +71,7 @@ export default async function SkyPage({ params }) {
     <>
       <JsonLd data={graph} />
       <article>
-        <PageHeader crumbs={crumbs} eyebrow={ui.section} eyebrowIcon={EXPLAINERS[slug].icon} title={a.title} subtitle={a.lead} dates={pageDates('sky', locale)} width={820} />
+        <PageHeader crumbs={crumbs} eyebrow={ui.section} eyebrowIcon={EXPLAINERS[slug].icon} title={a.title} subtitle={a.lead} dates={pageDates('sky', locale, undefined, EXPLAINERS[slug])} width={820} />
         <div className="section-dark py-4">
           <div className="container mw-820">
             <section className="cosmic-card p-3 p-md-4 mb-4" aria-labelledby="sky-glance">

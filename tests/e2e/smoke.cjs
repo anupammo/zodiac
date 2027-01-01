@@ -124,16 +124,30 @@ async function main() {
     await msgCtx.close()
 
     // The Makar Sankranti explainer in each language: canonical, hreflang and share image point at
-    // the canonical site, and the computed IST moment (lib/sky/explainers.js) is on the page.
+    // the canonical site, the published IST moment (lib/sky/explainers.js) is in the at-a-glance
+    // list, and the page carries its own published date.
     const SITE = 'https://zodiac.anupammondal.in'
-    for (const [lang, moment] of [['', '9:00 pm'], ['/hi', 'रात 9:00'], ['/bn', 'রাত ৯:০০']]) {
+    for (const [lang, moment] of [['', 'about 9:10 pm IST'], ['/hi', 'लगभग रात 9:10'], ['/bn', 'আনুমানিক রাত ৯:১০']]) {
       const html = await (await fetch(BASE + lang + SANKRANTI)).text()
       const links = ['en', 'hi', 'bn', 'x-default'].map((h) => `hrefLang="${h}" href="${SITE}${h === 'hi' || h === 'bn' ? `/${h}` : ''}${SANKRANTI}"`)
       const head = [`rel="canonical" href="${SITE}${lang}${SANKRANTI}"`, ...links, `property="og:image" content="${SITE}/og/makar-sankranti-january-2027.png"`]
       const missing = head.filter((x) => !html.includes(x))
       ok(missing.length === 0, `${lang}${SANKRANTI} canonical, hreflang and og:image`, missing.join(' | '))
-      ok(html.includes(moment), `${lang}${SANKRANTI} shows the IST moment`, `("${moment}")`)
+      const glance = /<dl class="sky-facts[^"]*">([\s\S]*?)<\/dl>/.exec(html)?.[1] || ''
+      ok(glance.includes(moment), `${lang}${SANKRANTI} shows the IST moment at a glance`, `("${moment}")`)
+      ok(html.includes('"datePublished":"2027-01-01T00:00:00+05:30"'), `${lang}${SANKRANTI} datePublished is its own (2027-01-01)`)
     }
+
+    // The narrowest phones: no sideways scroll on the Sankranti explainer in any language.
+    const narrow = await browser.newContext({ viewport: { width: 320, height: 640 }, serviceWorkers: 'block' })
+    for (const lang of ['', '/hi', '/bn']) {
+      const page = await narrow.newPage()
+      await page.goto(BASE + lang + SANKRANTI, { waitUntil: 'load' })
+      const w = await page.evaluate(() => document.documentElement.scrollWidth)
+      ok(w <= 320, `${lang}${SANKRANTI} fits 320 px`, `(scrollWidth ${w})`)
+      await page.close()
+    }
+    await narrow.close()
 
     for (const p of NOT_FOUND) {
       const r = await fetch(BASE + p, { redirect: 'manual' })

@@ -29,12 +29,12 @@ export default {
   articles: {
     'makar-sankranti-january-2027': {
       title: 'Makar Sankranti, January 2027',
-      metaTitle: 'Makar Sankranti 2027: date, exact IST time and what it means',
-      description: 'Makar Sankranti 2027 is on {festivalDate}: the Sun enters Makara at {ingressTime} IST on {ingressDate}. Why the date moves, Pongal, Lohri, Uttarayan, Magh Bihu and Poush Sankranti, and what it means for each sign.',
+      metaTitle: 'Makar Sankranti 2027: date, IST time and what it means',
+      description: 'Makar Sankranti 2027 is on {festivalDate}: the Sun enters Makara at about {ingressTime} IST on {ingressDate}. Why the date moves, Pongal, Lohri, Uttarayan, Magh Bihu and Poush Sankranti, and what it means for each sign.',
       short: '{festivalDate}: the Sun moves into Makara, a harvest festival across India',
-      lead: 'The Sun moves into Makara (Capricorn in the Vedic zodiac) at {ingressTime} IST on {ingressDate}. That is after sunset, so the festival is usually kept the next day, {festivalDate}. A harvest festival of til and jaggery, kites and bonfires, celebrated under many names across India.',
+      lead: 'The Sun moves into Makara (Capricorn in the Vedic zodiac) at about {ingressTime} IST on {ingressDate}; panchangs give a few minutes either side. That is after sunset, so the festival is usually kept the next day, {festivalDate}. A harvest festival of til and jaggery, kites and bonfires, celebrated under many names across India.',
       glance: [
-        ['The Sun enters Makara', '{ingressDate}, {ingressTime} IST (Vedic zodiac, Lahiri ayanamsa)'],
+        ['The Sun enters Makara', '{ingressDate}, about {ingressTime} IST (Vedic zodiac, Lahiri ayanamsa; panchangs differ by a few minutes)'],
         ['Festival day', '{festivalDate} (the moment falls after sunset)'],
         ['Western zodiac', 'The Sun is at {tropDeg}° {tropSign}; it entered {tropSign} at the solstice on {solsticeDate}'],
         ['Also known as', 'Pongal, Lohri (the evening before), Uttarayan, Magh Bihu, Poush Sankranti, Khichdi'],
@@ -45,22 +45,22 @@ export default {
           h: 'What is Makar Sankranti?',
           p: [
             'A Sankranti is the moment the Sun moves from one sign into the next, twelve times a year. Makar Sankranti, when it enters Makara, is the one celebrated most widely. It is one of the few Hindu festivals set by the Sun rather than the Moon, which is why it stays in mid-January while Holi and Diwali move by weeks from year to year.',
-            'In tradition it marks the start of Uttarayan, the Sun’s northward journey, a season long welcomed as auspicious: the days are growing longer, the new harvest is coming in, and families gather. This year the Sun crosses into Makara at {ingressTime} IST on {ingressDate}.',
+            'In tradition it marks the start of Uttarayan, the Sun’s northward journey, a season long welcomed as auspicious: the days are growing longer, the new harvest is coming in, and families gather. This year the Sun crosses into Makara at about {ingressTime} IST on {ingressDate}.',
           ],
         },
         {
           h: 'Why 14 or 15 January?',
           p: [
             'The date follows the exact moment the Sun enters Makara, and that moment comes about six hours later each year, then steps back after a leap year. Panchangs usually keep the festival on the day of the entry if it happens in daylight, and on the next day if it happens after sunset.',
-            'In 2026 the Sun entered Makara at {prevIngressTime} on {prevIngressDate}, and the festival was on {prevFestivalDate}. In 2027 it enters at {ingressTime} on {ingressDate}, after sunset, so the festival moves to {festivalDate}. In 2028 the moment falls at {nextIngressTime} on {nextIngressDate}, so the festival is that day. Regional calendars have their own rules, so your panchang or your family may keep a different day; each is right by its own reckoning.',
+            'In 2026 the Sun entered Makara at about {prevIngressTime} on {prevIngressDate}, and the festival was on {prevFestivalDate}. In 2027 it enters at {ingressTime} on {ingressDate}, after sunset, so the festival moves to {festivalDate}. In 2028 the moment falls at {nextIngressTime} on {nextIngressDate}, so the festival is that day. Regional calendars have their own rules, so your panchang or your family may keep a different day; each is right by its own reckoning.',
           ],
         },
         {
           h: 'One festival, many names',
           p: [
             'In Tamil Nadu it is Pongal, named after the dish of new rice boiled with milk and jaggery until it overflows, with thanks to the Sun and to the cattle over the days that follow. In Punjab and around Delhi, Lohri is lit on the evening before: bonfires, songs, and handfuls of til, peanuts, popcorn and rewri tossed into the fire. In Gujarat and Rajasthan it is Uttarayan, and the sky fills with kites from dawn. In Assam it is Magh Bihu (Bhogali Bihu), with community feasts and the meji fire, and in Uttar Pradesh and Bihar it is often simply called Khichdi, after the dish that is cooked and given away.',
-            'In Bengal the day is Poush Sankranti, the last day of the month of Poush, and the home festival is Poush Parbon: pithe and puli made with new rice, coconut and nolen gur (the winter date-palm jaggery), patishapta and payesh. Many families begin the cooking the day before, and pilgrims gather at Gangasagar, where the Ganga meets the sea, for a holy dip.',
-            'Across much of India til and gur are shared as laddoos, chikki or gajak. In Maharashtra people hand them out with the words “tilgul ghya, goad goad bola”: take this sweet, and speak sweetly. Filling winter food, and a gentle way to begin the new season on good terms.',
+            'In Bengal it is Poush Sankranti, the last day of the month of Poush (Bengali panjikas fix that day by their own rule, so it can fall a day apart from the date above), and the home festival is Poush Parbon: pithe and puli made with new rice, coconut and nolen gur (the winter date-palm jaggery), patishapta and payesh. Many families begin the cooking the day before, and pilgrims gather at Gangasagar, where the Ganga meets the sea, for a holy dip.',
+            'Across much of India til and gur are shared as laddoos, chikki or gajak. In Maharashtra people hand them out with the words “tilgul ghya, god god bola”: take this sweet, and speak sweetly. Filling winter food, and a gentle way to begin the new season on good terms.',
           ],
         },
       ],
@@ -99,10 +99,10 @@ export default {
         ],
       },
       faq: [
-        ['Is Makar Sankranti on 14 or 15 January in 2027?', 'The Sun enters Makara at {ingressTime} IST on {ingressDate}, after sunset, so the festival is generally kept on {festivalDate}. Some regional calendars and families keep {ingressDate}; follow your own panchang or custom.'],
+        ['Is Makar Sankranti on 14 or 15 January in 2027?', 'The Sun enters Makara at about {ingressTime} IST on {ingressDate}, after sunset, so the festival is generally kept on {festivalDate}. Some regional calendars and families keep {ingressDate}; follow your own panchang or custom.'],
         ['Why does the date change from year to year?', 'It follows the exact moment the Sun enters Makara, which comes about six hours later each year and steps back after a leap year. When the moment falls after sunset, the festival moves to the next day.'],
         ['Does the Sun really start moving north at Makar Sankranti?', 'In astronomy the Sun turns north at the December solstice, which was on {solsticeDate} 2026, the day the Sun entered {tropSign} in the Western zodiac. The Earth’s axis slowly wobbles, so over the centuries the two dates have drifted apart (the ayanamsa, about {tropDeg}° today). Tradition still celebrates Uttarayan with Makar Sankranti, and both mark the same season of lengthening days.'],
-        ['Why is it called Poush Sankranti in Bengal?', 'The Bengali calendar is a solar one: each month ends at a Sankranti. Makar Sankranti closes the month of Poush, so it is Poush Sankranti, and Magh begins the next day. Bengali panjikas use their own reckoning, so their moment can differ a little from the one here, and the day by one; check your panjika.'],
+        ['Why is it called Poush Sankranti in Bengal?', 'The Bengali calendar is a solar one: each month ends at a Sankranti. Makar Sankranti closes the month of Poush, so it is Poush Sankranti, and the month of Magh follows. Bengali panjikas use their own reckoning, so their moment can differ a little from the one here, and the day by one; check your panjika.'],
       ],
     },
     'mercury-retrograde-february-2027': {
