@@ -2,7 +2,7 @@
 // revalidateTag as Next.js runs them, the database answered by a local Postgres through
 // tests/load/neon-fetch.mjs, which counts every query. Checks that an idle /api/push/cron makes no
 // query, that subscribing invalidates, that a due reminder runs the sender in the first tick after
-// its time, that ?force=1 works, and that /api/health makes no query by default.
+// its time, that ?force=1 works, that a restart does not bring back a state from before an invalidation, and that /api/health makes no query by default.
 //
 //   npx next build                                  (once)
 //   LOAD_PG=... PG_MODULE_DIR=... node tests/load/wake-http.mjs --port 4402
@@ -42,19 +42,29 @@ const env = {
   RATE_LIMIT_SECRET: randomBytes(16).toString('hex'), CRON_SECRET: CRON,
 }
 for (const k of ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'VERCEL', 'NEXTAUTH_URL']) delete env[k]
-const server = spawn(path.join(ROOT, 'node_modules/.bin/next'), ['start', '-p', String(PORT)], { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] })
+let server = null
 let log = ''
-server.stdout.on('data', (d) => { log += d })
-server.stderr.on('data', (d) => { log += d })
-const stop = () => { try { server.kill() } catch { /* gone */ } }
+const stop = () => { try { server?.kill() } catch { /* gone */ } }
 process.on('exit', stop)
-
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
-for (let i = 0; ; i++) {
-  try { if ((await fetch(`${BASE}/api/version`)).status < 500) break } catch { /* not yet */ }
-  if (i > 200) { console.error(log); throw new Error('server did not start') }
-  await sleep(300)
+async function start() {
+  server = spawn(path.join(ROOT, 'node_modules/.bin/next'), ['start', '-p', String(PORT)], { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] })
+  server.stdout.on('data', (d) => { log += d })
+  server.stderr.on('data', (d) => { log += d })
+  for (let i = 0; ; i++) {
+    try { if ((await fetch(`${BASE}/api/version`)).status < 500) break } catch { /* not yet */ }
+    if (i > 200) { console.error(log); throw new Error('server did not start') }
+    await sleep(300)
+  }
 }
+async function restart() {
+  const s = server
+  const gone = new Promise((r) => s.once('exit', r))
+  s.kill()
+  await gone
+  await start()
+}
+await start()
 
 const queries = async () => (await (await fetch(`http://127.0.0.1:${STATS}/`)).json()).queries
 const results = []
@@ -121,7 +131,19 @@ check('after a forced tick the gate reads a fresh root once', r.q === 1 && r.bod
 r = await cron()
 check('…then zero again', r.q === 0, `q=${r.q}`)
 
-// 7. Unauthorized stays 401 and queries nothing.
+// 7. A restart right after an invalidating write (self-hosted: tag marks live in memory only, the
+// entries on disk). The root is keyed per process there, so the new process reads the database.
+const soon = Math.ceil((Date.now() + 2 * 3600000) / 60000) * 60000
+const sub2 = await post('/api/push/subscribe', { subscription: { endpoint, keys }, locale: 'en', tz: 'UTC', reminders: [{ kind: 'log', time: new Date(soon).toISOString().slice(11, 16) }] })
+check('subscribe again (a sooner time) 200', sub2.status === 200, String(sub2.status))
+await restart()
+r = await cron()
+const expect2 = new Date(soon + jitterFor(endpoint) * 1000).toISOString()
+check('after a restart the first tick reads the database and knows the new time', r.q >= 1 && r.body.asleep === true && r.body.nextAt === expect2, `q=${r.q} ${JSON.stringify(r.body)} expected ${expect2}`)
+r = await cron()
+check('…then zero again', r.q === 0 && r.body.asleep === true, `q=${r.q}`)
+
+// 8. Unauthorized stays 401 and queries nothing.
 b = await queries()
 const un = await fetch(`${BASE}/api/push/cron`, { method: 'POST' })
 check('unauthorized: 401, no query', un.status === 401 && (await queries()) - b === 0)
