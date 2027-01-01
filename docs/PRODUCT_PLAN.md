@@ -316,9 +316,9 @@ Tests live in `tests/`: `tests/unit/*.test.mjs`, their fixtures in `tests/fixtur
 - [ ] Launch content: 12 sign posts, Sankranti card, 3 short videos: You
 - [x] Makar Sankranti explainer page in en, hi and bn (/sky/makar-sankranti-january-2027): Claude
 - [x] Ready-to-paste Sankranti and Mercury retrograde posts in en, hi and bn (docs/SOCIAL_POSTS.md): Claude
+- [ ] Sankranti post on every platform, 12–13 Jan (texts and times in docs/SOCIAL_POSTS.md): You
 
 ### Launch week (from 15 Jan 2027)
-- [ ] Sankranti post on every platform (texts and times in docs/SOCIAL_POSTS.md): You
 - [ ] Start the daily WhatsApp post: You
 - [ ] Launch-day watch (errors, pushes, new users): Claude
 - [ ] Reach out to ten creators: You
