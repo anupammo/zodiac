@@ -235,7 +235,7 @@ export const SCHEMA = obj({
     ctaRemind: text({ chars: [4, 60], ph: SIGN_PH }),
     ctaRemindHint: text({ words: [5, 30], ph: SIGN_PH }),
     eclipseKind: bodies(ECLIPSE_KINDS, label(20)),
-    // Month lists: "January, May and June" ({a} {b} are filled by code; hi 'और', bn 'ও').
+    // The word before the last item of a list: "January, May and June" (en 'and', hi 'और', bn 'ও').
     listAnd: label(12),
     updated: text({ chars: [4, 80], ph: ['year'] }),
     draft: text({ words: [4, 30] }),
