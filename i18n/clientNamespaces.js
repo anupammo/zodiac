@@ -11,7 +11,7 @@
 // as "namespace.key". tests/unit/clientNamespaces.test.mjs follows each page's imports
 // and fails when a list misses (or no longer needs) a namespace; to see what each
 // route needs: node tools/client-namespaces.mjs
-export const DOCUMENT_NAMESPACES = ['errors', 'familySync', 'footer', 'install', 'nav', 'status', 'update']
+export const DOCUMENT_NAMESPACES = ['errors', 'familySync', 'footer', 'install', 'nav', 'oldApp', 'status', 'update']
 
 export const ROUTE_NAMESPACES = {
   '': ['app', 'cosmic', 'finder', 'kit', 'pushAsk', 'reminders', 'share', 'terms', 'whatsapp'],

@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
 import { track } from '@/lib/analytics'
 import { isCanonicalHost } from '@/lib/move/host'
+import { isOldAppView } from '@/lib/pwa/oldApp'
 
 // Ask only once someone has shown interest: from the second visit, or after the
 // first ritual is ticked or the first profile is added. A dismissal lasts 30 days.
@@ -108,6 +109,9 @@ export default function InstallPrompt() {
 
     const update = () => {
       if (!alive || !checked || !engaged || !canInstall || hasApp || isSnoozed() || getIsStandalone()) return
+      // The old app's out-of-scope view has its own card (components/pwa/OldAppCard.js), which
+      // offers this install: never both, and not this one after that card was closed either.
+      if (isOldAppView(true)) return
       setShowBanner(true)
       if (!counted) {
         counted = true

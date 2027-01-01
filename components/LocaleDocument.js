@@ -28,6 +28,7 @@ import NetworkStatus from '@/components/NetworkStatus'
 import LaunchHandler from '@/components/LaunchHandler'
 import ViewTransitionGuard from '@/components/ViewTransitionGuard'
 import MoveGate from '@/components/move/MoveGate'
+import OldAppGate from '@/components/pwa/OldAppGate'
 
 // The two Latin faces the first screen needs (body text and the wordmark), so
 // they arrive with the HTML instead of after the CSS. Same hashed files the
@@ -138,6 +139,7 @@ export default async function LocaleDocument({ locale, notFound = false, childre
             <Quiet><AppUpdate /></Quiet>
             <Quiet><LaunchHandler /></Quiet>
             <Quiet><MoveGate /></Quiet>
+            <Quiet><OldAppGate /></Quiet>
           </PageChromeProvider>
           </AnnounceProvider>
         </NextIntlClientProvider>

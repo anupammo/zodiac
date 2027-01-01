@@ -10,7 +10,8 @@
 // 404. Then every page in all three languages (and Today, Family and Achievements with a
 // saved profile) is checked for missing messages: a MISSING_MESSAGE in the console or a raw
 // "namespace.key" on screen means a client component reads a namespace its route does not
-// send (i18n/clientNamespaces.js).
+// send (i18n/clientNamespaces.js). The old app's "get the new app" card (?source=pwa) is checked
+// in all three languages, across a client navigation, a reload and a close.
 const { spawn } = require('node:child_process')
 const path = require('node:path')
 
@@ -400,6 +401,129 @@ async function main() {
       ok(landed && homeHref === '/signs/leo' && caption === 1, `[calculator ${motion}] home hero still lands on /signs/leo with its caption`, `(${landed} ${homeHref} ${caption})`)
       await hc.close()
       await c.close()
+    }
+
+    // ── The old app's "get the new app" card (components/pwa/OldAppCard.js, docs/MOVE.md) ──
+    // The app installed from the old address opens /?source=pwa there and is sent here, outside
+    // its scope, where Android draws a browser bar. On the canonical address (localhost counts)
+    // with ?source=pwa in an ordinary browser view the card shows; an installed app never sees it.
+    const OLD_APP = { '': 'Get the new app for the full-screen experience', '/hi': 'पूरी स्क्रीन वाले अनुभव के लिए नया ऐप लें', '/bn': 'পুরো স্ক্রিনের অভিজ্ঞতার জন্য নতুন অ্যাপটি নিন' }
+    const TAB = { '': '/horoscope', '/hi': '/hi/horoscope', '/bn': '/bn/horoscope' }
+    const card = (pg) => pg.locator('aside.oa-card')
+    const settle = (pg) => pg.waitForTimeout(1200) // hydration, then the lazily loaded card
+    for (const lang of ['', '/hi', '/bn']) {
+      const oc = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })
+      await oc.addInitScript(() => {
+        window.__cls = 0
+        new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value }).observe({ type: 'layout-shift', buffered: true })
+      })
+      const page = await oc.newPage()
+      const errs = []
+      page.on('pageerror', (e) => errs.push(e.message))
+      page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 120)) })
+      await page.goto(`${BASE}${lang || ''}/?source=pwa`, { waitUntil: 'load' })
+      await card(page).waitFor({ timeout: 8000 }).catch(() => {})
+      const text = (await card(page).isVisible()) ? (await card(page).innerText()).replace(/\s+/g, ' ') : ''
+      ok(text.includes(OLD_APP[lang]), `[old app] ${lang || '/'}?source=pwa shows the card`, `"${text.slice(0, 70)}"`)
+      const a11y = await page.evaluate(() => {
+        const el = document.querySelector('aside.oa-card')
+        const label = el && document.getElementById(el.getAttribute('aria-labelledby'))?.textContent
+        const close = el?.querySelector('.oa-close')?.getBoundingClientRect()
+        const tab = document.querySelector('.tabbar')?.getBoundingClientRect()
+        const box = el?.getBoundingClientRect()
+        const cta = document.querySelector('.hf-cta')?.getBoundingClientRect()
+        return { ctaClear: !cta || Math.round(cta.bottom) <= Math.round(box?.top ?? 0), label: Boolean(label), close: close && [Math.round(close.width), Math.round(close.height)], name: el?.querySelector('.oa-close')?.getAttribute('aria-label'),
+          bottom: box && Math.round(box.bottom), tabTop: tab && Math.round(tab.top), wide: document.documentElement.scrollWidth, cls: Math.round(window.__cls * 10000) / 10000 }
+      })
+      ok(a11y.label && a11y.name && a11y.close?.[0] >= 44 && a11y.close?.[1] >= 44, `[old app] ${lang || '/'} card is a labelled aside with a 44 px close button`, JSON.stringify(a11y))
+      ok(a11y.bottom <= a11y.tabTop && a11y.wide <= 390 && a11y.cls < 0.005, `[old app] ${lang || '/'} card sits above the tab bar, fits, no layout shift`, JSON.stringify(a11y))
+      ok(a11y.ctaClear, `[old app] ${lang || '/'} the folded card leaves the date form's button uncovered`, JSON.stringify(a11y))
+      ok(!(await page.locator('.pwa-banner').count()), `[old app] ${lang || '/'} no install banner beside the card`)
+      // A client navigation (the tab bar) keeps it; the query is gone, the tab remembers.
+      await page.locator(`.tabbar a[href="${TAB[lang]}"]`).click()
+      await page.waitForURL(BASE + TAB[lang])
+      await page.waitForTimeout(500)
+      ok(await card(page).isVisible(), `[old app] ${lang || '/'} card survives a client navigation`)
+      await page.reload({ waitUntil: 'load' })
+      await card(page).waitFor({ timeout: 8000 }).catch(() => {})
+      ok(await card(page).isVisible(), `[old app] ${TAB[lang]} card still there after a reload (this tab)`)
+      await page.locator('.oa-close').click()
+      const focused = await page.evaluate(() => document.activeElement?.id)
+      ok(!(await card(page).count()) && focused === 'main', `[old app] ${TAB[lang]} close hides it and keeps focus on the page`, `(${focused})`)
+      await page.reload({ waitUntil: 'load' })
+      await settle(page)
+      ok(!(await card(page).count()), `[old app] ${TAB[lang]} stays closed after a reload`)
+      await page.goto(`${BASE}${lang || ''}/?source=pwa`, { waitUntil: 'load' })
+      await settle(page)
+      ok(!(await card(page).count()), `[old app] ${lang || '/'}?source=pwa stays closed for 7 days`)
+      ok(!errs.length, `[old app] ${lang || '/'} no console or page errors`, errs.slice(0, 3).join(' | '))
+      await oc.close()
+    }
+    {
+      const oc = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })
+      const page = await oc.newPage()
+      await page.goto(`${BASE}/`, { waitUntil: 'load' })
+      await settle(page)
+      ok(!(await card(page).count()), '[old app] / without ?source=pwa: no card')
+      await page.goto(`${BASE}/today?source=pwa-shortcut`, { waitUntil: 'load' })
+      await card(page).waitFor({ timeout: 8000 }).catch(() => {})
+      ok(await card(page).isVisible(), '[old app] /today?source=pwa-shortcut (an old-app shortcut) shows the card')
+      await oc.close()
+    }
+    {
+      // The new app, installed from this address, runs standalone: never the card, and from then
+      // on this device's old icon doesn't show it either. (emulateMedia has no display-mode.)
+      const oc = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })
+      const app = await oc.newPage()
+      await app.addInitScript(() => {
+        const real = window.matchMedia.bind(window)
+        window.matchMedia = (q) => (/display-mode:\s*standalone/.test(q) ? { matches: true, media: q, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent: () => false } : real(q))
+      })
+      await app.goto(`${BASE}/?source=pwa`, { waitUntil: 'load' })
+      await settle(app)
+      ok(!(await card(app).count()), '[old app] standalone display mode (the new app): no card')
+      await app.close()
+      const tab = await oc.newPage()
+      await tab.goto(`${BASE}/?source=pwa`, { waitUntil: 'load' })
+      await settle(tab)
+      ok(!(await card(tab).count()), '[old app] once the new app ran on this device, the old icon shows no card')
+      await oc.close()
+    }
+    {
+      // When the browser offers its install prompt: one tap in the card, and the generic install
+      // banner (which would show here for an engaged visitor) stays away.
+      const oc = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })
+      await oc.addInitScript(() => { try { localStorage.setItem('pwa-visits', '5') } catch {} })
+      const offer = () => {
+        window.__prompted = 0
+        const e = new Event('beforeinstallprompt', { cancelable: true })
+        e.prompt = () => { window.__prompted++ }
+        e.userChoice = Promise.resolve({ outcome: 'dismissed' })
+        window.dispatchEvent(e)
+      }
+      const plain = await oc.newPage()
+      await plain.goto(`${BASE}/`, { waitUntil: 'load' })
+      await settle(plain)
+      await plain.evaluate(offer)
+      const banner = await plain.locator('.pwa-banner').waitFor({ timeout: 4000 }).then(() => true).catch(() => false)
+      ok(banner, '[old app] (control) an engaged visitor with an install prompt gets the install banner')
+      await plain.close()
+      const page = await oc.newPage()
+      await page.goto(`${BASE}/?source=pwa`, { waitUntil: 'load' })
+      await card(page).waitFor({ timeout: 8000 }).catch(() => {})
+      await page.evaluate(offer)
+      const btn = page.locator('.oa-install')
+      await btn.waitFor({ timeout: 4000 }).catch(() => {})
+      ok(await btn.isVisible() && !(await page.locator('.pwa-banner').count()), '[old app] install prompt: the card offers Install, no second banner')
+      await btn.click().catch(() => {})
+      ok(await page.evaluate(() => window.__prompted) === 1, '[old app] Install opens the browser\'s install prompt')
+      await page.waitForTimeout(300)
+      const how = page.locator('.oa-how')
+      const folded = !(await page.locator('.oa-steps').isVisible()) && (await how.getAttribute('aria-expanded')) === 'false'
+      await how.click()
+      ok(folded && (await how.getAttribute('aria-expanded')) === 'true' && (await page.locator('.oa-steps li:visible').count()) === 3 && !(await page.locator('.pwa-banner').count()),
+        '[old app] after a declined prompt "How to switch" unfolds the three steps, still no banner')
+      await oc.close()
     }
 
     for (const p of NOT_FOUND) {

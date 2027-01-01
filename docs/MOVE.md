@@ -34,6 +34,37 @@ the move that request carries `zs_moved` and is redirected to the canonical addr
 and the move page both tell the person to install the app from the new address and remove the
 old one. The install banner (`components/InstallPrompt.js`) is never offered on an old address.
 
+## The old app on the canonical address
+
+After the move, the app installed from the old address (a Chrome WebAPK, or an iOS home-screen
+app, of `zodiac-ruddy.vercel.app`) still opens its `start_url` there: `/?source=pwa`, or a
+shortcut's `/<page>?source=pwa-shortcut`. The old address sends it here (the 308 above keeps path
+and query; with no data, the old page's `location.replace` does the same). The canonical address
+is outside the old app's scope, so Android draws the page under a browser bar (close, title,
+address) instead of full screen. No code can remove that bar; only installing the app again from
+the canonical address can.
+
+So the canonical address shows a small card, **Get the new app for the full-screen experience**
+(`components/pwa/OldAppCard.js`, en/hi/bn strings in `messages/*.json` `oldApp`):
+
+| | |
+| --- | --- |
+| When | Canonical host, the query has `source=pwa` or `source=pwa-shortcut` (or the referrer is `android-app://org.chromium.webapk…`), and the page is **not** running as an app: `display-mode` is none of standalone, minimal-ui, fullscreen, window-controls-overlay, and `navigator.standalone` is not true. A real install of the new app runs standalone, so it never sees the card. The rule is `oldAppState` in `lib/pwa/oldApp.js` (`tests/unit/oldApp.test.mjs`). |
+| Remembered | `sessionStorage` `zs-oldapp`: the card stays through client navigations and reloads of that tab (the URL is left alone). |
+| Never | Once the new app has run standalone on this device (`localStorage` `zs-newapp`, set on every standalone page load and on `appinstalled`); on an old address (it has its own sheet). |
+| Close | 44 px close button; hidden for 7 days (`localStorage` `zs-oldapp-dismissed`); focus goes to `<main>`. |
+| Install | If the browser has offered its install prompt (kept by `components/InstallPrompt.js` as `installOffer()`, or arriving later), one **Install the new app** button; once accepted, the card says to remove the old app. **How to switch** (folded, so the card stays small over the page) unfolds the steps: Android: open the address in Chrome (⋮ > Open in Chrome, since the custom-tab view may never offer the prompt), ⋮ > Install app, then remove the old app (press and hold its icon > Uninstall); iOS: open it in Safari, Share > Add to Home Screen, delete the old icon. |
+| Data | Under the steps. With a move record on this phone (`zs.move`): "Your moved profiles are already here". Without one (Android): a link to the old address's move sheet (`/?move=1`). Installing from Chrome keeps the canonical origin's data, so nothing else moves. |
+| Install banner | `InstallPrompt` never shows in an old-app tab (`isOldAppView`), even after the card is closed: the two never show together. |
+| Analytics | `track('old_app', 'shown' \| 'install' \| 'dismiss' \| 'bring')`; `shown` once per tab. |
+
+Cost: `components/pwa/OldAppGate.js` (in `LocaleDocument`, every page) is a few storage reads after
+hydration; the card itself is a separate chunk loaded only when it shows. It is fixed above the
+tab bar (bottom centre on desktop), drawn after hydration, so it never moves the page or the LCP and
+never meets the New Year wish at the top of the home hero. `tests/e2e/smoke.cjs` checks it in
+en/hi/bn, through a client navigation, a reload and a close, with no query (no card), and with an
+emulated standalone display mode (no card).
+
 ## Which host is canonical
 
 `lib/move/host.js`:
@@ -66,8 +97,8 @@ old one. The install banner (`components/InstallPrompt.js`) is never offered on 
 | localStorage | `zs.push.ask` (reminder soft ask), `zs.push.opens` (open times for the timing hint), `zs.push.hint` | **Yes** (they don't make the sheet appear on their own) |
 | localStorage | `zs.analytics` (opt-out), `zs.a.first` (first-visit day) | **Yes** (an opt-out anywhere stays off; the earlier first day wins) |
 | localStorage | `zodiacsign.account` (who was signed in, sync version) | No: the session cookie belongs to the old host, so the person signs in again here; the phone's data then merges into the account as on any first sign-in |
-| localStorage | `zodiacsign.backupNudge`, `pwa-visits`, `pwa-dismissed`, `zs-warm-checked`, `zs.a.day`, `zs.push.seen` | No: device nudges and caches that should start fresh here (the install banner especially) |
-| sessionStorage | `zs-err`, `zs-chunk-reload`, `zs-sw-updated`, `zs-sw-reload`, `pwa-visits`, `pwa-banner-counted`, `zs-move-later` | No: per tab |
+| localStorage | `zodiacsign.backupNudge`, `pwa-visits`, `pwa-dismissed`, `zs-warm-checked`, `zs.a.day`, `zs.push.seen`, `zs-oldapp-dismissed`, `zs-newapp` | No: device nudges and caches that should start fresh here (the install banner especially) |
+| sessionStorage | `zs-err`, `zs-chunk-reload`, `zs-sw-updated`, `zs-sw-reload`, `pwa-visits`, `pwa-banner-counted`, `zs-move-later`, `zs-oldapp`, `zs-oldapp-counted` | No: per tab |
 | Cache Storage | `zs-app`: `/__zs/moved.json` (written on the old address by the move, read by its service worker), `/__zs/status.json` (notification lines, rebuilt from the data by `StatusSync` on every page), `/__zs/ops.json` ("Done" taps from notifications, applied by `StatusSync` when the old page opens, so they are in the logs before the move), `/__zs/pings.json` (notification tap counts waiting to be sent) | No |
 | Cache Storage | `pages`, `pages-rsc`, `start-url`, Workbox precache and runtime caches | No: rebuilt by the new service worker |
 | IndexedDB | none used by the app | |
