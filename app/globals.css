@@ -2390,6 +2390,14 @@ html[data-mysign] .kit-home-slot, .kit-home-card { min-height: 25.5rem; }
 .ye-m { display: block; height: 1.1rem; margin-top: 0.2rem; font-size: 0.66rem; line-height: 1.1rem; text-align: center; color: var(--color-text-muted); overflow: hidden; white-space: nowrap; }
 .ye-cell.is-best .ye-m { color: var(--color-gold-light); font-weight: 800; }
 .ye-cell.is-pace .ye-m { color: #bfe6fb; font-weight: 800; }
+/* A narrow strip (phones at 320-380 px, the hub grid's two columns): cells are too narrow
+   for a Hindi or Bengali month label, so every other month is labelled and the label may
+   spill into its unlabelled neighbours (never clipped mid-letter). */
+.ye-strip { container-type: inline-size; }
+@container (max-width: 380px) {
+  .ye-cell:nth-child(even) .ye-m { visibility: hidden; }
+  .ye-m { overflow: visible; margin-inline: -1.5rem; font-size: 0.7rem; }
+}
 .ye-cell > a:hover .ye-bar { filter: brightness(1.2); }
 
 .ye-summary { margin: 0; padding-left: 1.1rem; }
@@ -2441,6 +2449,13 @@ html[data-mysign] .kit-home-slot, .kit-home-card { min-height: 25.5rem; }
 .ye-other { color: var(--color-gold-light); font-weight: 600; }
 .ye-again { background: none; border: 0; padding: 0.25rem 0; color: var(--color-text-muted); font-size: var(--fs-footnote); }
 .ye-again:hover { color: var(--color-text-primary); }
+/* Before any date: the twelve signs as links, in the slot the card will fill. */
+.ye-pick-lead { margin: 0.35rem 0 0.7rem; color: var(--color-text-body); font-weight: 600; }
+.ye-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.25rem, 1fr)); gap: 0.5rem; margin: 0; }
+.ye-pick-chip { display: flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; padding: 0.35rem 0.6rem; border: 1px solid rgba(212, 175, 55, 0.28); border-radius: 999px; background: rgba(255, 255, 255, 0.04); color: var(--color-text-primary); text-decoration: none; font-weight: 600; font-size: var(--fs-subhead); }
+.ye-pick-chip img { flex: none; border-radius: 50%; object-fit: cover; }
+.ye-pick-chip:hover, .ye-pick-chip:focus-visible { border-color: var(--color-gold); color: var(--color-gold-light); }
+#ye-result-h:focus { outline: none; }
 .ye-skel { display: grid; gap: 0.7rem; margin: 0.6rem 0 1rem; }
 .ye-skel span { display: block; height: 0.85rem; border-radius: 6px; background: rgba(255, 255, 255, 0.07); }
 .ye-skel span:nth-child(1) { height: 1.6rem; width: 45%; }

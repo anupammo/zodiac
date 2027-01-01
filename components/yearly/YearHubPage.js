@@ -48,6 +48,8 @@ export default async function YearHubPage({ locale, system, year }) {
   })
   const months = Array.from({ length: 12 }, (_, m) => fmt.month(m))
   const monthLabels = Array.from({ length: 12 }, (_, m) => fmt.label(m))
+  // Read aloud after each month of an energy strip ('3 of 5'), by value (1-5).
+  const energyValues = [0, 1, 2, 3, 4, 5].map((n) => fill(t.ui.energyValue, { n: fmt.num(n) }))
   const signs = getAllSigns(locale)
 
   // The result card of every sign in both systems (the toggle switches between them).
@@ -90,9 +92,15 @@ export default async function YearHubPage({ locale, system, year }) {
                 locale={locale}
                 signs={signs.map((s, i) => ({
                   slug: s.slug, name: mine[i].name, dates: s.dates[ZODIAC[system]], element: s.element,
-                  // Short: it sits in the wheel's centre, under the sign's name.
-                  read: fill(t.ui.crumbSign[system], signVars(t, system, s.slug, fmt)),
+                  // Short: it sits in the wheel's centre, under the sign's name; in the names of
+                  // the reveal's system (the toggle can show the other system's answer).
+                  read: {
+                    tropical: fill(t.ui.crumbSign.western, signVars(t, 'western', s.slug, fmt)),
+                    sidereal: fill(t.ui.crumbSign.vedic, signVars(t, 'vedic', s.slug, fmt)),
+                  },
                 }))}
+                // The Vedic hub's wedges are rashis: today's Sun and Moon are placed sidereally there.
+                sidereal={system === 'vedic'}
                 sunIn={signs.map((s, i) => home('sunIn', { sign: mine[i].name }))}
                 moonIn={signs.map((s, i) => home('moonIn', { sign: mine[i].name }))}
                 hrefBase={`${path}/`}
@@ -100,7 +108,7 @@ export default async function YearHubPage({ locale, system, year }) {
                 openEvent="yearly_open"
                 labels={{
                   sky: home('skyToday'), wheel: home('wheelLabel'), sunHere: home('wheelSunHere'), moonHere: home('wheelMoonHere'),
-                  explore: home('wheelExplore'), sun: home('wheelSun'), moon: home('wheelMoon'), hint: home('wheelHint'), system: home('wheelSystem'),
+                  explore: home('wheelExplore'), sun: home('wheelSun'), moon: home('wheelMoon'), hint: home('wheelHint'), system: system === 'vedic' ? t.ui.wheelSidereal : home('wheelSystem'),
                   elements: Object.fromEntries(['Fire', 'Earth', 'Air', 'Water'].map((e) => [e, terms(`elements.${e}`)])),
                   reading: finder('loading'), yourSign: home('wheelYourSign'), readProfile: home('wheelReadProfile'), tryAnother: home('wheelTryAnother'),
                   horoscope: home('wheelHoroscope'), tropicalNote: home('wheelTropicalNote'),
@@ -115,9 +123,11 @@ export default async function YearHubPage({ locale, system, year }) {
                 monthLabels={monthLabels}
                 labels={{
                   eyebrow: fill(t.ui.resultEyebrow, v), best: t.ui.best, pace: t.ui.pace, energy: t.ui.energy, energyHint: t.ui.energyHint,
-                  prompt: fill(t.ui.gridLead, v), grid: fill(t.ui.gridTitle[system], v), again: home('wheelTryAnother'),
-                  moonNote: t.ui.moonSignNote, moonLink: t.ui.moonSignLink,
+                  again: home('wheelTryAnother'),
+                  moonNote: t.ui.moonSignNote, moonLink: t.ui.moonSignLink, ready: fill(t.ui.resultReady, v), pick: t.ui.pickSign,
                 }}
+                energyValues={energyValues}
+                chips={mine.map((c, i) => ({ slug: c.slug, name: c.name, href: signPath(system, c.slug, year), img: signs[i].image }))}
               />
             </div>
           </div>
@@ -146,7 +156,7 @@ export default async function YearHubPage({ locale, system, year }) {
                     </div>
                     <p className="ye-card-headline">{c.headline}</p>
                     <p className="ye-card-best"><i className="fas fa-star me-1" aria-hidden="true" /><span className="visually-hidden">{t.ui.best}: </span>{c.bestText}</p>
-                    <EnergyStrip energy={c.energy} months={months} labels={monthLabels} best={c.best} pace={c.pace} label={`${t.ui.energy}: ${c.name}`} />
+                    <EnergyStrip energy={c.energy} months={months} labels={monthLabels} best={c.best} pace={c.pace} label={`${t.ui.energy}: ${c.name}`} values={energyValues} />
                   </div>
                 </li>
               ))}

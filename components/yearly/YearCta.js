@@ -10,8 +10,13 @@
 //      The account code is loaded on the tap, never with the page.
 //   4. Morning reminder for {sign}: SignReminder (surface "yearly"); on the 1st of each
 //      month its morning note is the month ahead (lib/push/signText.js).
+// Vedic pages offer neither 1 nor 4: the saved sign (lib/mySign.js) and the morning note
+// are the visitor's tropical sun sign everywhere in the app, and a rashi is usually a
+// different sign, so saving 'aries' from Mesha's page would quietly change the visitor's
+// sign. Those pages say so and link to the Western calculator instead (`vedic`).
 import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { Link } from '@/i18n/navigation'
 import MySignButton from '@/components/kit/MySignButton'
 import SignReminder from '@/components/kit/SignReminder'
 import { ENGAGED_EVENT, installOffer, clearInstallOffer, inAppBrowser, getIsStandalone, getIsIOS } from '@/components/InstallPrompt'
@@ -50,9 +55,10 @@ function useInstall() {
 
 /**
  * @param {{ slug: string, name: string, labels: { title: string, lead: string, installTitle: string,
- *   installHint: string, signIn: string, signInHint: string, remindHint: string } }} props
+ *   installHint: string, signIn: string, signInHint: string, remindHint: string },
+ *   vedic?: { note: string, link: string, href: string } }} props
  */
-export default function YearCta({ slug, name, labels }) {
+export default function YearCta({ slug, name, labels, vedic }) {
   const ins = useTranslations('install')
   const mine = useMySign()
   const was = useRef(undefined)
@@ -90,19 +96,33 @@ export default function YearCta({ slug, name, labels }) {
 
   return (
     <div className="ye-cta-grid">
-      <div className="ye-cta-item">
-        <span className="ye-cta-icon" aria-hidden="true"><i className="fas fa-star" /></span>
-        <div className="ye-cta-body">
-          <MySignButton slug={slug} name={name} className="btn btn-outline-cosmic btn-sm" />
+      {vedic ? (
+        <div className="ye-cta-item">
+          <span className="ye-cta-icon" aria-hidden="true"><i className="fas fa-sun" /></span>
+          <div className="ye-cta-body">
+            <p className="ye-hint mt-0">{vedic.note}</p>
+            <Link href={vedic.href} prefetch={false} className="btn btn-outline-cosmic btn-sm" onClick={() => track('yearly_cta', 'western')}>
+              {vedic.link}<span aria-hidden="true"> →</span>
+            </Link>
+          </div>
         </div>
-      </div>
-      <div className="ye-cta-item" onClickCapture={(e) => { if (e.target.closest('.kit-signpush-btn')) track('yearly_cta', 'remind') }}>
-        <span className="ye-cta-icon" aria-hidden="true"><i className="fas fa-bell" /></span>
-        <div className="ye-cta-body">
-          <SignReminder slug={slug} name={name} surface="yearly" describedBy="ye-remind-hint" />
-          <p className="ye-hint" id="ye-remind-hint">{labels.remindHint}</p>
-        </div>
-      </div>
+      ) : (
+        <>
+          <div className="ye-cta-item">
+            <span className="ye-cta-icon" aria-hidden="true"><i className="fas fa-star" /></span>
+            <div className="ye-cta-body">
+              <MySignButton slug={slug} name={name} className="btn btn-outline-cosmic btn-sm" />
+            </div>
+          </div>
+          <div className="ye-cta-item" onClickCapture={(e) => { if (e.target.closest('.kit-signpush-btn')) track('yearly_cta', 'remind') }}>
+            <span className="ye-cta-icon" aria-hidden="true"><i className="fas fa-bell" /></span>
+            <div className="ye-cta-body">
+              <SignReminder slug={slug} name={name} surface="yearly" describedBy="ye-remind-hint" />
+              <p className="ye-hint" id="ye-remind-hint">{labels.remindHint}</p>
+            </div>
+          </div>
+        </>
+      )}
       {how && (
         <div className="ye-cta-item">
           <span className="ye-cta-icon" aria-hidden="true"><i className="fas fa-mobile-screen" /></span>

@@ -122,6 +122,14 @@ Four actions, in this order, each its own existing component or flow:
 4. **Morning reminder for {sign}**: `SignReminder` (the existing sign push, `surface="yearly"`),
    which also gets the monthly line on the 1st (section 10).
 
+**Vedic pages offer neither 1 nor 4.** The saved sign and the push sign are the visitor's
+tropical sun sign everywhere in the app (daily horoscope, the month-ahead line), and a rashi is
+usually a different sign (tropical = sidereal + about 24°: only about 1 in 5 people who read
+their sidereal-Sun page share the sign). Saving `aries` from Mesha's page would quietly change
+the visitor's sign. Vedic pages use `ui.ctaLeadVedic`, say why (`ui.ctaVedicNote`) and link to
+the Western calculator (`ui.ctaVedicLink`); install and sign-in stay. Storing a system with the
+saved sign would need a data change, out of scope.
+
 ## 2. Routes and URLs
 
 | Page | en | hi | bn |
@@ -311,7 +319,10 @@ languages** (`yearlyReady`).
 `planSign(signYear)` → per month:
 
 - **title** `month.title[sunHouse][v]` (2 variants), **intro** `month.intro[sunHouse][v]` (3
-  variants), `v` from `hash(year|system|slug|month)`.
+  variants). Variants **rotate by the sign's index** (`v = (hash(year|system|key) + signIndex +
+  uses) % n`), so across a system's 12 pages each variant of a house text is used equally often
+  (intro and lean: exactly 4 pages each; tested: no intro or lean sentence on more than 4 of the
+  12 pages, no gentle line on more than 7, no paragraph sentence on more than 7).
 - **Two paragraphs** (`planet[Body][house][v]` or, for Rahu, `nodes[rahuHouse][v]`), picked by
   score: a Jupiter / Saturn / Rahu ingress 10, a Jupiter or Saturn station 8, a Mars ingress 7,
   a slow body not mentioned for 3 months (in Jan, Apr, Jul, Oct, or its first mention) 6, Venus
@@ -319,9 +330,18 @@ languages** (`yearlyReady`).
   retrograde); −5 if the same body-in-house was a paragraph last month; a body-in-house already
   used twice on the page is excluded (each has two variants, used in turn: **no paragraph text
   ever repeats on a page**, tested); two different bodies per month.
-- **Event lines**: every station (`station[Body][retro|direct][v]`) and eclipse
-  (`eclipse[solar|lunar][house]`) of the month.
-- **Lean into** `month.lean[sunHouse][v]`; **go gently with** `month.gentle[h][v]`, where h is the
+- **Moving backward** (`back[Mars|Jupiter|Saturn][v]`, house-neutral with `{house_o}`/`{area}`): a
+  retrograde re-entry (Western Mars back into Leo 21 Feb; Vedic Jupiter back into Karka 25 Jan,
+  Mars into Karka 10 Mar, Saturn into Meena 20 Oct) and Mars retrograde at mid-month use these
+  instead of the forward texts ("adding fire …"), while variants last (Mars 3, Jupiter and
+  Saturn 2 per page); tested.
+- **Event lines**: every station (`station[Body][retro|direct][v]`, then `stationMore[type]` for
+  a body's third: October's Mercury) and eclipse (`eclipse[solar|lunar][house]`, then
+  `eclipseMore[type]` for a second in the same house: Vedic Makara, 17 Aug). Past those the
+  event is left out of the story (its fact line is in the list below). Tested: no event line
+  equals a fact line, no sentence repeats anywhere on a page (headline, summary, themes, FAQ
+  and months).
+- **Lean into** `month.lean[sunHouse][v]` (3 variants); **go gently with** (3 variants) `month.gentle[h][v]`, where h is the
   first house, not the Sun's and not yet used twice on the page, of: Mars, Saturn or (Vedic) Rahu
   when outside their supportive houses, a retrograde body's house, the 12th, the 8th, then the
   others in turn (**no gentle bullet repeats on a page**, tested).
@@ -329,7 +349,9 @@ languages** (`yearlyReady`).
   (forward / backwards / Rahu-Ketu), station and eclipse, by date.
 
 `composeSign(sy, plan, text, fmt)` fills it (`fill()` leaves unknown `{x}` visible), with
-`yearlyFmt(locale, year)` (Intl: `en-IN`, `hi-IN`, `bn-IN`; dates "9 Feb" / "9 फ़र॰" / "৯ ফেব";
+`yearlyFmt(locale, year)` (Intl: `en-IN`, `hi-IN`, `bn-IN`; dates "9 Feb" / "9 फ़र" / "৯ ফেব্রু"
+(hi and bn: fixed short forms, not ICU's "फ़र॰" / "ফেব্রুঃ"); Hindi fact lines are tense-free
+("गुरु का कन्या में प्रवेश"), since the pages stay up all year;
 month names; numbers in the language's digits; lists with `ui.listAnd`). `composeCard` makes
 the hub card / calculator result; `composeSky` the hub's sign-free event list.
 
@@ -674,6 +696,17 @@ stay valid after 2027 (the 2027 pages are never removed).
 
 ## 13. Open points and risks
 
+- Cross-sign reuse (review, Jan 2027): month texts are keyed by house, so a sentence is shared
+  by several sign pages of a system (intro and lean 4 of 12, paragraphs up to 7, station lines
+  on all 12: every page has the year's Mercury stations). Headline, summary, themes, FAQ and
+  the fact lines are per page. More variants per house would lower it further.
+- The hub wheel's "today's sky" is sidereal (Lahiri) on the Vedic hubs (`ZodiacWheel sidereal`).
+- The calculator's sidereal answer is computed for the birth date (Sun at noon IST, less the
+  Lahiri ayanamsa: `siderealSunSlug` in lib/zodiacLogic.js) instead of fixed ranges, which were
+  a day off for 7 signs in most years; this also changes the home finder's Sidereal answer on
+  those cusp days (a fix). The ranges in lib/signs.js are now the usual Sankranti days.
+- Home hero (outside this work): its caption's "Remember {sign}" also saves a Sidereal answer
+  as the visitor's sign, as before.
 - Thin pages before the texts: prevented (noindex, sitemap and hreflang gated by readiness).
 - The ayanamsa fix (separate task) may move the one near-midnight Vedic date; the tool flags it.
 - The stored push sign has no system: the month-ahead line is Western (section 10).

@@ -72,9 +72,12 @@ function Ticks({ every, r0, r1, w, opacity, className }) {
  *   openBase  { tropical, sidereal }: where the landed sign's link goes, by the reveal's system
  *   openEvent analytics name of that link ('sign_profile' by default)
  *   caption   replaces the reveal caption under the wheel
- *   signs[i].read  that link's text for the sign (else labels.readProfile + the name)
+ *   signs[i].read  that link's text for the sign (else labels.readProfile + the name); a string,
+ *                  or { tropical, sidereal } to follow the reveal's system (as openBase does)
+ *   sidereal  today's Sun and Moon in the sidereal (Lahiri) zodiac: the Vedic hub, whose
+ *             wedges are rashis; pass the matching labels.system
  */
-export default function ZodiacWheel({ locale, signs, sunIn, moonIn, labels, hrefBase = '/signs/', openBase, openEvent, caption }) {
+export default function ZodiacWheel({ locale, signs, sunIn, moonIn, labels, hrefBase = '/signs/', openBase, openEvent, caption, sidereal = false }) {
   return (
     <div className="zw">
       <div className="zw-breath" aria-hidden="true" />
@@ -162,7 +165,7 @@ export default function ZodiacWheel({ locale, signs, sunIn, moonIn, labels, href
       </div>
 
       {/* Today's Sun and Moon (client island; never stale on a static page) */}
-      <svg viewBox="0 0 480 480" className="zw-marks" aria-hidden="true"><WheelMarks /></svg>
+      <svg viewBox="0 0 480 480" className="zw-marks" aria-hidden="true"><WheelMarks sidereal={sidereal} /></svg>
 
       <div className="zw-glint" aria-hidden="true" />
 
@@ -177,6 +180,7 @@ export default function ZodiacWheel({ locale, signs, sunIn, moonIn, labels, href
         hrefBase={hrefBase}
         openBase={openBase}
         openEvent={openEvent}
+        sidereal={sidereal}
         sunIn={sunIn}
         moonIn={moonIn}
         labels={{

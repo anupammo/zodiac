@@ -18,7 +18,7 @@ export default {
       "vedic": "Vedic rashifal {year} for all 12 rashis: Jupiter, Saturn, Rahu and Ketu through the year, best months, key dates and every month."
     },
     "signTitle": {
-      "western": "{sign} Horoscope {year}: Yearly & Monthly Predictions",
+      "western": "{sign} Horoscope {year}: Monthly Forecast",
       "vedic": "{sign} Rashifal {year}: Vedic {alias} Yearly Horoscope"
     },
     "shareText": {
@@ -391,7 +391,7 @@ export default {
           "Saturn in your 9th house asks for patient study and clear beliefs, with a middle stretch in your 10th that puts goals in focus.",
           "Rahu in your 7th house all year puts partnerships centre stage, while Ketu in your 1st asks you to stay true to yourself."
         ],
-        "love": "Rahu in your 7th house makes relationships a big theme this year. New connections may arrive, or existing ties may change shape. Ketu in your sign asks you to stay rooted in who you are. Jupiter in your 2nd house for much of the year makes kindness and steady care feel like the strongest form of love.",
+        "love": "Rahu in your 7th house makes relationships a big theme this year. You may meet new people, or a familiar bond may start to feel different. Ketu in your sign asks you to stay rooted in who you are. Jupiter in your 2nd house for much of the year makes kindness and steady care feel like the strongest form of love.",
         "work": "Saturn in your 9th house rewards serious study and long-term plans, and its middle stretch in your 10th asks for steady effort on your goals. Rahu in your 7th house may bring new partnerships or collaborators. Jupiter in your 2nd house supports skills that last, and its spell in your 1st favours fresh starts.",
         "wellbeing": "Ketu in your sign may make you feel dreamy or unsure at times, and simple routines help you stay grounded. Jupiter’s spell in your 1st house can lift your spirits and your energy. With Saturn in your 10th house for a stretch, duties may pile up, so protect your rest and keep evenings calm.",
         "meta": "Karka rashifal 2027: Rahu puts partnerships centre stage, Jupiter supports your worth and Saturn deepens study. Vedic monthly forecast and key dates."
@@ -548,7 +548,7 @@ export default {
           "Jupiter favours your 8th house for much of the year, supporting deep change, with a spell in your 7th that warms partnerships."
         ],
         "love": "Rahu in your sign may make you restless for change, and Ketu in your 7th house can make close ties feel uncertain at times. Honest talk about what you both need helps. During Jupiter’s spell in your 7th house, relationships may feel warmer and more generous. Jupiter in your 8th house invites deeper trust and closeness.",
-        "work": "Saturn in your 3rd house rewards steady effort, careful communication and learning by doing. Rahu in your 1st house may push you to take bold new steps, so keep one clear aim and your energy will not scatter. During Jupiter’s spell in your 7th house, partnerships and teamwork may help. Saturn’s stretch in your 4th house brings home matters into your plans.",
+        "work": "Saturn in your 3rd house rewards steady effort, careful communication and learning by doing. Rahu in your 1st house may push you to take bold new steps, so one clear aim can keep your energy from scattering. During Jupiter’s spell in your 7th house, partnerships and teamwork may help. Saturn’s stretch in your 4th house brings home matters into your plans.",
         "wellbeing": "Rahu in your sign can bring high energy and restlessness in turns. Regular sleep and a simple daily rhythm help you stay steady. Saturn in your 3rd house supports habits you can keep, and when it moves into your 4th house for a stretch, a calm home routine matters more. Jupiter in your 8th invites letting go of old stress.",
         "meta": "Makara rashifal 2027: Rahu in your sign sparks reinvention, Saturn rewards steady effort and Jupiter deepens trust. Vedic monthly forecast and key dates."
       }
@@ -790,101 +790,125 @@ export default {
     "lean": {
       "1": [
         "One small promise to yourself, kept every day",
-        "Trying a fresh look, habit or hobby"
+        "Trying a fresh look, habit or hobby",
+        "Saying clearly what you want this month"
       ],
       "2": [
         "Enjoying simple comforts you already have",
-        "Noticing what truly feels worth your time"
+        "Noticing what truly feels worth your time",
+        "A slow, simple pleasure you can savour"
       ],
       "3": [
         "Writing down your ideas before they slip away",
-        "A short trip or a long, easy chat"
+        "A short trip or a long, easy chat",
+        "Asking one good question and really hearing the answer"
       ],
       "4": [
         "Making one corner of your home feel restful",
-        "Time with people who feel like family"
+        "Time with people who feel like family",
+        "An evening at home with nowhere to rush to"
       ],
       "5": [
         "Making something just because you enjoy it",
-        "More play, laughter and unplanned fun"
+        "More play, laughter and unplanned fun",
+        "Sharing something you made with someone who will enjoy it"
       ],
       "6": [
         "One small habit that makes your days smoother",
-        "Finishing a task you have been putting off"
+        "Finishing a task you have been putting off",
+        "Tidying one small space you use every day"
       ],
       "7": [
         "Listening fully before you answer",
-        "Working with someone instead of alone"
+        "Working with someone instead of alone",
+        "Thanking someone who shows up for you"
       ],
       "8": [
         "Letting go of one thing you have outgrown",
-        "An honest talk that clears the air"
+        "An honest talk that clears the air",
+        "Writing down a worry, then choosing one small next step"
       ],
       "9": [
         "Learning something new just for the joy of it",
-        "Planning a trip, even a short one"
+        "Planning a trip, even a short one",
+        "Reading or listening to a view unlike your own"
       ],
       "10": [
         "One clear goal, shared with someone who cheers you on",
-        "Taking one visible step towards a goal"
+        "Taking one visible step towards a goal",
+        "Noting one thing you have done well this month"
       ],
       "11": [
         "Reaching out to a friend you miss",
-        "Joining a group that shares your interests"
+        "Joining a group that shares your interests",
+        "Saying yes to a group plan that sounds fun"
       ],
       "12": [
         "Early nights and unhurried mornings",
-        "Quiet time to reflect and recharge"
+        "Quiet time to reflect and recharge",
+        "A quiet walk or sit, with your phone put away"
       ]
     },
     "gentle": {
       "1": [
         "Being harder on yourself than you would be on a friend",
-        "Rushing into things just to feel in control"
+        "Rushing into things just to feel in control",
+        "Treating every small setback as a verdict on you"
       ],
       "2": [
         "Measuring your worth by what you own",
-        "Holding too tightly to how things have always been"
+        "Holding too tightly to how things have always been",
+        "Comparing what you have with what others show"
       ],
       "3": [
         "Sending messages while you are still upset",
-        "Saying yes to more plans than you can manage"
+        "Saying yes to more plans than you can manage",
+        "Jumping to conclusions from one short message"
       ],
       "4": [
         "Old tensions at home that need patience",
-        "Carrying everyone else’s worries as your own"
+        "Carrying everyone else’s worries as your own",
+        "Saying everything is fine when you need a rest"
       ],
       "5": [
         "Turning fun into another thing to get right",
-        "Taking playful teasing too seriously"
+        "Taking playful teasing too seriously",
+        "Waiting to feel perfect before you share an idea"
       ],
       "6": [
         "Packing every hour until there is no room to rest",
-        "Small irritations in your daily work"
+        "Small irritations in your daily work",
+        "Skipping breaks to squeeze in one more task"
       ],
       "7": [
         "Reading every pause in a close relationship as a problem",
-        "Needing to win every disagreement"
+        "Needing to win every disagreement",
+        "Agreeing just to keep the peace"
       ],
       "8": [
         "Digging into worries late at night",
-        "Trying to control what others choose to share"
+        "Trying to control what others choose to share",
+        "Keeping score in close ties"
       ],
       "9": [
         "Assuming your view is the only right one",
-        "Big plans that skip the small first steps"
+        "Big plans that skip the small first steps",
+        "Taking on big plans before checking the details"
       ],
       "10": [
         "Pushing for results before the ground is ready",
-        "Measuring yourself against other people’s progress"
+        "Measuring yourself against other people’s progress",
+        "Letting one tough day decide how you see your goals"
       ],
       "11": [
         "Stretching yourself thin for every group you belong to",
-        "Expecting friends to read your mind"
+        "Expecting friends to read your mind",
+        "Feeling left out when plans change"
       ],
       "12": [
         "Hiding away when you could ask for support",
-        "Staying up late with worries that can wait"
+        "Staying up late with worries that can wait",
+        "Filling every quiet moment so you do not have to feel"
       ]
     }
   },
@@ -1140,6 +1164,21 @@ export default {
       ]
     }
   },
+  "back": {
+    "Mars": [
+      "{planet} is moving backward through your {house_o} house this month. Energy for {area} may feel slower or turn inward. In your {house_o} house, finishing and repairing suit this stretch better than starting something new, and a pause before reacting can help.",
+      "With {planet} retrograde in your {house_o} house, old matters may come back for a second look. Revisiting a plan for {area} can be more useful now than pushing it forward. Progress in your {house_o} house may come from patience rather than speed.",
+      "{planet} travels backward in your {house_o} house for now, so your drive there may come and go. Use the slower pace to review what you started earlier in {area}. When your {house_o} house brings frustration, a walk or a short break often helps more than forcing things."
+    ],
+    "Jupiter": [
+      "{planet} moves back into your {house_o} house this month while retrograde. Themes of {area} you worked on before may return for another look. Growth here now comes more from reflection than from new beginnings, so revisit what your {house_o} house has already shown you.",
+      "While {planet} is retrograde, it returns to your {house_o} house for a while. This is a chance to finish lessons around {area} that felt rushed earlier. Quiet progress is still progress, and what you learn in your {house_o} house may feel deeper than before."
+    ],
+    "Saturn": [
+      "{planet} returns to your {house_o} house while moving backward. Duties and habits around {area} may ask for one more review. Rather than a fresh load, think of it as tidying up what your {house_o} house began, so the structure you build there feels steady.",
+      "Moving backward, {planet} steps back into your {house_o} house for the rest of this stretch. Old commitments in {area} may come up again. Taking them one at a time, without blaming yourself, can turn the weight of your {house_o} house into calm, lasting progress."
+    ]
+  },
   "nodes": {
     "1": [
       "Rahu in your 1st house, with Ketu in your 7th, pulls your focus towards personal growth and a new sense of who you are. You may feel restless to change. Balancing your own wishes with care for close ties keeps this axis steady.",
@@ -1242,6 +1281,10 @@ export default {
       ]
     }
   },
+  "stationMore": {
+    "retro": "On {date}, {planet} turns retrograde again, this time in your {house_o} house. One more review period begins: a good time to check details around {area} and finish what is already open.",
+    "direct": "On {date}, {planet} turns direct in your {house_o} house. After this review period, plans around {area} can move forward again, one careful step at a time."
+  },
   "eclipse": {
     "solar": {
       "1": "The {kind} solar eclipse on {date} falls in your 1st house. It may stir a wish to reinvent yourself. Let new ideas settle for a few weeks before you make big changes.",
@@ -1271,6 +1314,10 @@ export default {
       "11": "The {kind} lunar eclipse on {date} touches your 11th house of friendships and hopes. It can show which connections and goals still feel like yours.",
       "12": "The {kind} lunar eclipse on {date} falls in your 12th house of rest. Quiet feelings may rise to the surface. Rest, reflection and kindness to yourself help them pass."
     }
+  },
+  "eclipseMore": {
+    "solar": "On {date}, another {kind} solar eclipse falls in your {house_o} house, carrying on a theme an earlier eclipse there began this year. A new start in {area} can grow slowly, so give it time.",
+    "lunar": "On {date}, a second {kind} lunar eclipse falls in your {house_o} house, echoing an earlier one there this year. Feelings around {area} may come up again. Let them settle, and notice what is ready to close."
   },
   "faq": {
     "western": [
@@ -1330,6 +1377,8 @@ export default {
     "eclipseLunar": "{date}: {kind} lunar eclipse in your {house_o} house",
     "sunShift": "{date}: the Sun moves into your {house_o} house ({area})",
     "skyIngress": "{date}: {planet} enters {sign}",
+    "skyIngressBack": "{date}: {planet} moves back into {sign} (retrograde)",
+    "skyNodes": "All year: Rahu in {sign}, Ketu in {ketu}",
     "skyStation": {
       "retro": "{date}: {planet} turns retrograde in {sign}",
       "direct": "{date}: {planet} turns direct in {sign}"
@@ -1413,6 +1462,10 @@ export default {
     },
     "moonSignNote": "Vedic rashifal is traditionally read from your Moon sign. If you found {sign} from your date of birth, it is your sidereal Sun sign. Your Moon sign, found with your birth time and place, is worth reading too.",
     "moonSignLink": "Find your Moon sign",
+    "wheelSidereal": "Sidereal zodiac (Lahiri)",
+    "resultReady": "{sign}: your {year} at a glance is ready below",
+    "pickSign": "Or pick your sign",
+    "energyValue": "{n} of 5",
     "method": {
       "western": "How this is made: we computed the real {year} movements of the Sun, Mercury, Venus, Mars, Jupiter and Saturn in the tropical zodiac and read them by whole-sign houses from your sign. Energy levels compare each month with the rest of your own year. Dates are in India time.",
       "vedic": "How this is made: we computed the real {year} movements of the grahas, with Rahu and Ketu as mean nodes, in the sidereal zodiac with the Lahiri ayanamsa, and read them by whole-sign houses from your rashi. Dates are in India time and may differ by a day from some printed panchangs."
@@ -1420,6 +1473,9 @@ export default {
     "disclaimer": "This forecast describes tendencies, not fixed outcomes. It is meant for reflection and enjoyment, and it is not medical, legal or financial advice. Your own choices shape your year.",
     "ctaTitle": "Keep your {sign} {year} close",
     "ctaLead": "Save your sign, add the app to your home screen and get a gentle morning note, with a line about your month ahead on the 1st.",
+    "ctaLeadVedic": "Add the app to your home screen so your {sign} {year} page is one tap away, even on a weak connection.",
+    "ctaVedicNote": "Saved signs and morning notes use your Western sun sign, which is often different from your rashi. Find yours with the Western calculator to set them up.",
+    "ctaVedicLink": "Western {year} calculator",
     "ctaSave": "Remember {sign} as my sign",
     "ctaSaved": "{sign} is saved as your sign",
     "ctaInstall": "Install the app",

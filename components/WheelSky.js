@@ -49,6 +49,16 @@ function subscribe(fn) {
   }
 }
 const useSky = () => useSyncExternalStore(subscribe, () => sky, () => null)
+
+/** Lahiri ayanamsa (as lib/astro: 23°51′11″ at J2000, about 50.29″ a year), degrees. */
+const ayanamsa = (ms) => 23.853055 + ((ms - 946728000000) / (365.25 * 864e5)) * 0.0139694
+/** Today's sky in the wheel's zodiac: sidereal (the Vedic yearly hub) or tropical. */
+function useWheelSky(sidereal) {
+  const s = useSky()
+  if (!s || !sidereal) return s
+  const a = ayanamsa(s.now)
+  return { ...s, sun: n360(s.sun - a), moon: n360(s.moon - a) }
+}
 const useReveal = () => useSyncExternalStore(subscribeReveal, getReveal, getServerReveal)
 
 // Lit part of a Moon disc of radius r for an elongation e (Moon - Sun), as seen from the north.
@@ -67,8 +77,8 @@ const RAYS = Array.from({ length: 8 }, (_, i) => {
 }).join('')
 
 /** Sun and Moon markers, inside the wheel's SVG. Nothing until mounted. */
-export function WheelMarks() {
-  const sky = useSky()
+export function WheelMarks({ sidereal = false }) {
+  const sky = useWheelSky(sidereal)
   if (!sky) return null
   const [sx, sy] = pt(sky.sun, R.sun)
   const [mx, my] = pt(sky.moon, R.moon)
@@ -153,8 +163,8 @@ function turn(root, from, to, { ms, ease, over = 0 }) {
  *   labels: { sky: string, hint: string, explore: string, sunHere: string, moonHere: string,
  *     reading: string, yourSign: string, readProfile: string } }} props
  */
-export function WheelCentre({ locale, signs, sunIn, moonIn, labels, hrefBase = '/signs/', openBase, openEvent = 'sign_profile' }) {
-  const sky = useSky()
+export function WheelCentre({ locale, signs, sunIn, moonIn, labels, hrefBase = '/signs/', openBase, openEvent = 'sign_profile', sidereal = false }) {
+  const sky = useWheelSky(sidereal)
   const me = useReveal()
   const [hover, setHover] = useState(-1)
   const [focus, setFocus] = useState(-1)
@@ -409,7 +419,7 @@ export function WheelCentre({ locale, signs, sunIn, moonIn, labels, hrefBase = '
               <span className="zw-sub" aria-hidden="true"><Range dates={shown.dates} /></span>
               <Link href={`${meBase}${shown.slug}`} prefetch={false} data-slug={shown.slug} data-base={meBase} className="zw-me-link"
                 onClick={() => track(openEvent, shown.slug)}>
-                {signs[shown.i]?.read || <>{labels.readProfile}<span className="visually-hidden">, {shown.name}</span></>}<span aria-hidden="true">→</span>
+                {(signs[shown.i]?.read && (typeof signs[shown.i].read === 'string' ? signs[shown.i].read : signs[shown.i].read[shown.system])) || <>{labels.readProfile}<span className="visually-hidden">, {shown.name}</span></>}<span aria-hidden="true">→</span>
               </Link>
             </Fragment>
           )}

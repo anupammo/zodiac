@@ -37,6 +37,8 @@
 //                              most of the year for this sign
 //   {system}                   a system's display name (names.system.*)
 //   {count}                    a number in this language's digits
+//   {ketu} {ketu_l}            Ketu's sign (fact.skyNodes), nominative and locative
+//   {n}                        a number (ui.energyValue)
 
 export const LOCALES = ['en', 'hi', 'bn']
 export const SIGN_SLUGS = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces']
@@ -132,13 +134,23 @@ export const SCHEMA = obj({
     intro: houses(list(3, text({ words: [28, 55], ph: SIGN_PH }))),
     // One short bullet each: "Lean into" (the Sun's house) and "Go gently with" (the month's
     // hardest house). Activities and attitudes, never advice on money, health or law.
-    lean: houses(list(2, text({ words: [4, 14] }))),
-    gentle: houses(list(2, text({ words: [4, 14] }))),
+    // Three variants each: the twelve sign pages rotate through them (4 pages per variant).
+    lean: houses(list(3, text({ words: [4, 14] }))),
+    gentle: houses(list(3, text({ words: [4, 14] }))),
   }),
 
   // A body in a house (whole-sign, from the sign): the month paragraphs. 2 variants each.
 // {planet} / {planet_g} are the body's name in this system (hi: बृहस्पति on Western, गुरु on Vedic).
   planet: bodies(PARAGRAPH_BODIES, houses(list(2, text({ words: [28, 58], ph: [...SIGN_PH, 'planet', 'planet_g'] })))),
+  // A body moving backward: the month Mars, Jupiter or Saturn moves back into a sign while
+  // retrograde, and Mars in a month it is retrograde at mid-month. A return and review, never
+  // a fresh burst. House-neutral: name {house_o} or {area} in most sentences, so the twelve
+  // sign pages that use one text in the same month share as few whole sentences as possible.
+  back: obj({
+    Mars: list(3, text({ words: [28, 58], req: ['house_o'], ph: [...SIGN_PH, 'planet', 'planet_g', 'house', 'house_o', 'area'] })),
+    Jupiter: list(2, text({ words: [28, 58], req: ['house_o'], ph: [...SIGN_PH, 'planet', 'planet_g', 'house', 'house_o', 'area'] })),
+    Saturn: list(2, text({ words: [28, 58], req: ['house_o'], ph: [...SIGN_PH, 'planet', 'planet_g', 'house', 'house_o', 'area'] })),
+  }),
   // Rahu in house N with Ketu opposite (N+6): Vedic pages only.
   nodes: houses(list(2, text({ words: [30, 62], ph: SIGN_PH }))),
   // Stations: the body turns retrograde / direct in a house. House-neutral text using {area}.
@@ -146,12 +158,23 @@ export const SCHEMA = obj({
     retro: list(2, text({ words: [12, 32], req: ['date'], ph: ['date', 'house', 'house_o', 'area', 'planet', 'planet_g', ...SIGN_PH] })),
     direct: list(2, text({ words: [12, 32], req: ['date'], ph: ['date', 'house', 'house_o', 'area', 'planet', 'planet_g', ...SIGN_PH] })),
   })),
+  // A body's third station of a type in a year (Mercury retrograde three times): one text per type.
+  stationMore: obj({
+    retro: text({ words: [12, 36], req: ['date', 'planet'], ph: ['date', 'house', 'house_o', 'area', 'planet', 'planet_g', ...SIGN_PH] }),
+    direct: text({ words: [12, 36], req: ['date', 'planet'], ph: ['date', 'house', 'house_o', 'area', 'planet', 'planet_g', ...SIGN_PH] }),
+  }),
   // Eclipses by the house they fall in.
   // {kind} is an adjective such as 'annular' or 'total': in English it follows 'The' or a date,
   // never 'a' ('a annular'). hi/bn: ui.eclipseKind already reads as a prefix word.
   eclipse: obj({
     solar: houses(text({ words: [16, 38], req: ['date'], ph: ['date', 'kind', ...SIGN_PH] })),
     lunar: houses(text({ words: [16, 38], req: ['date'], ph: ['date', 'kind', ...SIGN_PH] })),
+  }),
+
+  // A second eclipse of the same type in one house in a year (Vedic 2027: two lunar eclipses in Makara).
+  eclipseMore: obj({
+    solar: text({ words: [16, 38], req: ['date', 'house_o'], ph: ['date', 'kind', 'house', 'house_o', 'area', ...SIGN_PH] }),
+    lunar: text({ words: [16, 38], req: ['date', 'house_o'], ph: ['date', 'kind', 'house', 'house_o', 'area', ...SIGN_PH] }),
   }),
 
   // ── FAQs of a sign page (FAQPage JSON-LD: the answers must read well on their own) ─────
@@ -175,8 +198,11 @@ export const SCHEMA = obj({
     eclipseLunar: text({ words: [4, 18], req: ['date', 'kind'], ph: ['date', 'kind', 'sign', 'sign_l', 'house', 'house_o', 'area'] }),
     sunShift: text({ words: [4, 18], req: ['date', 'house_o'], ph: ['date', 'sign', 'sign_l', 'house', 'house_o', 'area'] }),
     // Hub list (no houses): "{date}: Jupiter enters Virgo".
-    // Also used for backward (retrograde) moves, e.g. Vedic Jupiter back into Karka: word it so 'enters' fits both.
     skyIngress: text({ words: [3, 14], req: ['planet', 'date', 'sign'], ph: ['planet', 'planet_g', 'date', 'sign', 'sign_l'] }),
+    // A backward (retrograde) move into a sign, e.g. Vedic Jupiter back into Karka on 25 Jan.
+    skyIngressBack: text({ words: [3, 14], req: ['planet', 'date', 'sign'], ph: ['planet', 'planet_g', 'date', 'sign', 'sign_l'] }),
+    // Vedic hub, first row, in a year the nodes do not change sign: {sign} Rahu's sign, {ketu} Ketu's.
+    skyNodes: text({ words: [3, 14], ph: ['sign', 'sign_l', 'ketu', 'ketu_l'] }),
     skyStation: obj({ retro: text({ words: [3, 14], req: ['planet', 'date'], ph: ['planet', 'planet_g', 'date', 'sign', 'sign_l'] }), direct: text({ words: [3, 14], req: ['planet', 'date'], ph: ['planet', 'planet_g', 'date', 'sign', 'sign_l'] }) }),
     skyEclipse: obj({ solar: text({ words: [3, 14], req: ['date', 'kind'], ph: ['date', 'kind', 'sign', 'sign_l'] }), lunar: text({ words: [3, 14], req: ['date', 'kind'], ph: ['date', 'kind', 'sign', 'sign_l'] }) }),
   }),
@@ -230,11 +256,23 @@ export const SCHEMA = obj({
     // Vedic pages: rashifal is read from the Moon sign; the date-of-birth sign is the sidereal Sun sign.
     moonSignNote: text({ words: [20, 60], ph: ['sign'] }), // the hub card fills only {sign}
     moonSignLink: label(48),
+    // The Vedic hub wheel's legend: its Sun and Moon are sidereal (Lahiri) there.
+    wheelSidereal: label(40),
+    // Hub: said to screen readers when the result card lands; and the empty slot's sign chips.
+    resultReady: text({ chars: [8, 90], req: ['sign'], ph: ['sign', 'year'] }),
+    pickSign: label(48),
+    // Energy strip, read aloud after the month: '3 of 5'.
+    energyValue: text({ chars: [2, 24], req: ['n'], ph: ['n'] }),
     method: systems(text({ words: [25, 80], ph: ['year'] })),
     disclaimer: text({ words: [15, 50] }),
     // Keep it in the app.
     ctaTitle: text({ chars: [4, 60], ph: [...SIGN_PH, 'year'] }),
     ctaLead: text({ words: [10, 40], ph: [...SIGN_PH, 'year'] }),
+    // Vedic pages: saved signs and morning notes follow the Western sun sign, so those
+    // pages say so and link to the Western calculator instead of offering Save/Remind.
+    ctaLeadVedic: text({ words: [10, 40], ph: [...SIGN_PH, 'year'] }),
+    ctaVedicNote: text({ words: [10, 40], ph: [...SIGN_PH, 'year'] }),
+    ctaVedicLink: text({ chars: [8, 60], ph: ['year'] }),
     ctaSave: text({ chars: [4, 48], ph: SIGN_PH }),
     ctaSaved: text({ chars: [4, 48], ph: SIGN_PH }),
     ctaInstall: label(48),

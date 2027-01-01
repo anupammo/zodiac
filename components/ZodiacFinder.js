@@ -84,18 +84,17 @@ export default function ZodiacFinder({ traits = {}, defaultSystem = 'tropical', 
     wasRevealed.current = !!revealed
   }, [revealed])
 
+  // On a yearly hub an invalid date also takes the previous answer (and its 2027 card) away,
+  // so an error never sits next to another date's result. The home page keeps its answer.
+  const fail = (msg) => {
+    setError(msg)
+    if (event === 'yearly_reveal' && revealed) { clearReveal(); setSaid('') }
+    inputRef.current?.focus()
+  }
   const find = (sys, { scroll, nudge }) => {
-    if (!birthDate) {
-      setError(t('error'))
-      inputRef.current?.focus()
-      return
-    }
+    if (!birthDate) return fail(t('error'))
     // The field's max is advisory only (the form is noValidate, for its own messages).
-    if (maxDate && birthDate > maxDate) {
-      setError(t('errorFuture'))
-      inputRef.current?.focus()
-      return
-    }
+    if (maxDate && birthDate > maxDate) return fail(t('errorFuture'))
     setError('')
     // A local, synchronous calculation: the wheel starts turning at once.
     const slug = getZodiacSign(birthDate, sys)

@@ -198,14 +198,61 @@ async function main() {
       ok(w <= 320, `[yearly] ${lang}${p} fits 320 px`, `(scrollWidth ${w})`)
       await page.close()
     }
+    // 320 px: the energy strips' visible month labels never collide or stop on a halant
+    // (a Hindi or Bengali letter cut in half), on a sign page and the hub grid.
+    for (const lang of ['', '/hi', '/bn']) for (const p of ['/rashifal/2027/sagittarius', '/horoscope/2027']) {
+      const page = await narrowY.newPage()
+      await page.goto(BASE + lang + p, { waitUntil: 'load' })
+      const bad = await page.evaluate(() => {
+        const out = []
+        for (const strip of document.querySelectorAll('.ye-strip')) {
+          const box = strip.getBoundingClientRect()
+          if (!box.width) continue
+          const rects = []
+          for (const el of strip.querySelectorAll('.ye-m')) {
+            if (getComputedStyle(el).visibility === 'hidden') continue
+            const r = document.createRange(); r.selectNodeContents(el)
+            const t = r.getBoundingClientRect()
+            const clip = el.scrollWidth > el.clientWidth + 0.5 && getComputedStyle(el).overflow !== 'visible'
+            if (clip || /[\u094d\u09cd]$/u.test(el.textContent)) out.push(`clipped ${el.textContent}`)
+            if (t.left < box.left - 12 || t.right > box.right + 12) out.push(`outside ${el.textContent}`)
+            rects.push([t.left, t.right, el.textContent])
+          }
+          for (let i = 1; i < rects.length; i++) if (rects[i][0] < rects[i - 1][1] - 0.5) out.push(`${rects[i - 1][2]}|${rects[i][2]} overlap`)
+        }
+        return out
+      })
+      ok(!bad.length, `[yearly] ${lang}${p} energy strip labels readable at 320 px`, bad.slice(0, 4).join(', '))
+      await page.close()
+    }
     await narrowY.close()
+    // The wheel's "today's sky" is sidereal on the Vedic hub: on 5 Jan 2027 the Sun is in
+    // Capricorn (tropical) but still in Dhanu (sidereal) until Makar Sankranti on the 14th.
+    for (const [p, slug, legend] of [['/horoscope/2027', 'capricorn', 'Tropical zodiac'], ['/rashifal/2027', 'sagittarius', 'Sidereal zodiac (Lahiri)'], ['/hi/rashifal/2027', 'sagittarius', 'निरयण राशिचक्र (लाहिड़ी)']]) {
+      const c = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })
+      const page = await c.newPage()
+      await page.clock.setFixedTime(new Date('2027-01-05T06:30:00Z'))
+      await page.goto(BASE + p, { waitUntil: 'load' })
+      const href = await page.waitForSelector('.zw-sun-link', { timeout: 10000 }).then((el) => el.getAttribute('href')).catch(() => null)
+      const sys = (await page.textContent('.zw-system'))?.trim()
+      ok(href && href.endsWith(`/2027/${slug}`) && sys === legend, `[yearly] ${p} wheel: today's Sun in ${slug}, legend "${legend}"`, `(${href} "${sys}")`)
+      await c.close()
+    }
+    // Vedic sign pages never offer to save or remind the rashi (the app's saved sign is the
+    // Western sun sign): they link to the Western calculator instead.
+    for (const [p, western] of [['/rashifal/2027/aries', '/horoscope/2027'], ['/hi/rashifal/2027/aries', '/hi/horoscope/2027']]) {
+      const h = await (await fetch(BASE + p)).text()
+      const keep = h.slice(h.indexOf('id="keep"'), h.indexOf('id="ye-faq"'))
+      ok(keep.includes(`href="${western}"`) && !keep.includes('kit-signpush') && !/Remember|याद रखें/.test(keep), `[yearly] ${p} keeps no rashi, links the Western calculator`)
+    }
     // The calculator: the home spin reveals the right sign's card (cusps and the Vedic offset),
     // with Reduce Motion on and off; switching the toggle swaps to the other system's card.
     // The finder form has React's event props once it is hydrated.
     const hydrated = (pg) => pg.waitForFunction(() => { const f = document.querySelector('form.hf'); return !!f && Object.keys(f).some((k) => k.startsWith('__reactProps')) }, null, { timeout: 15000 }).catch(() => {})
     const CASES = [
       ['/horoscope/2027', '1990-03-20', 'pisces', '/horoscope/2027/'], ['/horoscope/2027', '1990-03-21', 'aries', '/horoscope/2027/'],
-      ['/rashifal/2027', '1990-04-14', 'pisces', '/rashifal/2027/'], ['/rashifal/2027', '1990-04-15', 'aries', '/rashifal/2027/'],
+      // Vedic: the sidereal Sun of that year (Mesha Sankranti 14 Apr 1990, 04:00 IST).
+      ['/rashifal/2027', '1990-04-13', 'pisces', '/rashifal/2027/'], ['/rashifal/2027', '1990-04-14', 'aries', '/rashifal/2027/'],
       ['/bn/rashifal/2027', '1992-01-14', 'sagittarius', '/bn/rashifal/2027/'],
     ]
     for (const motion of ['reduce', 'no-preference']) {
@@ -216,12 +263,23 @@ async function main() {
         page.on('pageerror', (e) => errs.push(e.message))
         await page.goto(BASE + p, { waitUntil: 'load' })
         await hydrated(page) // a tap before hydration is the browser's own submit
+        const chips = await page.locator('.ye-result .ye-pick-chip').count()
+        ok(chips === 12 && !(await page.locator('.ye-result .ye-skel').count()), `[calculator ${motion}] ${p} before a date: the twelve signs as links, no skeleton`, `(${chips})`)
         await page.fill('#birth-date', date)
         await page.click('.hf-cta')
         const shown = await page.waitForSelector('.ye-result.is-on', { timeout: 8000 }).then(() => true).catch(() => false)
         const href = shown ? await page.getAttribute('.ye-read', 'href') : null
         const said = await page.textContent('.hf [role="status"]')
         ok(shown && href === `${base}${slug}` && said.trim() && !errs.length, `[calculator ${motion}] ${p} ${date} → ${slug}`, `(${href} "${said.trim()}" ${errs.join('|')})`)
+        const ready = shown ? (await page.textContent('.ye-result [role="status"]')).trim() : ''
+        ok(ready.length > 0, `[calculator ${motion}] ${p} the landed card is announced`, `("${ready}")`)
+        if (date === '1990-03-20') {
+          // An invalid date after a reveal takes the old card away (no error beside a result).
+          await page.fill('#birth-date', '2031-05-05')
+          await page.click('.hf-cta')
+          const gone = await page.waitForSelector('.ye-result.is-on', { state: 'detached', timeout: 4000 }).then(() => true).catch(() => false)
+          ok(gone && (await page.locator('.hf-error[role="alert"]').count()) === 1, `[calculator ${motion}] ${p} a future date clears the card and shows the error`)
+        }
         if (p === '/horoscope/2027' && date === '1990-03-21') {
           await page.click('.hf-toggle button:nth-child(2)')
           await page.waitForFunction(() => document.querySelector('.ye-read')?.getAttribute('href') === '/rashifal/2027/pisces', null, { timeout: 5000 }).catch(() => {})

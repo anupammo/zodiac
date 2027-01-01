@@ -79,7 +79,7 @@ export default async function YearSignPage({ locale, system, year, slug }) {
               <div className="ye-months-best"><dt><i className="fas fa-star me-1" aria-hidden="true" />{t.ui.best}</dt><dd>{p.best.map((m, k) => <span key={m}>{k > 0 && ', '}<a href={`#${p.months[m].id}`}>{months[m]}</a></span>)}</dd></div>
               <div className="ye-months-pace"><dt><i className="fas fa-feather me-1" aria-hidden="true" />{t.ui.pace}</dt><dd>{p.pace.map((m, k) => <span key={m}>{k > 0 && ', '}<a href={`#${p.months[m].id}`}>{months[m]}</a></span>)}</dd></div>
             </dl>
-            <EnergyStrip energy={p.energy} months={months} labels={labels} best={p.best} pace={p.pace} label={t.ui.energy} hrefFor={(m) => `#${p.months[m].id}`} />
+            <EnergyStrip energy={p.energy} months={months} labels={labels} best={p.best} pace={p.pace} label={t.ui.energy} hrefFor={(m) => `#${p.months[m].id}`} values={[0, 1, 2, 3, 4, 5].map((n) => fill(t.ui.energyValue, { n: fmt.num(n) }))} />
             <p className="ye-hint">{t.ui.energyHint}</p>
             {system === 'vedic' && <p className="ye-hint ye-moon-note">{fill(t.ui.moonSignNote, v)} <Link href="/kundli">{t.ui.moonSignLink}</Link></p>}
             <p className="ye-glance-links mb-0">
@@ -147,9 +147,10 @@ export default async function YearSignPage({ locale, system, year, slug }) {
 
           <section className="cosmic-card ye-cta mb-4" aria-labelledby="ye-cta" id="keep">
             <h2 id="ye-cta" className="kit-sub">{fill(t.ui.ctaTitle, v)}</h2>
-            <p className="ye-cta-lead">{fill(t.ui.ctaLead, v)}</p>
+            <p className="ye-cta-lead">{fill(system === 'vedic' ? t.ui.ctaLeadVedic : t.ui.ctaLead, v)}</p>
             <YearCta
               slug={slug} name={p.name}
+              vedic={system === 'vedic' ? { note: fill(t.ui.ctaVedicNote, v), link: fill(t.ui.ctaVedicLink, v), href: hubPath('western', year) } : undefined}
               labels={{
                 installTitle: t.ui.ctaInstall, installHint: t.ui.ctaInstallHint, signIn: t.ui.ctaSignIn, signInHint: t.ui.ctaSignInHint,
                 remindHint: fill(t.ui.ctaRemindHint, v),
