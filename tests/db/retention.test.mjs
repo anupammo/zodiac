@@ -222,3 +222,27 @@ test('route: Bearer CRON_SECRET required; returns counts only; ?dry=1', async ()
   assert.doesNotMatch(JSON.stringify(body) + lines.join('\n'), /@example\.test|[0-9a-f]{8}-[0-9a-f]{4}-/)
   assert.deepEqual(await snapshot(), before)
 })
+
+test('two enforce runs at once (email sender) never mail an account twice; a sender that throws leaves the rows as before', async () => {
+  await population()
+  const mails = []
+  let release
+  const gate = new Promise((r) => { release = r })
+  const slow = mailSender(async (list) => { mails.push(...list.map((u) => u.email)); await gate; return true })
+  const cfg = enforce({}, { ACCOUNT_RETENTION_MAX_DELETES: '0' })
+  const a = R.runRetention({ config: cfg, sender: slow, sql })
+  await new Promise((r) => setTimeout(r, 200)) // a has claimed and is sending
+  const b = await R.runRetention({ config: cfg, sender: slow, sql }) // a second run meanwhile finds nothing to send
+  release()
+  const sa = await a
+  assert.equal(b.warned, 0); assert.equal(sa.warned, 4)
+  assert.equal(mails.length, 4, `mails: ${mails.join(', ')}`)
+  assert.equal(new Set(mails).size, 4)
+  for (const l of ['window', 'oldUnwarned', 'staleNotice', 'unnotified']) assert.equal((await row(l)).retention_warn_channel, 'email')
+
+  await population()
+  const before = await snapshot()
+  const boom = { channel: 'email', async send() { throw new Error('smtp down') } }
+  await assert.rejects(R.runRetention({ config: cfg, sender: boom, sql }), /smtp down/)
+  assert.deepEqual(await snapshot(), before)
+})

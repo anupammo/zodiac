@@ -3,6 +3,10 @@
 // tests/load/neon-fetch.mjs, which counts every query. Checks that an idle /api/push/cron makes no
 // query, that subscribing invalidates, that a due reminder runs the sender in the first tick after
 // its time, that ?force=1 works, that a restart does not bring back a state from before an invalidation, and that /api/health makes no query by default.
+// Last, with the server's clock moved to the 15th of next month (tests/load/clock-offset.mjs), that the
+// monthly account retention runs once on a tick that queried anyway, and that idle ticks stay at zero.
+// Then, two months on with the accounts query failing, that a failed run is not retried the same day
+// (the day claim is really read from the Data Cache, also after a restart) and is retried the next day.
 //
 //   npx next build                                  (once)
 //   LOAD_PG=... PG_MODULE_DIR=... node tests/load/wake-http.mjs --port 4402
@@ -14,7 +18,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import webpush from 'web-push'
-import { prepareDb, pgUrl } from './lib/pg.mjs'
+import { prepareDb, pgUrl, loadPg } from './lib/pg.mjs'
 import { jitterFor } from '../../lib/push/policy.js'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -126,6 +130,7 @@ check('the tick after the run walks the cached chain: zero queries', r.q === 0 &
 // 6. ?force=1 runs the sender and drops the cached state.
 r = await cron('?force=1')
 check('?force=1 runs the sender', r.body.ran === 'forced' && r.q >= 2, `q=${r.q}`)
+const forcedQ = r.q
 r = await cron()
 check('after a forced tick the gate reads a fresh root once', r.q === 1 && r.body.asleep === true && r.body.hops === 0, `q=${r.q} ${JSON.stringify(r.body)}`)
 r = await cron()
@@ -147,6 +152,64 @@ check('…then zero again', r.q === 0 && r.body.asleep === true, `q=${r.q}`)
 b = await queries()
 const un = await fetch(`${BASE}/api/push/cron`, { method: 'POST' })
 check('unauthorized: 401, no query', un.status === 401 && (await queries()) - b === 0)
+
+// 9. Monthly account retention (lib/account/monthly.js). The server's clock moves to the 15th of next
+// month (same time of day), a month no earlier check can have marked.
+const real = new Date()
+const target = Date.UTC(real.getUTCFullYear(), real.getUTCMonth() + 1, 15, real.getUTCHours(), real.getUTCMinutes(), real.getUTCSeconds())
+env.LOAD_CLOCK_OFFSET_MS = String(target - real.getTime())
+env.NODE_OPTIONS = `${env.NODE_OPTIONS} --import ${path.join(HERE, 'clock-offset.mjs')}`
+await restart()
+const logAt = log.length
+// (The device's reminder is a month overdue on that clock, so this tick also runs the sender once.)
+r = await cron()
+check('retention: the first tick of the month that reads the database runs the job once', r.body.retention === 'ran' && r.q >= 2, `q=${r.q} ${JSON.stringify(r.body).slice(0, 200)}`)
+check('…report-only, counts in the log', /account retention \{"by":"cron","month":"\d{4}-\d{2}","mode":"report"/.test(log.slice(logAt)), log.slice(logAt).split('\n').find((l) => l.includes('account retention')) || 'no log line')
+for (let i = 0; i < 3 && !r.body.asleep; i++) { r = await cron(); check('…the next tick sleeps again, or finds the job done', r.body.asleep || r.body.retention === 'done', JSON.stringify(r.body).slice(0, 120)) }
+idle = 0
+let extra = 0
+for (let i = 0; i < 5; i++) { r = await cron(); idle += r.q; if ('retention' in r.body) extra++ }
+check('retention: idle ticks after it make zero queries and do not mention it', idle === 0 && extra === 0 && r.body.asleep === true, `queries=${idle}`)
+r = await cron('?force=1')
+check('retention: a forced run later the same month finds it done (no extra query)', r.body.ran === 'forced' && r.body.retention === 'done' && r.q === forcedQ, `q=${r.q} (forced before: ${forcedQ}) retention=${r.body.retention}`)
+await restart()
+r = await cron()
+check('retention: after a restart the marker is still there: one query (the root), no rerun', r.q === 1 && r.body.retention === 'done', `q=${r.q} ${JSON.stringify(r.body)}`)
+r = await cron()
+check('…then zero again', r.q === 0 && !('retention' in r.body), `q=${r.q}`)
+b = await queries()
+const man = await fetch(`${BASE}/api/account/retention?dry=1`, { method: 'POST', headers: { authorization: `Bearer ${CRON}` } })
+const mb = await man.json()
+check('manual /api/account/retention?dry=1 still works (one read query)', man.status === 200 && mb.ok === true && mb.mode === 'report' && (await queries()) - b === 1, `${man.status} ${JSON.stringify(mb)}`)
+
+// 10. A failed monthly run, with the real Data Cache: the day claim must hold for the rest of the UTC
+// day (also after a restart), and the next day the job runs. The clock moves to the 15th two months on;
+// `users` becomes a view whose every read fails (division by zero: an ordinary error, not a missing table).
+const pg = loadPg()
+const admin = new pg.Client({ connectionString: pgUrl(DB) })
+await admin.connect()
+await admin.query('ALTER TABLE users RENAME TO users_real; CREATE VIEW users AS SELECT * FROM users_real WHERE 1/0 = 1')
+const day15 = Date.UTC(real.getUTCFullYear(), real.getUTCMonth() + 2, 15, real.getUTCHours(), real.getUTCMinutes(), real.getUTCSeconds())
+env.LOAD_CLOCK_OFFSET_MS = String(day15 - real.getTime())
+await restart()
+let logAt2 = log.length
+r = await cron('?force=1')
+check('retention fails: the tick reports it and is not failed itself', r.status === 200 && r.body.ran === 'forced' && r.body.retention === 'failed' && r.q > forcedQ, `${r.status} q=${r.q} retention=${r.body.retention}`)
+check('…one error line', (log.slice(logAt2).match(/account retention failed/g) || []).length === 1, log.slice(logAt2).split('\n').find((l) => l.includes('account retention')) || 'no log line')
+logAt2 = log.length
+r = await cron('?force=1')
+check('retention: the same day a tick that queries finds the day claim: no second start, no accounts query', r.body.retention === 'claimed' && r.q === forcedQ && !/account retention/.test(log.slice(logAt2)), `q=${r.q} (a forced tick alone: ${forcedQ}) retention=${r.body.retention}`)
+await restart()
+r = await cron('?force=1')
+check('…also after a restart (the claim is on disk)', r.body.retention === 'claimed' && r.q === forcedQ, `q=${r.q} retention=${r.body.retention}`)
+await admin.query('DROP VIEW users; ALTER TABLE users_real RENAME TO users')
+env.LOAD_CLOCK_OFFSET_MS = String(day15 + 86400000 - real.getTime())
+await restart()
+r = await cron('?force=1')
+check('retention: the next day it runs', r.body.retention === 'ran' && r.q > forcedQ, `q=${r.q} retention=${r.body.retention}`)
+r = await cron('?force=1')
+check('…and then finds it done', r.body.retention === 'done' && r.q === forcedQ, `q=${r.q} retention=${r.body.retention}`)
+await admin.end()
 
 stop()
 console.log(`\n${results.length - failed}/${results.length} passed`)

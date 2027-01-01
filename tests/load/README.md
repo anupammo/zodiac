@@ -81,8 +81,14 @@ counts the queries of each request: idle `/api/push/cron` ticks make none, a sub
 (the next tick reads the database once), a due reminder runs the sender in the first tick after its
 time, the tick after that walks the cached chain with no query, `?force=1` runs the sender, a
 restart right after a subscribe does not bring back the old state, and
-`/api/health` makes no query without `?db=1`. It takes about a minute (it waits for a real minute
-to pass). Exit code 1 on any failed check.
+`/api/health` makes no query without `?db=1`. Last, it restarts the server with its clock moved to the
+15th of next month (`clock-offset.mjs`, a test-only preload) and checks the monthly account retention on
+the cron: it runs once on the first tick that queries, later idle ticks make no query, a forced tick
+and a restart find it done (no rerun), and the manual `/api/account/retention?dry=1` still answers.
+Then, two months on, it makes every read of `users` fail (a view that divides by zero, restored
+afterwards) and checks that a failed run is not started again the same UTC day (`"retention":"claimed"`,
+no accounts query, also after a restart: the claim is really read from the Data Cache) and that the
+next day runs it. It takes about a minute (it waits for a real minute to pass). Exit code 1 on any failed check.
 
 `wake-month.mjs` seeds N subscribers (`lib/seed.mjs`), simulates app opens (most people, most days)
 and settings changes (2 % a day), and runs a month of 5-minute ticks through the gate with the real
@@ -91,7 +97,9 @@ minutes; the union of those is the awake time, printed before (every tick querie
 the reminder system alone, for the user requests alone and for both.
 
 The same gate, against Postgres without Next.js, with pg_stat_statements counting statements:
-`tests/db/wake.test.mjs` (needs `shared_preload_libraries=pg_stat_statements`).
+`tests/db/wake.test.mjs` (needs `shared_preload_libraries=pg_stat_statements`); its tests (6)–(7) cover
+the monthly account retention on the cron (once a month from the 2nd 03:20 UTC, zero queries on idle
+ticks, a rerun after a lost marker sends no second notice).
 
 ### Results (1 Jan 2027, 30 days, MAX_AGE 3 h; rerun after the grace fixes)
 

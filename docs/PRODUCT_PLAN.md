@@ -305,7 +305,8 @@ Tests live in `tests/`: `tests/unit/*.test.mjs`, their fixtures in `tests/fixtur
 - [x] End-to-end test (two devices, account switch, 401/403/409, delete): Claude
 - [ ] Two real phones with real Google sign-in, then release: Claude and You
 - [x] Monthly job: email, then delete accounts unused for 3 years (as the privacy policy says), report-only until enforced (docs/ACCOUNTS.md): Claude
-- [ ] Apply migration 010, create the `accounttick` function and monthly trigger, decide on a mail path you run yourself (no third-party email service: user data stays private; see docs/ACCOUNTS.md "Notice sender"), then set `ACCOUNT_RETENTION_MODE=enforce`: You
+- [x] Monthly schedule: the 5-minute push cron starts the job once a month (no second Neon function or secret copy; docs/ACCOUNTS.md "Schedule"): Claude
+- [ ] Apply migration 010, decide on a mail path you run yourself (no third-party email service: user data stays private; see docs/ACCOUNTS.md "Notice sender"), then set `ACCOUNT_RETENTION_MODE=enforce`: You
 
 ### Soft launch (28 Dec 2026 – 14 Jan 2027)
 - [ ] Invite 50–100 friends and family through the app's invite links: You
