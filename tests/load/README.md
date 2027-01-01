@@ -79,7 +79,8 @@ node --import ./tests/alias.mjs tests/load/wake-month.mjs --n 1,10,100,1000 [--d
 `wake-http.mjs` starts `next start` on the production build with the `neon-fetch.mjs` preload and
 counts the queries of each request: idle `/api/push/cron` ticks make none, a subscribe invalidates
 (the next tick reads the database once), a due reminder runs the sender in the first tick after its
-time, the tick after that walks the cached chain with no query, `?force=1` runs the sender, and
+time, the tick after that walks the cached chain with no query, `?force=1` runs the sender, a
+restart right after a subscribe does not bring back the old state, and
 `/api/health` makes no query without `?db=1`. It takes about a minute (it waits for a real minute
 to pass). Exit code 1 on any failed check.
 
@@ -92,16 +93,16 @@ the reminder system alone, for the user requests alone and for both.
 The same gate, against Postgres without Next.js, with pg_stat_statements counting statements:
 `tests/db/wake.test.mjs` (needs `shared_preload_libraries=pg_stat_statements`).
 
-### Results (1 Jan 2027, 30 days, MAX_AGE 3 h)
+### Results (1 Jan 2027, 30 days, MAX_AGE 3 h; rerun after the grace fixes)
 
 | subscribers | sender runs (due / 3 h safety) | reminder system: awake h before → after | cold starts | user requests alone | all: before → after | CU-hours (0.25 CU) |
 |---|---|---|---|---|---|---|
 | 1 | 239 (29 / 210) | 720 → 22.5 | 241 | 1.8 | 720 → 24.3 | 6.1 |
 | 10 | 364 (187 / 177) | 720 → 34.3 | 369 | 13.8 | 720 → 47.1 | 11.8 |
-| 100 | 710 (627 / 83) | 720 → 68.8 | 715 | 117.5 | 720 → 170.7 | 42.7 |
-| 300 | 1 057 (989 / 68) | 720 → 108.3 | 1 064 | 278.2 | 720 → 330 | 82.5 |
-| 500 | 1 139 (1 077 / 62) | 720 → 120.3 | 1 101 | 366.2 | 720 → 404.5 | 101.1 |
-| 1 000 | 1 314 (1 255 / 59) | 720 → 151.5 | 1 189 | 452 | 720 → 479 | 119.8 |
+| 100 | 712 (629 / 83) | 720 → 69 | 716 | 117.5 | 720 → 170.8 | 42.7 |
+| 300 | 1 040 (972 / 68) | 720 → 106.4 | 1 052 | 278.2 | 720 → 328.7 | 82.2 |
+| 500 | 1 143 (1 081 / 62) | 720 → 120.9 | 1 097 | 366.2 | 720 → 405 | 101.3 |
+| 1 000 | 1 316 (1 257 / 59) | 720 → 151.8 | 1 194 | 452 | 720 → 479 | 119.8 |
 
 With a 1-hour safety net: 67 h (1 subscriber), 79 h (10), 101 h (100), 169 h (1 000) for the reminder
 system; 2 hours: 34, 48, 77, 153. No reminder was dropped as stale in any run. The free plan (100

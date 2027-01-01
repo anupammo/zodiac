@@ -254,14 +254,27 @@ Neon's free plan gives about 100 compute-hours a month. The compute (0.25 CU) su
   after the write's invalidation) can therefore delay a reminder by at most 3 h + one tick, never
   drop it: rows due earlier than the stale state's `at` but not before it was read (less 5 minutes
   of jitter slack) may go out up to 3 h 35 min late instead of 30 minutes (`graced` in the cron
-  log; `staleMs` in `decide()`). Why 3 hours: each safety read is a wake (~5 min awake); at 1 h it
+  log; `staleMs` in `decide()`). This does not depend on the stale state surviving: if the chain is
+  dropped before the safety net fires (another device saves and its invalidation works, `?force=1`,
+  a manual purge), the fresh root already sees the held row as overdue, and a run from a root, a
+  forced run or a `missing`/`walk-max` run lets every row due in the 3 h 10 min before the root was
+  read go out up to 3 h 35 min late (`rootGrace`). The price: after a cron or database outage that
+  ends with a fresh root, such rows are sent late instead of dropped. A reminder sent later than
+  the usual 30 minutes is also checked at its send time: not inside quiet hours (`quiet`), not on
+  the next local day (`stale`), and it counts as an evening send if it now lands after 18:00. Why 3 hours: each safety read is a wake (~5 min awake); at 1 h it
   costs ~60 h a month with one subscriber, at 3 h ~20 h, and a longer net would let a held-back
   reminder drift further.
 - **Cross-region**: on the Hobby plan every function runs in the project's one function region
   (`iad1` unless changed), whatever edge region the request came in through, so the cron call and
   user requests share one regional Data Cache; Vercel documents tag expiry as propagated to all
-  regions within 300 ms. Locally (`next start`) the cache is `.next/cache` and tags live in the
-  process. The gate does not rely on either beyond "usually": the safety net above bounds the damage.
+  regions within 300 ms. Not verified: that Next 15's `revalidateTag` uses that same path, and
+  whether Preview deployments share the production Data Cache. The gate does not rely on either
+  beyond "usually": the safety net above bounds the damage to a delay.
+- **Self-hosted / locally** (`next start`): the cache is on disk in `.next/cache/fetch-cache`, but a
+  `revalidateTag` is only remembered in the process's memory, so a restart would forget it and
+  trust a state from before the write. Off Vercel (no `VERCEL` env var) the root is therefore keyed
+  by a per-process boot id: the first tick after each start reads the database once. On Vercel the
+  key is fixed (cold starts are frequent there and must not wake the database).
 - **Cost** (`tests/load/wake-month.mjs`, a simulated month with the real sender): the reminder
   system keeps the database awake ~23 h a month with 1 subscriber, ~34 h with 10, ~69 h with 100
   and ~150 h with 1 000 (was 720 h at any size). See "Database wake-ups" below for everything else.
@@ -272,8 +285,9 @@ Neon's free plan gives about 100 compute-hours a month. The compute (0.25 CU) su
 **Troubleshooting**
 
 - *A reminder came late*: look for `graced` > 0 in the `push cron` log line (a stale gate held it
-  back), or `asleep` answers with a `nextAt` later than the reminder in the Neon `pushtick` log. Force
-  a tick; if it keeps happening, invalidation isn't reaching the cache (check that the write path calls
+  back), or `asleep` answers with a `nextAt` later than the reminder in the Neon `pushtick` log.
+  Forcing a tick is safe here: a forced run keeps the longer late window, so it sends a held
+  reminder now instead of dropping it. If it keeps happening, invalidation isn't reaching the cache (check that the write path calls
   `scheduleChanged()`, and the Vercel logs for `push wake invalidate failed`).
 - *Every tick runs the sender*: each answer has `hops` (cached states walked). If `ran` is `missing`
   or `walk-max`, the cache isn't keeping entries (Data Cache disabled or full); sends still happen,
