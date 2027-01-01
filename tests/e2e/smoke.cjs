@@ -193,7 +193,51 @@ async function main() {
       ok(Math.abs((after?.y ?? 0) - (before?.y ?? 0)) < 80, '/ closing the wish moves the form only a little', `(${Math.round(before?.y)} -> ${Math.round(after?.y)})`)
       await page.goto(BASE + '/hi', { waitUntil: 'load' })
       ok(!(await wish.isVisible()), '/hi the wish stays closed in another language')
+      // Client-side navigation home never runs the inline script: the component checks too.
+      // (Still in Hindi: the visit to /hi set the locale cookie.)
+      await page.goto(BASE + '/hi/horoscope', { waitUntil: 'load' })
+      await page.locator('a.nav-compact-brand:visible, a.navbar-brand:visible').first().click()
+      await page.waitForURL(BASE + '/hi')
+      await page.locator('#home-title').waitFor()
+      ok((await wish.count()) === 1 && !(await wish.isVisible()), '/hi a closed wish stays closed after client navigation home')
       await closing.close()
+    }
+    if (nyOn) {
+      // Past the window, a stale client payload (router cache, ISR before it revalidates)
+      // must not show it either.
+      const lateNav = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })
+      const page = await lateNav.newPage()
+      await page.clock.setFixedTime(new Date('2027-01-11T00:30:00+05:30'))
+      await page.goto(BASE + '/horoscope', { waitUntil: 'load' })
+      await page.locator('a.nav-compact-brand:visible, a.navbar-brand:visible').first().click()
+      await page.waitForURL(BASE + '/')
+      await page.locator('#home-title').waitFor()
+      ok((await page.locator('aside.ny-wish').count()) === 1 && !(await page.locator('aside.ny-wish').isVisible()), '/ client navigation past the window hides a stale wish')
+      await lateNav.close()
+    }
+    if (nyOn) {
+      // A returning visitor (a remembered sign, in lib/mySign.js's real format): the wish
+      // shows, the badge turns into their pill in place, and nothing in the hero moves.
+      for (const [w, h, lang] of [[360, 640, ''], [390, 844, '/bn']]) {
+        const back = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' })
+        await back.addInitScript(() => {
+          try { localStorage.setItem('zs.mySign', JSON.stringify({ slug: 'leo', v: 1 })) } catch {}
+          window.__cls = 0
+          new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value }).observe({ type: 'layout-shift', buffered: true })
+        })
+        const page = await back.newPage()
+        await page.goto(BASE + (lang || '/'), { waitUntil: 'load' })
+        await page.locator('.kit-pill').first().waitFor({ timeout: 8000 }).catch(() => {})
+        await page.waitForTimeout(800)
+        const r = await page.evaluate(() => ({
+          wish: !!document.querySelector('aside.ny-wish')?.checkVisibility(),
+          pill: !!document.querySelector('.kit-pill')?.checkVisibility(),
+          cls: Math.round(window.__cls * 10000) / 10000,
+        }))
+        ok(r.wish && r.pill, `${lang || '/'} ${w}x${h} returning visitor sees the wish and their pill`, JSON.stringify(r))
+        ok(r.cls < 0.005, `${lang || '/'} ${w}x${h} returning visitor: no layout shift`, `(CLS ${r.cls})`)
+        await back.close()
+      }
     }
     if (nyOn) {
       const late = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })

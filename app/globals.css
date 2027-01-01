@@ -792,9 +792,11 @@ html.has-app-toast .net-status-region { bottom: calc(max(1rem, env(safe-area-ins
 /* New Year wish (components/NewYearWish.js, 1–10 January 2027, India time). It takes the
    badge's place while shown, about one line taller, so the date form stays on the first
    screen. data-ny-off (lib/newYear.js NEW_YEAR_SCRIPT) hides it before paint outside the
-   window or once closed; the badge then comes back. */
+   window or once closed; the badge then comes back. A returning visitor (data-mysign, set by
+   the same script) keeps the badge: their pill replaces it in place after hydration, as
+   without the wish, so nothing moves. */
 html[data-ny-off] .ny-wish { display: none; }
-html:not([data-ny-off]) .ny-wish ~ .hero-badge:not(.kit-pill) { display: none; }
+html:not([data-ny-off]):not([data-mysign]) .ny-wish ~ .hero-badge:not(.kit-pill) { display: none; }
 .ny-wish {
   display: flex; align-items: center; gap: 0.7rem; max-width: 33rem; margin: 0 0 1.1rem;
   padding: 0.55rem 0.3rem 0.55rem 0.85rem; border-radius: var(--r-sm); text-align: start;

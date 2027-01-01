@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import vm from 'node:vm'
-import { NEW_YEAR, NEW_YEAR_START, NEW_YEAR_END, NEW_YEAR_SCRIPT, newYearActive } from '@/lib/newYear.js'
+import { NEW_YEAR, NEW_YEAR_START, NEW_YEAR_END, NEW_YEAR_SCRIPT, newYearActive, newYearOff } from '@/lib/newYear.js'
 
 const ist = (s) => Date.parse(`${s}:00+05:30`)
 const CASES = [
@@ -15,17 +15,24 @@ const CASES = [
   ['2028-01-05T12:00', false],
 ]
 
-// Runs the inline script with a given clock and storage; true when it leaves the wish shown.
-function scriptShows(now, stored = null, storageThrows = false) {
+// Runs the inline script with a given clock and storage; returns the <html> attributes it set.
+function runScript(now, stored = null, storageThrows = false, mySign = null) {
   const attrs = new Set()
   const sandbox = {
     Date: { now: () => now },
     document: { documentElement: { setAttribute: (k) => attrs.add(k) } },
-    localStorage: { getItem: () => { if (storageThrows) throw new Error('blocked'); return stored } },
+    localStorage: {
+      getItem: (k) => {
+        if (storageThrows) throw new Error('blocked')
+        return k === NEW_YEAR.storageKey ? stored : k === 'zs.mySign' ? mySign : null
+      },
+    },
   }
   vm.runInNewContext(NEW_YEAR_SCRIPT, sandbox)
-  return !attrs.has('data-ny-off')
+  return attrs
 }
+// True when the script leaves the wish shown.
+const scriptShows = (...a) => !runScript(...a).has('data-ny-off')
 
 test('newYearActive: the window is 1 Jan 00:00 to 10 Jan 23:59 India time', () => {
   for (const [t, want] of CASES) assert.equal(newYearActive(ist(t)), want, t)
@@ -55,6 +62,27 @@ test('the pre-paint guard remembers a close, and survives blocked storage', () =
   assert.equal(scriptShows(now, 'seen'), true)
   assert.equal(scriptShows(now, null, true), true)
   assert.equal(scriptShows(ist('2027-01-11T00:00'), null, true), false)
+})
+
+test('newYearOff (client navigation) agrees with the pre-paint script everywhere', () => {
+  const times = [...CASES.map(([t]) => ist(t)), NEW_YEAR_START - 1, NEW_YEAR_START, NEW_YEAR_END - 1, NEW_YEAR_END]
+  for (const now of times) {
+    for (const stored of [null, 'seen', 'closed']) {
+      assert.equal(!newYearOff(now, stored), scriptShows(now, stored), `${new Date(now).toISOString()} ${stored}`)
+    }
+    // Blocked storage: the client reads undefined, the script reads nothing.
+    assert.equal(!newYearOff(now, undefined), scriptShows(now, null, true))
+  }
+  // Inside the window, only a close turns it off.
+  assert.equal(newYearOff(ist('2027-01-03T10:00'), 'closed'), true)
+  assert.equal(newYearOff(ist('2027-01-03T10:00'), 'seen'), false)
+})
+
+test('the pre-paint script marks a returning visitor before the badge paints', () => {
+  const now = ist('2027-01-02T09:00')
+  assert.equal(runScript(now, null, false, JSON.stringify({ slug: 'leo', v: 1 })).has('data-mysign'), true)
+  assert.equal(runScript(now, null, false, null).has('data-mysign'), false)
+  assert.equal(runScript(now, null, true, 'x').has('data-mysign'), false)
 })
 
 test('the link is set in one place and points at the horoscope', () => {
