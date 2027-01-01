@@ -33,7 +33,7 @@ import Skeleton from '@/components/Skeleton'
 import { useAnnounce } from '@/components/LiveRegion'
 import PushAsk, { clockLabel } from './PushAsk'
 import { readSignPush, writeSignPush, claimForToday } from '@/lib/push/signRecord'
-import { VAPID_PUBLIC_KEY, pushRegistration, pushStatus, requestSubscription, postSubscription, readOpens, suggestMorning, readHint, writeHint, updateAsk, earn } from '@/lib/push/device'
+import { VAPID_PUBLIC_KEY, pushSubscription, pushStatus, requestSubscription, postSubscription, readOpens, suggestMorning, readHint, writeHint, updateAsk, earn } from '@/lib/push/device'
 
 const TASK_ORDER = ['horoscope', 'panchang', 'color', 'do', 'mantra', 'intention', 'mood']
 const MOODS = ['😞', '😕', '😐', '🙂', '😄']
@@ -639,7 +639,7 @@ function Reminders({ state, t, remT, locale }) {
     track('push_on')
   })
   const applyHint = () => run(async () => {
-    const sub = await (await pushRegistration()).pushManager.getSubscription()
+    const sub = await pushSubscription()
     if (!sub) { setPush('off'); return }
     // Only the morning time changes; other unsaved edits in the list stay as they were saved.
     const items = withDefaults(state.reminders).map((r) => (r.id === 'morning' ? { ...r, time: hint } : r))
@@ -650,7 +650,7 @@ function Reminders({ state, t, remT, locale }) {
   })
   const keepTime = () => { writeHint(hint); setHint(null) }
   const pause = (until) => run(async () => {
-    const sub = await (await pushRegistration()).pushManager.getSubscription()
+    const sub = await pushSubscription()
     if (!sub) { setPush('off'); return }
     const res = await fetch('/api/push/pause', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint, until: until ? until.toISOString() : null }) })
     if (res.status === 404) { await post(sub); throw new Error('resubscribed') }
@@ -660,12 +660,12 @@ function Reminders({ state, t, remT, locale }) {
     setMsg({ ok: true, text: until ? t('pausedUntil', { time: fmtTime(until) }) : t('resumed') })
   })
   const save = () => run(async () => {
-    const sub = await (await pushRegistration()).pushManager.getSubscription()
+    const sub = await pushSubscription()
     if (!sub) { setPush('off'); return }
     await post(sub); setMsg({ ok: true, text: t('pushSaved') })
   })
   const test = () => run(async () => {
-    const sub = await (await pushRegistration()).pushManager.getSubscription()
+    const sub = await pushSubscription()
     if (!sub) { setPush('off'); return }
     const res = await fetch('/api/push/test', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) })
     if (res.status === 404 || res.status === 410) { await post(sub); throw new Error('resubscribed') }
@@ -673,7 +673,7 @@ function Reminders({ state, t, remT, locale }) {
     setMsg({ ok: true, text: t('pushTestSent') })
   })
   const disable = () => run(async () => {
-    const sub = await (await pushRegistration()).pushManager.getSubscription()
+    const sub = await pushSubscription()
     if (sub) {
       await fetch('/api/push/subscribe', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) })
       await sub.unsubscribe()

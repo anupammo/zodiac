@@ -31,7 +31,7 @@ const SANKRANTI = '/sky/makar-sankranti-january-2027'
 // English pages before the first /hi or /bn one: a visit there sets the language cookie, and
 // unprefixed addresses then follow it.
 const PAGES = ['/', '/signs/leo', '/horoscope', '/panchang', '/today', SANKRANTI, '/hi', '/hi/horoscope', `/hi${SANKRANTI}`, '/bn/signs/leo', `/bn${SANKRANTI}`]
-const NO_SW_PAGES = ['/', '/signs/leo', '/today']
+const NO_SW_PAGES = ['/', '/signs/leo', '/horoscope', '/today', '/hi']
 const NOT_FOUND = ['/zz-nope', '/signs/zz-nope', '/hi/zz-nope', '/bn/signs/zz-nope', '/sky/zz-nope',
   '/horoscope/2028', '/horoscope/2027/xyz', '/rashifal/abc', '/hi/rashifal/2026/aries', '/bn/horoscope/2027/zz-nope']
 const ROUTES = ['', '/about', '/account', '/achievements', '/compatibility', '/compatibility/invite', '/eclipse', '/explore',
