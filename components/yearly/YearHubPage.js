@@ -89,7 +89,8 @@ export default async function YearHubPage({ locale, system, year }) {
                 locale={locale}
                 signs={signs.map((s, i) => ({
                   slug: s.slug, name: mine[i].name, dates: s.dates[ZODIAC[system]], element: s.element,
-                  read: fill(t.ui.readFull, { sign: mine[i].name, alias: cards[other][i].name, year: fmt.year }),
+                  // Short: it sits in the wheel's centre, under the sign's name.
+                  read: fill(t.ui.crumbSign[system], { sign: mine[i].name, alias: cards[other][i].name, year: fmt.year }),
                 }))}
                 sunIn={signs.map((s, i) => home('sunIn', { sign: mine[i].name }))}
                 moonIn={signs.map((s, i) => home('moonIn', { sign: mine[i].name }))}

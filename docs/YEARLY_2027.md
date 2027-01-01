@@ -7,8 +7,12 @@ computed by code at build time. Branch `y-design` (from `v2`).
 
 **Status of this branch:** the data layer, the plan, the content schema, the validator, static
 routes with placeholder rendering, OG cards, sitemap and middleware entries are done and tested.
-The page UI, the calculator island, the CTA island, internal links and the texts are still to do
-(see "Work split").
+Branch `y-engine` (from `y-design`) adds the page UI, the calculator (`YearReveal` with the home
+hero's `ZodiacFinder` and `ZodiacWheel`), the CTA island (`YearCta`), internal links, the evergreen
+redirects, the analytics events and the month-ahead push. Only the texts are still to do (the
+writers' `content/yearly/{en,hi,bn}.js`). For local work before they are ready:
+`node --import ./tests/alias.mjs tests/fixtures/yearly-dev.mjs > content/yearly/en.js` (never commit
+that file) gives a complete, schema-shaped English object with filler texts.
 
 ## 0. Decisions at a glance
 
