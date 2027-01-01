@@ -27,7 +27,7 @@ const PORT = Number(process.env.PORT || 4174)
 const BASE = (process.env.BASE || `http://localhost:${PORT}`).replace(/\/$/, '')
 
 const PAGES = ['/', '/signs/leo', '/horoscope', '/panchang', '/today', '/hi', '/hi/horoscope', '/bn/signs/leo']
-const NO_SW_PAGES = ['/', '/signs/leo', '/today']
+const NO_SW_PAGES = ['/', '/hi', '/signs/leo', '/horoscope', '/today']
 const NOT_FOUND = ['/zz-nope', '/signs/zz-nope', '/hi/zz-nope', '/bn/signs/zz-nope', '/sky/zz-nope']
 const ROUTES = ['', '/about', '/account', '/achievements', '/compatibility', '/compatibility/invite', '/eclipse', '/explore',
   '/family', '/family/join', '/feedback', '/horoscope', '/kundli', '/move', '/offline', '/panchang', '/privacy', '/signs', '/signs/leo',
