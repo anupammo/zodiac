@@ -69,6 +69,8 @@
     "close": "Close"
   },
   "footer": {
+    "horoscopeYear": "Horoscope {year}",
+    "rashifalYear": "Rashifal {year}",
     "about": "Explore your cosmic identity through ancient wisdom and modern insights. Discover your zodiac sign, daily horoscope, and compatibility.",
     "explore": "Explore",
     "zodiacSigns": "Zodiac Signs",
@@ -777,6 +779,9 @@
     "winback": {
       "title": "Your month ahead is ready ✨",
       "body": "Good days, careful days and the planets shaping your month."
+    },
+    "month": {
+      "title": "{sign}: your {month} ahead"
     }
   },
   "pushAsk": {
@@ -2031,5 +2036,13 @@
     "navYear": "Year",
     "passed": "passed",
     "yearAhead": "Looking ahead: it's December, so this section shows the coming year."
+  },
+  "yearly": {
+    "hub": "Horoscope {year}",
+    "vedicHub": "Rashifal {year}",
+    "signLink": "Your full {year}: month by month",
+    "banner": "New: your {year} horoscope, month by month",
+    "skyLink": "What it means for your year",
+    "vedicLink": "Rashifal {year}: the Vedic year for every rashi"
   }
 }

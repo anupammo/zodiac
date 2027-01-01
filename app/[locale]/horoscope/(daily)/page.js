@@ -10,6 +10,8 @@ import MySignScript from '@/components/kit/MySignScript'
 import { poolsFor } from '@/lib/kit/pools'
 import { factsAround, siteDayKey } from '@/lib/kit/sky'
 import SkyLinks from '@/components/sky/SkyLinks'
+import { Link } from '@/i18n/navigation'
+import { hubPath, yearFor, yearLabel } from '@/lib/yearly/years'
 
 // Regenerate hourly so the server-rendered reading follows the calendar.
 export const revalidate = 3600
@@ -26,6 +28,7 @@ export default async function HoroscopePage({ params }) {
   const t = await getTranslations('horoscope')
   const meta = await getTranslations('meta')
   const nav = await getTranslations('nav')
+  const yl = await getTranslations('yearly')
   const crumbs = [{ name: nav('home'), path: '' }, { name: nav('horoscope'), path: '/horoscope' }]
   // The site day (India time), the same day the sign pages and the daily post use.
   const today = siteDayKey()
@@ -40,7 +43,12 @@ export default async function HoroscopePage({ params }) {
         eyebrowIcon="fa-moon"
         title={`${t('titleStart')} ${t('titleHighlight')}`}
         subtitle={t('subtitle')}
-      />
+      >
+        {/* The year's forecast, month by month (docs/YEARLY_2027.md "Internal links"). */}
+        <p className="ye-promo mt-3 mb-0"><i className="fas fa-calendar-days" aria-hidden="true" />
+          <Link href={hubPath('western', yearFor(today))} prefetch={false}>{yl('banner', { year: yearLabel(locale, yearFor(today)) })} →</Link>
+        </p>
+      </PageHeader>
       <MySignScript />
       {/* This language's do/don't pools (about 9–11 kB gzipped) and a few kB of planet
           facts reach the browser, so it can compose the current site day itself. */}

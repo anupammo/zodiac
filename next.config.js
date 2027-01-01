@@ -218,6 +218,17 @@ const nextConfig = {
       { source: '/:worker(worker|swe-worker|fallback)-:hash.js', headers: noCache },
     ]
   },
+  // Evergreen yearly entries for push links, app shortcuts and printed QR codes
+  // (docs/YEARLY_2027.md "Evergreen"): a 307 to the current year's hub. Never linked from
+  // pages and not in the sitemap. YEARLY_CURRENT must equal CURRENT in lib/yearly/years.js
+  // (tests/unit/yearly-links.test.mjs checks it).
+  async redirects() {
+    const YEARLY_CURRENT = 2027
+    return ['horoscope', 'rashifal'].flatMap((root) => [
+      { source: `/${root}/yearly`, destination: `/${root}/${YEARLY_CURRENT}`, permanent: false },
+      { source: `/:locale(hi|bn)/${root}/yearly`, destination: `/:locale/${root}/${YEARLY_CURRENT}`, permanent: false },
+    ])
+  },
   // Apps installed before per-language manifests still check /manifest.json for updates.
   async rewrites() {
     return [

@@ -10,6 +10,7 @@ import PageHeader from '@/components/PageHeader'
 import JsonLd from '@/components/JsonLd'
 import ShareBar from '@/components/ShareBar'
 import ListRows from '@/components/ListRows'
+import { hubPath, signPath, isYear, yearLabel } from '@/lib/yearly/years'
 import DoDont from '@/components/kit/DoDont'
 
 // Timely explainers about one sky event each (lib/sky/explainers.js). Fully static:
@@ -23,6 +24,7 @@ export function generateStaticParams() {
 async function article(slug, locale) {
   const astro = await getTranslations({ locale, namespace: 'astro' })
   const cosmic = await getTranslations({ locale, namespace: 'cosmic' })
+  const yl = await getTranslations({ locale, namespace: 'yearly' })
   const vars = skyVars(slug, locale, { nakshatra: (i) => astro(`names.nakshatra.${i}`), mantra: (p) => cosmic(`mantra.${p}`) })
   return fill(skyContent(locale).articles[slug], vars)
 }
@@ -58,6 +60,9 @@ export default async function SkyPage({ params }) {
   })
   const target = houseSign(slug)
   const signs = getAllSigns(locale).map((s, i) => ({ ...s, house: houseOf(target, i) }))
+  // The yearly forecast of the explainer's year (Vedic for Makar Sankranti), when it has pages.
+  const yNum = Number(slug.match(/(\d{4})$/)?.[1])
+  const yearly = isYear(yNum) ? { year: yNum, label: yearLabel(locale, yNum), system: EXPLAINERS[slug].kind === 'sankranti' ? 'vedic' : 'western' } : null
   const other = SKY_SLUGS.filter((s) => s !== slug).map((s) => skyTeaser(s, locale))
   const related = [
     ...other.map((t) => ({ href: `/sky/${t.slug}`, icon: t.icon, title: t.title, subtitle: t.short })),
@@ -99,11 +104,13 @@ export default async function SkyPage({ params }) {
                   {signs.map((s) => (
                     <li key={s.slug}>
                       <Link href={`/signs/${s.slug}`} className="sky-sign-name">{s.name}</Link>
+                      {yearly && <Link href={signPath(yearly.system, s.slug, yearly.year)} prefetch={false} className="ms-2" aria-label={`${s.name} ${yearly.label}`}>{yearly.label} →</Link>}
                       <span className="fact-label"> · {fill(ui.house, { ord: cosmic(`houseOrd.${s.house}`), area: cosmic(`houseArea.${s.house}`) })}</span>
                       <p className="mb-0">{a.houses[s.house]}</p>
                     </li>
                   ))}
                 </ul>
+                {yearly && <p className="ye-promo"><i className="fas fa-calendar-days" aria-hidden="true" /><Link href={hubPath(yearly.system, yearly.year)} prefetch={false}>{yl('skyLink')} →</Link></p>}
               </section>
               <section aria-labelledby="sky-trad">
                 <h2 id="sky-trad">{a.trad.h}</h2>
