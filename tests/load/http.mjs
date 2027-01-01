@@ -135,7 +135,7 @@ const measured = async (name, c, o) => {
   if (before != null && after != null) r.dbPerReq = +((after - before) / Math.max(1, r.requests)).toFixed(2)
   return r
 }
-const health = await (await fetch(`${BASE}/api/health`)).json()
+const health = await (await fetch(`${BASE}/api/health?db=1`)).json()
 console.log(`# HTTP load test  (${BASE}, db ${health.db}, push ${health.push}, db rtt ${RTT} ms, ${DURATION / 1000} s per run)`)
 const results = []
 const names = Object.keys(SCENARIOS).filter((n) => !ONLY || ONLY.includes(n) || (ONLY.includes('pages') && n.startsWith('page:')))
