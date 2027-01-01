@@ -1,0 +1,127 @@
+// The sleep gate end to end in a real `next start` (production build): unstable_cache and
+// revalidateTag as Next.js runs them, the database answered by a local Postgres through
+// tests/load/neon-fetch.mjs, which counts every query. Checks that an idle /api/push/cron makes no
+// query, that subscribing invalidates, that a due reminder runs the sender in the first tick after
+// its time, that ?force=1 works, and that /api/health makes no query by default.
+//
+//   npx next build                                  (once)
+//   LOAD_PG=... PG_MODULE_DIR=... node tests/load/wake-http.mjs --port 4402
+//
+// Never point this at the live site: it starts its own local server.
+import { spawn } from 'node:child_process'
+import { randomBytes, createECDH } from 'node:crypto'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import webpush from 'web-push'
+import { prepareDb, pgUrl } from './lib/pg.mjs'
+import { jitterFor } from '../../lib/push/policy.js'
+
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const ROOT = path.resolve(HERE, '../..')
+const args = process.argv.slice(2)
+const opt = (name, def) => { const i = args.indexOf(`--${name}`); return i < 0 ? def : args[i + 1] }
+const PORT = Number(opt('port', 4402))
+const STATS = PORT + 10
+const DB = opt('db', 'wake_http_db')
+const BASE = `http://localhost:${PORT}`
+const CRON = randomBytes(16).toString('hex')
+
+await prepareDb(DB, { reset: true })
+const vapid = webpush.generateVAPIDKeys()
+const env = {
+  ...process.env,
+  NODE_ENV: 'production',
+  NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --import ${path.join(HERE, 'neon-fetch.mjs')}`.trim(),
+  LOAD_NEON_PG: pgUrl(DB), LOAD_NEON_STATS_PORT: String(STATS),
+  DATABASE_URL: 'postgresql://load:load@ep-load.load.invalid/neondb',
+  VAPID_PUBLIC_KEY: vapid.publicKey, VAPID_PRIVATE_KEY: vapid.privateKey, VAPID_SUBJECT: 'https://zodiac.example',
+  RATE_LIMIT_SECRET: randomBytes(16).toString('hex'), CRON_SECRET: CRON,
+}
+for (const k of ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'VERCEL', 'NEXTAUTH_URL']) delete env[k]
+const server = spawn(path.join(ROOT, 'node_modules/.bin/next'), ['start', '-p', String(PORT)], { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] })
+let log = ''
+server.stdout.on('data', (d) => { log += d })
+server.stderr.on('data', (d) => { log += d })
+const stop = () => { try { server.kill() } catch { /* gone */ } }
+process.on('exit', stop)
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+for (let i = 0; ; i++) {
+  try { if ((await fetch(`${BASE}/api/version`)).status < 500) break } catch { /* not yet */ }
+  if (i > 200) { console.error(log); throw new Error('server did not start') }
+  await sleep(300)
+}
+
+const queries = async () => (await (await fetch(`http://127.0.0.1:${STATS}/`)).json()).queries
+const results = []
+let failed = 0
+const check = (name, pass, detail = '') => { results.push({ name, pass }); if (!pass) failed++; console.log(`${pass ? 'PASS' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`) }
+async function cron(q = '') {
+  const before = await queries()
+  const res = await fetch(`${BASE}/api/push/cron${q}`, { method: 'POST', headers: { authorization: `Bearer ${CRON}` } })
+  const body = await res.json()
+  await sleep(150) // the cache write and tag revalidation finish after the response
+  return { status: res.status, body, q: (await queries()) - before }
+}
+const post = async (p, body) => fetch(`${BASE}${p}`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE }, body: JSON.stringify(body) })
+
+// 1. First tick: the gate reads the database once (no reminders yet), then sleeps.
+let r = await cron()
+check('first tick reads the root from the database', r.status === 200 && r.body.asleep === true && r.q >= 1, `q=${r.q} ${JSON.stringify(r.body)}`)
+let idle = 0
+for (let i = 0; i < 10; i++) { r = await cron(); idle += r.q; if (!r.body.asleep) break }
+check('10 idle ticks: zero database queries', idle === 0 && r.body.asleep === true, `queries=${idle}`)
+
+// 2. /api/health makes no query unless asked.
+let b = await queries()
+const h = await (await fetch(`${BASE}/api/health`)).json()
+check('/api/health makes no database query', (await queries()) - b === 0 && h.ok === true && h.db === 'unchecked', JSON.stringify(h))
+b = await queries()
+const hd = await (await fetch(`${BASE}/api/health?db=1`)).json()
+check('/api/health?db=1 probes the database', (await queries()) - b === 1 && hd.db === 'ok', JSON.stringify(hd))
+
+// 3. Subscribe a device whose jitter is 0–2 s, with a reminder at the next UTC minute (+1 if that is under 20 s away).
+let endpoint = null
+for (let i = 0; !endpoint; i++) { const e = `https://push.load.invalid/wake/${i}`; if (jitterFor(e) <= 2) endpoint = e }
+const ecdh = createECDH('prime256v1'); ecdh.generateKeys()
+const keys = { p256dh: ecdh.getPublicKey('base64url'), auth: randomBytes(16).toString('base64url') }
+let at = Math.ceil((Date.now() + 20000) / 60000) * 60000
+const hhmm = new Date(at).toISOString().slice(11, 16)
+const sub = await post('/api/push/subscribe', { subscription: { endpoint, keys }, locale: 'en', tz: 'UTC', reminders: [{ kind: 'log', time: hhmm }] })
+check('subscribe 200', sub.status === 200, String(sub.status))
+r = await cron()
+const expect = new Date(at + jitterFor(endpoint) * 1000).toISOString()
+check('the tick after subscribing reads the database again and knows the new time', r.body.asleep === true && r.q >= 1 && r.body.nextAt === expect, `q=${r.q} nextAt=${r.body.nextAt} expected ${expect}`)
+r = await cron()
+check('…and the tick after that is back to zero queries', r.q === 0 && r.body.asleep === true, `q=${r.q}`)
+
+// 4. An ordinary open (markSeen) queries but does not invalidate.
+await post('/api/push/seen', { endpoint })
+r = await cron()
+check('an ordinary app open does not wake the gate', r.q === 0 && r.body.asleep === true, `q=${r.q}`)
+
+// 5. Wait for the reminder time: the first tick after it runs the sender (the push itself fails: the endpoint is fake).
+await sleep(Math.max(0, at + jitterFor(endpoint) * 1000 - Date.now() + 1500))
+r = await cron()
+check('the first tick after the reminder time runs the sender', r.body.ran === 'due' && r.body.due === 1 && r.q >= 3, `q=${r.q} ${JSON.stringify(r.body).slice(0, 200)}`)
+const tomorrow = new Date(at + 86400000 + jitterFor(endpoint) * 1000).toISOString()
+check('…and records tomorrow as the next wake', r.body.nextAt === tomorrow, `nextAt=${r.body.nextAt}`)
+r = await cron()
+check('the tick after the run walks the cached chain: zero queries', r.q === 0 && r.body.asleep === true && r.body.nextAt === tomorrow && r.body.hops === 1, `q=${r.q} ${JSON.stringify(r.body)}`)
+
+// 6. ?force=1 runs the sender and drops the cached state.
+r = await cron('?force=1')
+check('?force=1 runs the sender', r.body.ran === 'forced' && r.q >= 2, `q=${r.q}`)
+r = await cron()
+check('after a forced tick the gate reads a fresh root once', r.q === 1 && r.body.asleep === true && r.body.hops === 0, `q=${r.q} ${JSON.stringify(r.body)}`)
+r = await cron()
+check('…then zero again', r.q === 0, `q=${r.q}`)
+
+// 7. Unauthorized stays 401 and queries nothing.
+b = await queries()
+const un = await fetch(`${BASE}/api/push/cron`, { method: 'POST' })
+check('unauthorized: 401, no query', un.status === 401 && (await queries()) - b === 0)
+
+stop()
+console.log(`\n${results.length - failed}/${results.length} passed`)
+if (failed) { console.log(log.slice(-3000)); process.exit(1) }
