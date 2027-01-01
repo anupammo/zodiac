@@ -304,8 +304,9 @@ languages** (`yearlyReady`).
 - **Event lines**: every station (`station[Body][retro|direct][v]`) and eclipse
   (`eclipse[solar|lunar][house]`) of the month.
 - **Lean into** `month.lean[sunHouse][v]`; **go gently with** `month.gentle[h][v]`, where h is the
-  house of Mars, else Saturn, else (Vedic) Rahu when outside their supportive houses, never the
-  Sun's house (fallback 12th, or 8th when the Sun is in the 12th).
+  first house, not the Sun's and not yet used twice on the page, of: Mars, Saturn or (Vedic) Rahu
+  when outside their supportive houses, a retrograde body's house, the 12th, the 8th, then the
+  others in turn (**no gentle bullet repeats on a page**, tested).
 - **Facts** ("In the sky"): the slow bodies' houses on the 1st, then every Sun shift, ingress
   (forward / backwards / Rahu-Ketu), station and eclipse, by date.
 
