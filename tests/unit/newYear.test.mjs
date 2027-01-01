@@ -86,5 +86,5 @@ test('the pre-paint script marks a returning visitor before the badge paints', (
 })
 
 test('the link is set in one place and points at the horoscope', () => {
-  assert.match(NEW_YEAR.href, /^\/horoscope(\/2027|\?period=yearly)$/)
+  assert.match(NEW_YEAR.href, /^\/horoscope\/2027$/)
 })

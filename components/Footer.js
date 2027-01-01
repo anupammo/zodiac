@@ -2,6 +2,7 @@ import { useTranslations, useLocale } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import { getAllSigns } from '@/lib/signs'
 import SignGlyph from '@/components/SignGlyph'
+import { hubPath, CURRENT, yearLabel } from '@/lib/yearly/years'
 
 function FooterLinks({ links }) {
   return (
@@ -45,6 +46,8 @@ export default function Footer() {
                 { href: '/', label: nav('findMySign') },
                 { href: '/signs', label: nav('signs') },
                 { href: '/horoscope', label: nav('horoscope') },
+                { href: hubPath('western'), label: t('horoscopeYear', { year: yearLabel(locale, CURRENT) }) },
+                { href: hubPath('vedic'), label: t('rashifalYear', { year: yearLabel(locale, CURRENT) }) },
                 { href: '/compatibility', label: nav('compatibility') },
                 { href: '/panchang', label: nav('panchang') },
                 { href: '/kundli', label: nav('kundli') },
