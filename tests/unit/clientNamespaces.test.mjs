@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
-import { clientNamespaces, documentEntries, localePages, ROOT } from '../../tools/client-namespaces.mjs'
+import { clientNamespaces, documentEntries, localePages, routeEntries, ROOT } from '../../tools/client-namespaces.mjs'
 import { DOCUMENT_NAMESPACES, ROUTE_NAMESPACES, pickMessages } from '../../i18n/clientNamespaces.js'
 
 const doc = clientNamespaces(documentEntries())
@@ -34,7 +34,7 @@ test('every page gets the namespaces its client components use, and none it does
   const pages = localePages()
   assert.ok(pages.length >= 20, 'found the pages')
   for (const { route, file } of pages) {
-    const r = clientNamespaces([file])
+    const r = clientNamespaces(routeEntries(file))
     const have = provided(route)
     const missing = [...r.namespaces].filter((ns) => !have.has(ns))
     assert.deepEqual(missing, [], `/${route}: ROUTE_NAMESPACES['${route}'] needs ${missing.map((ns) => `'${ns}' (${where(r, ns)})`).join(', ')}`)
@@ -43,7 +43,7 @@ test('every page gets the namespaces its client components use, and none it does
     assert.ok(own, `ROUTE_NAMESPACES has no entry for '${route}'`)
     const needed = new Set([...r.namespaces])
     // A folder's list also serves the folders inside it.
-    for (const p of pages) if (p.route.startsWith(`${route}/`)) for (const ns of clientNamespaces([p.file]).namespaces) needed.add(ns)
+    for (const p of pages) if (p.route.startsWith(`${route}/`)) for (const ns of clientNamespaces(routeEntries(p.file)).namespaces) needed.add(ns)
     const unused = own.filter((ns) => !needed.has(ns) || DOCUMENT_NAMESPACES.includes(ns))
     assert.deepEqual(unused, [], `/${route}: ROUTE_NAMESPACES['${route}'] no longer needs ${unused.join(', ')}`)
   }

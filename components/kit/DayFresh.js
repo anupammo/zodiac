@@ -1,6 +1,6 @@
 'use client'
-// Sign pages are regenerated hourly, so for up to an hour or so after midnight (India
-// time) a cached page can still show yesterday under "Today". This notices it in the
+// Sign pages are renewed just after midnight, India time (lib/dayExpiry.js), but a copy cached
+// by the browser or the service worker can still show yesterday under "Today". This notices it in the
 // browser and points to the horoscope page, which always composes the current site day.
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'

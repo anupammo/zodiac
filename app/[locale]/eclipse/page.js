@@ -7,11 +7,14 @@ import EclipseView from '@/components/astro/Eclipses'
 import { Link } from '@/i18n/navigation'
 import SkyLinks from '@/components/sky/SkyLinks'
 import { siteDayKey } from '@/lib/siteDay'
+import { expireAtMidnight } from '@/lib/dayExpiry'
 
 const FAQ = ['q1', 'q2', 'q3', 'q4']
 
 // The "coming up in the sky" links change with the day (lib/sky/explainers.js showFrom/showUntil).
-export const revalidate = 3600
+// Rendered once a day:
+// expires at midnight, India time (lib/dayExpiry.js).
+export const revalidate = 86400
 
 export async function generateMetadata({ params }) {
   const { locale } = await params
@@ -22,6 +25,7 @@ export async function generateMetadata({ params }) {
 export default async function EclipsePage({ params }) {
   const { locale } = await params
   setRequestLocale(locale)
+  await expireAtMidnight()
   const e = await getTranslations('eclipse')
   const meta = await getTranslations('meta')
   const nav = await getTranslations('nav')

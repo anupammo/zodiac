@@ -12,9 +12,11 @@ import { factsAround, siteDayKey } from '@/lib/kit/sky'
 import SkyLinks from '@/components/sky/SkyLinks'
 import { Link } from '@/i18n/navigation'
 import { hubPath, yearFor, yearLabel } from '@/lib/yearly/years'
+import { expireAtMidnight } from '@/lib/dayExpiry'
 
-// Regenerate hourly so the server-rendered reading follows the calendar.
-export const revalidate = 3600
+// The server-rendered reading follows the calendar. Rendered once a day:
+// expires at midnight, India time (lib/dayExpiry.js).
+export const revalidate = 86400
 
 export async function generateMetadata({ params }) {
   const { locale } = await params
@@ -25,6 +27,7 @@ export async function generateMetadata({ params }) {
 export default async function HoroscopePage({ params }) {
   const { locale } = await params
   setRequestLocale(locale)
+  await expireAtMidnight()
   const t = await getTranslations('horoscope')
   const meta = await getTranslations('meta')
   const nav = await getTranslations('nav')

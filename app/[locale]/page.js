@@ -14,10 +14,12 @@ import MySignScript from '@/components/kit/MySignScript'
 import RouteMessages from '@/components/RouteMessages'
 import NewYearWish from '@/components/NewYearWish'
 import { newYearActive } from '@/lib/newYear'
+import { expireAtMidnight } from '@/lib/dayExpiry'
 
-// Fully static otherwise; hourly so the date-bound New Year wish (lib/newYear.js) leaves
-// with its window without a deploy.
-export const revalidate = 3600
+// Fully static otherwise; renewed daily so the date-bound New Year wish (lib/newYear.js)
+// leaves with its window without a deploy. Rendered once a day:
+// expires at midnight, India time (lib/dayExpiry.js).
+export const revalidate = 86400
 
 export async function generateMetadata({ params }) {
   const { locale } = await params
@@ -28,6 +30,7 @@ export async function generateMetadata({ params }) {
 export default async function HomePage({ params }) {
   const { locale } = await params
   setRequestLocale(locale)
+  await expireAtMidnight()
   const t = await getTranslations('home')
   const meta = await getTranslations('meta')
   const nav = await getTranslations('nav')

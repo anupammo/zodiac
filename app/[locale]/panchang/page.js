@@ -7,10 +7,13 @@ import ShareBar from '@/components/ShareBar'
 import PanchangView from '@/components/astro/Panchang'
 import { dateKey, localDate } from '@/lib/astro'
 import { Link } from '@/i18n/navigation'
+import { expireAtMidnight } from '@/lib/dayExpiry'
 
-// The server renders today's Panchang for a default city (refreshed hourly);
+// The server renders today's Panchang for a default city;
 // the browser then switches to the visitor's own place and date.
-export const revalidate = 3600
+// Rendered once a day:
+// expires at midnight, India time (lib/dayExpiry.js).
+export const revalidate = 86400
 
 export async function generateMetadata({ params }) {
   const { locale } = await params
@@ -21,6 +24,7 @@ export async function generateMetadata({ params }) {
 export default async function PanchangPage({ params }) {
   const { locale } = await params
   setRequestLocale(locale)
+  await expireAtMidnight()
   const t = await getTranslations('astro')
   const meta = await getTranslations('meta')
   const nav = await getTranslations('nav')
