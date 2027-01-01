@@ -305,10 +305,13 @@ languages** (`yearlyReady`).
   `[1,1,2,2,3,3,3,3,4,4,5,5]`: every strip has a shape, and the copy says "relative to your own
   year" (a "Focus" month is not a bad month, it asks for more care than the others).
   Tone: 4–5 ease, 3 steady, 1–2 focus. Best = the 3 highest, pace = the 2 lowest.
-- **Ayanamsa**: `lib/astro`'s mean Lahiri ayanamsa runs about 10 minutes early (known, separate
-  task). At month granularity it only matters when a Vedic ingress falls within minutes of
-  midnight IST, which could move its date by a day: `skyYear` flags those (`nearMidnight`,
-  printed by the tool). In 2027 there is one: Mercury into Vrishchika at 00:23 IST on 26 November.
+- **Ayanamsa**: `lib/astro` uses the true Lahiri ayanamsa of the Swiss Ephemeris
+  (SE_SIDM_LAHIRI; `lib/astro/ayanamsa.js` has the mean part, shared with the client), so
+  Vedic ingresses land within about a minute of it. Panchangs still differ among themselves by a
+  few minutes, which at month granularity only matters when a Vedic ingress falls within minutes
+  of midnight IST: `skyYear` flags those (`nearMidnight`, printed by the tool). In 2027 there are
+  two: Jupiter back into Karka at 01:28 IST on 25 January and Mars back into Karka at 00:14 IST
+  on 10 March (both slow, near a station). Mercury into Vrishchika is at 00:30 IST on 26 November.
   The Vedic method note says dates are India time and may differ by a day from printed panchangs.
 - Tests: `tests/unit/yearly-facts.test.mjs` (Mercury stations, the February eclipses and Makar
   Sankranti against `lib/sky/explainers.js`; slow-planet signs; 12 Sun houses; full energy scale).
@@ -708,7 +711,9 @@ stay valid after 2027 (the 2027 pages are never removed).
 - Home hero (outside this work): its caption's "Remember {sign}" also saves a Sidereal answer
   as the visitor's sign, as before.
 - Thin pages before the texts: prevented (noindex, sitemap and hreflang gated by readiness).
-- The ayanamsa fix (separate task) may move the one near-midnight Vedic date; the tool flags it.
+- The ayanamsa fix is in (true Lahiri, as the Swiss Ephemeris): no 2027 Vedic date moved. Times
+  moved later by 10-12 minutes for the Sun and 8-10 for Venus; slow or retrograde bodies up to
+  about two hours either way (Saturn, Jupiter, Mars), as the ayanamsa grew by about 15″.
 - The stored push sign has no system: the month-ahead line is Western (section 10).
 - Remembered sign is not in account sync (section 1): future task.
 - Bengali Intl month abbreviations ("ফেব") come from the runtime's ICU; Node and browsers agree

@@ -41,7 +41,7 @@ for (const sys of systems) {
   }
   console.log('Ingresses (IST):')
   for (const e of sky.ingresses.filter((x) => x.body !== 'Sun')) {
-    console.log(`  ${e.at.replace('T', ' ')}  ${e.body.padEnd(8)} → ${name(sys, e.to)}${e.retro ? ' (retrograde, backwards)' : ''}${e.nearMidnight ? '  ! near midnight: date may move with the ayanamsa fix' : ''}`)
+    console.log(`  ${e.at.replace('T', ' ')}  ${e.body.padEnd(8)} → ${name(sys, e.to)}${e.retro ? ' (retrograde, backwards)' : ''}${e.nearMidnight ? '  ! near midnight: a panchang may give the other date' : ''}`)
   }
   console.log('Stations (IST):')
   for (const s of sky.stations) console.log(`  ${s.at.replace('T', ' ')}  ${s.body.padEnd(8)} ${s.type.padEnd(6)} in ${name(sys, s.sign)}`)

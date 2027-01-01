@@ -34,9 +34,9 @@ test('2027 slow bodies: tropical Saturn in Aries all year, Jupiter Leo then Virg
   assert.deepEqual(v.segments.Saturn.map((s) => s.sign), [11, 0, 11])
   assert.deepEqual(v.segments.Rahu.map((s) => s.sign), [9])
   assert.deepEqual(v.segments.Ketu.map((s) => s.sign), [3])
-  // The Vedic Sun enters Makara on 14 January (Makar Sankranti; lib/astro's ayanamsa puts it ~10 min early).
+  // The Vedic Sun enters Makara on 14 January (Makar Sankranti), at the explainer's minute (both lib/astro).
   const sank = v.ingresses.find((e) => e.body === 'Sun' && e.to === 9)
-  assert.ok(close(sank.at, EXPLAINERS['makar-sankranti-january-2027'].facts.ingress, 20), sank.at)
+  assert.ok(close(sank.at, EXPLAINERS['makar-sankranti-january-2027'].facts.ingress, 1), sank.at)
 })
 
 test('every sign-year: twelve different Sun houses, a full energy scale, best and pace months apart', () => {

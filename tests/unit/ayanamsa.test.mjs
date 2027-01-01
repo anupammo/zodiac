@@ -118,3 +118,45 @@ test('Sidereal longitudes of every graha and the Delhi ascendant match Swiss Eph
     assert.ok(Math.abs(off) < 2, `${d.toISOString()} ascendant: ${off.toFixed(2)}′`)
   }
 })
+
+test('lib/astro/ayanamsa.js: the client\'s mean ayanamsa is lib/astro\'s and the Swiss Ephemeris SEFLG_NONUT value', async () => {
+  const { meanAyanamsaAt, meanAyanamsaT } = await import('@/lib/astro/ayanamsa.js')
+  // Swiss Ephemeris SE_SIDM_LAHIRI with SEFLG_NONUT, 0h UT (pyswisseph 2.10.03).
+  for (const [t, want] of [
+    [Date.UTC(1900, 0, 1), 22.460530592],
+    [Date.UTC(2000, 0, 1), 23.857073231],
+    [Date.UTC(2000, 6, 1), 23.864033776],
+    [Date.UTC(2100, 0, 1), 25.254268273],
+  ]) assert.ok(Math.abs(meanAyanamsaAt(t) - want) * 3600 < 0.01, `${new Date(t).toISOString()}: ${meanAyanamsaAt(t)} vs ${want}`)
+  // One source of truth: lib/astro's mean ayanamsa (TT) and the client's (UT for TT) agree
+  // to 0.001″ from 1800 to 2200, and the true one differs only by the nutation (under 18″).
+  for (let y = 1800; y <= 2200; y += 20) {
+    const t = Date.UTC(y, 3, 1)
+    assert.ok(Math.abs(meanAyanamsa(new Date(t)) - meanAyanamsaAt(t)) * 3600 < 0.001, String(y))
+    assert.ok(Math.abs(ayanamsa(new Date(t)) - meanAyanamsaAt(t)) * 3600 < 18, String(y))
+  }
+  assert.equal(meanAyanamsaT(0), 23.85709235)
+})
+
+test('lib/astro/ayanamsa.js imports nothing (client code uses it), and no copy of the old linear formula is left', async () => {
+  const fs = await import('node:fs')
+  const src = fs.readFileSync(new URL('../../lib/astro/ayanamsa.js', import.meta.url), 'utf8')
+  assert.ok(!/^\s*import\b/m.test(src), 'ayanamsa.js must stay dependency-free')
+  for (const f of ['lib/zodiacLogic.js', 'components/WheelSky.js', 'lib/astro/index.js']) {
+    const s = fs.readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8')
+    assert.ok(!s.includes('0.0139694') && !s.includes('23.853055'), `${f} still has the old linear ayanamsa`)
+  }
+})
+
+test('siderealSunSlug (the finder and the Vedic hub calculator) matches the Swiss Ephemeris on Sankranti days', async () => {
+  const { siderealSunSlug } = await import('@/lib/zodiacLogic.js')
+  // Sign of the sidereal Sun at 12:00 IST, Swiss Ephemeris Lahiri. The first four the old
+  // linear ayanamsa got wrong; the Makar Sankranti days of 2026-2028 on either side.
+  for (const [date, slug] of [
+    ['1974-10-17', 'virgo'], ['2013-10-17', 'virgo'], ['2039-02-13', 'capricorn'], ['2045-01-14', 'sagittarius'],
+    ['2026-01-14', 'sagittarius'], ['2027-01-14', 'sagittarius'], ['2027-01-15', 'capricorn'], ['2028-01-15', 'capricorn'],
+  ]) {
+    const [y, m, d] = date.split('-').map(Number)
+    assert.equal(siderealSunSlug(y, m, d), slug, date)
+  }
+})

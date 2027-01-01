@@ -103,6 +103,7 @@ test('Vedic Rahu in Makara and Ketu in Karka all year: the Moon\'s true ascendin
 })
 
 test('Vedic Saturn: into Mesha on 3 June 2027 and back into Meena on 20 October (published Shani gochar dates)', () => {
+  // Deliberately not lib/astro's: the old linear Lahiri formula (15″ off), ample at day level.
   const aya = (ms) => 23.853055 + ((ms - Date.UTC(2000, 0, 1, 12)) / (365.25 * DAY)) * 0.0139694
   const sid = (ms) => ((lon('Saturn', ms) - aya(ms) + 540) % 360) - 180
   const days = crossings(sid, Y0, Y1).map(istDay)

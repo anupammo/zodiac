@@ -12,6 +12,7 @@ import { R, RAD, n360, f, pt } from '@/lib/wheelGeometry'
 import { subscribeReveal, getReveal, getServerReveal, clearReveal, markLanded } from '@/lib/heroReveal'
 import { track } from '@/lib/analytics'
 import MySignButton from '@/components/kit/MySignButton'
+import { meanAyanamsaAt } from '@/lib/astro/ayanamsa'
 
 /** Tropical longitudes of the Sun and Moon (low-precision series, J2000 epoch). */
 function skyAt(ms) {
@@ -50,13 +51,14 @@ function subscribe(fn) {
 }
 const useSky = () => useSyncExternalStore(subscribe, () => sky, () => null)
 
-/** Lahiri ayanamsa (as lib/astro: 23°51′11″ at J2000, about 50.29″ a year), degrees. */
-const ayanamsa = (ms) => 23.853055 + ((ms - 946728000000) / (365.25 * 864e5)) * 0.0139694
-/** Today's sky in the wheel's zodiac: sidereal (the Vedic yearly hub) or tropical. */
+/**
+ * Today's sky in the wheel's zodiac: sidereal (the Vedic yearly hub) or tropical. The series
+ * are against the mean equinox, so the mean Lahiri ayanamsa (lib/astro's, without nutation).
+ */
 function useWheelSky(sidereal) {
   const s = useSky()
   if (!s || !sidereal) return s
-  const a = ayanamsa(s.now)
+  const a = meanAyanamsaAt(s.now)
   return { ...s, sun: n360(s.sun - a), moon: n360(s.moon - a) }
 }
 const useReveal = () => useSyncExternalStore(subscribeReveal, getReveal, getServerReveal)
