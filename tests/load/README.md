@@ -1,6 +1,6 @@
 # Load tests (local only)
 
-Two repeatable load tests: the push sender (`sendDue()` in `lib/push/server.js`, what the 5-minute
+Repeatable load tests: the push sender (`sendDue()` in `lib/push/server.js`, what the 5-minute
 cron runs) and the public HTTP APIs. They run **only against a local Postgres and a local
 `next start`**. `lib/pg.mjs` refuses any database that isn't a local socket or localhost, and
 `http.mjs` refuses any base URL that isn't localhost. They never call Neon, Vercel, the live site or
@@ -66,6 +66,46 @@ req/s, the error rate (anything other than the endpoint's normal answer or 429) 
 request. Last, it floods subscribe, e, opened and me from **one address** (600 requests at
 concurrency 50) and checks that the rate limiter answers 429 with `Retry-After`, never a 5xx. The exit
 code is 1 on any error, or if a flood was not limited.
+
+## 3. Sleep gate: `wake-http.mjs` and `wake-month.mjs`
+
+The push cron's sleep gate (`lib/push/wake.js`, docs/PUSH.md "Sleep gate").
+
+```
+node --import ./tests/alias.mjs tests/load/wake-http.mjs --port 4402
+node --import ./tests/alias.mjs tests/load/wake-month.mjs --n 1,10,100,1000 [--days 30] [--max-age 60,120,180] [--out file.json]
+```
+
+`wake-http.mjs` starts `next start` on the production build with the `neon-fetch.mjs` preload and
+counts the queries of each request: idle `/api/push/cron` ticks make none, a subscribe invalidates
+(the next tick reads the database once), a due reminder runs the sender in the first tick after its
+time, the tick after that walks the cached chain with no query, `?force=1` runs the sender, and
+`/api/health` makes no query without `?db=1`. It takes about a minute (it waits for a real minute
+to pass). Exit code 1 on any failed check.
+
+`wake-month.mjs` seeds N subscribers (`lib/seed.mjs`), simulates app opens (most people, most days)
+and settings changes (2 % a day), and runs a month of 5-minute ticks through the gate with the real
+sender on a simulated clock. Each moment that queried the database keeps the compute awake for 5
+minutes; the union of those is the awake time, printed before (every tick queried) and after, for
+the reminder system alone, for the user requests alone and for both.
+
+The same gate, against Postgres without Next.js, with pg_stat_statements counting statements:
+`tests/db/wake.test.mjs` (needs `shared_preload_libraries=pg_stat_statements`).
+
+### Results (1 Jan 2027, 30 days, MAX_AGE 3 h)
+
+| subscribers | sender runs (due / 3 h safety) | reminder system: awake h before → after | cold starts | user requests alone | all: before → after | CU-hours (0.25 CU) |
+|---|---|---|---|---|---|---|
+| 1 | 239 (29 / 210) | 720 → 22.5 | 241 | 1.8 | 720 → 24.3 | 6.1 |
+| 10 | 364 (187 / 177) | 720 → 34.3 | 369 | 13.8 | 720 → 47.1 | 11.8 |
+| 100 | 710 (627 / 83) | 720 → 68.8 | 715 | 117.5 | 720 → 170.7 | 42.7 |
+| 300 | 1 057 (989 / 68) | 720 → 108.3 | 1 064 | 278.2 | 720 → 330 | 82.5 |
+| 500 | 1 139 (1 077 / 62) | 720 → 120.3 | 1 101 | 366.2 | 720 → 404.5 | 101.1 |
+| 1 000 | 1 314 (1 255 / 59) | 720 → 151.5 | 1 189 | 452 | 720 → 479 | 119.8 |
+
+With a 1-hour safety net: 67 h (1 subscriber), 79 h (10), 101 h (100), 169 h (1 000) for the reminder
+system; 2 hours: 34, 48, 77, 153. No reminder was dropped as stale in any run. The free plan (100
+CU-hours = 400 h at 0.25 CU) runs out at about 500 subscribers, mostly because of their own app opens.
 
 ## Results (31 Dec 2026, 4-core sandbox, Node 22)
 
