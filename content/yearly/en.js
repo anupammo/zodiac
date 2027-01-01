@@ -1232,58 +1232,58 @@ export default {
   "station": {
     "Mercury": {
       "retro": [
-        "Mercury turns retrograde on {date} in your {house_o} house of {area}, opening about three weeks that suit rechecking and finishing rather than starting fresh.",
-        "On {date}, Mercury begins its retrograde in your {house_o} house of {area}, so messages and plans there may ask for a second look."
+        "Mercury turns retrograde on {date} in your {house_o} house of {area}.",
+        "On {date}, in your {house_o} house of {area}, Mercury begins its retrograde."
       ],
       "direct": [
-        "Mercury turns direct on {date} in your {house_o} house of {area}, and stalled plans there can start moving again at an easy pace.",
-        "From {date}, Mercury moves forward again in your {house_o} house of {area}, and decisions that felt foggy may slowly clear."
+        "Mercury turns direct on {date} in your {house_o} house of {area}.",
+        "From {date}, in your {house_o} house of {area}, Mercury moves forward again."
       ]
     },
     "Venus": {
       "retro": [
-        "Venus turns retrograde on {date} in your {house_o} house of {area}, a time to revisit what you value and who you feel close to.",
-        "On {date}, Venus begins to move backwards in your {house_o} house of {area}, asking for honest reflection before new choices of the heart."
+        "Venus turns retrograde on {date} in your {house_o} house of {area}.",
+        "On {date}, in your {house_o} house of {area}, Venus begins to move backwards."
       ],
       "direct": [
-        "Venus turns direct on {date} in your {house_o} house of {area}, and warmth and clarity there may gently return.",
-        "From {date}, Venus moves forward in your {house_o} house of {area}, and matters of the heart may feel easier to read."
+        "Venus turns direct on {date} in your {house_o} house of {area}.",
+        "From {date}, in your {house_o} house of {area}, Venus moves forward again."
       ]
     },
     "Mars": {
       "retro": [
-        "Mars turns retrograde on {date} in your {house_o} house of {area}, so energy there may slow for a while, which suits finishing and repairing.",
-        "On {date}, Mars begins a retrograde in your {house_o} house of {area}, and drive there may turn inward for a while."
+        "Mars turns retrograde on {date} in your {house_o} house of {area}.",
+        "On {date}, in your {house_o} house of {area}, Mars begins a retrograde."
       ],
       "direct": [
-        "Mars turns direct on {date} in your {house_o} house of {area}, and plans that stalled there may pick up speed again.",
-        "From {date}, Mars moves forward again in your {house_o} house of {area}, and your efforts there may feel freer and more focused."
+        "Mars turns direct on {date} in your {house_o} house of {area}.",
+        "From {date}, in your {house_o} house of {area}, Mars moves forward again."
       ]
     },
     "Jupiter": {
       "retro": [
-        "Jupiter turns retrograde on {date} in your {house_o} house of {area}, and growth there may turn inward for a few months.",
-        "On {date}, Jupiter pauses and begins to move backwards in your {house_o} house of {area}, inviting a quiet review of what you have learned."
+        "Jupiter turns retrograde on {date} in your {house_o} house of {area}.",
+        "On {date}, in your {house_o} house of {area}, Jupiter begins a retrograde of a few months."
       ],
       "direct": [
-        "Jupiter turns direct on {date} in your {house_o} house of {area}, and plans there that felt on hold may start to grow again.",
-        "From {date}, Jupiter moves forward in your {house_o} house of {area}, and hopes in this part of life may feel lighter."
+        "Jupiter turns direct on {date} in your {house_o} house of {area}.",
+        "From {date}, in your {house_o} house of {area}, Jupiter moves forward again."
       ]
     },
     "Saturn": {
       "retro": [
-        "Saturn turns retrograde on {date} in your {house_o} house of {area}, and the months ahead suit reviewing your commitments there.",
-        "On {date}, Saturn begins its yearly retrograde in your {house_o} house of {area}, a time to revisit duties there and adjust them calmly."
+        "Saturn turns retrograde on {date} in your {house_o} house of {area}.",
+        "On {date}, in your {house_o} house of {area}, Saturn begins its yearly retrograde."
       ],
       "direct": [
-        "Saturn turns direct on {date} in your {house_o} house of {area}, and recent lessons there may settle into steady habits.",
-        "From {date}, Saturn moves forward again in your {house_o} house of {area}, and your efforts there may feel more solid."
+        "Saturn turns direct on {date} in your {house_o} house of {area}.",
+        "From {date}, in your {house_o} house of {area}, Saturn moves forward again."
       ]
     }
   },
   "stationMore": {
-    "retro": "On {date}, {planet} turns retrograde again, this time in your {house_o} house of {area}, and one more review period begins.",
-    "direct": "On {date}, {planet} turns direct in your {house_o} house of {area}, and after this last review period, plans there can move again."
+    "retro": "On {date}, {planet} turns retrograde again, this time in your {house_o} house of {area}.",
+    "direct": "On {date}, {planet} turns direct again, this time in your {house_o} house of {area}."
   },
   "stationHouse": {
     "1": {
@@ -1318,8 +1318,8 @@ export default {
       ],
       "direct": [
         "Conversations and messages may flow more smoothly again, and it is a good time to say what you have been rehearsing.",
-        "Short trips, study and everyday errands may run more easily, so plans that waited can be picked up again.",
-        "Ideas you revised in recent weeks can now be written down, shared or tried out with more confidence."
+        "Study, short trips and everyday errands may run more easily, so plans that waited can be picked up again.",
+        "Ideas you revised during the slower stretch can now be written down, shared or tried out with more confidence."
       ]
     },
     "4": {
@@ -1330,7 +1330,7 @@ export default {
       ],
       "direct": [
         "Plans for home and family may move forward again, and a talk that kept circling may find its answer.",
-        "A home project that was on hold can restart, with the lessons of recent weeks kept in mind.",
+        "A home project that was on hold can restart, with the lessons of the pause kept in mind.",
         "Home may feel calmer and more settled now, and small improvements there can begin without hurry."
       ]
     },
@@ -1355,7 +1355,7 @@ export default {
       "direct": [
         "Daily routines may settle into a better rhythm, and a revised schedule can now become a steady habit.",
         "Tasks at work may move more smoothly, and instructions that were unclear may now make sense.",
-        "It is a good time to put a fresh, simpler routine in place, building it up over a few weeks."
+        "This suits putting a fresh, simpler routine in place, building it up step by step."
       ]
     },
     "7": {
@@ -1365,8 +1365,8 @@ export default {
         "Someone from the past may get in touch, and an honest, unhurried talk can bring a kind of closure."
       ],
       "direct": [
-        "Talks with a partner or a close friend may feel clearer now, and shared plans can move ahead together.",
-        "Agreements that were on hold may move forward, and understanding each other can feel easier again.",
+        "Conversations with your partner or closest friends may feel clearer now, and shared plans can move ahead together.",
+        "Shared agreements that were on hold may move forward, and understanding each other can feel easier again.",
         "After a season of reflection, a relationship may feel ready for a kind, honest next step."
       ]
     },
@@ -1389,8 +1389,8 @@ export default {
         "Beliefs and long-term plans may be ready for honest review; questions asked now can lead to wiser choices later."
       ],
       "direct": [
-        "Travel plans and studies may move forward more easily, and a postponed trip or course can be booked again.",
-        "A bigger picture may come into focus, and your long-term direction may feel clearer than before.",
+        "Studies and travel plans may move forward more easily, and a postponed trip or course can be booked again.",
+        "The bigger picture may come into focus, and your long-term direction may feel clearer than before.",
         "Learning may feel lively again, and teachers, books or guides can point the way forward."
       ]
     },
@@ -1401,9 +1401,9 @@ export default {
         "It is a good time to review your direction and finish earlier efforts before announcing something new."
       ],
       "direct": [
-        "Goals at work and in public life may move forward again, and a well-prepared plan can now be shared.",
+        "Goals at work and in public life can pick up again, and a well-prepared plan can now be shared.",
         "Projects that stalled in your wider world may pick up pace, so build on what you reviewed recently.",
-        "Your sense of direction may sharpen, and it is a good time to take a visible, steady step."
+        "Your sense of direction may sharpen, so this suits taking a visible, steady step."
       ]
     },
     "11": {
@@ -1413,7 +1413,7 @@ export default {
         "Hopes for the future are worth revisiting; adjusting a wish now can make it more truly your own."
       ],
       "direct": [
-        "Group plans and friendships may flow more easily, and messages in your circles may get quicker replies.",
+        "Friendships and group plans may flow more easily, and messages in your circles may get quicker replies.",
         "Hopes you revisited can now be turned into small plans, together with friends who support them.",
         "New contacts and networks may feel easier to reach, and shared goals can move forward."
       ]
@@ -1425,7 +1425,7 @@ export default {
         "It suits finishing things behind the scenes rather than starting new ones, and keeping plans simple."
       ],
       "direct": [
-        "Quiet insights from recent weeks can now guide your choices, and rest may feel more restoring.",
+        "Quiet insights from the slower stretch can now guide your choices, and rest may feel more restoring.",
         "Plans made behind the scenes may be ready to move, gently and in their own time.",
         "Inner life may feel calmer and clearer, and a simple daily pause can help you keep that peace."
       ]

@@ -154,18 +154,19 @@ export const SCHEMA = obj({
   }),
   // Rahu in house N with Ketu opposite (N+6): Vedic pages only.
   nodes: houses(list(2, text({ words: [30, 62], ph: SIGN_PH }))),
-  // Stations: the body turns retrograde / direct in a house. ONE sentence, naming the date and
-  // the house ({house_o}, {area} optional), so it is never the same on two sign pages; the
-  // event line goes on with a stationHouse sentence (below).
+  // Stations: the body turns retrograde / direct in a house. ONE short sentence, the bare fact
+  // frame (body, date, {house_o}, {area} optional) with no house-neutral meaning clause: the
+  // dates are the same on all 12 pages of a system, so such a clause would repeat on each.
+  // The event line goes on with a stationHouse sentence (below), which carries the meaning.
   station: bodies(STATION_BODIES, obj({
-    retro: list(2, text({ words: [10, 28], req: ['date', 'house_o'], ph: ['date', 'house', 'house_o', 'area', 'planet', 'planet_g', ...SIGN_PH], one: true })),
-    direct: list(2, text({ words: [10, 28], req: ['date', 'house_o'], ph: ['date', 'house', 'house_o', 'area', 'planet', 'planet_g', ...SIGN_PH], one: true })),
+    retro: list(2, text({ words: [8, 18], req: ['date', 'house_o'], ph: ['date', 'house', 'house_o', 'area', 'planet', 'planet_g', ...SIGN_PH], one: true })),
+    direct: list(2, text({ words: [8, 18], req: ['date', 'house_o'], ph: ['date', 'house', 'house_o', 'area', 'planet', 'planet_g', ...SIGN_PH], one: true })),
   })),
   // A body's third station of a type in a year (Mercury retrograde three times): one text per
-  // type, one sentence with the date and the house, like station.
+  // type, a bare frame with the date and the house, like station.
   stationMore: obj({
-    retro: text({ words: [10, 28], req: ['date', 'planet', 'house_o'], ph: ['date', 'house', 'house_o', 'area', 'planet', 'planet_g', ...SIGN_PH], one: true }),
-    direct: text({ words: [10, 28], req: ['date', 'planet', 'house_o'], ph: ['date', 'house', 'house_o', 'area', 'planet', 'planet_g', ...SIGN_PH], one: true }),
+    retro: text({ words: [8, 18], req: ['date', 'planet', 'house_o'], ph: ['date', 'house', 'house_o', 'area', 'planet', 'planet_g', ...SIGN_PH], one: true }),
+    direct: text({ words: [8, 18], req: ['date', 'planet', 'house_o'], ph: ['date', 'house', 'house_o', 'area', 'planet', 'planet_g', ...SIGN_PH], one: true }),
   }),
   // What a station means in house h: the sentence after the station (or stationMore) line.
   // Any body (Mercury's three retrogrades are most of them, so talks, messages and plans of
