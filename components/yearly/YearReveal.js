@@ -7,10 +7,15 @@
 // the first paint, so the card arriving moves nothing: before any date it holds the twelve
 // signs as links (for visitors who know theirs), skeleton lines only while the wheel turns.
 // When a card lands, a status line tells screen readers it is there.
+// A Vedic (sidereal) card also offers to save the visitor's sign, as the home hero does: the
+// saved sign is Western everywhere (lib/mySign.js), so it is the Western sign of the same birth
+// date, by name ("Save Western sign: Aries" under Meena; RevealSignButton). Western cards keep
+// their actions as they were (the Western sign pages' YearCta has Remember).
 import { useSyncExternalStore } from 'react'
 import { Link } from '@/i18n/navigation'
 import { subscribeReveal, getReveal, getServerReveal, getLanded, getServerLanded, clearReveal } from '@/lib/heroReveal'
 import { track } from '@/lib/analytics'
+import { RevealSignButton } from '@/components/kit/MySignButton'
 import EnergyStrip from './EnergyStrip'
 
 const SYSTEM = { tropical: 'western', sidereal: 'vedic' }
@@ -57,6 +62,7 @@ export default function YearReveal({ cards, months, monthLabels, labels, chips =
             <Link href={card.other.href} prefetch={false} className="ye-other" onClick={() => track('yearly_switch', `${card.slug}-${system === 'vedic' ? 'western' : 'vedic'}`)}>
               {card.other.text}
             </Link>
+            {system === 'vedic' && <RevealSignButton me={me} className="btn btn-outline-cosmic btn-sm ye-keep" />}
             <button type="button" className="ye-again" onClick={clearReveal}><i className="fas fa-rotate-left me-2" aria-hidden="true" />{labels.again}</button>
           </div>
         </div>

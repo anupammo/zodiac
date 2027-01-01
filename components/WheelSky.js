@@ -12,7 +12,7 @@ import { R, RAD, n360, f, pt } from '@/lib/wheelGeometry'
 import { subscribeReveal, getReveal, getServerReveal, clearReveal, markLanded } from '@/lib/heroReveal'
 import { track } from '@/lib/analytics'
 import { useTranslations } from 'next-intl'
-import MySignButton from '@/components/kit/MySignButton'
+import { RevealSignButton } from '@/components/kit/MySignButton'
 import { meanAyanamsaAt } from '@/lib/astro/ayanamsa'
 
 /** Tropical longitudes of the Sun and Moon (low-precision series, J2000 epoch). */
@@ -466,9 +466,7 @@ export function WheelCaption({ tryAnother, horoscope, system }) {
         {/* The moment of discovery offers "Remember {sign}" (kept on this device only). The saved
             sign is Western (lib/mySign.js): a Sidereal answer whose date has another Western sign
             offers that one, by name ("Save Western sign: Aries"), never the rashi (me.keep). */}
-        {me && (me.keep
-          ? <MySignButton slug={me.keep.slug} name={me.keep.name} western={me.name} className="zw-again" />
-          : <MySignButton slug={me.slug} name={me.name} className="zw-again" />)}
+        {me && <RevealSignButton me={me} className="zw-again" />}
       </div>
       {/* Always in the layout (so the slot never changes height); shown for a Sidereal answer. */}
       <p className={`zw-wheel-note${me?.system === 'sidereal' ? ' is-on' : ''}`}>{system}</p>

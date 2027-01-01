@@ -77,6 +77,14 @@ Integration notes (code side):
      the card switches to the other system's sign and summary.
    - Vedic result: a one-line note under the card: rashifal is read from the Moon sign; the date
      gives the sidereal Sun sign; "Find your Moon sign" → `/kundli` (`ui.moonSignNote`).
+   - Vedic result (the Vedic hub, or the Western hub toggled to Sidereal): the card also offers
+     to save the visitor's sign, as the home hero does: the Western sign of the same birth date,
+     by name ("Save Western sign: Aries" under Meena for 21 Mar 1990), never the rashi
+     (`RevealSignButton` in `components/kit/MySignButton.js`, shared with `WheelCaption`; stored
+     `{ slug, v: 1, sys: 'tropical', from: 'sidereal' }`; `my_sign` `set-western`). When both
+     systems give the same sign it is the usual "Remember {sign}". Western results keep their
+     actions (no save in the card; the Western sign pages' YearCta has Remember). No morning
+     reminder next to it, as on the home hero.
    - No layout shift: the card slot has a fixed `min-height` from the first paint (skeleton lines
      with the same line boxes as the real card), like `.kit-home-slot`.
 2. **Grid of the 12 signs** (server-rendered, crawlable): each card has the sign's yearly page
@@ -137,7 +145,8 @@ usually a different sign (tropical = sidereal + about 24°: only about 1 in 5 pe
 their sidereal-Sun page share the sign). Saving `aries` from Mesha's page would quietly change
 the visitor's sign. Vedic pages use `ui.ctaLeadVedic`, say why (`ui.ctaVedicNote`) and link to
 the Western calculator (`ui.ctaVedicLink`); install and sign-in stay. These pages have no birth
-date, so they cannot offer the Western sign instead; the home finder, which has one, does (below).
+date, so they cannot offer the Western sign instead; the home finder and the Vedic hub's result
+card, which have one, do (section 13).
 
 ## 2. Routes and URLs
 
@@ -735,7 +744,11 @@ stay valid after 2027 (the 2027 pages are never removed).
   the home Today card's Forget, moving data) writes a tropical slug. The caption's horoscope
   link follows the same Western sign, by name ("Western horoscope: Aries", `kit.horoscopeWestern`),
   and the pre-paint `data-mysign` scripts (MySignScript, lib/newYear.js) count only a value
-  `getMySign` accepts. Open: the Vedic yearly hub has a birth date and could offer the same save.
+  `getMySign` accepts. The Vedic yearly hub now offers the same save in its result card (Jan 2027,
+  branch vedic-save; section 1 "Hub"), through the same `RevealSignButton`. Open: next to it the
+  card's other-system link still names the rashi's slug ("Read the Western Pisces horoscope for
+  2027") while the save names the Western sign of the date (Aries); pointing that link at
+  `me.keep` would make the two agree.
 - Thin pages before the texts: prevented (noindex, sitemap and hreflang gated by readiness).
 - The ayanamsa fix is in (true Lahiri, as the Swiss Ephemeris): no 2027 Vedic date moved. Times
   moved later by 10-12 minutes for the Sun and 8-10 for Venus; slow or retrograde bodies up to
