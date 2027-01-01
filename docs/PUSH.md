@@ -342,6 +342,7 @@ many visitors who aren't subscribed, as each visit's usage counters wake the dat
   watch `push_skip` reasons and `push_off` (weekly opt-out target below 1 %).
   Neon → Functions → `pushtick` → Logs (prints the HTTP status of each tick).
 - **Pause all reminders:** disable the Neon trigger `push-reminders-every-5-min`.
+- **Roll back a bad deployment:** docs/ROLLBACK.md (Instant Rollback, rolling forward, `?force=1` after, error alerts).
 - **Send now:** `POST /api/push/cron?force=1` with the cron secret (see "Sleep gate").
 - **Rotate the cron secret:** set a new `CRON_SECRET` in Vercel *and* the Neon function, redeploy Vercel.
 - **Rotate VAPID keys:** existing subscriptions are tied to the old public key; after
