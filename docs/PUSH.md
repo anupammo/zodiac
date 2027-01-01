@@ -23,7 +23,8 @@ Service worker
  ─ Notification closed ──▶ POST /api/push/closed ───▶ daily_counts push_close/<kind>
 
 Neon scheduled trigger (every 5 min, UTC) ─▶ Neon Function "pushtick"
-   ─▶ POST /api/push/cron (Bearer CRON_SECRET) ─▶ sendDue(): claim due rows in bulk, decide, write back, send
+   ─▶ POST /api/push/cron (Bearer CRON_SECRET) ─▶ sleep gate (Data Cache, no database) ─▶ nothing due: {asleep: true}
+                                                                                     └▶ due: sendDue(): claim due rows in bulk, decide, write back, send
 ```
 
 ## Pieces
@@ -33,6 +34,7 @@ Neon scheduled trigger (every 5 min, UTC) ─▶ Neon Function "pushtick"
 | Scheduling maths (local time + IANA zone → UTC, DST-safe) | `lib/push/schedule.js` |
 | Send-or-skip rules: caps, tiers, merge, TTL/urgency/topic, jitter (pure) | `lib/push/policy.js` |
 | Storage, validation, sending, counters, cron auth | `lib/push/server.js` |
+| Sleep gate: next wake in the Data Cache, invalidation, late window for held-back reminders | `lib/push/wake.js` |
 | Sky and festival days (stations, eclipses, Ekadashi, Purnima, Amavasya, Sankranti) | `lib/astro` → `alertsOn`, `festivalsOn` |
 | API routes | `app/api/push/{subscribe,sign,test,pause,cron,seen,opened,closed}/route.js` |
 | Sign reminders: morning text for a sign (server only), shared line template, device record | `lib/push/signText.js`, `lib/push/signLine.js`, `lib/push/signRecord.js` |
@@ -115,7 +117,7 @@ Order of checks for each due reminder (`decide()` in `lib/push/policy.js`):
    win-back (28 days, once per absence) → the due reminder becomes the single "Your month ahead"
    message (still subject to the caps below); asleep (45 days) → nothing, and its reminders are
    parked a week ahead (an open brings them back). Opening the app or tapping a notification resets it.
-   A device not opened for 180 days is deleted at the start of each run. A new subscription starts
+   A device not opened for 180 days is deleted at the start of each sender run (at least every 3 hours). A new subscription starts
    as "opened yesterday", so turning reminders on doesn't skip that day's first morning.
 5. Already came: `morning` if the app was opened since 04:00 local today; `mantra` / `log` if opened
    in the last 3 hours: `seen`.
@@ -222,13 +224,95 @@ Push options per kind: TTL `morning` until 11:00 local (30 min – 4 h), `sky`/`
 
 Changing env vars on Vercel takes effect on the **next deployment**.
 
+## Sleep gate (why most ticks don't touch the database)
+
+Neon's free plan gives about 100 compute-hours a month. The compute (0.25 CU) suspends only after
+5 minutes without a query, so a cron tick that queried every 5 minutes kept it awake all month
+(December 2026: ~441 h awake, ~110 CU-hours, and the project was cut off on 30–31 December).
+`/api/push/cron` now asks `lib/push/wake.js` first:
+
+- **State** (Next.js Data Cache, tag `push-next`; never the database): `{ at, computedAt }`, where
+  `at` is the earliest `next_at` over `push_reminders` (jitter included; null when there are none)
+  and `computedAt` when the database was read. The cache writes an entry once per key, so the
+  state is a chain: a **root** (read from the database on a miss) and **links**, one per tick that
+  ran the sender (`link(prev)` = the state after that run, read while the database is awake anyway).
+- **Tick**: walk root → links to the newest state (cache reads only). If `now < at` and the state
+  is younger than `MAX_AGE_MS` (3 h), answer `{ ok: true, asleep: true, nextAt, checkedAt }`:
+  **no query**. Otherwise run `sendDue()` once and store the new state. Timing is as before: a
+  reminder goes out in the first tick at or after its `next_at`.
+- **Invalidation**: `saveSubscription()` (turn on, change times, sign panel, the move page, all
+  through `POST /api/push/subscribe`) and `markSeen()` when it brings an asleep device's parked
+  reminders back call `scheduleChanged()` → `revalidateTag('push-next')`: the whole chain is dropped
+  and the next tick reads a new root (one query). Writes that can only make the next wake later or
+  leave it alone (sign, pause/resume, delete, test, account link/delete, retention, the sender
+  itself) don't; `tests/unit/pushwake-writes.test.mjs` scans the code and fails on a new write to
+  `push_subscriptions` / `push_reminders` that neither invalidates nor is listed with its reason.
+- **Safety net**: a state older than 3 hours counts as due, so the database is read at least every
+  3 hours while nothing else reads it (this is also when retention runs: it is part of `sendDue()`,
+  so it now runs on every sender run instead of every 5 minutes). A missed invalidation (a lost
+  `revalidateTag`, or a tick that read the database just before a write and stored its state just
+  after the write's invalidation) can therefore delay a reminder by at most 3 h + one tick, never
+  drop it: rows due earlier than the stale state's `at` but not before it was read (less 5 minutes
+  of jitter slack) may go out up to 3 h 35 min late instead of 30 minutes (`graced` in the cron
+  log; `staleMs` in `decide()`). Why 3 hours: each safety read is a wake (~5 min awake); at 1 h it
+  costs ~60 h a month with one subscriber, at 3 h ~20 h, and a longer net would let a held-back
+  reminder drift further.
+- **Cross-region**: on the Hobby plan every function runs in the project's one function region
+  (`iad1` unless changed), whatever edge region the request came in through, so the cron call and
+  user requests share one regional Data Cache; Vercel documents tag expiry as propagated to all
+  regions within 300 ms. Locally (`next start`) the cache is `.next/cache` and tags live in the
+  process. The gate does not rely on either beyond "usually": the safety net above bounds the damage.
+- **Cost** (`tests/load/wake-month.mjs`, a simulated month with the real sender): the reminder
+  system keeps the database awake ~23 h a month with 1 subscriber, ~34 h with 10, ~69 h with 100
+  and ~150 h with 1 000 (was 720 h at any size). See "Database wake-ups" below for everything else.
+
+**Force a tick** (run the sender now, whatever the gate says, and drop the cached state):
+`curl -X POST -H "Authorization: Bearer $CRON_SECRET" "https://<domain>/api/push/cron?force=1"`.
+
+**Troubleshooting**
+
+- *A reminder came late*: look for `graced` > 0 in the `push cron` log line (a stale gate held it
+  back), or `asleep` answers with a `nextAt` later than the reminder in the Neon `pushtick` log. Force
+  a tick; if it keeps happening, invalidation isn't reaching the cache (check that the write path calls
+  `scheduleChanged()`, and the Vercel logs for `push wake invalidate failed`).
+- *Every tick runs the sender*: each answer has `hops` (cached states walked). If `ran` is `missing`
+  or `walk-max`, the cache isn't keeping entries (Data Cache disabled or full); sends still happen,
+  only the database stays awake as before.
+- *Clear the gate by hand*: `?force=1` as above, or `vercel cache invalidate --tag push-next`.
+- *Locally*: `rm -rf .next/cache/fetch-cache` clears it; `tests/load/wake-http.mjs` runs the gate in
+  `next start` and counts queries.
+
+## Database wake-ups
+
+Anything that queries Neon wakes it for at least 5 minutes. After the sleep gate:
+
+| Source | When | Wakes (rough) |
+|---|---|---|
+| `/api/push/cron` | a reminder due, a write invalidated the gate, or 3 h without a read | ~240 a month (1 subscriber) to ~1 200 (1 000); was 8 640 |
+| `/api/e` usage counters | each page view that sends counts (rate-limit row + `daily_counts` upsert) | one per visit; the main source once there is traffic |
+| `/api/push/seen` (app open, ≤ 1 an hour per device), `opened`, `closed` | app opens, notification taps and dismissals | one per open |
+| Rate limiter (`lib/ratelimit.js`) | every limited API call (one upsert; 2 % also prune) | same request as the call's own work |
+| Accounts (`/api/me`, `/api/me/data`): `getUser`, `touchUser` (≤ 1 write a day), data | sign-in checks and sync | on open, on focus, every 2 min while a signed-in tab is visible **and in use** (a tab untouched for 5 min stops polling) |
+| Family copy, feedback, referral, subscribe/pause/sign/test | when used | one per action |
+| `/api/health` | only with `?db=1` (cached 30 s per instance) | none by default |
+| `accounttick` (account retention) | monthly | 1 a month |
+| `/api/stats` (owner) | when the owner looks | rare |
+
+The Neon Functions themselves (`pushtick`, `accounttick`) run outside the database compute and do not
+query it (to be confirmed in Neon's usage graph after the change). Simulated (same tool, 2 % of
+subscribers changing settings a day and most opening the app daily): all sources together ≈ 24 h
+(1 subscriber), 47 h (10), 170 h (100), 330 h (300), 405 h (500) and 480 h (1 000) a month. At 0.25 CU,
+100 CU-hours is 400 awake hours, so **the free plan runs out at roughly 500 subscribers** (earlier with
+many visitors who aren't subscribed, as each visit's usage counters wake the database).
+
 ## Operations
 
-- **Logs:** Vercel → project → Logs, filter `push cron` (prints `{due, sent, skipped, quiet, deferred, gone, failed, batches, reasons}`).
+- **Logs:** Vercel → project → Logs, filter `push cron` (prints why it ran, `due`/`max-age`/`forced`, and `{due, sent, skipped, quiet, deferred, gone, failed, late, graced, pruned, batches, reasons}`). Ticks with nothing due log nothing; their answer (`{asleep: true, nextAt}`) is in the Neon `pushtick` log.
 - **Health:** `GET /api/stats` (owner only) → `daily_counts`: open rate per kind = `push_open` / `push_sent`;
   watch `push_skip` reasons and `push_off` (weekly opt-out target below 1 %).
   Neon → Functions → `pushtick` → Logs (prints the HTTP status of each tick).
 - **Pause all reminders:** disable the Neon trigger `push-reminders-every-5-min`.
+- **Send now:** `POST /api/push/cron?force=1` with the cron secret (see "Sleep gate").
 - **Rotate the cron secret:** set a new `CRON_SECRET` in Vercel *and* the Neon function, redeploy Vercel.
 - **Rotate VAPID keys:** existing subscriptions are tied to the old public key; after
   rotating, every user must turn notifications on again. Avoid unless the private key leaked.

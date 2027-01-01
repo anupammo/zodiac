@@ -164,7 +164,7 @@ Review these every Monday; choose one metric to improve each week.
 | Privacy and legal (DPDP Act, GDPR) | Data minimisation, export and delete, legal review (p9), consent for accounts |
 | Fear or harm from predictions | Positive framing, no "doom" language, gem cautions, no medical claims |
 | Platform dependence (WhatsApp, Google) | Own channels too: push, installable app, email (with accounts) |
-| Cost at scale | Calculations run on the phone; the server stores little; watch Vercel and Neon usage monthly |
+| Cost at scale | Calculations run on the phone; the server stores little; the push cron lets the free Neon database sleep between reminders (docs/PUSH.md "Sleep gate"); the free plan lasts to about 500 subscribers, then Neon's paid plan; watch Vercel and Neon usage monthly |
 | Competitors copying features | Speed of iteration, the family focus and trust; keep the core free |
 
 ---
@@ -230,6 +230,7 @@ These are the rules every release must meet. Each standard has a check, so "prof
 - [ ] Error alerts (Vercel or Sentry) and a rollback drill (p13): You, with Claude's help
 - [ ] Screen-reader pass with TalkBack and VoiceOver: Reviewer
 - [x] Load test of the push sender and APIs before paid ads (100 000 subscribers: the morning rush goes out in one tick): Claude
+- [x] Stay inside Neon's free compute hours: the 5-minute push tick no longer wakes the database when nothing is due (was awake ~441 h in December, cut off 30–31 Dec; now ~25–50 h a month at 1–10 subscribers): Claude
 - [x] Reach Lighthouse 90 on mobile (fonts and JS on first paint): Claude
 - [x] No errors where service workers are blocked (private modes, embedded browsers): Claude
 - [x] Home hero button clear of the tab bar on small phones (iPhone SE, 320×568): Claude
