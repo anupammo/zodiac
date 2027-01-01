@@ -5,10 +5,13 @@ import JsonLd from '@/components/JsonLd'
 import ListRows from '@/components/ListRows'
 import SkyLinks from '@/components/sky/SkyLinks'
 import { siteDayKey } from '@/lib/siteDay'
+import { expireAtMidnight } from '@/lib/dayExpiry'
 
 // Phone hub for the astrology pages that have no tab of their own.
 // The "coming up in the sky" links change with the day (lib/sky/explainers.js showFrom/showUntil).
-export const revalidate = 3600
+// Rendered once a day:
+// expires at midnight, India time (lib/dayExpiry.js).
+export const revalidate = 86400
 
 export async function generateMetadata({ params }) {
   const { locale } = await params
@@ -19,6 +22,7 @@ export async function generateMetadata({ params }) {
 export default async function ExplorePage({ params }) {
   const { locale } = await params
   setRequestLocale(locale)
+  await expireAtMidnight()
   const t = await getTranslations('explore')
   const nav = await getTranslations('nav')
   const meta = await getTranslations('meta')

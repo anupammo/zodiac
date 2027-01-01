@@ -27,7 +27,7 @@ import { useKitFmt } from '@/components/kit/fmt'
 
 // `initialDate` (YYYY-MM-DD, the site day in India time) comes from the server so the
 // first HTML already contains a real reading for search engines; the browser then
-// re-checks the site day (an hourly cached page may be from yesterday) and again
+// re-checks the site day (a cached page may be from yesterday) and again
 // whenever the tab comes back. Every surface uses the same site day (lib/siteDay.js),
 // so this page, the sign pages, the home card and the daily post always agree.
 // The page header (PageHeader) is rendered by the page.

@@ -149,7 +149,7 @@ test('Bengali explainer text puts the part of the day before the time, so case e
   assert.match(skyVars('lunar-eclipse-february-2027', 'en', names).p1Time, /^2:42\s?am$/i)
 })
 
-test('every page that lists sky explainers is rebuilt at least hourly and passes the day', async () => {
+test('every page that lists sky explainers is renewed each day and passes the day', async () => {
   const { readFileSync, readdirSync, statSync } = await import('node:fs')
   const { join } = await import('node:path')
   const pages = []
@@ -160,7 +160,7 @@ test('every page that lists sky explainers is rebuilt at least hourly and passes
   for (const p of using) {
     const src = readFileSync(p, 'utf8')
     const r = src.match(/export const revalidate = (\d+)/)
-    assert.ok(r && Number(r[1]) <= 3600, `${p}: export const revalidate (at most 3600)`)
+    assert.ok(r && Number(r[1]) <= 86400, `${p}: export const revalidate (at most 86400; lib/dayExpiry.js)`)
     for (const tag of src.match(/<SkyLinks\b[^>]*>/g)) assert.match(tag, /\bday=\{/, `${p}: ${tag}`)
   }
 })

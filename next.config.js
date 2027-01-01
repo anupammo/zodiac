@@ -211,7 +211,8 @@ const nextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
-      { source: '/signs/:file*', headers: weekCache },
+      // Files only (a dot in the name): /signs/leo is a page that changes every day.
+      { source: '/signs/:file(.+\\..+)', headers: weekCache },
       { source: '/icons/:file*', headers: weekCache },
       { source: '/splash/:file*', headers: weekCache },
       { source: '/sw.js', headers: noCache },

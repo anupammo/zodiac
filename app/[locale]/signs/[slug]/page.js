@@ -30,9 +30,12 @@ import DayFresh from '@/components/kit/DayFresh'
 import WhatsAppFollow from '@/components/WhatsAppFollow'
 import { signPath, isYear, yearLabel } from '@/lib/yearly/years'
 import SkyLinks from '@/components/sky/SkyLinks'
+import { expireAtMidnight } from '@/lib/dayExpiry'
 
-// Regenerate hourly so "Today for {sign}", the month and the year follow the calendar (India time).
-export const revalidate = 3600
+// "Today for {sign}", the month and the year follow the calendar (India time).
+// Rendered once a day:
+// expires at midnight, India time (lib/dayExpiry.js).
+export const revalidate = 86400
 
 // Only the twelve signs: /signs/anything-else is a 404 before rendering (see app/[locale]/layout.js).
 export const dynamicParams = false
@@ -57,6 +60,7 @@ export async function generateMetadata({ params }) {
 export default async function SignPage({ params }) {
   const { slug, locale } = await params
   setRequestLocale(locale)
+  await expireAtMidnight()
   const sign = getSignBySlug(slug, locale)
   // Unreachable while dynamicParams is false and the middleware screens slugs; a guard.
   if (!sign) notFound()

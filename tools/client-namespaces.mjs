@@ -75,6 +75,15 @@ export function clientNamespaces(entries, { inClient = false } = {}) {
   return { namespaces, users, dynamic }
 }
 
+/**
+ * A page with its folder's loading screen, if any. Next draws loading.js inside the same folder's
+ * layout.js, so it reads that route's namespaces (ROUTE_NAMESPACES), not just the document's.
+ */
+export function routeEntries(file) {
+  const loading = path.join(path.dirname(file), 'loading.js')
+  return fs.existsSync(loading) ? [file, loading] : [file]
+}
+
 /** Every page under app/[locale], as { route: 'today' | 'signs/[slug]' | '' (home), file }. */
 export function localePages() {
   const dir = path.join(ROOT, 'app/[locale]')
@@ -98,7 +107,7 @@ export function documentEntries() {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
       const p = path.join(d, e.name)
       if (e.isDirectory()) walk(p)
-      else if (/^(error|not-found|loading|layout|template)\.js$/.test(e.name)) out.push(p)
+      else if (/^(error|not-found|layout|template)\.js$/.test(e.name)) out.push(p)
     }
   }
   walk(dir)
@@ -109,7 +118,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const doc = clientNamespaces(documentEntries())
   console.log('document:', [...doc.namespaces].sort().join(' '))
   for (const { route, file } of localePages()) {
-    const r = clientNamespaces([file])
+    const r = clientNamespaces(routeEntries(file))
     const extra = [...r.namespaces].filter((n) => !doc.namespaces.has(n)).sort()
     console.log(`${route || '(home)'}:`, extra.join(' '))
   }
