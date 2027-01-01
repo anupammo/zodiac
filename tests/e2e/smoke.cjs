@@ -31,10 +31,12 @@ const SANKRANTI = '/sky/makar-sankranti-january-2027'
 // unprefixed addresses then follow it.
 const PAGES = ['/', '/signs/leo', '/horoscope', '/panchang', '/today', SANKRANTI, '/hi', '/hi/horoscope', `/hi${SANKRANTI}`, '/bn/signs/leo', `/bn${SANKRANTI}`]
 const NO_SW_PAGES = ['/', '/signs/leo', '/today']
-const NOT_FOUND = ['/zz-nope', '/signs/zz-nope', '/hi/zz-nope', '/bn/signs/zz-nope', '/sky/zz-nope']
+const NOT_FOUND = ['/zz-nope', '/signs/zz-nope', '/hi/zz-nope', '/bn/signs/zz-nope', '/sky/zz-nope',
+  '/horoscope/2028', '/horoscope/2027/xyz', '/rashifal/abc', '/hi/rashifal/2026/aries', '/bn/horoscope/2027/zz-nope']
 const ROUTES = ['', '/about', '/account', '/achievements', '/compatibility', '/compatibility/invite', '/eclipse', '/explore',
   '/family', '/family/join', '/feedback', '/horoscope', '/kundli', '/move', '/offline', '/panchang', '/privacy', '/signs', '/signs/leo',
-  '/sky/makar-sankranti-january-2027', '/sky/mercury-retrograde-february-2027', '/sky/lunar-eclipse-february-2027', '/terms', '/today', '/zz-nope']
+  '/sky/makar-sankranti-january-2027', '/sky/mercury-retrograde-february-2027', '/sky/lunar-eclipse-february-2027', '/terms', '/today', '/zz-nope',
+  '/horoscope/2027', '/horoscope/2027/aries', '/rashifal/2027', '/rashifal/2027/cancer']
 const WITH_PROFILE = ['/today', '/family', '/achievements']
 // One saved profile (lib/wellness/store.js), so Today, Family and Achievements draw their full screens.
 const PROFILE = JSON.stringify({ version: 2, activeId: 'e2e1', members: [{ id: 'e2e1', name: 'Asha', relation: 'self', dob: '1990-08-10', system: 'tropical', color: '#7c3aed', hidden: [] }], logs: {}, plans: {}, pastPlans: {}, deleted: {}, seenBadges: {} })
@@ -148,6 +150,95 @@ async function main() {
       await page.close()
     }
     await narrow.close()
+
+    // ── The 2027 yearly pages (docs/YEARLY_2027.md) ─────────────────────────────────────
+    const YEARLY = ['/horoscope/2027', '/horoscope/2027/aries', '/rashifal/2027', '/rashifal/2027/cancer']
+    // A fresh context per language: a visited /hi or /bn page sets the locale cookie, which sends / there.
+    for (const lang of ['', '/hi', '/bn']) {
+      const yc = await browser.newContext({ viewport: { width: 390, height: 844 } })
+      for (const p of YEARLY) await visit(yc, lang + p, '[yearly] ')
+      await yc.close()
+    }
+    // Ready languages: indexable (no noindex). hreflang lists exactly those, x-default English when ready.
+    const html = {}
+    for (const lang of ['', '/hi', '/bn']) for (const p of [...YEARLY, '/horoscope/2027/leo', '/rashifal/2027/pisces']) html[lang + p] = await (await fetch(BASE + lang + p)).text()
+    const isReady = (lang) => !/<meta name="robots" content="noindex/.test(html[`${lang}/horoscope/2027`])
+    const ready = ['', '/hi', '/bn'].filter(isReady)
+    console.log(`     yearly languages ready: ${ready.map((l) => l || 'en').join(', ') || 'none'}`)
+    const gz = (s) => require('node:zlib').gzipSync(s, { level: 9 }).length
+    for (const [url, h] of Object.entries(html)) {
+      const lang = ['/hi', '/bn'].find((l) => url.startsWith(`${l}/`)) || ''
+      const p = url.slice(lang.length)
+      ok(h.includes(`rel="canonical" href="${SITE}${lang}${p}"`), `[yearly] ${url} canonical`)
+      const langs = [...h.matchAll(/hrefLang="([\w-]+)" href="([^"]+)"/g)].map((m) => [m[1], m[2]])
+      const want = ready.map((l) => [l ? l.slice(1) : 'en', `${SITE}${l}${p}`])
+      if (ready.includes('')) want.push(['x-default', `${SITE}${p}`])
+      ok(JSON.stringify(langs.sort()) === JSON.stringify(want.sort()), `[yearly] ${url} hreflang = ready languages`, JSON.stringify(langs))
+      ok(isReady(lang) !== /<meta name="robots" content="noindex/.test(h), `[yearly] ${url} noindex only while its language is not ready`)
+      const ld = [...h.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => { try { return JSON.parse(m[1]) } catch { return null } })
+      const types = ld.flatMap((x) => (x?.['@graph'] || [x]).map((n) => n?.['@type'])).flat()
+      const need = /\/\d{4}$/.test(p) ? ['CollectionPage', 'ItemList', 'FAQPage', 'BreadcrumbList'] : ['Article', 'FAQPage', 'BreadcrumbList']
+      const hasItemList = /"@type":"ItemList"/.test(h)
+      ok(ld.length > 0 && !ld.includes(null) && need.every((t) => types.includes(t) || (t === 'ItemList' && hasItemList)), `[yearly] ${url} JSON-LD parses (${need.join(', ')})`, JSON.stringify(types))
+      const hub = /\/\d{4}$/.test(p)
+      const max = (hub ? (lang ? 65 : 50) : (lang ? 60 : 45)) * 1024
+      ok(gz(h) <= max, `[yearly] ${url} HTML ≤ ${max / 1024} kB gzip`, `(${(gz(h) / 1024).toFixed(1)} kB)`)
+    }
+    // The evergreen entry: a 307 to the current year's hub.
+    for (const [from, to] of [['/horoscope/yearly', '/horoscope/2027'], ['/hi/rashifal/yearly', '/hi/rashifal/2027']]) {
+      const r = await fetch(BASE + from, { redirect: 'manual' })
+      ok(r.status === 307 && (r.headers.get('location') || '').endsWith(to), `${from} 307 → ${to}`, `(${r.status} ${r.headers.get('location')})`)
+    }
+    // 320 px: no sideways scroll on a hub and a sign page, in every language.
+    const narrowY = await browser.newContext({ viewport: { width: 320, height: 640 }, serviceWorkers: 'block' })
+    for (const lang of ['', '/hi', '/bn']) for (const p of ['/horoscope/2027', '/rashifal/2027/cancer']) {
+      const page = await narrowY.newPage()
+      await page.goto(BASE + lang + p, { waitUntil: 'load' })
+      const w = await page.evaluate(() => document.documentElement.scrollWidth)
+      ok(w <= 320, `[yearly] ${lang}${p} fits 320 px`, `(scrollWidth ${w})`)
+      await page.close()
+    }
+    await narrowY.close()
+    // The calculator: the home spin reveals the right sign's card (cusps and the Vedic offset),
+    // with Reduce Motion on and off; switching the toggle swaps to the other system's card.
+    const CASES = [
+      ['/horoscope/2027', '1990-03-20', 'pisces', '/horoscope/2027/'], ['/horoscope/2027', '1990-03-21', 'aries', '/horoscope/2027/'],
+      ['/rashifal/2027', '1990-04-14', 'pisces', '/rashifal/2027/'], ['/rashifal/2027', '1990-04-15', 'aries', '/rashifal/2027/'],
+      ['/bn/rashifal/2027', '1992-01-14', 'sagittarius', '/bn/rashifal/2027/'],
+    ]
+    for (const motion of ['reduce', 'no-preference']) {
+      const c = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: motion })
+      for (const [p, date, slug, base] of CASES) {
+        const page = await c.newPage()
+        const errs = []
+        page.on('pageerror', (e) => errs.push(e.message))
+        await page.goto(BASE + p, { waitUntil: 'load' })
+        await page.fill('#birth-date', date)
+        await page.click('.hf-cta')
+        const shown = await page.waitForSelector('.ye-result.is-on', { timeout: 8000 }).then(() => true).catch(() => false)
+        const href = shown ? await page.getAttribute('.ye-read', 'href') : null
+        const said = await page.textContent('.hf [role="status"]')
+        ok(shown && href === `${base}${slug}` && said.trim() && !errs.length, `[calculator ${motion}] ${p} ${date} → ${slug}`, `(${href} "${said.trim()}" ${errs.join('|')})`)
+        if (p === '/horoscope/2027' && date === '1990-03-21') {
+          await page.click('.hf-toggle button:nth-child(2)')
+          await page.waitForFunction(() => document.querySelector('.ye-read')?.getAttribute('href') === '/rashifal/2027/pisces', null, { timeout: 5000 }).catch(() => {})
+          ok(await page.getAttribute('.ye-read', 'href') === '/rashifal/2027/pisces', `[calculator ${motion}] toggle to Vedic swaps the card`)
+        }
+        await page.close()
+      }
+      // The home hero keeps working exactly as before: its spin lands on the sign's profile link.
+      const hc = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: motion })
+      const home = await hc.newPage()
+      await home.goto(BASE + '/', { waitUntil: 'load' })
+      await home.fill('#birth-date', '1990-08-10')
+      await home.click('.hf-cta')
+      const landed = await home.waitForSelector('.zw.is-landed', { timeout: 8000 }).then(() => true).catch(() => false)
+      const homeHref = landed ? await home.getAttribute('.zw-me-link', 'href') : null
+      const caption = await home.locator('.zw-caption .zw-today').count()
+      ok(landed && homeHref === '/signs/leo' && caption === 1, `[calculator ${motion}] home hero still lands on /signs/leo with its caption`, `(${landed} ${homeHref} ${caption})`)
+      await hc.close()
+      await c.close()
+    }
 
     for (const p of NOT_FOUND) {
       const r = await fetch(BASE + p, { redirect: 'manual' })

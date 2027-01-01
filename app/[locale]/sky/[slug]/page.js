@@ -24,7 +24,6 @@ export function generateStaticParams() {
 async function article(slug, locale) {
   const astro = await getTranslations({ locale, namespace: 'astro' })
   const cosmic = await getTranslations({ locale, namespace: 'cosmic' })
-  const yl = await getTranslations({ locale, namespace: 'yearly' })
   const vars = skyVars(slug, locale, { nakshatra: (i) => astro(`names.nakshatra.${i}`), mantra: (p) => cosmic(`mantra.${p}`) })
   return fill(skyContent(locale).articles[slug], vars)
 }
@@ -45,6 +44,7 @@ export default async function SkyPage({ params }) {
   const ui = skyContent(locale).ui
   const nav = await getTranslations('nav')
   const cosmic = await getTranslations('cosmic')
+  const yl = await getTranslations('yearly')
   const path = `/sky/${slug}`
   const isEclipse = EXPLAINERS[slug].kind === 'lunar'
   const crumbs = isEclipse

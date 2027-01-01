@@ -73,7 +73,7 @@ export default async function YearHubPage({ locale, system, year }) {
           <div className="ye-hero">
             <div className="ye-hero-text hero-content">
               <p className="eyebrow ye-eyebrow"><i className={`fas ${system === 'vedic' ? 'fa-moon' : 'fa-sun'} me-2`} aria-hidden="true" />{t.ui.hubEyebrow[system]}</p>
-              <h1 className="hero-title" id="ye-h1">{fill(t.ui.hubH1[system], v)}</h1>
+              <h1 className="hero-title" id="ye-h1">{fill(t.ui.hubH1[system], v) || `⟨ui.hubH1.${system}⟩`}</h1>
               <p className="ye-lead">{fill(t.ui.hubLead[system], v)}</p>
               {!ready && <p className="kit-note" role="note">{t.ui.draft}</p>}
               <ZodiacFinder defaultSystem={ZODIAC[system]} event="yearly_reveal" />
