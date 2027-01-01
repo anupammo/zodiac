@@ -39,9 +39,6 @@ test('salt: derived from NEXTAUTH_SECRET with HKDF-SHA256 and a fixed label; one
   // Deterministic: every instance derives the same salt, so buckets are shared.
   assert.equal(L.saltSource({ NEXTAUTH_SECRET: NA }).salt, s.salt)
   assert.notEqual(L.saltSource({ NEXTAUTH_SECRET: NA + 'x' }).salt, s.salt)
-  // Even a secret set to its own derivation does not come back as the salt.
-  const self = L.deriveSalt(NA)
-  assert.notEqual(L.deriveSalt(self), self)
 })
 
 test('bucket keys: stable within a UTC day, new each day, never contain the salt or the address', () => {

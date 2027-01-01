@@ -227,7 +227,7 @@ Push options per kind: TTL `morning` until 11:00 local (30 min – 4 h), `sky`/`
 **Rate-limit salt** (`lib/ratelimit.js`): the limiter stores `sha256(salt | UTC day | address)`, never the
 address, so a bucket is stable for the UTC day and changes the next. The salt is `RATE_LIMIT_SECRET` when
 set; otherwise HKDF-SHA256 of `NEXTAUTH_SECRET` with the fixed label `zodiac/ratelimit/v1` (one-way and
-domain-separated: it reveals nothing about `NEXTAUTH_SECRET` and is never equal to it). Only when neither
+domain-separated: it reveals nothing about `NEXTAUTH_SECRET`). Only when neither
 is set does it fall back (derived from `CRON_SECRET`, or a constant) and log
 `rate limit: neither RATE_LIMIT_SECRET nor NEXTAUTH_SECRET is set`, once per instance. Setting, removing
 or rotating either secret only starts the current windows afresh (the limits are per minute).

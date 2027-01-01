@@ -53,7 +53,10 @@ is restored. Then run the checks below, and **force one push tick** (see "Data")
    `<version>+<commit>`. (Deployments before `9f7ac65` probe the database on every `/api/health`; that
    is expected on such a rollback target.)
 2. **Database:** `curl -s https://zodiac.anupammondal.in/api/health?db=1` → `200` with `"db":"ok"`
-   (`503` with `down` = the app cannot reach Neon; `off` = `DATABASE_URL` missing in that build).
+   A `503` always comes with `"db":"down"`: the app cannot reach Neon. `200` with `"db":"off"` means
+   `DATABASE_URL` is missing from that build (`ok` is still `true`, so look at the `db` field, not only
+   the status). Each instance reuses its probe for 30 s, so a check right after a fix can show the old
+   state: wait half a minute and check again.
 3. **Old host and the cron path:** `curl -s -o /dev/null -w '%{http_code}\n' https://zodiac-ruddy.vercel.app/api/health`
    → `200`. `/api/*` is never redirected on the old host (docs/MOVE.md), and it is what `pushtick`
    calls, so a non-200 here means no reminders.
@@ -74,12 +77,18 @@ is restored. Then run the checks below, and **force one push tick** (see "Data")
   loss, and after one the push gate must be cleared (`?force=1`, docs/PUSH.md "Troubleshooting").
   If a future migration ever is not additive, note here which deployments it breaks before merging it.
 - **The push sleep gate's state is shared between deployments.** It lives in the Vercel Data Cache
-  under tag `push-next`, with fixed keys (`push-wake` root/link `v1`), and the cron of whichever
-  deployment holds the domains reads it.
-  - *Rollback to a gated deployment* (anything from `c04e193`, with the same keys): the state stays
-    compatible; both versions read and write the same chain. Nothing to do.
-  - *Rollback to a pre-gate deployment* such as `c38c98f`: that code never reads the Data Cache, so
-    the gate state just sits there; every tick queries the database (as before the gate, so Neon is
+  under tag `push-next`, and the cron of whichever deployment holds the domains reads it. An entry's
+  key is the key parts (`push-wake`, `root`/`link`, `v1`) plus the source text of the cached callback
+  as built; `3bfd8a7` and the release with the monthly account retention build to the same text, but a build whose bundler renames
+  that callback's variables gets other keys. That is safe: the deployment then reads the root from the
+  database once and starts its own chain, and every write invalidates by the shared tag, so no
+  deployment can keep a stale state.
+  - *Rollback to a gated deployment* (anything from `c04e193`): the state stays compatible, whether
+    both versions share the keys (same chain) or not (one extra root read). Nothing to do.
+  - *Pre-gate code running again*, such as `c38c98f`. On Hobby, Instant Rollback reaches only the
+    previous production deployment, so once a gated deployment has followed another gated one this
+    happens only through a revert commit, which is a new deployment (a roll forward). That code never
+    reads the Data Cache, so the gate state just sits there; every tick queries the database (as before the gate, so Neon is
     awake all the time: fine for a few days, it costs ~24 awake hours a day against the free plan's
     ~400 hours a month). But its write paths never call `scheduleChanged()`, so a device that turns
     on or moves a reminder during the rollback does **not** invalidate the gate.
@@ -125,7 +134,9 @@ How to respond:
    docs/PUSH.md "Operations"). `5xx` or timeouts since a deployment → roll back (above), then fix.
    A single timeout followed by `200`s → note it and watch the next check.
 4. **Runtime errors since a deployment** → if users are affected, roll back; otherwise fix forward.
-   `account retention failed` alone does not affect users: it is retried the next day.
+   `account retention failed` (or `timeout`) alone does not affect users: it is retried once on the
+   next UTC day, so it shows up at most once a day until it works; look at the error text (the
+   database, or migration 010) before the next day's try.
 5. After any rollback or roll forward: the checks in "What to check after" and, after rolling forward,
    `?force=1`.
 
