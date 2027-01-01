@@ -42,6 +42,8 @@ for (const l of LOCALES) {
         if (n < spec.chars[0] || n > spec.chars[1]) bad.push(`${path}: ${n} characters with placeholders counted as 5 (allowed ${spec.chars[0]}-${spec.chars[1]})`)
       }
       if (text !== text.trim() || /\s{2,}/.test(text)) bad.push(`${path}: extra spaces`)
+      // One sentence (station and stationHouse lines: the page's sentence-overlap metric counts whole sentences).
+      if (spec.one && /[.!?।]\s/.test(text.trim().slice(0, -1))) bad.push(`${path}: more than one sentence`)
       if (!BANNED_EXEMPT.some((p) => path.startsWith(p))) {
         for (const phrase of BANNED[l]) if (bannedRe(phrase).test(text)) bad.push(`${path}: banned phrase "${phrase}"`)
       }

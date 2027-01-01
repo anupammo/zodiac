@@ -4,10 +4,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { signYear, skyYear, allSignYears } from '../../lib/yearly/facts.js'
-import { planSign, composeSign, composeCard, composeSky, yearlyFmt, fill, BACK_N } from '../../lib/yearly/compose.js'
+import { planSign, composeSign, composeCard, composeSky, yearlyFmt, fill, signVars, stationLine, BACK_N } from '../../lib/yearly/compose.js'
 import en from '../../content/yearly/en.js'
 import hi from '../../content/yearly/hi.js'
 import bn from '../../content/yearly/bn.js'
+import { LOCALE_SLACK } from '../../content/yearly/schema.js'
 
 const TEXT = { en, hi, bn }
 const t = en
@@ -159,6 +160,46 @@ test('across sign pages: each house text is spread evenly (an intro or lean line
     assert.ok(spread((m) => [m.lean]) <= 4, `${l} ${system}: a lean line on ${spread((m) => [m.lean])} pages`)
     assert.ok(spread((m) => [m.gentle]) <= 7, `${l} ${system}: a gentle line on ${spread((m) => [m.gentle])} pages`)
     assert.ok(spread((m) => m.paras.map((x) => x.text)) <= 7, `${l} ${system}: a paragraph sentence on ${spread((m) => m.paras.map((x) => x.text))} pages`)
+  }
+})
+
+test('across sign pages: station lines share only their fact frame (a sentence on at most 2 of 12 pages, a 6-word run past the frame on at most 3)', () => {
+  // Each line is the station sentence (a bare frame: body, date, house and area; the dates are
+  // the same on all 12 pages, so its date and body words recur, like the fact lines) plus its
+  // house's sentence (stationHouse, taken in turn by the year's stations of a type: at most 2
+  // pages). Template-level check: 6-word shingles (digits masked) that reach past the frame
+  // into the meaning may be on at most 3 of a system's 12 pages (v2: 12, the shared tails).
+  const SH = 6, CAP = 3, FRAME_WORDS = 13
+  for (const l of LOCALES) for (const system of ['western', 'vedic']) {
+    const fmt = yearlyFmt(l, 2027)
+    const n = new Map(), sh = new Map()
+    let lines = 0
+    for (const sy of allSignYears(2027).filter((x) => x.system === system)) {
+      const plan = planSign(sy)
+      const sv = signVars(TEXT[l], system, sy.slug, fmt)
+      const page = new Set(), pageSh = new Set()
+      for (const m of plan.months) for (const s of m.stations) {
+        const line = stationLine(TEXT[l], system, s, sv, fmt)
+        const parts = sentences(line)
+        assert.equal(parts.length, 2, `${l} ${system} ${sy.slug} ${s.date}: "${line}"`)
+        parts.forEach((x) => page.add(x))
+        // The frame is bare: at most FRAME_WORDS words of its own besides the placeholders
+        // (v2 and the first cut of this test carried a ~15-word meaning clause here).
+        const tpl = s.more ? TEXT[l].stationMore[s.type] : TEXT[l].station[s.body][s.type][s.v]
+        const own = tpl.replace(/\{\w+\}/g, ' ').split(/\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).length
+        assert.ok(own <= Math.ceil(FRAME_WORDS * LOCALE_SLACK[l][1]), `${l} ${s.body} ${s.type}: the station frame has ${own} words of its own: "${tpl}"`)
+        const w = line.replace(/[0-9০-৯]+/g, '#').split(/\s+/), frame = parts[0].split(/\s+/).length
+        for (let j = Math.max(0, frame - SH + 1); j + SH <= w.length; j++) pageSh.add(w.slice(j, j + SH).join(' '))
+        lines++
+      }
+      for (const x of page) n.set(x, (n.get(x) || 0) + 1)
+      for (const x of pageSh) sh.set(x, (sh.get(x) || 0) + 1)
+    }
+    assert.equal(lines, 132, `${l} ${system}: 11 station lines a page`)
+    const worst = [...n.entries()].sort((a, b) => b[1] - a[1])[0]
+    assert.ok(worst[1] <= 2, `${l} ${system}: "${worst[0]}" on ${worst[1]} pages`)
+    const worstSh = [...sh.entries()].sort((a, b) => b[1] - a[1])[0]
+    assert.ok(worstSh[1] <= CAP, `${l} ${system}: "${worstSh[0]}" on ${worstSh[1]} pages`)
   }
 })
 
