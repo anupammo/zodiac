@@ -40,7 +40,7 @@ luck and nothing that makes anyone afraid.
 
 ## 1. Makar Sankranti, January 2027
 
-Facts: the Sun enters Makara (Vedic zodiac, Lahiri) at **about 9:11 pm IST on 14 January 2027**
+Facts: the Sun enters Makara (Vedic zodiac, Lahiri) at **about 9:10 pm IST on 14 January 2027**
 (panchangs give 9:06–9:14 pm, so the posts say "about"). That is after sunset, so the festival is
 usually kept on **15 January**. The date can be 14 or 15 January depending on the year, because it
 follows that moment. Also known as Pongal, Lohri (the evening before), Uttarayan, Magh Bihu and
@@ -62,7 +62,7 @@ Slug: `makar-sankranti-january-2027`
 **X / Threads**
 
 ```
-Makar Sankranti 2027: the Sun enters Makara at about 9:11 pm IST on 14 January, after sunset, so the festival is on 15 January. https://zodiac.anupammondal.in/sky/makar-sankranti-january-2027?utm_source=x&utm_medium=social&utm_campaign=makar-sankranti-january-2027
+Makar Sankranti 2027: the Sun enters Makara at about 9:10 pm IST on 14 January, after sunset, so the festival is on 15 January. https://zodiac.anupammondal.in/sky/makar-sankranti-january-2027?utm_source=x&utm_medium=social&utm_campaign=makar-sankranti-january-2027
 ```
 
 **Instagram / Facebook**
@@ -70,7 +70,7 @@ Makar Sankranti 2027: the Sun enters Makara at about 9:11 pm IST on 14 January, 
 ```
 Makar Sankranti 2027 🪁
 
-The Sun enters Makara at about 9:11 pm IST on 14 January. That is after sunset, so the festival is usually kept the next day, 15 January. Depending on the year it falls on the 14th or the 15th, because it follows that moment.
+The Sun enters Makara at about 9:10 pm IST on 14 January. That is after sunset, so the festival is usually kept the next day, 15 January. Depending on the year it falls on the 14th or the 15th, because it follows that moment.
 
 One festival, many names: Pongal, Lohri on the evening before, Uttarayan kites, Magh Bihu, and Poush Sankranti with pithe in Bengal. Til and gur are shared across India: take this sweet, and speak sweetly.
 
@@ -87,7 +87,7 @@ Facebook link: `https://zodiac.anupammondal.in/sky/makar-sankranti-january-2027?
 ```
 *Makar Sankranti 2027* 🪁
 
-The Sun enters Makara at *about 9:11 pm IST on 14 January*. That is after sunset, so the festival is usually kept on *15 January*. It can be the 14th or the 15th depending on the year, because it follows that moment; your panchang or family custom may keep a different day, and that is fine.
+The Sun enters Makara at *about 9:10 pm IST on 14 January*. That is after sunset, so the festival is usually kept on *15 January*. It can be the 14th or the 15th depending on the year, because it follows that moment; your panchang or family custom may keep a different day, and that is fine.
 
 Pongal, Lohri (the evening before), Uttarayan, Magh Bihu, Poush Sankranti: share til-gur, call your elders, and fly kites with care (no glass-coated or nylon manja).
 
@@ -100,7 +100,7 @@ https://zodiac.anupammondal.in/sky/makar-sankranti-january-2027?utm_source=whats
 **X / Threads**
 
 ```
-मकर संक्रांति 2027: सूर्य 14 जनवरी को रात लगभग 9:11 बजे (IST) मकर में आएँगे, सूर्यास्त के बाद, इसलिए पर्व 15 जनवरी को। https://zodiac.anupammondal.in/hi/sky/makar-sankranti-january-2027?utm_source=x&utm_medium=social&utm_campaign=makar-sankranti-january-2027
+मकर संक्रांति 2027: सूर्य 14 जनवरी को रात लगभग 9:10 बजे (IST) मकर में आएँगे, सूर्यास्त के बाद, इसलिए पर्व 15 जनवरी को। https://zodiac.anupammondal.in/hi/sky/makar-sankranti-january-2027?utm_source=x&utm_medium=social&utm_campaign=makar-sankranti-january-2027
 ```
 
 **Instagram / Facebook**
@@ -108,7 +108,7 @@ https://zodiac.anupammondal.in/sky/makar-sankranti-january-2027?utm_source=whats
 ```
 मकर संक्रांति 2027 🪁
 
-सूर्य 14 जनवरी को रात लगभग 9:11 बजे (IST) मकर राशि में प्रवेश करेंगे। यह सूर्यास्त के बाद का समय है, इसलिए पर्व आम तौर पर अगले दिन, 15 जनवरी को मनाया जाएगा। साल के हिसाब से यह 14 या 15 जनवरी को पड़ता है, क्योंकि तारीख़ प्रवेश के क्षण से तय होती है।
+सूर्य 14 जनवरी को रात लगभग 9:10 बजे (IST) मकर राशि में प्रवेश करेंगे। यह सूर्यास्त के बाद का समय है, इसलिए पर्व आम तौर पर अगले दिन, 15 जनवरी को मनाया जाएगा। साल के हिसाब से यह 14 या 15 जनवरी को पड़ता है, क्योंकि तारीख़ प्रवेश के क्षण से तय होती है।
 
 एक पर्व, कई नाम: पोंगल, एक शाम पहले लोहड़ी, उत्तरायण की पतंगें, माघ बिहू और बंगाल की पौष संक्रांति। तिल-गुड़ लो और मीठा बोलो।
 
@@ -125,7 +125,7 @@ Facebook link: `https://zodiac.anupammondal.in/hi/sky/makar-sankranti-january-20
 ```
 *मकर संक्रांति 2027* 🪁
 
-सूर्य *14 जनवरी को रात लगभग 9:11 बजे (IST)* मकर राशि में प्रवेश करेंगे। यह सूर्यास्त के बाद है, इसलिए पर्व आम तौर पर *15 जनवरी* को मनाया जाएगा। तारीख़ हर साल प्रवेश के क्षण से तय होती है, इसलिए कभी 14 तो कभी 15 जनवरी; आपके पंचांग या परिवार की रीति में दूसरा दिन हो, तो वह भी ठीक है।
+सूर्य *14 जनवरी को रात लगभग 9:10 बजे (IST)* मकर राशि में प्रवेश करेंगे। यह सूर्यास्त के बाद है, इसलिए पर्व आम तौर पर *15 जनवरी* को मनाया जाएगा। तारीख़ हर साल प्रवेश के क्षण से तय होती है, इसलिए कभी 14 तो कभी 15 जनवरी; आपके पंचांग या परिवार की रीति में दूसरा दिन हो, तो वह भी ठीक है।
 
 पोंगल, लोहड़ी (एक शाम पहले), उत्तरायण, माघ बिहू, पौष संक्रांति: तिल-गुड़ बाँटें, बड़ों का आशीर्वाद लें, और पतंग सावधानी से उड़ाएँ (काँच या नायलॉन वाला माँझा नहीं)।
 
@@ -138,7 +138,7 @@ https://zodiac.anupammondal.in/hi/sky/makar-sankranti-january-2027?utm_source=wh
 **X / Threads**
 
 ```
-মকর সংক্রান্তি ২০২৭: সূর্য মকরে প্রবেশ করবে ১৪ জানুয়ারি আনুমানিক রাত ৯:১১-এ (IST), সূর্যাস্তের পরে, তাই উৎসব ১৫ জানুয়ারি। https://zodiac.anupammondal.in/bn/sky/makar-sankranti-january-2027?utm_source=x&utm_medium=social&utm_campaign=makar-sankranti-january-2027
+মকর সংক্রান্তি ২০২৭: সূর্য মকরে প্রবেশ করবে ১৪ জানুয়ারি আনুমানিক রাত ৯:১০-এ (IST), সূর্যাস্তের পরে, তাই উৎসব ১৫ জানুয়ারি। https://zodiac.anupammondal.in/bn/sky/makar-sankranti-january-2027?utm_source=x&utm_medium=social&utm_campaign=makar-sankranti-january-2027
 ```
 
 **Instagram / Facebook**
@@ -146,7 +146,7 @@ https://zodiac.anupammondal.in/hi/sky/makar-sankranti-january-2027?utm_source=wh
 ```
 মকর সংক্রান্তি ২০২৭ 🪁
 
-সূর্য মকর রাশিতে প্রবেশ করবে ১৪ জানুয়ারি আনুমানিক রাত ৯:১১-এ (IST)। সময়টা সূর্যাস্তের পরে, তাই উৎসব সাধারণত পালিত হবে পরের দিন, ১৫ জানুয়ারি। বছরভেদে দিনটা ১৪ বা ১৫ জানুয়ারি হয়, কারণ তারিখ ঠিক হয় প্রবেশের মুহূর্ত দেখে।
+সূর্য মকর রাশিতে প্রবেশ করবে ১৪ জানুয়ারি আনুমানিক রাত ৯:১০-এ (IST)। সময়টা সূর্যাস্তের পরে, তাই উৎসব সাধারণত পালিত হবে পরের দিন, ১৫ জানুয়ারি। বছরভেদে দিনটা ১৪ বা ১৫ জানুয়ারি হয়, কারণ তারিখ ঠিক হয় প্রবেশের মুহূর্ত দেখে।
 
 বাংলায় পৌষ সংক্রান্তি (দিন পঞ্জিকা মতে), ঘরে ঘরে পৌষ পার্বণ: নতুন চাল আর নলেন গুড়ের পিঠে-পুলি, পাটিসাপটা, পায়েস। অন্যত্র পোঙ্গল, লোহরি, উত্তরায়ণের ঘুড়ি, মাঘ বিহু।
 
@@ -163,7 +163,7 @@ Facebook link: `https://zodiac.anupammondal.in/bn/sky/makar-sankranti-january-20
 ```
 *মকর সংক্রান্তি ২০২৭* 🪁
 
-সূর্য মকর রাশিতে প্রবেশ করবে *১৪ জানুয়ারি আনুমানিক রাত ৯:১১-এ (IST)*। সময়টা সূর্যাস্তের পরে, তাই উৎসব সাধারণত পালিত হবে *১৫ জানুয়ারি*। তারিখ ঠিক হয় প্রবেশের মুহূর্ত দেখে, তাই কোনো বছর ১৪, কোনো বছর ১৫; আপনার পঞ্জিকা বা পারিবারিক রীতিতে অন্য দিন হলে সেটাও ঠিক।
+সূর্য মকর রাশিতে প্রবেশ করবে *১৪ জানুয়ারি আনুমানিক রাত ৯:১০-এ (IST)*। সময়টা সূর্যাস্তের পরে, তাই উৎসব সাধারণত পালিত হবে *১৫ জানুয়ারি*। তারিখ ঠিক হয় প্রবেশের মুহূর্ত দেখে, তাই কোনো বছর ১৪, কোনো বছর ১৫; আপনার পঞ্জিকা বা পারিবারিক রীতিতে অন্য দিন হলে সেটাও ঠিক।
 
 পৌষ সংক্রান্তি (দিন বাংলা পঞ্জিকা মতে) আর পৌষ পার্বণের পিঠে-পুলি, সঙ্গে পোঙ্গল, লোহরি, উত্তরায়ণ, মাঘ বিহু: মিষ্টি ভাগ করে নিন, বড়দের আশীর্বাদ নিন, আর সাবধানে ঘুড়ি ওড়ান (কাচ বা নাইলনের মাঞ্জা নয়)।
 

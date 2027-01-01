@@ -567,8 +567,8 @@ on 20 Jan, 19 Feb, 21 Mar, 20 Apr, 21 May, 21 Jun, 23 Jul, 23 Aug, 23 Sep, 23 Oc
 Makara 27 Dec. Mercury retrograde as above (Kumbha → Makara; Mithuna; Tula → Kanya). Eclipses:
 solar 6 Feb (Makara), lunar 21 Feb (Simha), lunar 18 Jul (Makara), total solar 2 Aug (Karka),
 lunar 17 Aug (Makara). Sankrantis on 14 Jan (Makara), 13 Feb, 15 Mar, 14 Apr, 15 May, 15 Jun,
-17 Jul, 17 Aug, 17 Sep, 18 Oct, 17 Nov, 16 Dec. One ingress near midnight (Mercury → Vrishchika
-26 Nov 00:23 IST).
+17 Jul, 17 Aug, 17 Sep, 18 Oct, 17 Nov, 16 Dec. Two ingresses near midnight (Jupiter → Karka
+25 Jan 01:28 IST, Mars → Karka 10 Mar 00:14 IST).
 
 ### Two signs, both systems (tool output)
 

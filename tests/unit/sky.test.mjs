@@ -42,11 +42,11 @@ test('Mercury retrograde, February 2027: published stations, signs and shadow ma
 test('Makar Sankranti, January 2027: the moment, the festival day and the tropical sign match the sky and the app', async () => {
   const f = EXPLAINERS['makar-sankranti-january-2027'].facts
   const s = makarSankranti(2027)
-  // The published moment is makarSankranti() rounded to the minute, and lib/astro's true Lahiri
-  // ayanamsa puts it within a minute of the Swiss Ephemeris (2027-01-14 21:10:25 IST; Drik
-  // Panchang 21:14) that the printed panchangs follow.
-  assert.equal(f.ingress, ist(s.ingress))
+  // The published moment follows the printed panchangs' Lahiri (Swiss Ephemeris: 2027-01-14
+  // 21:10:25 IST; Drik Panchang 21:14), and lib/astro's true Lahiri ayanamsa puts makarSankranti()
+  // within a minute of it (21:10:31).
   near(f.ingress, new Date('2027-01-14T21:10:25+05:30'), 1, 'Sun enters sidereal Makara (Swiss Ephemeris Lahiri)')
+  near(f.ingress, s.ingress, 1, 'Sun enters sidereal Makara (lib/astro)')
   assert.equal(s.tropicalSign, f.tropical.sign)
   assert.equal(Math.floor(s.tropicalDeg), f.tropical.deg)
   // December solstice: the Sun enters tropical Capricorn (astronomy-engine's own seasons agree).
@@ -64,8 +64,8 @@ test('Makar Sankranti, January 2027: the moment, the festival day and the tropic
   assert.equal(skyText({ type: 'sankranti', sign: 9 }, 'en').title, 'Makar Sankranti today 🪁')
   // The years either side, for "14 or 15 January".
   for (const [y, g, ref] of [[2026, f.prev, '2026-01-14T15:07:19'], [2028, f.next, '2028-01-15T03:24:01']]) {
-    assert.equal(g.ingress, ist(makarSankranti(y).ingress), `${y} Sun enters Makara (lib/astro)`)
     near(g.ingress, new Date(`${ref}+05:30`), 1, `${y} Sun enters Makara (Swiss Ephemeris Lahiri)`)
+    near(g.ingress, makarSankranti(y).ingress, 1, `${y} Sun enters Makara (lib/astro)`)
     assert.deepEqual(sankranti(g.festival).map((e) => e.sign), [9], `${y} festival day`)
   }
   assert.ok(f.prev.festival.endsWith('-14') && f.next.festival.endsWith('-15'))
@@ -143,7 +143,7 @@ test('Bengali explainer text puts the part of the day before the time, so case e
   }
   const v = skyVars('mercury-retrograde-february-2027', 'bn', names)
   assert.equal(v.retroTime, 'রাত ১১:০৫')
-  assert.equal(skyVars('makar-sankranti-january-2027', 'bn', names).ingressTime, 'রাত ৯:১১')
+  assert.equal(skyVars('makar-sankranti-january-2027', 'bn', names).ingressTime, 'রাত ৯:১০')
   // Hindi and English are unchanged
   assert.match(skyVars('lunar-eclipse-february-2027', 'hi', names).p1Time, /^रात 2:42$/)
   assert.match(skyVars('lunar-eclipse-february-2027', 'en', names).p1Time, /^2:42\s?am$/i)

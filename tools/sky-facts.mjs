@@ -38,7 +38,7 @@ console.log(`\nSolar eclipse: ${s.kind}, peak ${ist(s.peak)} IST at ${s.lat.toFi
 console.log(`\nMercury shadow: from ${ist(m.shadowFrom)} IST to ${ist(m.shadowTo)} IST`)
 
 console.log('\nMakar Sankranti (Sun enters sidereal Makara, Lahiri ayanamsa as lib/astro)')
-console.log('  (true Lahiri ayanamsa, as Swiss Ephemeris SE_SIDM_LAHIRI, to within seconds; explainers.js publishes these)')
+console.log('  (true Lahiri ayanamsa, as Swiss Ephemeris SE_SIDM_LAHIRI, to within seconds; explainers.js publishes the Swiss Ephemeris minute)')
 for (const y of [2026, 2027, 2028]) {
   const k = makarSankranti(y)
   const kept = [14, 15, 16].map((d) => `${y}-01-${d}`).find((d) => festivalsOn(Date.parse(`${d}T12:00:00+05:30`), 'Asia/Kolkata').some((e) => e.type === 'sankranti' && e.sign === 9))
