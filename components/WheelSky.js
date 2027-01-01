@@ -9,7 +9,7 @@ import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'rea
 import { Link, useRouter } from '@/i18n/navigation'
 import { intlLocale } from '@/i18n/routing'
 import { R, RAD, n360, f, pt } from '@/lib/wheelGeometry'
-import { subscribeReveal, getReveal, getServerReveal, clearReveal } from '@/lib/heroReveal'
+import { subscribeReveal, getReveal, getServerReveal, clearReveal, markLanded } from '@/lib/heroReveal'
 import { track } from '@/lib/analytics'
 import MySignButton from '@/components/kit/MySignButton'
 
@@ -153,7 +153,7 @@ function turn(root, from, to, { ms, ease, over = 0 }) {
  *   labels: { sky: string, hint: string, explore: string, sunHere: string, moonHere: string,
  *     reading: string, yourSign: string, readProfile: string } }} props
  */
-export function WheelCentre({ locale, signs, sunIn, moonIn, labels }) {
+export function WheelCentre({ locale, signs, sunIn, moonIn, labels, hrefBase = '/signs/', openBase, openEvent = 'sign_profile' }) {
   const sky = useSky()
   const me = useReveal()
   const [hover, setHover] = useState(-1)
@@ -182,7 +182,7 @@ export function WheelCentre({ locale, signs, sunIn, moonIn, labels }) {
     if (!root) return
     const at = (e) => {
       const a = e.target.closest?.('.zw-sign, .zw-sun-link, .zw-me-link')
-      if (a?.dataset.slug) router.prefetch(`/signs/${a.dataset.slug}`)
+      if (a?.dataset.slug) router.prefetch(`${a.classList.contains('zw-me-link') && a.dataset.base ? a.dataset.base : hrefBase}${a.dataset.slug}`)
       return a?.dataset.i ? Number(a.dataset.i) : -1
     }
     // Touch has no hover: a tap is a navigation, and a finger resting after a scroll is not intent.
@@ -207,7 +207,7 @@ export function WheelCentre({ locale, signs, sunIn, moonIn, labels }) {
       root.removeEventListener('focusin', fin)
       root.removeEventListener('focusout', fout)
     }
-  }, [router])
+  }, [router, hrefBase])
 
   const sunSign = sky ? Math.floor(sky.sun / 30) : -1
   const moonSign = sky ? Math.floor(sky.moon / 30) : -1
@@ -287,6 +287,7 @@ export function WheelCentre({ locale, signs, sunIn, moonIn, labels }) {
       setShown(me)
       setPhase('me')
       setLit(me.i)
+      markLanded(me.n)
     }
     if (reduceMotion()) { setLit(-1); land(); return cleanup }
 
@@ -298,7 +299,7 @@ export function WheelCentre({ locale, signs, sunIn, moonIn, labels }) {
       setHover(-1)
       const ms = go(spinTarget(rot.current, me.i, true), { ms: NUDGE_MS, ease: 'cubic-bezier(0.3, 0.7, 0.25, 1)' })
       setShown(me)
-      later(() => setLit(me.i), Math.max(0, ms - 120))
+      later(() => { setLit(me.i); markLanded(me.n) }, Math.max(0, ms - 120))
     } : () => {
       root.classList.add('is-spinning')
       // Start from where the ring is (mid-turn too), folded into one turn so the numbers stay small.
@@ -356,6 +357,7 @@ export function WheelCentre({ locale, signs, sunIn, moonIn, labels }) {
   // leaves the focus order (it stays mounted); the answer's link stays in it,
   // and focusing it brings its layer forward.
   const has = me && phase === 'me' ? ' has-me' : me ? ' has-reveal' : ''
+  const meBase = (shown && openBase?.[shown.system]) || hrefBase
 
   return (
     <>
@@ -377,7 +379,7 @@ export function WheelCentre({ locale, signs, sunIn, moonIn, labels }) {
         <span className="zw-stack zw-layer-sky">
           <span className="zw-eyebrow">{labels.sky}</span>
           {sky ? (
-            <Link href={`/signs/${signs[sunSign].slug}`} prefetch={false} data-slug={signs[sunSign].slug}
+            <Link href={`${hrefBase}${signs[sunSign].slug}`} prefetch={false} data-slug={signs[sunSign].slug}
               className="zw-title zw-sun-link">{sunIn[sunSign]}</Link>
           ) : (
             // Server and pre-hydration fallback: same four rows, so nothing jumps.
@@ -405,9 +407,9 @@ export function WheelCentre({ locale, signs, sunIn, moonIn, labels }) {
               <span className="zw-eyebrow" aria-hidden="true">{labels.yourSign} · {shown.element}</span>
               <span className="zw-me-name" aria-hidden="true">{shown.name}</span>
               <span className="zw-sub" aria-hidden="true"><Range dates={shown.dates} /></span>
-              <Link href={`/signs/${shown.slug}`} prefetch={false} data-slug={shown.slug} className="zw-me-link"
-                onClick={() => track('sign_profile', shown.slug)}>
-                {labels.readProfile}<span className="visually-hidden">, {shown.name}</span><span aria-hidden="true">→</span>
+              <Link href={`${meBase}${shown.slug}`} prefetch={false} data-slug={shown.slug} data-base={meBase} className="zw-me-link"
+                onClick={() => track(openEvent, shown.slug)}>
+                {signs[shown.i]?.read || <>{labels.readProfile}<span className="visually-hidden">, {shown.name}</span></>}<span aria-hidden="true">→</span>
               </Link>
             </Fragment>
           )}

@@ -67,8 +67,14 @@ function Ticks({ every, r0, r1, w, opacity, className }) {
  *     sun: string, moon: string, hint: string, system: string, elements: Record<string, string>,
  *     reading: string, yourSign: string, readProfile: string, tryAnother: string, horoscope: string, tropicalNote: string } }} props
  *   arrays are in zodiac order (Aries first)
+ * Optional, for the yearly hubs (the home page passes none of these):
+ *   hrefBase  where the wedges and today's Sun link go ('/signs/' by default, + slug)
+ *   openBase  { tropical, sidereal }: where the landed sign's link goes, by the reveal's system
+ *   openEvent analytics name of that link ('sign_profile' by default)
+ *   caption   replaces the reveal caption under the wheel
+ *   signs[i].read  that link's text for the sign (else labels.readProfile + the name)
  */
-export default function ZodiacWheel({ locale, signs, sunIn, moonIn, labels }) {
+export default function ZodiacWheel({ locale, signs, sunIn, moonIn, labels, hrefBase = '/signs/', openBase, openEvent, caption }) {
   return (
     <div className="zw">
       <div className="zw-breath" aria-hidden="true" />
@@ -130,7 +136,7 @@ export default function ZodiacWheel({ locale, signs, sunIn, moonIn, labels }) {
           {signs.map((s, i) => (
             <Link
               key={s.slug}
-              href={`/signs/${s.slug}`}
+              href={`${hrefBase}${s.slug}`}
               prefetch={false}
               className="zw-sign"
               data-i={i}
@@ -167,7 +173,10 @@ export default function ZodiacWheel({ locale, signs, sunIn, moonIn, labels }) {
 
       <WheelCentre
         locale={locale}
-        signs={signs.map((s) => ({ slug: s.slug, name: s.name, dates: s.dates, element: labels.elements[s.element] }))}
+        signs={signs.map((s) => ({ slug: s.slug, name: s.name, dates: s.dates, element: labels.elements[s.element], ...(s.read ? { read: s.read } : {}) }))}
+        hrefBase={hrefBase}
+        openBase={openBase}
+        openEvent={openEvent}
         sunIn={sunIn}
         moonIn={moonIn}
         labels={{
@@ -185,7 +194,7 @@ export default function ZodiacWheel({ locale, signs, sunIn, moonIn, labels }) {
           <span className="zw-legend-key"><svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="#d9def5" stroke="#8a90b8" strokeWidth="1" /></svg>{labels.moon}</span>
           <span className="zw-system">{labels.system}</span>
         </p>
-        <WheelCaption tryAnother={labels.tryAnother} horoscope={labels.horoscope} system={labels.tropicalNote} />
+        {caption || <WheelCaption tryAnother={labels.tryAnother} horoscope={labels.horoscope} system={labels.tropicalNote} />}
       </div>
     </div>
   )

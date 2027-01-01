@@ -2366,3 +2366,165 @@ html[data-mysign] .kit-home-slot, .kit-home-card { min-height: 25.5rem; }
 .sky-signs li { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(212, 175, 55, 0.12); border-radius: 14px; padding: 0.7rem 1rem; line-height: 1.6; }
 .sky-sign-name { color: var(--color-gold); font-weight: 700; text-decoration: none; }
 @media (min-width: 768px) { .sky-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sky-signs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ── Yearly horoscope (/horoscope/<year>, /rashifal/<year>; components/yearly) ──────────
+   Fixed sizes wherever something arrives late (the result card, the energy strip), so
+   nothing below moves. Tones are never colour alone: each has a word and an icon. */
+.ye-h2 { font-size: var(--fs-title2); margin-bottom: 0.75rem; }
+.ye-hint { margin: 0.5rem 0 0; font-size: var(--fs-footnote); line-height: 1.5; color: var(--color-text-muted); }
+.ye-hint a, .ye-glance-links a, .ye-switch a { color: var(--color-gold-light); }
+
+/* The energy strip: twelve bars in a fixed box (the cells scale, the box never changes). */
+.ye-strip { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; height: 4.25rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
+.ye-cell { display: flex; min-width: 0; }
+.ye-cell > a, .ye-cell { color: inherit; text-decoration: none; }
+.ye-cell > a { display: flex; flex: 1; min-width: 0; border-radius: 6px; }
+.ye-cell > a:focus-visible { outline: 2px solid var(--color-gold-light); outline-offset: 1px; }
+.ye-cell, .ye-cell > a { flex-direction: column; justify-content: flex-end; align-items: stretch; }
+.ye-bar {
+  display: block; height: calc((100% - 1.3rem) * var(--e) / 5); min-height: 0.35rem; border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(180deg, rgba(167, 139, 250, 0.9), rgba(108, 63, 197, 0.55));
+}
+.ye-e4 .ye-bar, .ye-e5 .ye-bar { background: linear-gradient(180deg, #f5d060, rgba(212, 175, 55, 0.55)); }
+.ye-e1 .ye-bar, .ye-e2 .ye-bar { background: linear-gradient(180deg, rgba(125, 211, 252, 0.75), rgba(125, 211, 252, 0.3)); }
+.ye-m { display: block; height: 1.1rem; margin-top: 0.2rem; font-size: 0.66rem; line-height: 1.1rem; text-align: center; color: var(--color-text-muted); overflow: hidden; white-space: nowrap; }
+.ye-cell.is-best .ye-m { color: var(--color-gold-light); font-weight: 800; }
+.ye-cell.is-pace .ye-m { color: #bfe6fb; font-weight: 800; }
+.ye-cell > a:hover .ye-bar { filter: brightness(1.2); }
+
+.ye-summary { margin: 0; padding-left: 1.1rem; }
+.ye-summary li { margin-bottom: 0.4rem; line-height: 1.55; }
+.ye-summary li::marker { color: var(--color-gold); }
+.ye-months { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0.9rem 0 0; }
+.ye-months > div { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: baseline; }
+.ye-months dt { font-size: var(--fs-footnote); font-weight: 700; color: var(--color-text-muted); }
+.ye-months-best dt i { color: var(--color-gold); }
+.ye-months-pace dt i { color: #7dd3fc; }
+.ye-months dd { margin: 0; font-weight: 700; }
+.ye-months dd a { color: var(--color-text-primary); }
+
+/* Hub hero: text, wheel and result card. Phones: one column (text, wheel, card);
+   desktop: the card under the text, beside the wheel. */
+.hero-year { min-height: 0; }
+.hero-year .breadcrumb-cosmic { margin-bottom: 0.5rem; }
+.ye-hero { display: grid; gap: 1.5rem; grid-template-areas: 'text' 'wheel' 'result'; }
+.ye-hero-text { grid-area: text; text-align: center; }
+.ye-hero-wheel { grid-area: wheel; }
+.ye-hero-result { grid-area: result; }
+.ye-eyebrow { color: var(--color-gold); font-weight: 700; font-size: var(--fs-footnote); letter-spacing: 0.06em; margin-bottom: 0.5rem; }
+:lang(en) .ye-eyebrow { text-transform: uppercase; }
+.hero-year .hero-title { font-size: clamp(1.9rem, 1.1rem + 2.4vw, 3.1rem); margin-bottom: 0.75rem; text-wrap: balance; }
+.ye-lead { max-width: 33rem; margin: 0 auto 1.5rem; line-height: 1.6; color: var(--color-text-body); text-wrap: pretty; }
+.hero-year .hf { margin-inline: auto; }
+.hero-year .hf-system { justify-content: center; }
+.ye-switch { margin: 1rem 0 0; font-size: var(--fs-subhead); }
+@media (min-width: 992px) {
+  .ye-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'text wheel' 'result wheel'; column-gap: 3rem; row-gap: 1.25rem; align-items: start; }
+  .ye-hero-text { text-align: start; align-self: end; }
+  .ye-lead, .hero-year .hf { margin-inline: 0; }
+  .hero-year .hf-system { justify-content: flex-start; }
+  .ye-hero-wheel { align-self: center; }
+  .ye-see { display: none; }
+}
+
+/* The result card: its height is kept from the first paint (skeleton lines). */
+.ye-result { position: relative; padding: 1.1rem 1.25rem 1.25rem; min-height: 27rem; text-align: start; }
+@media (min-width: 576px) { .ye-result { min-height: 24rem; } }
+@media (min-width: 992px) { .ye-result { min-height: 25rem; } }
+.ye-result-eyebrow { margin: 0 0 0.35rem; font-size: var(--fs-footnote); font-weight: 700; color: var(--color-gold); letter-spacing: 0.04em; }
+.ye-result-name { font-size: var(--fs-title1); margin: 0; }
+.ye-result-headline { margin: 0.2rem 0 0.75rem; font-size: var(--fs-title3); line-height: 1.35; color: var(--color-gold-light); font-family: var(--font-heading); text-wrap: balance; }
+.ye-result.is-on .ye-result-body { animation: ye-in 0.45s var(--ease-out, ease) both; }
+@keyframes ye-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.ye-result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.1rem; margin-top: 1rem; }
+.ye-read { padding-inline: 1.25rem; }
+.ye-other { color: var(--color-gold-light); font-weight: 600; }
+.ye-again { background: none; border: 0; padding: 0.25rem 0; color: var(--color-text-muted); font-size: var(--fs-footnote); }
+.ye-again:hover { color: var(--color-text-primary); }
+.ye-skel { display: grid; gap: 0.7rem; margin: 0.6rem 0 1rem; }
+.ye-skel span { display: block; height: 0.85rem; border-radius: 6px; background: rgba(255, 255, 255, 0.07); }
+.ye-skel span:nth-child(1) { height: 1.6rem; width: 45%; }
+.ye-skel span:nth-child(2) { width: 85%; }
+.ye-skel span:nth-child(3) { width: 92%; }
+.ye-skel span:nth-child(4) { width: 70%; }
+.ye-skel .ye-skel-strip { height: 4.25rem; width: 100%; margin-top: 0.5rem; }
+.ye-result.is-reading .ye-skel span { animation: ye-pulse 1.2s ease-in-out infinite alternate; }
+@keyframes ye-pulse { to { background: rgba(212, 175, 55, 0.14); } }
+@media (prefers-reduced-motion: reduce) {
+  .ye-result.is-on .ye-result-body, .ye-result.is-reading .ye-skel span { animation: none; }
+}
+
+/* Hub grid of the twelve signs. */
+.ye-card { position: relative; padding: 1rem 1.1rem 0.9rem; display: flex; flex-direction: column; }
+.ye-card-head { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.4rem; }
+.ye-card-img { flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.ye-card-title { font-size: 1.05rem; margin: 0; }
+.ye-card-title a { color: var(--color-text-primary); text-decoration: none; }
+.ye-card:hover .ye-card-title a, .ye-card-title a:focus-visible { color: var(--color-gold-light); }
+.ye-card-headline { margin: 0 0 0.5rem; line-height: 1.45; color: var(--color-text-body); flex: 1; }
+.ye-card-best { margin: 0; font-size: var(--fs-footnote); color: var(--color-text-muted); }
+.ye-card-best i { color: var(--color-gold); }
+.ye-card .ye-strip { height: 3.25rem; }
+.ye-dates { margin: 0; padding-left: 1.1rem; font-size: var(--fs-subhead); }
+.ye-dates li { margin-bottom: 0.35rem; }
+
+/* Sign page. */
+.ye-glance { padding: 1.1rem 1.25rem 1.25rem; }
+@media (min-width: 768px) { .ye-glance { padding: 1.5rem 1.75rem; } }
+.ye-glance-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin-top: 0.9rem; font-weight: 600; }
+.ye-theme { padding: 1rem 1.1rem; }
+.ye-theme-title { font-size: 1rem; margin-bottom: 0.5rem; }
+.ye-theme-love .ye-theme-title i { color: #f9a8d4; }
+.ye-theme-work .ye-theme-title i { color: var(--color-gold); }
+.ye-theme-wellbeing .ye-theme-title i { color: var(--success); }
+.ye-yearsky { margin: 0; padding-left: 1.1rem; }
+.ye-yearsky li { margin-bottom: 0.35rem; }
+.ye-range { color: var(--color-text-muted); font-size: var(--fs-footnote); white-space: nowrap; }
+
+/* The month chip bar: sticky under the navbar, its height reserved. */
+.ye-jump { position: sticky; top: calc(var(--nav-h) + env(safe-area-inset-top)); z-index: 5; height: 3rem; margin: 0 -0.75rem 1rem; padding: 0 0.75rem;
+  background: rgba(13, 2, 33, 0.92); border-bottom: 1px solid rgba(212, 175, 55, 0.15); }
+@supports (backdrop-filter: blur(1px)) { .ye-jump { background: rgba(13, 2, 33, 0.72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); } }
+.ye-jump ol { position: relative; display: flex; gap: 0.35rem; height: 100%; align-items: center; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+.ye-jump ol::-webkit-scrollbar { display: none; }
+.ye-jump li { flex: none; }
+.ye-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; height: 2rem; padding: 0 0.55rem; border-radius: var(--r-pill);
+  font-size: var(--fs-footnote); font-weight: 700; text-decoration: none; color: var(--color-text-primary); border: 1px solid rgba(255, 255, 255, 0.16); }
+.ye-chip.ye-ease { border-color: rgba(212, 175, 55, 0.6); color: #ffe9a8; }
+.ye-chip.ye-focus { border-color: rgba(125, 211, 252, 0.55); color: #d6f0fd; border-style: dashed; }
+.ye-chip:hover, .ye-chip:focus-visible { background: rgba(255, 255, 255, 0.08); }
+.ye-month { scroll-margin-top: calc(var(--nav-h) + env(safe-area-inset-top) + 3.75rem); padding: 1.25rem 0 1rem; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.ye-month-h { font-size: var(--fs-title3); margin-bottom: 0.4rem; }
+.ye-tone { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; margin-bottom: 0.75rem; }
+.ye-badge { display: inline-flex; align-items: center; height: 1.6rem; padding: 0 0.65rem; border-radius: var(--r-pill); font-size: var(--fs-caption); font-weight: 800; letter-spacing: 0.03em; }
+.ye-badge.ye-ease { background: rgba(212, 175, 55, 0.18); color: #ffe9a8; border: 1px solid rgba(212, 175, 55, 0.5); }
+.ye-badge.ye-steady { background: rgba(167, 139, 250, 0.16); color: #e2d8f5; border: 1px solid rgba(167, 139, 250, 0.4); }
+.ye-badge.ye-focus { background: rgba(125, 211, 252, 0.12); color: #d6f0fd; border: 1px dashed rgba(125, 211, 252, 0.55); }
+.ye-tone-hint { font-size: var(--fs-footnote); color: var(--color-text-muted); }
+.ye-events { margin: 0 0 0.75rem; padding-left: 1.1rem; color: var(--color-text-body); }
+.ye-events li { margin-bottom: 0.35rem; }
+.ye-lean { display: grid; gap: 0.4rem; margin: 0 0 0.75rem; padding: 0.75rem 0.9rem; border-radius: var(--r-sm); background: rgba(255, 255, 255, 0.04); }
+.ye-lean-in i { color: var(--color-gold); }
+.ye-lean-gently i { color: #7dd3fc; }
+.ye-facts summary { cursor: pointer; font-size: var(--fs-footnote); font-weight: 700; color: var(--color-gold-light); display: list-item; padding: 0.7rem 0; }
+.ye-facts ul { margin: 0 0 0.5rem; padding-left: 1.1rem; font-size: var(--fs-footnote); color: var(--color-text-muted); }
+.ye-keydates { display: grid; gap: 0.25rem 1.5rem; }
+@media (min-width: 768px) { .ye-keydates { grid-template-columns: 1fr 1fr; } }
+.ye-kd-month { break-inside: avoid; padding: 0.5rem 0; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.ye-kd-h { font-size: var(--fs-subhead); margin: 0 0 0.3rem; }
+.ye-kd-h a { color: var(--color-gold); text-decoration: none; }
+.ye-kd-month ul { margin: 0; padding-left: 1.1rem; font-size: var(--fs-subhead); }
+.ye-kd-month li { margin-bottom: 0.25rem; }
+.ye-cta { padding: 1.1rem 1.25rem 1.25rem; border-color: rgba(212, 175, 55, 0.4); }
+.ye-cta-lead { color: var(--color-text-body); }
+.ye-cta-grid { display: grid; gap: 1rem; }
+@media (min-width: 768px) { .ye-cta-grid { grid-template-columns: 1fr 1fr; } }
+.ye-cta-item { display: flex; gap: 0.75rem; align-items: flex-start; min-width: 0; }
+.ye-cta-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: rgba(212, 175, 55, 0.14); color: var(--color-gold); }
+.ye-cta-body { min-width: 0; flex: 1; }
+.ye-cta-label { margin: 0; font-weight: 700; }
+.ye-signnav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.08); font-weight: 600; }
+.ye-signnav a { color: var(--color-gold-light); }
+.ye-newer { margin: 0; padding: calc(var(--nav-h) + env(safe-area-inset-top) + 0.5rem) 1rem 0.5rem; text-align: center; background: rgba(212, 175, 55, 0.16); font-weight: 700; }
+.ye-promo { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 1rem; padding: 0.6rem 0.9rem; border-radius: var(--r-sm); border: 1px solid rgba(212, 175, 55, 0.35); background: rgba(212, 175, 55, 0.08); }
+.ye-promo a { color: var(--color-gold-light); font-weight: 700; }

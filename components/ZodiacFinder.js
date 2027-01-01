@@ -22,8 +22,9 @@ const GAP = 12 // px between the navbar and the wheel after the scroll
  * fit, else the disc itself (its gold pointer at the top, where the sign
  * lands), else the disc centred. Returns true when a smooth scroll was started.
  */
-function bringWheelIntoView() {
-  const wheel = document.querySelector('.hero-home .zw')
+function bringWheelIntoView(form) {
+  // The wheel of this form's own section (the home hero, or a yearly hub's).
+  const wheel = form?.closest('section')?.querySelector('.zw') || document.querySelector('.hero-home .zw')
   const disc = wheel?.querySelector('.zw-svg')
   if (!wheel || !disc) return false
   const navBottom = Math.max(0, document.querySelector('.navbar-cosmic')?.getBoundingClientRect().bottom || 0)
@@ -47,13 +48,14 @@ function bringWheelIntoView() {
 }
 
 // traits: { [slug]: the sign's first three strengths in this language }, from the page
-// (the full sign texts stay on the server).
-export default function ZodiacFinder({ traits = {} }) {
+// (the full sign texts stay on the server). defaultSystem: the toggle's first position
+// ('sidereal' on the Vedic yearly hub). event: the analytics name of a reveal.
+export default function ZodiacFinder({ traits = {}, defaultSystem = 'tropical', event = 'sign_reveal' }) {
   const t = useTranslations('finder')
   const terms = useTranslations('terms')
   const locale = useLocale()
   const [birthDate, setBirthDate] = useState('')
-  const [system, setSystem] = useState('tropical')
+  const [system, setSystem] = useState(defaultSystem)
   const [error, setError] = useState('')
   const [said, setSaid] = useState('')
   const [maxDate, setMaxDate] = useState('')
@@ -108,10 +110,10 @@ export default function ZodiacFinder({ traits = {} }) {
     revealSign({
       i: SLUGS.indexOf(slug), slug, name: sign.name, element: terms(`elements.${sign.element}`), dates,
       traits: traits[slug] || [], system: sys, birthDate, born,
-      wait: scroll ? bringWheelIntoView() : false, nudge,
+      wait: scroll ? bringWheelIntoView(inputRef.current) : false, nudge,
     })
     setSaid(t('announce', { sign: sign.name, dates }))
-    track('sign_reveal', `${slug}-${sys}`)
+    track(event, event === 'sign_reveal' ? `${slug}-${sys}` : `${slug}-${sys === 'sidereal' ? 'vedic' : 'western'}`)
   }
 
   const pick = (sys) => {

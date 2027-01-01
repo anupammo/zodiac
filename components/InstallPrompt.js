@@ -11,13 +11,18 @@ const DISMISSED = 'pwa-dismissed'
 const WELLNESS = 'zodiacsign.wellness'
 const SNOOZE_MS = 30 * 24 * 60 * 60 * 1000
 export const ENGAGED_EVENT = 'zs:engaged'
+// The browser's install prompt once it has been offered (kept for components/yearly/YearCta.js,
+// which shows its own "Install the app" button); null before, and after it has been used.
+let offered = null
+export const installOffer = () => offered
+export const clearInstallOffer = () => { offered = null }
 
-function getIsStandalone() {
+export function getIsStandalone() {
   if (typeof window === 'undefined') return false
   return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true
 }
 
-function getIsIOS() {
+export function getIsIOS() {
   if (typeof window === 'undefined') return false
   const userAgent = window.navigator.userAgent.toLowerCase()
   const isAppleMobile = /iphone|ipad|ipod/.test(userAgent)
@@ -118,12 +123,14 @@ export default function InstallPrompt() {
 
     const handleBeforeInstallPrompt = (e) => {
       e.preventDefault()
+      offered = e
       setDeferredPrompt(e)
       canInstall = true
       update()
     }
     const handleEngaged = () => { engaged = true; update() }
     const handleInstalled = () => {
+      offered = null
       setDeferredPrompt(null)
       setShowBanner(false)
       try { localStorage.removeItem(DISMISSED) } catch { /* storage blocked */ }
@@ -144,6 +151,7 @@ export default function InstallPrompt() {
 
   const handleInstall = async () => {
     if (!deferredPrompt) return
+    offered = null
     deferredPrompt.prompt()
     try {
       const { outcome } = await deferredPrompt.userChoice
