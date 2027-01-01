@@ -274,6 +274,10 @@ Neon's free plan gives about 100 compute-hours a month. The compute (0.25 CU) su
   the next local day (`stale`), and it counts as an evening send if it now lands after 18:00. Why 3 hours: each safety read is a wake (~5 min awake); at 1 h it
   costs ~60 h a month with one subscriber, at 3 h ~20 h, and a longer net would let a held-back
   reminder drift further.
+- **Monthly account retention** rides the gate: on a tick that queried the database anyway (root read
+  or sender run), after the sender, the route gives `lib/account/monthly.js` its chance (once a month
+  from the 2nd 03:20 UTC; markers in the Data Cache, tag `account-retention`, not `push-next`). Idle
+  ticks never reach it. See docs/ACCOUNTS.md "Schedule".
 - **Cross-region**: on the Hobby plan every function runs in the project's one function region
   (`iad1` unless changed), whatever edge region the request came in through, so the cron call and
   user requests share one regional Data Cache; Vercel documents tag expiry as propagated to all
@@ -321,10 +325,10 @@ Anything that queries Neon wakes it for at least 5 minutes. After the sleep gate
 | Accounts (`/api/me`, `/api/me/data`): `getUser`, `touchUser` (≤ 1 write a day), data | sign-in checks and sync | on open, on focus, every 2 min while a signed-in tab is visible **and in use** (a tab untouched for 5 min stops polling) |
 | Family copy, feedback, referral, subscribe/pause/sign/test | when used | one per action |
 | `/api/health` | only with `?db=1` (cached 30 s per instance) | none by default |
-| `accounttick` (account retention) | monthly | 1 a month |
+| Account retention (`lib/account/monthly.js`) | once a month (from the 2nd, 03:20 UTC), only on a cron tick that already queries the database | none of its own (rides an existing wake; one extra query then) |
 | `/api/stats` (owner) | when the owner looks | rare |
 
-The Neon Functions themselves (`pushtick`, `accounttick`) run outside the database compute and do not
+The Neon Function `pushtick` runs outside the database compute and does not
 query it (to be confirmed in Neon's usage graph after the change). Simulated (same tool, 2 % of
 subscribers changing settings a day and most opening the app daily): all sources together ≈ 24 h
 (1 subscriber), 47 h (10), 170 h (100), 330 h (300), 405 h (500) and 480 h (1 000) a month. At 0.25 CU,
