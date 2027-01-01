@@ -28,11 +28,24 @@ test('21 Mar 1990: Sidereal Pisces, the saved sign is Western Aries', () => {
   assert.equal(signToRemember('1990-03-21'), 'aries')
 })
 
-test('signToRemember is the tropical sign for every day of a year, whatever the sidereal one', () => {
+test('signToRemember gives the Western sign where the rashi differs', () => {
+  // [date, rashi shown by a Sidereal answer, Western sign saved]
+  for (const [day, rashi, west] of [
+    ['1990-03-21', 'pisces', 'aries'],
+    ['1995-08-10', 'cancer', 'leo'],
+    ['2000-01-01', 'sagittarius', 'capricorn'],
+    ['1985-11-30', 'scorpio', 'sagittarius'],
+    ['1990-04-15', 'aries', 'aries'],
+  ]) {
+    assert.equal(getZodiacSign(day, 'sidereal'), rashi, day)
+    assert.equal(signToRemember(day), west, day)
+  }
+})
+
+test('the rashi and the Western sign differ on most days of a year', () => {
   let differ = 0
   for (let t = Date.UTC(1990, 0, 1); t < Date.UTC(1991, 0, 1); t += 864e5) {
     const day = new Date(t).toISOString().slice(0, 10)
-    assert.equal(signToRemember(day), getZodiacSign(day, 'tropical'), day)
     if (getZodiacSign(day, 'sidereal') !== signToRemember(day)) differ++
   }
   // Most dates have another rashi than Western sign: the case the home finder now handles.

@@ -63,13 +63,15 @@ export default function MySignButton({ slug, name, western, className = 'btn btn
           <i className="far fa-star me-2" aria-hidden="true" />
           {western ? k('rememberWestern', { sign: name }) : k('rememberSign', { sign: name })}
         </button>
-        {western && <span id={hintId} className="visually-hidden">{hint}</span>}
+        {/* The button's description only (aria-describedby reads hidden nodes); aria-hidden so
+            line-by-line reading does not hear it a second time. */}
+        {western && <span id={hintId} className="visually-hidden" aria-hidden="true">{hint}</span>}
       </>
     )
   }
   return (
     <span className="kit-saved">
-      <span className="kit-saved-label" title={hint}>
+      <span className="kit-saved-label" title={western ? k('westernSaved', { sign: name }) : hint}>
         <i className="fas fa-star me-2" aria-hidden="true" />{western ? k('savedWestern', { sign: name }) : k('savedSign')}
       </span>
       <button ref={forget} type="button" className="kit-forget" onClick={askOrForget} aria-label={k('forgetLabel', { sign: name })} aria-expanded={Ask ? true : undefined} disabled={Boolean(Ask)}>

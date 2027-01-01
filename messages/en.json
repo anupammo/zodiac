@@ -2007,6 +2007,7 @@
     "rememberHint": "Saved on this device only",
     "rememberWestern": "Save Western sign: {sign}",
     "savedWestern": "Western sign saved: {sign}",
+    "horoscopeWestern": "Western horoscope: {sign}",
     "westernSaved": "Saved your Western sign, {sign}, for daily horoscopes. Kept on this device only.",
     "westernHint": "Saves your Western sign, {sign}, for daily horoscopes and reminders. They follow the Western zodiac, so your Vedic sign, {vedic}, is not saved.",
     "forgotten": "Sign removed from this device",

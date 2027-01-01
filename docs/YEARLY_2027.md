@@ -713,8 +713,10 @@ stay valid after 2027 (the 2027 pages are never removed).
   `{ slug, v: 1, sys: 'tropical', from? }` (`from: 'sidereal'` when saved from a Sidereal answer);
   older `{ slug, v: 1 }` values read as before, and a value with another `sys` is ignored.
   Every other writer (sign pages, the horoscope page, Western yearly pages, the reminder panel,
-  the home Today card's Forget, moving data) writes a tropical slug. The caption's "Today's
-  horoscope" link still opens the rashi's (Western) horoscope for a Sidereal answer: open point.
+  the home Today card's Forget, moving data) writes a tropical slug. The caption's horoscope
+  link follows the same Western sign, by name ("Western horoscope: Aries", `kit.horoscopeWestern`),
+  and the pre-paint `data-mysign` scripts (MySignScript, lib/newYear.js) count only a value
+  `getMySign` accepts. Open: the Vedic yearly hub has a birth date and could offer the same save.
 - Thin pages before the texts: prevented (noindex, sitemap and hreflang gated by readiness).
 - The ayanamsa fix (separate task) may move the one near-midnight Vedic date; the tool flags it.
 - The stored push sign has no system: the month-ahead line is Western (section 10).

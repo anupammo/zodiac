@@ -427,6 +427,10 @@ async function main() {
       const text = landed ? (await btn.textContent())?.trim() : ''
       const tag = `[my sign] ${lang || '/'} ${sys} 1990-03-21`
       ok(landed && shownSlug === (sys === 'sidereal' ? 'pisces' : 'aries') && text === label, `${tag} shows ${shownSlug} and offers "${label}"`, `(${landed} ${shownSlug} "${text}")`)
+      // The caption's horoscope link follows the same Western sign (named when it differs).
+      const todayHref = landed ? await home.getAttribute('.zw-caption .zw-today', 'href') : null
+      const todayText = landed ? ((await home.locator('.zw-caption .zw-today').textContent()) || '') : ''
+      ok(/sign=aries$/.test(todayHref || '') && (sys === 'tropical' || todayText.includes(pill)), `${tag} the horoscope link opens Aries`, `(${todayHref} "${todayText.trim()}")`)
       if (landed) await btn.click()
       await home.waitForFunction(() => document.querySelector('.zw-caption .kit-saved'), null, { timeout: 4000 }).catch(() => {})
       const saved = await home.evaluate(() => { try { return JSON.parse(localStorage.getItem('zs.mySign')) } catch { return null } })

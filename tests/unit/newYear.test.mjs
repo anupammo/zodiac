@@ -83,6 +83,10 @@ test('the pre-paint script marks a returning visitor before the badge paints', (
   assert.equal(runScript(now, null, false, JSON.stringify({ slug: 'leo', v: 1 })).has('data-mysign'), true)
   assert.equal(runScript(now, null, false, null).has('data-mysign'), false)
   assert.equal(runScript(now, null, true, 'x').has('data-mysign'), false)
+  // Only a Western value counts (lib/mySign.js getMySign); older values have no sys.
+  assert.equal(runScript(now, null, false, JSON.stringify({ slug: 'leo', v: 1, sys: 'tropical', from: 'sidereal' })).has('data-mysign'), true)
+  assert.equal(runScript(now, null, false, JSON.stringify({ slug: 'leo', v: 1, sys: 'sidereal' })).has('data-mysign'), false)
+  assert.equal(runScript(now, null, false, 'not json').has('data-mysign'), false)
 })
 
 test('the link is set in one place and points at the horoscope', () => {
