@@ -10,6 +10,8 @@ export default {
     'retroDate', 'retroTime', 'directDate', 'directTime', 'windowFrom', 'windowTo', 'shadowFrom', 'shadowTo',
     'retroSign', 'directSign', 'retroDeg', 'directDeg', 'backInto', 'sRetroSign', 'sDirectSign', 'sBackInto', 'mercuryMantra',
     'peakDate', 'p1Time', 'peakTime', 'p4Time', 'hours', 'minutes', 'mag', 'moonSign', 'sMoonSign', 'nakshatra', 'solarDate',
+    'ingressDate', 'ingressTime', 'festivalDate', 'tropSign', 'tropDeg', 'solsticeDate',
+    'prevIngressDate', 'prevIngressTime', 'prevFestivalDate', 'nextIngressDate', 'nextIngressTime', 'nextFestivalDate',
   ],
   ui: {
     section: 'In the sky',
@@ -25,6 +27,84 @@ export default {
     method: 'Times are India Standard Time (IST), computed from the planets’ positions (astronomy-engine). Signs are counted from your sun sign with whole-sign houses in the tropical zodiac, as on the sign pages. Traditional guidance, for reflection.',
   },
   articles: {
+    'makar-sankranti-january-2027': {
+      title: 'Makar Sankranti, January 2027',
+      metaTitle: 'Makar Sankranti 2027: date, exact IST time and what it means',
+      description: 'Makar Sankranti 2027 is on {festivalDate}: the Sun enters Makara at {ingressTime} IST on {ingressDate}. Why the date moves, Pongal, Lohri, Uttarayan, Magh Bihu and Poush Sankranti, and what it means for each sign.',
+      short: '{festivalDate}: the Sun moves into Makara, a harvest festival across India',
+      lead: 'The Sun moves into Makara (Capricorn in the Vedic zodiac) at {ingressTime} IST on {ingressDate}. That is after sunset, so the festival is usually kept the next day, {festivalDate}. A harvest festival of til and jaggery, kites and bonfires, celebrated under many names across India.',
+      glance: [
+        ['The Sun enters Makara', '{ingressDate}, {ingressTime} IST (Vedic zodiac, Lahiri ayanamsa)'],
+        ['Festival day', '{festivalDate} (the moment falls after sunset)'],
+        ['Western zodiac', 'The Sun is at {tropDeg}° {tropSign}; it entered {tropSign} at the solstice on {solsticeDate}'],
+        ['Also known as', 'Pongal, Lohri (the evening before), Uttarayan, Magh Bihu, Poush Sankranti, Khichdi'],
+        ['Festive food', 'Til (sesame) and gur (jaggery), khichdi, pongal, pithe'],
+      ],
+      sections: [
+        {
+          h: 'What is Makar Sankranti?',
+          p: [
+            'A Sankranti is the moment the Sun moves from one sign into the next, twelve times a year. Makar Sankranti, when it enters Makara, is the one celebrated most widely. It is one of the few Hindu festivals set by the Sun rather than the Moon, which is why it stays in mid-January while Holi and Diwali move by weeks from year to year.',
+            'In tradition it marks the start of Uttarayan, the Sun’s northward journey, a season long welcomed as auspicious: the days are growing longer, the new harvest is coming in, and families gather. This year the Sun crosses into Makara at {ingressTime} IST on {ingressDate}.',
+          ],
+        },
+        {
+          h: 'Why 14 or 15 January?',
+          p: [
+            'The date follows the exact moment the Sun enters Makara, and that moment comes about six hours later each year, then steps back after a leap year. Panchangs usually keep the festival on the day of the entry if it happens in daylight, and on the next day if it happens after sunset.',
+            'In 2026 the Sun entered Makara at {prevIngressTime} on {prevIngressDate}, and the festival was on {prevFestivalDate}. In 2027 it enters at {ingressTime} on {ingressDate}, after sunset, so the festival moves to {festivalDate}. In 2028 the moment falls at {nextIngressTime} on {nextIngressDate}, so the festival is that day. Regional calendars have their own rules, so your panchang or your family may keep a different day; each is right by its own reckoning.',
+          ],
+        },
+        {
+          h: 'One festival, many names',
+          p: [
+            'In Tamil Nadu it is Pongal, named after the dish of new rice boiled with milk and jaggery until it overflows, with thanks to the Sun and to the cattle over the days that follow. In Punjab and around Delhi, Lohri is lit on the evening before: bonfires, songs, and handfuls of til, peanuts, popcorn and rewri tossed into the fire. In Gujarat and Rajasthan it is Uttarayan, and the sky fills with kites from dawn. In Assam it is Magh Bihu (Bhogali Bihu), with community feasts and the meji fire, and in Uttar Pradesh and Bihar it is often simply called Khichdi, after the dish that is cooked and given away.',
+            'In Bengal the day is Poush Sankranti, the last day of the month of Poush, and the home festival is Poush Parbon: pithe and puli made with new rice, coconut and nolen gur (the winter date-palm jaggery), patishapta and payesh. Many families begin the cooking the day before, and pilgrims gather at Gangasagar, where the Ganga meets the sea, for a holy dip.',
+            'Across much of India til and gur are shared as laddoos, chikki or gajak. In Maharashtra people hand them out with the words “tilgul ghya, goad goad bola”: take this sweet, and speak sweetly. Filling winter food, and a gentle way to begin the new season on good terms.',
+          ],
+        },
+      ],
+      do: [
+        'Share til-gur or a home-made sweet with neighbours and colleagues',
+        'Call or visit your elders; many families seek their blessings on this day',
+        'Give food, warm clothes or a blanket to someone who needs them',
+        'Fly kites with care: cotton thread, open spaces, and an eye on birds and power lines',
+        'Check your own panchang or family custom for the day and the timing of rituals',
+      ],
+      dont: [
+        'Using glass-coated or nylon (“Chinese”) manja: it injures birds and people, and is banned in many places',
+        'Flying kites from a roof without a parapet, or leaving children up there alone',
+        'Leaving a bonfire unattended, or lighting one close to homes and wires',
+        'Worrying over 14 or 15: families keep the day by their own tradition, and both are kept in good faith',
+      ],
+      signsIntro: 'Counted from your sun sign, the Sun is in this house of your chart at Sankranti ({tropSign} in the Western zodiac). One warm, practical focus for the new season:',
+      houses: {
+        1: 'Set one clear personal goal for the months ahead, and take the first small step.',
+        2: 'Cook or share a festive meal at home; look over the household budget for the new season.',
+        3: 'Send a sweet and a call to a brother, sister or neighbour; a short trip may lift your mood.',
+        4: 'Spend the day at home with family, and give some time to your mother or an elder of the house.',
+        5: 'Fly a kite, cook or make something with children; let play and creativity lead the day.',
+        6: 'Set up a steady winter routine: regular meals, good sleep and a little movement every day.',
+        7: 'Celebrate with your partner or a close friend; a kind word can ease what has gone unsaid.',
+        8: 'Quietly sort out shared money or pending paperwork, and let an old worry go with the old season.',
+        9: 'Seek the blessings of elders or a teacher; a visit to a temple, a river or a place you love may bring calm.',
+        10: 'Plan the year’s work goals with a steady head; steady effort is what people notice.',
+        11: 'Meet friends, share sweets, and reconnect with a group or community you value.',
+        12: 'Give in charity, rest, and spend a quiet hour in reflection or prayer.',
+      },
+      trad: {
+        h: 'In tradition',
+        p: [
+          'Many families bathe early on the day, and those who can take a holy dip in the Ganga, at Prayagraj or at Gangasagar. Water is offered to the Sun (Surya arghya), often at sunrise, and til, jaggery, rice, khichdi or blankets are given in charity (daan). The punya kaal, the window for these rituals, is reckoned from the exact moment of the Sankranti; your panchang gives the timing for your city. All of these are offerings of the heart, never requirements.',
+        ],
+      },
+      faq: [
+        ['Is Makar Sankranti on 14 or 15 January in 2027?', 'The Sun enters Makara at {ingressTime} IST on {ingressDate}, after sunset, so the festival is generally kept on {festivalDate}. Some regional calendars and families keep {ingressDate}; follow your own panchang or custom.'],
+        ['Why does the date change from year to year?', 'It follows the exact moment the Sun enters Makara, which comes about six hours later each year and steps back after a leap year. When the moment falls after sunset, the festival moves to the next day.'],
+        ['Does the Sun really start moving north at Makar Sankranti?', 'In astronomy the Sun turns north at the December solstice, which was on {solsticeDate} 2026, the day the Sun entered {tropSign} in the Western zodiac. The Earth’s axis slowly wobbles, so over the centuries the two dates have drifted apart (the ayanamsa, about {tropDeg}° today). Tradition still celebrates Uttarayan with Makar Sankranti, and both mark the same season of lengthening days.'],
+        ['Why is it called Poush Sankranti in Bengal?', 'The Bengali calendar is a solar one: each month ends at a Sankranti. Makar Sankranti closes the month of Poush, so it is Poush Sankranti, and Magh begins the next day. Bengali panjikas use their own reckoning, so their moment can differ a little from the one here, and the day by one; check your panjika.'],
+      ],
+    },
     'mercury-retrograde-february-2027': {
       title: 'Mercury retrograde, February 2027',
       metaTitle: 'Mercury retrograde February 2027: dates, IST times and what it means',

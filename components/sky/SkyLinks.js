@@ -1,7 +1,7 @@
 // Links to the sky explainers (/sky/<slug>) whose event is near, for the horoscope, sign,
 // eclipse and explore pages. Server component (reads content/sky, which never reaches
 // the browser); renders nothing when no explainer is current. `day` is the India-time
-// day the page is rendered for; `only` limits it to one kind ('lunar' or 'mercury').
+// day the page is rendered for; `only` limits it to one kind ('lunar', 'mercury' or 'sankranti').
 import { useLocale } from 'next-intl'
 import ListRows from '@/components/ListRows'
 import { siteDayKey } from '@/lib/siteDay'

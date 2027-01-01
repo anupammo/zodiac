@@ -3,8 +3,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { EXPLAINERS, SKY_SLUGS, currentExplainers, istDate } from '@/lib/sky/explainers.js'
-import { mercuryRetro, lunarEclipse, ist } from '@/lib/sky/compute.js'
-import { eclipses, panchang } from '@/lib/astro/index.js'
+import * as A from 'astronomy-engine'
+import { mercuryRetro, lunarEclipse, makarSankranti, ist } from '@/lib/sky/compute.js'
+import { eclipses, panchang, festivalsOn, alertsOn } from '@/lib/astro/index.js'
 import { cityById } from '@/lib/astro/places.js'
 import { yearFacts } from '@/lib/kit/sky.js'
 import en from '@/content/sky/en.js'
@@ -36,6 +37,33 @@ test('Mercury retrograde, February 2027: published stations, signs and shadow ma
   // The sign kit's window (lib/kit/sky.js) is the one the article quotes as whole days.
   const w = yearFacts(2027).retro.find((r) => r.body === 'Mercury' && r.from.startsWith('2027-02'))
   assert.deepEqual({ from: w.from, to: w.to }, f.window)
+})
+
+test('Makar Sankranti, January 2027: the moment, the festival day and the tropical sign match the sky and the app', async () => {
+  const f = EXPLAINERS['makar-sankranti-january-2027'].facts
+  const s = makarSankranti(2027)
+  near(f.ingress, s.ingress, 1, 'Sun enters sidereal Makara')
+  assert.equal(s.tropicalSign, f.tropical.sign)
+  assert.equal(Math.floor(s.tropicalDeg), f.tropical.deg)
+  // December solstice: the Sun enters tropical Capricorn (astronomy-engine's own seasons agree).
+  assert.equal(day(s.solstice), f.solstice)
+  assert.equal(day(A.Seasons(2026).dec_solstice.date), f.solstice)
+  assert.ok(yearFacts(2026)._ingresses.some((e) => e.name === 'Sun' && e.to === 9 && e.date === f.solstice))
+  // The app's own festival alert (lib/astro festivalsOn, the daily sky push) keeps it on the same day,
+  // and the push uses its Makar template for it.
+  const at = (key) => Date.parse(`${key}T12:00:00+05:30`)
+  const sankranti = (key) => festivalsOn(at(key), 'Asia/Kolkata').filter((e) => e.type === 'sankranti')
+  assert.deepEqual(sankranti(f.festival).map((e) => e.sign), [9])
+  assert.deepEqual(sankranti(f.ingress.slice(0, 10)), [])
+  assert.ok(alertsOn(at(f.festival), 'Asia/Kolkata', []).some((e) => e.type === 'sankranti' && e.sign === 9))
+  const { skyText } = await import('@/lib/push/server.js')
+  assert.equal(skyText({ type: 'sankranti', sign: 9 }, 'en').title, 'Makar Sankranti today 🪁')
+  // The years either side, for "14 or 15 January".
+  for (const [y, g] of [[2026, f.prev], [2028, f.next]]) {
+    near(g.ingress, makarSankranti(y).ingress, 1, `${y} Sun enters Makara`)
+    assert.deepEqual(sankranti(g.festival).map((e) => e.sign), [9], `${y} festival day`)
+  }
+  assert.ok(f.prev.festival.endsWith('-14') && f.next.festival.endsWith('-15'))
 })
 
 test('Lunar eclipse, 20–21 February 2027: type, contacts, magnitude and visibility from India match the sky', () => {
@@ -90,7 +118,12 @@ test('Sky explainers: every language has the same keys, twelve sign lines and no
 
 test('Sky explainers: links show only while the event is near', () => {
   assert.deepEqual(currentExplainers('2026-11-30'), [])
-  assert.deepEqual(currentExplainers('2027-02-15'), SKY_SLUGS)
+  const sankranti = 'makar-sankranti-january-2027'
+  assert.deepEqual(currentExplainers('2026-12-31'), SKY_SLUGS.filter((s) => s !== sankranti))
+  assert.deepEqual(currentExplainers('2027-01-14'), SKY_SLUGS)
+  assert.equal(currentExplainers('2027-01-14')[0], sankranti) // soonest event first
+  assert.deepEqual(currentExplainers('2027-01-21'), SKY_SLUGS.filter((s) => s !== sankranti))
+  assert.deepEqual(currentExplainers('2027-02-15'), SKY_SLUGS.filter((s) => s !== sankranti))
   assert.deepEqual(currentExplainers('2027-03-10'), ['mercury-retrograde-february-2027'])
   assert.deepEqual(currentExplainers('2027-03-24'), [])
 })
@@ -105,6 +138,7 @@ test('Bengali explainer text puts the part of the day before the time, so case e
   }
   const v = skyVars('mercury-retrograde-february-2027', 'bn', names)
   assert.equal(v.retroTime, 'রাত ১১:০৫')
+  assert.equal(skyVars('makar-sankranti-january-2027', 'bn', names).ingressTime, 'রাত ৯:০০')
   // Hindi and English are unchanged
   assert.match(skyVars('lunar-eclipse-february-2027', 'hi', names).p1Time, /^रात 2:42$/)
   assert.match(skyVars('lunar-eclipse-february-2027', 'en', names).p1Time, /^2:42\s?am$/i)
