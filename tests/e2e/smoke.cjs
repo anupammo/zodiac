@@ -403,6 +403,43 @@ async function main() {
       await c.close()
     }
 
+    // The home hero's "Remember": the saved sign is Western (lib/mySign.js). 21 Mar 1990 is
+    // Pisces (Meena) in the Sidereal zodiac and Aries in the Tropical one: a Sidereal answer
+    // offers and saves the Western sign, by name, and the pill follows it; Tropical is unchanged.
+    for (const [lang, sys, want, label, pill] of [
+      ['', 'sidereal', { slug: 'aries', from: 'sidereal' }, 'Save Western sign: Aries', 'Aries'],
+      ['/hi', 'sidereal', { slug: 'aries', from: 'sidereal' }, 'पश्चिमी राशि सहेजें: मेष', 'मेष'],
+      ['/bn', 'sidereal', { slug: 'aries', from: 'sidereal' }, 'পাশ্চাত্য রাশি মনে রাখুন: মেষ', 'মেষ'],
+      ['', 'tropical', { slug: 'aries' }, 'Remember Aries', 'Aries'],
+    ]) {
+      const mc = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' })
+      const home = await mc.newPage()
+      const errs = []
+      home.on('pageerror', (e) => errs.push(e.message))
+      await home.goto(BASE + (lang || '/'), { waitUntil: 'load' })
+      await hydrated(home)
+      await home.fill('#birth-date', '1990-03-21')
+      if (sys === 'sidereal') await home.click('.hf-toggle button:nth-child(2)')
+      await home.click('.hf-cta')
+      const landed = await home.waitForSelector('.zw.is-landed', { timeout: 8000 }).then(() => true).catch(() => false)
+      const shownSlug = landed ? (await home.getAttribute('.zw-me-link', 'href'))?.split('/').pop() : null
+      const btn = home.locator('.zw-caption .kit-mysign')
+      const text = landed ? (await btn.textContent())?.trim() : ''
+      const tag = `[my sign] ${lang || '/'} ${sys} 1990-03-21`
+      ok(landed && shownSlug === (sys === 'sidereal' ? 'pisces' : 'aries') && text === label, `${tag} shows ${shownSlug} and offers "${label}"`, `(${landed} ${shownSlug} "${text}")`)
+      if (landed) await btn.click()
+      await home.waitForFunction(() => document.querySelector('.zw-caption .kit-saved'), null, { timeout: 4000 }).catch(() => {})
+      const saved = await home.evaluate(() => { try { return JSON.parse(localStorage.getItem('zs.mySign')) } catch { return null } })
+      const sameSlot = saved && saved.slug === want.slug && saved.v === 1 && saved.sys === 'tropical' && saved.from === want.from
+      await home.locator('.kit-pill').first().waitFor({ timeout: 4000 }).catch(() => {})
+      const pillText = (await home.locator('.kit-pill').first().textContent().catch(() => '')) || ''
+      const pillHref = await home.locator('.kit-pill').first().getAttribute('href').catch(() => null)
+      ok(sameSlot && pillText.includes(pill) && /sign=aries$/.test(pillHref || '') && !errs.length, `${tag} saves ${want.slug} and the pill says ${pill}`, `(${JSON.stringify(saved)} "${pillText.trim()}" ${pillHref} ${errs.join('|')})`)
+      const savedLabel = (await home.locator('.zw-caption .kit-saved-label').textContent().catch(() => '')) || ''
+      if (sys === 'sidereal') ok(savedLabel.includes(pill), `${tag} the saved label names the Western sign`, `("${savedLabel.trim()}")`)
+      await mc.close()
+    }
+
     // ── The old app's "get the new app" card (components/pwa/OldAppCard.js, docs/MOVE.md) ──
     // The app installed from the old address opens /?source=pwa there and is sent here, outside
     // its scope, where Android draws a browser bar. On the canonical address (localhost counts)

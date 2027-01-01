@@ -127,8 +127,8 @@ tropical sun sign everywhere in the app (daily horoscope, the month-ahead line),
 usually a different sign (tropical = sidereal + about 24°: only about 1 in 5 people who read
 their sidereal-Sun page share the sign). Saving `aries` from Mesha's page would quietly change
 the visitor's sign. Vedic pages use `ui.ctaLeadVedic`, say why (`ui.ctaVedicNote`) and link to
-the Western calculator (`ui.ctaVedicLink`); install and sign-in stay. Storing a system with the
-saved sign would need a data change, out of scope.
+the Western calculator (`ui.ctaVedicLink`); install and sign-in stay. These pages have no birth
+date, so they cannot offer the Western sign instead; the home finder, which has one, does (below).
 
 ## 2. Routes and URLs
 
@@ -705,8 +705,16 @@ stay valid after 2027 (the 2027 pages are never removed).
   Lahiri ayanamsa: `siderealSunSlug` in lib/zodiacLogic.js) instead of fixed ranges, which were
   a day off for 7 signs in most years; this also changes the home finder's Sidereal answer on
   those cusp days (a fix). The ranges in lib/signs.js are now the usual Sankranti days.
-- Home hero (outside this work): its caption's "Remember {sign}" also saves a Sidereal answer
-  as the visitor's sign, as before.
+- Home hero (fixed Jan 2027, branch fx-mysign): a Sidereal answer no longer saves the rashi. Its
+  caption offers the Western sign of the same birth date by name ("Save Western sign: Aries" for
+  21 Mar 1990, Pisces in the Sidereal zodiac; `kit.rememberWestern`, `savedWestern`,
+  `westernSaved`, `westernHint`), computed by `signToRemember` (lib/zodiacLogic.js); when both
+  systems give the same sign the usual "Remember {sign}" shows. The stored value is now
+  `{ slug, v: 1, sys: 'tropical', from? }` (`from: 'sidereal'` when saved from a Sidereal answer);
+  older `{ slug, v: 1 }` values read as before, and a value with another `sys` is ignored.
+  Every other writer (sign pages, the horoscope page, Western yearly pages, the reminder panel,
+  the home Today card's Forget, moving data) writes a tropical slug. The caption's "Today's
+  horoscope" link still opens the rashi's (Western) horoscope for a Sidereal answer: open point.
 - Thin pages before the texts: prevented (noindex, sitemap and hreflang gated by readiness).
 - The ayanamsa fix (separate task) may move the one near-midnight Vedic date; the tool flags it.
 - The stored push sign has no system: the month-ahead line is Western (section 10).

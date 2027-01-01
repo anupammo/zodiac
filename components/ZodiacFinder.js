@@ -6,7 +6,7 @@
 // wheel into view.
 import { useState, useEffect, useRef, useSyncExternalStore } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
-import { getZodiacSign } from '@/lib/zodiacLogic'
+import { getZodiacSign, signToRemember } from '@/lib/zodiacLogic'
 import { getSignBySlug, getAllSlugs } from '@/lib/signs'
 import { scrollBehavior } from '@/lib/motion'
 import { intlLocale } from '@/i18n/routing'
@@ -105,10 +105,14 @@ export default function ZodiacFinder({ traits = {}, defaultSystem = 'tropical', 
     // setUTCFullYear, not Date.UTC: that maps years 0-99 to 1900-1999.
     const at = new Date(0)
     at.setUTCFullYear(y, m - 1, d)
+    // What "Remember" saves: the saved sign is Western everywhere (lib/mySign.js), so a
+    // Sidereal answer offers the Western sign of the same date when that is another sign.
+    const west = sys === 'sidereal' ? signToRemember(birthDate) : slug
+    const keep = west && west !== slug ? { slug: west, name: getSignBySlug(west, locale).name } : null
     const born = new Intl.DateTimeFormat(intlLocale(locale), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(at)
     revealSign({
       i: SLUGS.indexOf(slug), slug, name: sign.name, element: terms(`elements.${sign.element}`), dates,
-      traits: traits[slug] || [], system: sys, birthDate, born,
+      traits: traits[slug] || [], system: sys, birthDate, born, keep,
       wait: scroll ? bringWheelIntoView(inputRef.current) : false, nudge,
     })
     setSaid(t('announce', { sign: sign.name, dates }))

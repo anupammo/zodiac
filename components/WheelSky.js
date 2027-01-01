@@ -456,8 +456,12 @@ export function WheelCaption({ tryAnother, horoscope, system }) {
           onClick={() => me && track('sign_horoscope', me.slug)}>
           {horoscope}<span aria-hidden="true">→</span>
         </Link>
-        {/* The moment of discovery offers "Remember {sign}" (kept on this device only). */}
-        {me && <MySignButton slug={me.slug} name={me.name} className="zw-again" />}
+        {/* The moment of discovery offers "Remember {sign}" (kept on this device only). The saved
+            sign is Western (lib/mySign.js): a Sidereal answer whose date has another Western sign
+            offers that one, by name ("Save Western sign: Aries"), never the rashi (me.keep). */}
+        {me && (me.keep
+          ? <MySignButton slug={me.keep.slug} name={me.keep.name} western={me.name} className="zw-again" />
+          : <MySignButton slug={me.slug} name={me.name} className="zw-again" />)}
       </div>
       {/* Always in the layout (so the slot never changes height); shown for a Sidereal answer. */}
       <p className={`zw-wheel-note${me?.system === 'sidereal' ? ' is-on' : ''}`}>{system}</p>
