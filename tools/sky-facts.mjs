@@ -1,7 +1,8 @@
 // Prints the computed facts behind the sky explainers (/sky/<slug>) in India time.
 // Run: node --import ./tests/alias.mjs tools/sky-facts.mjs
 // tests/unit/sky.test.mjs checks the published facts (lib/sky/explainers.js) against these.
-import { mercuryRetro, lunarEclipse, solarEclipse, ist } from '@/lib/sky/compute.js'
+import { mercuryRetro, lunarEclipse, solarEclipse, makarSankranti, ist } from '@/lib/sky/compute.js'
+import { festivalsOn } from '@/lib/astro/index.js'
 import { SIGNS } from '@/lib/cosmic/data.js'
 import fs from 'node:fs'
 const en = JSON.parse(fs.readFileSync(new URL('../messages/en.json', import.meta.url), 'utf8'))
@@ -35,3 +36,10 @@ console.log(`  visible at greatest eclipse from every listed Indian city: ${allP
 const s = solarEclipse(new Date('2027-02-01T00:00:00Z'))
 console.log(`\nSolar eclipse: ${s.kind}, peak ${ist(s.peak)} IST at ${s.lat.toFixed(1)}, ${s.lon.toFixed(1)}`)
 console.log(`\nMercury shadow: from ${ist(m.shadowFrom)} IST to ${ist(m.shadowTo)} IST`)
+
+console.log('\nMakar Sankranti (Sun enters sidereal Makara, Lahiri ayanamsa as lib/astro)')
+for (const y of [2026, 2027, 2028]) {
+  const k = makarSankranti(y)
+  const kept = [14, 15, 16].map((d) => `${y}-01-${d}`).find((d) => festivalsOn(Date.parse(`${d}T12:00:00+05:30`), 'Asia/Kolkata').some((e) => e.type === 'sankranti' && e.sign === 9))
+  console.log(`  ${y}: enters ${ist(k.ingress)} IST; kept ${kept} (festivalsOn); Sun then ${SIGNS[k.tropicalSign]} ${dms(k.tropicalDeg)} tropical; December solstice ${ist(k.solstice)} IST`)
+}
