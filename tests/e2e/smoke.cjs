@@ -11,7 +11,7 @@
 // saved profile) is checked for missing messages: a MISSING_MESSAGE in the console or a raw
 // "namespace.key" on screen means a client component reads a namespace its route does not
 // send (i18n/clientNamespaces.js). The old app's "get the new app" card (?source=pwa) is checked
-// in all three languages, across a client navigation, a reload and a close.
+// in all three languages, across a client navigation, a reload and a close, and its layout on small phones.
 const { spawn } = require('node:child_process')
 const path = require('node:path')
 
@@ -407,10 +407,33 @@ async function main() {
     // The app installed from the old address opens /?source=pwa there and is sent here, outside
     // its scope, where Android draws a browser bar. On the canonical address (localhost counts)
     // with ?source=pwa in an ordinary browser view the card shows; an installed app never sees it.
-    const OLD_APP = { '': 'Get the new app for the full-screen experience', '/hi': 'पूरी स्क्रीन वाले अनुभव के लिए नया ऐप लें', '/bn': 'পুরো স্ক্রিনের অভিজ্ঞতার জন্য নতুন অ্যাপটি নিন' }
+    const OLD_APP = { '': 'Get the new app for the full-screen experience', '/hi': 'पूरी स्क्रीन पर चलाने के लिए नया ऐप इंस्टॉल करें', '/bn': 'পুরো স্ক্রিনে চালাতে নতুন অ্যাপটি ইনস্টল করুন' }
     const TAB = { '': '/horoscope', '/hi': '/hi/horoscope', '/bn': '/bn/horoscope' }
     const card = (pg) => pg.locator('aside.oa-card')
+    const shown = (pg) => pg.locator('aside.oa-card:not(.is-away)')
     const settle = (pg) => pg.waitForTimeout(1200) // hydration, then the lazily loaded card
+    const STANDALONE = () => {
+      const real = window.matchMedia.bind(window)
+      window.matchMedia = (q) => (/display-mode:\s*standalone/.test(q) ? { matches: true, media: q, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent: () => false } : real(q))
+    }
+    const offer = (outcome = 'dismissed') => {
+      window.__prompted = 0
+      const e = new Event('beforeinstallprompt', { cancelable: true })
+      e.prompt = () => { window.__prompted++ }
+      e.userChoice = Promise.resolve({ outcome })
+      window.dispatchEvent(e)
+    }
+    // Where the card is against what it must never cover, the tab bar and the last footer line.
+    const layout = (pg) => pg.evaluate(() => {
+      const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return b.width && b.height ? { t: Math.round(b.top), b: Math.round(b.bottom), l: Math.round(b.left), r: Math.round(b.right) } : null }
+      const el = document.querySelector('aside.oa-card')
+      const box = r(el)
+      const away = !el || el.classList.contains('is-away') || getComputedStyle(el).visibility === 'hidden'
+      const hit = (o) => Boolean(box && o && o.b > box.t && o.t < box.b && o.r > box.l && o.l < box.r)
+      const keep = [...document.querySelectorAll('.hf-bar, .hf-toggle')].map(r).filter(Boolean)
+      const tab = r(document.querySelector('.tabbar'))
+      return { box, away, covers: !away && keep.some(hit), overTab: Boolean(!away && tab && box && box.b > tab.t), wide: document.documentElement.scrollWidth, vw: innerWidth }
+    })
     for (const lang of ['', '/hi', '/bn']) {
       const oc = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })
       await oc.addInitScript(() => {
@@ -422,31 +445,37 @@ async function main() {
       page.on('pageerror', (e) => errs.push(e.message))
       page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 120)) })
       await page.goto(`${BASE}${lang || ''}/?source=pwa`, { waitUntil: 'load' })
-      await card(page).waitFor({ timeout: 8000 }).catch(() => {})
-      const text = (await card(page).isVisible()) ? (await card(page).innerText()).replace(/\s+/g, ' ') : ''
+      await shown(page).waitFor({ timeout: 8000 }).catch(() => {})
+      const text = (await shown(page).isVisible()) ? (await card(page).innerText()).replace(/\s+/g, ' ') : ''
       ok(text.includes(OLD_APP[lang]), `[old app] ${lang || '/'}?source=pwa shows the card`, `"${text.slice(0, 70)}"`)
       const a11y = await page.evaluate(() => {
         const el = document.querySelector('aside.oa-card')
         const label = el && document.getElementById(el.getAttribute('aria-labelledby'))?.textContent
         const close = el?.querySelector('.oa-close')?.getBoundingClientRect()
-        const tab = document.querySelector('.tabbar')?.getBoundingClientRect()
-        const box = el?.getBoundingClientRect()
-        const cta = document.querySelector('.hf-cta')?.getBoundingClientRect()
-        return { ctaClear: !cta || Math.round(cta.bottom) <= Math.round(box?.top ?? 0), label: Boolean(label), close: close && [Math.round(close.width), Math.round(close.height)], name: el?.querySelector('.oa-close')?.getAttribute('aria-label'),
-          bottom: box && Math.round(box.bottom), tabTop: tab && Math.round(tab.top), wide: document.documentElement.scrollWidth, cls: Math.round(window.__cls * 10000) / 10000 }
+        const toggle = el?.querySelector('.oa-toggle')?.getBoundingClientRect()
+        return { label: Boolean(label), close: close && [Math.round(close.width), Math.round(close.height)], toggle: toggle && Math.round(toggle.height),
+          name: el?.querySelector('.oa-close')?.getAttribute('aria-label'), heading: Boolean(el?.querySelector('h2 > button[aria-expanded="false"]')), cls: Math.round(window.__cls * 10000) / 10000 }
       })
-      ok(a11y.label && a11y.name && a11y.close?.[0] >= 44 && a11y.close?.[1] >= 44, `[old app] ${lang || '/'} card is a labelled aside with a 44 px close button`, JSON.stringify(a11y))
-      ok(a11y.bottom <= a11y.tabTop && a11y.wide <= 390 && a11y.cls < 0.005, `[old app] ${lang || '/'} card sits above the tab bar, fits, no layout shift`, JSON.stringify(a11y))
-      ok(a11y.ctaClear, `[old app] ${lang || '/'} the folded card leaves the date form's button uncovered`, JSON.stringify(a11y))
+      const box = await layout(page)
+      ok(a11y.label && a11y.name && a11y.heading && a11y.close?.[0] >= 44 && a11y.close?.[1] >= 44 && a11y.toggle >= 44, `[old app] ${lang || '/'} card is a labelled aside, a heading button and a 44 px close button`, JSON.stringify(a11y))
+      ok(!box.overTab && box.wide <= 390 && a11y.cls < 0.005 && box.box && box.box.b - box.box.t <= 90, `[old app] ${lang || '/'} compact card above the tab bar, fits, no layout shift`, JSON.stringify({ ...box, cls: a11y.cls }))
+      ok(!box.covers, `[old app] ${lang || '/'} the card leaves the date form uncovered`, JSON.stringify(box))
       ok(!(await page.locator('.pwa-banner').count()), `[old app] ${lang || '/'} no install banner beside the card`)
+      // The steps name this address (never the old one), in this language, with the drawn ⋮.
+      await page.locator('.oa-toggle').click()
+      const steps = await page.evaluate(() => ({ n: document.querySelectorAll('.oa-steps li').length, text: document.querySelector('.oa-steps')?.textContent || '', menu: document.querySelector('.oa-steps svg.oa-menu')?.getAttribute('aria-label'),
+        bringFirst: (() => { const a = document.querySelector('.oa-bring'); const ol = document.querySelector('.oa-steps'); return Boolean(a && ol && (a.compareDocumentPosition(ol) & Node.DOCUMENT_POSITION_FOLLOWING)) })() }))
+      ok(steps.n === 3 && (steps.text.includes(new URL(SITE).host) || steps.text.includes(new URL(BASE).host)) && !steps.text.includes('zodiac-ruddy') && steps.menu && steps.bringFirst,
+        `[old app] ${lang || '/'} "How to switch": three Android steps naming this address, ⋮ named "${steps.menu}", "bring your profiles" before them`, JSON.stringify({ ...steps, text: steps.text.slice(0, 60) }))
+      await page.locator('.oa-toggle').click()
       // A client navigation (the tab bar) keeps it; the query is gone, the tab remembers.
       await page.locator(`.tabbar a[href="${TAB[lang]}"]`).click()
       await page.waitForURL(BASE + TAB[lang])
-      await page.waitForTimeout(500)
-      ok(await card(page).isVisible(), `[old app] ${lang || '/'} card survives a client navigation`)
+      await page.waitForTimeout(700)
+      ok(await shown(page).isVisible(), `[old app] ${lang || '/'} card survives a client navigation`)
       await page.reload({ waitUntil: 'load' })
-      await card(page).waitFor({ timeout: 8000 }).catch(() => {})
-      ok(await card(page).isVisible(), `[old app] ${TAB[lang]} card still there after a reload (this tab)`)
+      await shown(page).waitFor({ timeout: 8000 }).catch(() => {})
+      ok(await shown(page).isVisible(), `[old app] ${TAB[lang]} card still there after a reload (this tab)`)
       await page.locator('.oa-close').click()
       const focused = await page.evaluate(() => document.activeElement?.id)
       ok(!(await card(page).count()) && focused === 'main', `[old app] ${TAB[lang]} close hides it and keeps focus on the page`, `(${focused})`)
@@ -459,15 +488,84 @@ async function main() {
       ok(!errs.length, `[old app] ${lang || '/'} no console or page errors`, errs.slice(0, 3).join(' | '))
       await oc.close()
     }
+    // Small phones (where the date form is in the first screen) and desktop, with and without the
+    // browser's install prompt: the card never covers the form, stays above the tab bar, and shows
+    // once the form scrolls by; the footer's last line can scroll clear of it.
+    for (const [w, h] of [[320, 568], [360, 640], [360, 740], [390, 844], [1280, 800]]) {
+      for (const withPrompt of [false, true]) {
+        for (const lang of withPrompt ? [''] : ['', '/hi']) {
+          const oc = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' })
+          const page = await oc.newPage()
+          const label = `[old app ${w}x${h}${withPrompt ? ' prompt' : ''}${lang ? ` ${lang}` : ''}]`
+          await page.goto(`${BASE}${lang}/?source=pwa`, { waitUntil: 'load' })
+          await card(page).waitFor({ state: 'attached', timeout: 8000 }).catch(() => {})
+          if (withPrompt) { await page.evaluate(offer); await page.locator('.oa-install').waitFor({ state: 'attached', timeout: 4000 }).catch(() => {}) }
+          await page.waitForTimeout(500)
+          const top = await layout(page)
+          ok(top.box && !top.covers && !top.overTab && top.wide <= w, `${label} first screen: the card doesn't cover the date form or the tab bar`, JSON.stringify(top))
+          await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+          await page.waitForTimeout(600)
+          const end = await page.evaluate(() => {
+            const el = document.querySelector('aside.oa-card')
+            const links = [...document.querySelectorAll('footer a, footer p')].filter((n) => n.getBoundingClientRect().height)
+            const last = links[links.length - 1]?.getBoundingClientRect()
+            return { away: el.classList.contains('is-away'), top: Math.round(el.getBoundingClientRect().top), left: Math.round(el.getBoundingClientRect().left), lastBottom: last && Math.round(last.bottom), lastRight: last && Math.round(last.right) }
+          })
+          ok(!end.away && end.lastBottom <= end.top, `${label} scrolled to the end: the card shows, the footer's last line above it`, JSON.stringify(end))
+          if (withPrompt) ok(await page.locator('.oa-install').isVisible(), `${label} the install button is in the card`)
+          await oc.close()
+        }
+      }
+    }
+    {
+      // Offline: the pill sits above the card, never on it.
+      const oc = await browser.newContext({ viewport: { width: 360, height: 740 }, serviceWorkers: 'block' })
+      const page = await oc.newPage()
+      await page.goto(`${BASE}/horoscope?source=pwa`, { waitUntil: 'load' })
+      await shown(page).waitFor({ timeout: 8000 }).catch(() => {})
+      await oc.setOffline(true)
+      await page.evaluate(() => window.dispatchEvent(new Event('offline')))
+      await page.locator('.net-status-offline').waitFor({ timeout: 4000 }).catch(() => {})
+      await page.waitForTimeout(300)
+      const o = await page.evaluate(() => {
+        const a = document.querySelector('aside.oa-card')?.getBoundingClientRect()
+        const p = document.querySelector('.net-status-offline')?.getBoundingClientRect()
+        return { card: a && [Math.round(a.top), Math.round(a.bottom)], pill: p && [Math.round(p.top), Math.round(p.bottom)] }
+      })
+      ok(o.card && o.pill && o.pill[1] <= o.card[0], '[old app] offline: the pill sits above the card', JSON.stringify(o))
+      await oc.setOffline(false)
+      await oc.close()
+    }
     {
       const oc = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })
       const page = await oc.newPage()
       await page.goto(`${BASE}/`, { waitUntil: 'load' })
       await settle(page)
       ok(!(await card(page).count()), '[old app] / without ?source=pwa: no card')
+      // A ?source=pwa link shared on WhatsApp (or any page) has that page's referrer: no card.
+      await page.goto(`${BASE}/?source=pwa`, { waitUntil: 'load', referer: 'https://l.wl.co/' })
+      await settle(page)
+      ok(!(await card(page).count()), '[old app] a shared ?source=pwa link opened from another page: no card')
       await page.goto(`${BASE}/today?source=pwa-shortcut`, { waitUntil: 'load' })
-      await card(page).waitFor({ timeout: 8000 }).catch(() => {})
-      ok(await card(page).isVisible(), '[old app] /today?source=pwa-shortcut (an old-app shortcut) shows the card')
+      await shown(page).waitFor({ timeout: 8000 }).catch(() => {})
+      ok(await shown(page).isVisible(), '[old app] /today?source=pwa-shortcut (an old-app shortcut) shows the card')
+      // "Open in Chrome": a new tab on the same device (no query, no tab memory) still has the steps.
+      const chrome = await oc.newPage()
+      await chrome.goto(`${BASE}/horoscope`, { waitUntil: 'load' })
+      await shown(chrome).waitFor({ timeout: 8000 }).catch(() => {})
+      ok(await shown(chrome).isVisible() && !(await chrome.locator('.pwa-banner').count()), '[old app] after the old app opened, an ordinary tab on the device still shows the card (Open in Chrome), no banner')
+      await oc.close()
+    }
+    {
+      // The old address marks its redirects (?via=old): that is the old app even if its view
+      // reports standalone, the mark leaves the address bar, and the device isn't taken for the new app.
+      const oc = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })
+      const old = await oc.newPage()
+      await old.addInitScript(STANDALONE)
+      await old.goto(`${BASE}/horoscope?source=pwa&via=old`, { waitUntil: 'load' })
+      await shown(old).waitFor({ timeout: 8000 }).catch(() => {})
+      const st = await old.evaluate(() => ({ url: location.pathname + location.search, newApp: localStorage.getItem('zs-newapp') }))
+      ok(await shown(old).isVisible() && st.url === '/horoscope?source=pwa' && st.newApp === null, '[old app] ?via=old in a view that reports standalone: the card, the mark removed, not taken for the new app', JSON.stringify(st))
       await oc.close()
     }
     {
@@ -475,10 +573,7 @@ async function main() {
       // on this device's old icon doesn't show it either. (emulateMedia has no display-mode.)
       const oc = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })
       const app = await oc.newPage()
-      await app.addInitScript(() => {
-        const real = window.matchMedia.bind(window)
-        window.matchMedia = (q) => (/display-mode:\s*standalone/.test(q) ? { matches: true, media: q, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent: () => false } : real(q))
-      })
+      await app.addInitScript(STANDALONE)
       await app.goto(`${BASE}/?source=pwa`, { waitUntil: 'load' })
       await settle(app)
       ok(!(await card(app).count()), '[old app] standalone display mode (the new app): no card')
@@ -490,17 +585,49 @@ async function main() {
       await oc.close()
     }
     {
+      // Storage blocked: a close couldn't be kept, so no card (and no errors).
+      const oc = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })
+      await oc.addInitScript(() => {
+        const thrower = { getItem() { throw new Error('blocked') }, setItem() { throw new Error('blocked') }, removeItem() { throw new Error('blocked') } }
+        Object.defineProperty(window, 'localStorage', { get: () => thrower })
+        Object.defineProperty(window, 'sessionStorage', { get: () => thrower })
+      })
+      const page = await oc.newPage()
+      const errs = []
+      page.on('pageerror', (e) => errs.push(e.message))
+      await page.goto(`${BASE}/horoscope?source=pwa`, { waitUntil: 'load' })
+      await settle(page)
+      ok(!(await card(page).count()) && !errs.length, '[old app] storage blocked: no card, no page errors', errs.slice(0, 2).join(' | '))
+      await oc.close()
+    }
+    {
+      // An iPhone's old home-screen app: Safari's steps, the Share icon named, no "bring" link
+      // (a web clip keeps its own storage).
+      const oc = await browser.newContext({ ...require('playwright').devices['iPhone SE'], serviceWorkers: 'block' })
+      const page = await oc.newPage()
+      await page.goto(`${BASE}/horoscope?source=pwa`, { waitUntil: 'load' })
+      await shown(page).waitFor({ timeout: 8000 }).catch(() => {})
+      await page.locator('.oa-toggle').click().catch(() => {})
+      const ios = await page.evaluate(() => ({ n: document.querySelectorAll('.oa-steps li').length, text: document.querySelector('.oa-steps')?.textContent || '', share: document.querySelector('.oa-steps [role="img"].fa-arrow-up-from-bracket')?.getAttribute('aria-label'), bring: document.querySelectorAll('.oa-bring').length }))
+      ok(ios.n === 3 && ios.text.includes('Safari') && ios.share && !ios.bring, '[old app] iPhone: three Safari steps, Share named, no bring link', JSON.stringify({ ...ios, text: ios.text.slice(0, 50) }))
+      await oc.close()
+    }
+    {
+      // A desktop app window of the old address: desktop steps, not Android's.
+      const oc = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' })
+      const page = await oc.newPage()
+      await page.goto(`${BASE}/horoscope?source=pwa`, { waitUntil: 'load' })
+      await shown(page).waitFor({ timeout: 8000 }).catch(() => {})
+      await page.locator('.oa-toggle').click().catch(() => {})
+      const text = await page.locator('.oa-steps').textContent().catch(() => '')
+      ok(/Chrome or Edge/.test(text) && /address bar/.test(text) && !/press and hold/.test(text), '[old app] desktop: desktop steps', `"${text.slice(0, 80)}"`)
+      await oc.close()
+    }
+    {
       // When the browser offers its install prompt: one tap in the card, and the generic install
       // banner (which would show here for an engaged visitor) stays away.
       const oc = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })
       await oc.addInitScript(() => { try { localStorage.setItem('pwa-visits', '5') } catch {} })
-      const offer = () => {
-        window.__prompted = 0
-        const e = new Event('beforeinstallprompt', { cancelable: true })
-        e.prompt = () => { window.__prompted++ }
-        e.userChoice = Promise.resolve({ outcome: 'dismissed' })
-        window.dispatchEvent(e)
-      }
       const plain = await oc.newPage()
       await plain.goto(`${BASE}/`, { waitUntil: 'load' })
       await settle(plain)
@@ -510,7 +637,7 @@ async function main() {
       await plain.close()
       const page = await oc.newPage()
       await page.goto(`${BASE}/?source=pwa`, { waitUntil: 'load' })
-      await card(page).waitFor({ timeout: 8000 }).catch(() => {})
+      await shown(page).waitFor({ timeout: 8000 }).catch(() => {})
       await page.evaluate(offer)
       const btn = page.locator('.oa-install')
       await btn.waitFor({ timeout: 4000 }).catch(() => {})
@@ -518,11 +645,24 @@ async function main() {
       await btn.click().catch(() => {})
       ok(await page.evaluate(() => window.__prompted) === 1, '[old app] Install opens the browser\'s install prompt')
       await page.waitForTimeout(300)
-      const how = page.locator('.oa-how')
+      const how = page.locator('.oa-toggle')
+      const after = await page.evaluate(() => ({ focus: document.activeElement?.classList.contains('oa-toggle'), install: document.querySelectorAll('.oa-install').length }))
       const folded = !(await page.locator('.oa-steps').isVisible()) && (await how.getAttribute('aria-expanded')) === 'false'
       await how.click()
-      ok(folded && (await how.getAttribute('aria-expanded')) === 'true' && (await page.locator('.oa-steps li:visible').count()) === 3 && !(await page.locator('.pwa-banner').count()),
-        '[old app] after a declined prompt "How to switch" unfolds the three steps, still no banner')
+      ok(after.focus && !after.install && folded && (await how.getAttribute('aria-expanded')) === 'true' && (await page.locator('.oa-steps li:visible').count()) === 3 && !(await page.locator('.pwa-banner').count()),
+        '[old app] after a declined prompt: focus on "How to switch", which unfolds the three steps, still no banner', JSON.stringify(after))
+      await page.close()
+      // Accepted: focus and an announcement move to "installed, now remove the old one".
+      const acc = await oc.newPage()
+      await acc.goto(`${BASE}/horoscope?source=pwa`, { waitUntil: 'load' })
+      await shown(acc).waitFor({ timeout: 8000 }).catch(() => {})
+      await acc.evaluate(offer, 'accepted')
+      await acc.locator('.oa-install').click().catch(() => {})
+      await acc.waitForTimeout(500)
+      const done = await acc.evaluate(() => ({ focus: document.activeElement?.classList.contains('oa-done'), text: document.activeElement?.textContent || '',
+        said: [...document.querySelectorAll('[role="status"][aria-live="polite"]')].map((n) => n.textContent).join(' | '),
+        order: (() => { const a = document.querySelector('.oa-bring'); const d = document.querySelector('.oa-done'); return Boolean(a && d && (a.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING)) })() }))
+      ok(done.focus && /installed/.test(done.text) && done.said.includes('installed') && done.order, '[old app] accepted: focus and an announcement on "installed", after "bring your profiles first"', JSON.stringify({ ...done, said: done.said.slice(0, 80) }))
       await oc.close()
     }
 

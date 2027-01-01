@@ -744,9 +744,11 @@ html:is([lang='hi'], [lang='bn']) :is(.page-title, .hero-title) { line-height: 1
 
 /* ── The old app's "get the new app" card (components/pwa/OldAppCard.js) ── */
 /* Fixed, drawn after hydration: it never moves the page (no layout shift, the LCP is untouched).
-   Above the tab bar on phones (like the update toast), bottom centre on desktop; at the bottom,
-   so it never meets the New Year wish at the top of the home hero. Scrolls inside itself on
-   very short screens instead of covering them. */
+   A compact bar (icon, title, "How to switch", close) above the tab bar on phones, bottom right
+   on desktop; at the bottom, so it never meets the New Year wish at the top of the home hero.
+   .is-away hides it while it would cover the date form (OldAppCard measures); while it shows,
+   html.has-oa-card keeps room for it under the page, and html.oa-card-shown lifts the offline pill
+   above it (--oa-card-h is its height). Scrolls inside itself on very short screens once unfolded. */
 .oa-card {
   position: fixed;
   left: 0;
@@ -754,11 +756,11 @@ html:is([lang='hi'], [lang='bn']) :is(.page-title, .hero-title) { line-height: 1
   margin-inline: auto;
   bottom: max(1rem, env(safe-area-inset-bottom));
   z-index: 1040;
-  width: min(calc(100vw - 24px), 480px);
+  width: min(calc(100vw - 16px), 480px);
   max-height: calc(100svh - 72px - 88px - env(safe-area-inset-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0.6rem 0.25rem 0.35rem 0.75rem;
+  padding: 0.3rem 0.1rem 0.3rem 0.6rem;
   background: rgba(16, 4, 36, 0.97);
   border: 1px solid rgba(245, 208, 96, 0.35);
   border-radius: var(--r-sm);
@@ -767,34 +769,43 @@ html:is([lang='hi'], [lang='bn']) :is(.page-title, .hero-title) { line-height: 1
   box-shadow: 0 8px 32px rgba(0,0,0,0.55);
   color: var(--color-text-primary);
   animation: result-in var(--dur-3) var(--ease-out);
+  transition: opacity var(--dur-2, 0.2s) var(--ease-out), visibility 0s linear 0s;
 }
+.oa-card.is-away { visibility: hidden; opacity: 0; pointer-events: none; transition: opacity var(--dur-2, 0.2s) var(--ease-out), visibility 0s linear var(--dur-2, 0.2s); }
 @media (max-width: 991.98px) { .oa-card { bottom: calc(72px + env(safe-area-inset-bottom)); } }
-@media (prefers-reduced-motion: reduce) { .oa-card { animation: none; } }
-.oa-head { display: flex; align-items: flex-start; gap: 0.65rem; }
-.oa-icon { width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0; margin-top: 0.15rem; }
-.oa-text { flex: 1 1 auto; min-width: 0; padding-top: 0.1rem; }
-.oa-title { margin: 0; font-family: var(--font-body); font-weight: 700; font-size: var(--fs-subhead); line-height: 1.3; color: var(--color-text-primary); }
-.oa-body { margin: 0.2rem 0 0; font-size: var(--fs-footnote); line-height: 1.4; color: var(--color-text-muted); }
-.oa-close { flex-shrink: 0; width: 44px; height: 44px; margin: -0.35rem 0 0; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 0; border-radius: 50%; color: var(--color-text-muted); font-size: 1.1rem; }
+@media (min-width: 992px) { .oa-card { left: auto; right: 1rem; margin: 0; width: 400px; } }
+@media (prefers-reduced-motion: reduce) { .oa-card, .oa-card.is-away { animation: none; transition: none; } }
+.oa-head { display: flex; align-items: center; gap: 0.5rem; }
+.oa-icon { width: 28px; height: 28px; border-radius: 7px; flex-shrink: 0; }
+.oa-heading { flex: 1 1 auto; min-width: 0; margin: 0; font-size: inherit; }
+.oa-toggle { display: block; width: 100%; min-height: 44px; padding: 0.15rem 0; background: transparent; border: 0; color: inherit; text-align: start; }
+.oa-title { display: block; font-family: var(--font-body); font-weight: 700; font-size: var(--fs-footnote); line-height: 1.3; color: var(--color-text-primary); }
+.oa-how { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.1rem; color: var(--color-gold-light); font-weight: 700; font-size: var(--fs-footnote); line-height: 1.3; }
+.oa-toggle:hover .oa-how { text-decoration: underline; }
+.oa-close { flex-shrink: 0; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 0; border-radius: 50%; color: var(--color-text-muted); font-size: 1.1rem; }
 .oa-close:hover { color: var(--color-text-primary); }
 .oa-close:active { background: rgba(255, 255, 255, 0.08); }
-.oa-actions { margin: 0.35rem 0.5rem 0 calc(36px + 0.65rem); display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
+.oa-actions { margin: 0.1rem 0.5rem 0.2rem calc(28px + 0.5rem); }
 .oa-install { min-height: 44px; padding-inline: 1.1rem; font-weight: 700; }
-.oa-how { min-height: 44px; display: inline-flex; align-items: center; gap: 0.45rem; padding: 0 0.15rem; background: transparent; border: 0; color: var(--color-gold-light); font-weight: 700; font-size: var(--fs-subhead); }
-.oa-how:hover { text-decoration: underline; }
+.oa-install[aria-disabled] { opacity: 0.65; }
 .oa-chev { font-size: 0.75em; transition: transform var(--dur-2, 0.2s) var(--ease-out); }
 .oa-chev.is-open { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .oa-chev { transition: none; } }
-.oa-more { margin: 0.15rem 0.5rem 0 calc(36px + 0.65rem); }
+.oa-more { margin: 0 0.5rem 0.2rem calc(28px + 0.5rem); }
 .oa-more[hidden] { display: none; }
-.oa-small { margin: 0; font-size: var(--fs-footnote); line-height: 1.4; color: var(--color-text-muted); }
-.oa-line + .oa-line, .oa-steps + .oa-line { margin-top: 0.35rem; }
-.oa-steps { margin: 0; padding-inline-start: 1.1rem; font-size: var(--fs-footnote); line-height: 1.45; color: var(--color-text-primary); }
+.oa-small { margin: 0; font-size: var(--fs-footnote); line-height: 1.45; color: var(--color-text-muted); }
+.oa-line + .oa-line, .oa-line + .oa-steps { margin-top: 0.35rem; }
+.oa-done { color: var(--color-text-primary); }
+.oa-done:focus { outline: none; }
+.oa-done:focus-visible { outline: 2px solid var(--color-gold-light); outline-offset: 2px; }
+.oa-steps { margin: 0; padding-inline-start: 1.1rem; font-size: var(--fs-footnote); line-height: 1.5; color: var(--color-text-primary); }
+html[lang='bn'] .oa-steps { list-style-type: bengali; }
 .oa-steps li + li { margin-top: 0.25rem; }
 .oa-steps li::marker { color: var(--color-gold); font-weight: 700; }
+.oa-menu { display: inline-block; width: 0.42em; height: 1.05em; margin-inline: 0.3em; vertical-align: -0.15em; fill: currentColor; }
 .oa-bring { display: inline-block; min-height: 44px; padding: 0.7rem 0 0.55rem; color: var(--color-gold-light); font-weight: 600; text-decoration: none; }
 .oa-bring:hover { text-decoration: underline; }
-.oa-close:focus-visible, .oa-how:focus-visible, .oa-bring:focus-visible { outline: 2px solid var(--color-gold-light); outline-offset: 2px; }
+.oa-close:focus-visible, .oa-toggle:focus-visible, .oa-bring:focus-visible { outline: 2px solid var(--color-gold-light); outline-offset: 2px; }
 html.has-app-toast .oa-card, html.offline-page .oa-card { display: none !important; }
 
 /* ── Update toast and offline pill (components/AppUpdate.js, NetworkStatus.js) ── */
@@ -824,6 +835,9 @@ html.has-app-toast .net-status-region { bottom: calc(max(1rem, env(safe-area-ins
   html.has-app-toast .net-status-region { bottom: calc(72px + env(safe-area-inset-bottom) + var(--app-toast-h, 60px) + 8px); }
 }
 @media (prefers-reduced-motion: reduce) { .app-toast, .net-status { animation: none; } }
+/* The old-app card shows (components/pwa/OldAppCard.js): the offline pill sits above it. */
+html.oa-card-shown:not(.has-app-toast) .net-status-region { bottom: calc(max(1rem, env(safe-area-inset-bottom)) + var(--oa-card-h, 64px) + 8px); }
+@media (max-width: 991.98px) { html.oa-card-shown:not(.has-app-toast) .net-status-region { bottom: calc(72px + env(safe-area-inset-bottom) + var(--oa-card-h, 64px) + 8px); } }
 
 /* ── Home hero: headline, slim birth-date form, and the wheel ──────────
    Auto margins centre the content in the first screen but, unlike
@@ -1562,6 +1576,9 @@ html:is([lang='hi'], [lang='bn']) .tabbar a { font-size: var(--fs-footnote); lin
 .tabbar a.active i { background: rgba(212, 175, 55, 0.16); transform: none; }
 .tabbar a i.pending { background: rgba(212, 175, 55, 0.10); color: var(--color-gold); }
 @media (max-width: 991.98px) { body { padding-bottom: calc(49px + 0.7rem + 1px + env(safe-area-inset-bottom)); } .pwa-banner { bottom: calc(72px + env(safe-area-inset-bottom)) !important; } }
+/* The old-app card's room under the page, so the footer's last line can scroll clear of it. */
+html.has-oa-card body { padding-bottom: calc(var(--oa-card-h, 64px) + 1.5rem + env(safe-area-inset-bottom)); }
+@media (max-width: 991.98px) { html.has-oa-card body { padding-bottom: calc(49px + 0.7rem + 1px + env(safe-area-inset-bottom) + var(--oa-card-h, 64px) + 8px); } }
 html.offline-page .tabbar { display: none !important; }
 
 /* Home teaser */

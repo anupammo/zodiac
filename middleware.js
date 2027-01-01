@@ -6,6 +6,7 @@ import { CANONICAL_ORIGIN, MOVED_COOKIE, isCanonicalHost } from './lib/move/host
 import { SKY_SLUGS } from './lib/sky/explainers'
 import { isCrawler } from './lib/move/crawler'
 import { isYear, isSlug } from './lib/yearly/years'
+import { markOldApp } from './lib/pwa/oldAppMark'
 
 const intl = createMiddleware(routing)
 const prefixed = new RegExp(`^/(${routing.locales.join('|')})(?=/|$)`)
@@ -40,7 +41,9 @@ function movedAway(request) {
   const crawler = isCrawler(ua)
   // ?move=1: the canonical address's "bring them from the old address" link, so the card can show again.
   if (!crawler && (!request.cookies.has(MOVED_COOKIE) || searchParams.has('move'))) return null
-  return NextResponse.redirect(new URL(`${pathname}${search}`, CANONICAL_ORIGIN), 308)
+  // An app launch (?source=pwa…) gets ?via=old, so the canonical address knows it is the old app
+  // (lib/pwa/oldApp.js) whatever that app's out-of-scope view reports as its display mode.
+  return NextResponse.redirect(new URL(`${pathname}${markOldApp(search)}`, CANONICAL_ORIGIN), 308)
 }
 
 export default function middleware(request) {

@@ -45,25 +45,46 @@ address) instead of full screen. No code can remove that bar; only installing th
 the canonical address can.
 
 So the canonical address shows a small card, **Get the new app for the full-screen experience**
-(`components/pwa/OldAppCard.js`, en/hi/bn strings in `messages/*.json` `oldApp`):
+(`components/pwa/OldAppCard.js`, en/hi/bn strings in `messages/*.json` `oldApp`). The rules are
+`lib/pwa/oldApp.js` (`tests/unit/oldApp.test.mjs`):
 
 | | |
 | --- | --- |
-| When | Canonical host, the query has `source=pwa` or `source=pwa-shortcut` (or the referrer is `android-app://org.chromium.webapk…`), and the page is **not** running as an app: `display-mode` is none of standalone, minimal-ui, fullscreen, window-controls-overlay, and `navigator.standalone` is not true. A real install of the new app runs standalone, so it never sees the card. The rule is `oldAppState` in `lib/pwa/oldApp.js` (`tests/unit/oldApp.test.mjs`). |
-| Remembered | `sessionStorage` `zs-oldapp`: the card stays through client navigations and reloads of that tab (the URL is left alone). |
-| Never | Once the new app has run standalone on this device (`localStorage` `zs-newapp`, set on every standalone page load and on `appinstalled`); on an old address (it has its own sheet). |
-| Close | 44 px close button; hidden for 7 days (`localStorage` `zs-oldapp-dismissed`); focus goes to `<main>`. |
-| Install | If the browser has offered its install prompt (kept by `components/InstallPrompt.js` as `installOffer()`, or arriving later), one **Install the new app** button; once accepted, the card says to remove the old app. **How to switch** (folded, so the card stays small over the page) unfolds the steps: Android: open the address in Chrome (⋮ > Open in Chrome, since the custom-tab view may never offer the prompt), ⋮ > Install app, then remove the old app (press and hold its icon > Uninstall); iOS: open it in Safari, Share > Add to Home Screen, delete the old icon. |
-| Data | Under the steps. With a move record on this phone (`zs.move`): "Your moved profiles are already here". Without one (Android): a link to the old address's move sheet (`/?move=1`). Installing from Chrome keeps the canonical origin's data, so nothing else moves. |
+| Marker | When the old address sends an app launch on, it adds `via=old` (`lib/pwa/oldAppMark.js`): the middleware 308 when the query has `source=pwa` or `source=pwa-shortcut`; the silent redirect (`lib/move/client.js` `startMove`) also when the old page runs as the app (standalone inside the old app's own scope, which only the old address can see). Only the old address adds it, so `via=old` means "the old app" **whatever display mode the out-of-scope view reports**. The card removes it from the address bar (`history.replaceState`) once read, so copied links don't carry it. |
+| When | Canonical host and one of: `via=old`; or `source=pwa`/`pwa-shortcut` with an empty referrer (or the WebAPK's `android-app://org.chromium.webapk…`, or the old address) while the page is **not** running as an app (no standalone, minimal-ui, fullscreen, window-controls-overlay, `navigator.standalone`). A `?source=pwa` link shared or bookmarked and opened from another app or page has that page's referrer and shows nothing. |
+| Remembered | `sessionStorage` `zs-oldapp`: the card stays through client navigations and reloads of that tab. `localStorage` `zs-oldapp-seen` (time): for a day after, any ordinary tab on the device shows the card too, so after **Open in Chrome** (the custom-tab view and Chrome share this origin's storage) the install steps are still there. |
+| New app | A page running as an app **with no old-app marker** (no `via=old`, not remembered in the tab) is the new app: `localStorage` `zs-newapp`, also set on `appinstalled`. From then on the card never shows on this device. It is never set in a tab marked as the old app. |
+| Close | 44 px close button; hidden for 7 days (`localStorage` `zs-oldapp-dismissed`); focus goes to `<main>`. With storage blocked (a close couldn't be kept) the card doesn't show. |
+| Install | If the browser has offered its install prompt (kept by `components/InstallPrompt.js` as `installOffer()`, or arriving later), an **Install the new app** button under the bar. It stays (disabled) while the browser asks; once accepted, focus moves to "The new app is installed. Now remove the old one…" (also announced). **How to switch** (the bar's title is the button; folded, so the bar stays small) unfolds the steps. Android: open the address in Chrome (⋮ > Open in Chrome, since the custom-tab view may never offer the prompt), ⋮ > Install app (or Add to Home screen), then remove the old app (press and hold > Uninstall). iOS: open it in Safari, Share > Add to Home Screen, delete the old icon. Desktop (an app window of the old address redirects too): open it in Chrome or Edge, the install icon in the address bar, then ⋮ > Uninstall in the old app's window. The ⋮ is drawn (named "menu" for screen readers). |
+| Data | Before the steps (and before "remove the old one" once installed). With a move record on this device (`zs.move`): "Your moved profiles are already here". Without one (not iOS): "Before you remove the old app, bring its profiles over", a link to the old address's move sheet (`/?move=1`). Installing from Chrome keeps the canonical origin's data, so nothing else moves. |
+| Layout | A compact fixed bar above the tab bar (bottom right on desktop), drawn after hydration, so it never moves the page or the LCP and never meets the New Year wish at the top of the home hero. It steps aside (hidden) while it would cover the home or yearly date form (`.hf-bar`, `.hf-toggle`, or any `[data-oa-clear]`), which on short phones is in the first screen, and comes back once that scrolls by. While it is up, `html.has-oa-card` keeps room for it under the page (the footer stays reachable); while it shows, `html.oa-card-shown` lifts the offline pill above it (`--oa-card-h`). Hidden while the update toast shows and on the offline page. |
 | Install banner | `InstallPrompt` never shows in an old-app tab (`isOldAppView`), even after the card is closed: the two never show together. |
-| Analytics | `track('old_app', 'shown' \| 'install' \| 'dismiss' \| 'bring')`; `shown` once per tab. |
+| Analytics | `track('old_app', 'shown' \| 'install' \| 'dismiss' \| 'bring')`; `shown` once per tab, when it first shows. |
+
+What it can't know (check on a device after each Chrome or iOS release that changes this):
+
+- **Android WebAPK.** Whether the out-of-scope view reports `display-mode: standalone` has not been
+  checked on a device (chrome://inspect on the old app's view: `matchMedia('(display-mode:
+  standalone)').matches`). The `via=old` marker makes the card independent of it for every launch
+  that passes through the old address, which is all of them; only the `?source=pwa` fallback relies
+  on the display mode.
+- **iOS is best-effort.** A web clip keeps the URL it was saved with: builds from 18 April to
+  15 May 2026 had `start_url` `/` (no `source`), and older iOS versions save the page's address
+  rather than the manifest's. The clip also has its own storage, apart from Safari's. Without the
+  `zs_moved` cookie in the clip, the old page runs there first: with nothing to move, its silent
+  redirect sees it running standalone and marks it, so it is detected; with data, it shows the move
+  sheet (whose page gives the same install steps). With the cookie (data moved inside the clip) and
+  a `/` start URL, the 308 carries no marker and the card doesn't show.
+- A real install's first launch always runs standalone with no marker, so it is never taken for
+  the old app.
 
 Cost: `components/pwa/OldAppGate.js` (in `LocaleDocument`, every page) is a few storage reads after
-hydration; the card itself is a separate chunk loaded only when it shows. It is fixed above the
-tab bar (bottom centre on desktop), drawn after hydration, so it never moves the page or the LCP and
-never meets the New Year wish at the top of the home hero. `tests/e2e/smoke.cjs` checks it in
-en/hi/bn, through a client navigation, a reload and a close, with no query (no card), and with an
-emulated standalone display mode (no card).
+hydration; the card itself is a separate chunk loaded only when it shows. Its strings are in the
+`oldApp` document namespace (about 0.5 kB gzipped in each page's HTML). `tests/e2e/smoke.cjs`
+checks it in en/hi/bn, through a client navigation, a reload and a close, with no query, with a
+shared link's referrer, and with an emulated standalone display mode (no card; with `via=old`, the
+card), and its layout at 320x568, 360x640, 360x740, 390x844 and 1280x800, with and without an
+install prompt: the date form stays uncovered, the footer reachable, the offline pill above it.
 
 ## Which host is canonical
 
@@ -97,7 +118,7 @@ emulated standalone display mode (no card).
 | localStorage | `zs.push.ask` (reminder soft ask), `zs.push.opens` (open times for the timing hint), `zs.push.hint` | **Yes** (they don't make the sheet appear on their own) |
 | localStorage | `zs.analytics` (opt-out), `zs.a.first` (first-visit day) | **Yes** (an opt-out anywhere stays off; the earlier first day wins) |
 | localStorage | `zodiacsign.account` (who was signed in, sync version) | No: the session cookie belongs to the old host, so the person signs in again here; the phone's data then merges into the account as on any first sign-in |
-| localStorage | `zodiacsign.backupNudge`, `pwa-visits`, `pwa-dismissed`, `zs-warm-checked`, `zs.a.day`, `zs.push.seen`, `zs-oldapp-dismissed`, `zs-newapp` | No: device nudges and caches that should start fresh here (the install banner especially) |
+| localStorage | `zodiacsign.backupNudge`, `pwa-visits`, `pwa-dismissed`, `zs-warm-checked`, `zs.a.day`, `zs.push.seen`, `zs-oldapp-dismissed`, `zs-oldapp-seen`, `zs-newapp` | No: device nudges and caches that should start fresh here (the install banner especially) |
 | sessionStorage | `zs-err`, `zs-chunk-reload`, `zs-sw-updated`, `zs-sw-reload`, `pwa-visits`, `pwa-banner-counted`, `zs-move-later`, `zs-oldapp`, `zs-oldapp-counted` | No: per tab |
 | Cache Storage | `zs-app`: `/__zs/moved.json` (written on the old address by the move, read by its service worker), `/__zs/status.json` (notification lines, rebuilt from the data by `StatusSync` on every page), `/__zs/ops.json` ("Done" taps from notifications, applied by `StatusSync` when the old page opens, so they are in the logs before the move), `/__zs/pings.json` (notification tap counts waiting to be sent) | No |
 | Cache Storage | `pages`, `pages-rsc`, `start-url`, Workbox precache and runtime caches | No: rebuilt by the new service worker |
