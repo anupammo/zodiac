@@ -127,10 +127,10 @@ async function main() {
     await msgCtx.close()
 
     // The Makar Sankranti explainer in each language: canonical, hreflang and share image point at
-    // the canonical site, the published IST moment (lib/sky/explainers.js) is in the at-a-glance
+    // the canonical site, the published IST moment (lib/sky/explainers.js, from makarSankranti()) is in the at-a-glance
     // list, and the page carries its own published date.
     const SITE = 'https://zodiac.anupammondal.in'
-    for (const [lang, moment] of [['', 'about 9:10 pm IST'], ['/hi', 'लगभग रात 9:10'], ['/bn', 'আনুমানিক রাত ৯:১০']]) {
+    for (const [lang, moment] of [['', 'about 9:11 pm IST'], ['/hi', 'लगभग रात 9:11'], ['/bn', 'আনুমানিক রাত ৯:১১']]) {
       const html = await (await fetch(BASE + lang + SANKRANTI)).text()
       const links = ['en', 'hi', 'bn', 'x-default'].map((h) => `hrefLang="${h}" href="${SITE}${h === 'hi' || h === 'bn' ? `/${h}` : ''}${SANKRANTI}"`)
       const head = [`rel="canonical" href="${SITE}${lang}${SANKRANTI}"`, ...links, `property="og:image" content="${SITE}/og/makar-sankranti-january-2027.png"`]
