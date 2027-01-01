@@ -314,9 +314,11 @@ Tests live in `tests/`: `tests/unit/*.test.mjs`, their fixtures in `tests/fixtur
 - [ ] Read the numbers daily: Claude
 - [ ] Fix the top ten feedback issues: Claude
 - [ ] Launch content: 12 sign posts, Sankranti card, 3 short videos: You
+- [x] Makar Sankranti explainer page in en, hi and bn (/sky/makar-sankranti-january-2027): Claude
+- [x] Ready-to-paste Sankranti and Mercury retrograde posts in en, hi and bn (docs/SOCIAL_POSTS.md): Claude
 
 ### Launch week (from 15 Jan 2027)
-- [ ] Sankranti post on every platform: You
+- [ ] Sankranti post on every platform (texts and times in docs/SOCIAL_POSTS.md): You
 - [ ] Start the daily WhatsApp post: You
 - [ ] Launch-day watch (errors, pushes, new users): Claude
 - [ ] Reach out to ten creators: You
@@ -324,7 +326,7 @@ Tests live in `tests/`: `tests/unit/*.test.mjs`, their fixtures in `tests/fixtur
 ### First 30 days (to 14 Feb 2027)
 - [ ] Set retention targets from real data: You
 - [x] Mercury retrograde explainer page in en, hi and bn (/sky/mercury-retrograde-february-2027): Claude
-- [ ] Mercury retrograde explainer post (9 Feb): You
+- [ ] Mercury retrograde explainer post (9 Feb; texts and times in docs/SOCIAL_POSTS.md): You
 - [x] Lunar eclipse explainer page in en, hi and bn (/sky/lunar-eclipse-february-2027): Claude
 - [ ] AI coach in three languages (choose the AI provider and approve the cost): Claude, after your choice
 - [ ] Android app on Google Play (needs the domain and a Play Console account): Claude
