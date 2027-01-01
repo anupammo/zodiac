@@ -170,3 +170,29 @@ test('(4) a lost invalidation delays within MAX_AGE_MS + one tick, and the remin
   assert.ok(morning, 'morning sent')
   assert.ok(morning.at - (await nextAtOf('c', 'morning') - 86400000) <= 5 * MIN + 1000)
 })
+
+test('(5) a lost invalidation, then another device saves (a good invalidation): the held reminder still goes out', async () => {
+  for (const drop of ['save', 'force']) {
+    await sql`DELETE FROM push_subscriptions`
+    sent.length = 0
+    store = W.memoryStore()
+    const t = T0 + (drop === 'save' ? 2 : 3) * 24 * 60 * MIN // 05:30 India
+    await S.saveSubscription(sub('early', [{ kind: 'morning', time: '09:00' }]), t - 60 * MIN)
+    assert.equal((await tick(t)).ran, false) // root read at t, next wake 09:00
+    store.loseResets(1)
+    await S.saveSubscription(sub('victim', [{ kind: 'morning', time: '06:00' }]), t + 2 * MIN) // lost
+    let victim = null, graced = 0
+    for (let x = t + 5 * MIN; x <= t + 5 * 60 * MIN && !victim; x += 5 * MIN) {
+      if (x === t + 90 * MIN) {
+        if (drop === 'save') await S.saveSubscription(sub('other', [{ kind: 'morning', time: '10:30' }]), x) // invalidates
+        else { const r = await tick(x, { force: true }); graced += r.stats.graced; victim = sent.find((s) => s.endpoint.endsWith('/victim')); continue }
+      }
+      const r = await tick(x)
+      if (r.ran) graced += r.stats.graced
+      victim = sent.find((s) => s.endpoint.endsWith('/victim')) || null
+    }
+    assert.ok(victim, `${drop}: the held 06:00 morning went out`)
+    assert.ok(graced >= 1, `${drop}: through the grace window`)
+    assert.ok(victim.at <= t + 95 * MIN, `${drop}: sent at the first tick after the drop (${(victim.at - t) / MIN} min)`)
+  }
+})
