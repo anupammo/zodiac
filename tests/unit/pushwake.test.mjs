@@ -219,6 +219,22 @@ test('rootGrace: rows due before a fresh root was read get the long window, back
   assert.ok(W.GRACE_LOOKBACK_MS < W.GRACE_STALE_MS)
 })
 
+test('a graced reminder is checked against quiet hours, the local day and the evening cap at send time', () => {
+  // 21:30 India log reminder, quiet 22:00–07:00, held by a stale gate and sent 3 h later (00:30).
+  const due = Date.UTC(2027, 0, 4, 16, 0) // 21:30 IST
+  const base = { kind: 'log', tz: 'Asia/Kolkata', dueAt: due, plannedAt: due, localTime: '21:30', quiet: { start: '22:00', end: '07:00' }, state: {}, staleMs: W.GRACE_STALE_MS }
+  assert.equal(decide({ ...base, nowMs: due + 3 * 60 * MIN }).reason, 'quiet')
+  assert.equal(decide({ ...base, nowMs: due + 20 * MIN }).action, 'send') // on time: planned time rules, as before
+  // No quiet hours: after local midnight it is yesterday's reminder.
+  assert.equal(decide({ ...base, quiet: null, nowMs: due + 3 * 60 * MIN }).reason, 'stale')
+  assert.equal(decide({ ...base, quiet: null, nowMs: due + 2 * 60 * MIN }).action, 'send') // 23:30, same day
+  // A 17:00 mantra held until 19:00 is an evening send: the one-per-evening cap applies.
+  const m = Date.UTC(2027, 0, 4, 11, 30) // 17:00 IST
+  const state = { lastPushAt: Date.UTC(2027, 0, 4, 12, 40), sentDay: '2027-01-04', sentCount: 1 } // an 18:10 IST push
+  const mm = { kind: 'mantra', tz: 'Asia/Kolkata', dueAt: m, plannedAt: m, localTime: '17:00', state, staleMs: W.GRACE_STALE_MS }
+  assert.equal(decide({ ...mm, nowMs: m + 3 * 60 * MIN }).reason, 'cap') // 20:00, 110 min after the last push
+})
+
 test('scheduleChanged outside a request is a no-op, and the test hook sees it', () => {
   W.__setInvalidate(null)
   assert.doesNotThrow(() => W.scheduleChanged('x'))
