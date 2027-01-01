@@ -23,6 +23,12 @@ Integration notes (code side):
 - A station text (2 variants) or an eclipse text (1 per house) already used on a page falls
   back to its plain fact line, so no sentence repeats on a page (Mercury stations 3× a year,
   two Vedic lunar eclipses in Makara). A month's event lines are in date order.
+- A station's event line is two sentences (`stationLine`): the station (or `stationMore`)
+  sentence, which names the date and the house (so it is on one page only), then
+  `stationHouse[house][type][hv]`, what the turn means in that house. The year's stations of
+  a type take the three variants in turn (`hv` = j mod 3, the next free one if the page has
+  used it), so a house sentence is on at most 2 of a system's 12 pages (2027: 5 retrograde
+  and 6 direct stations; tested).
 - Bengali dates use fixed short month names (`২৪ ডিসে`, `১৩ এপ্রিল`) instead of ICU's visarga
   forms; the energy strip and month chips use per-language month labels (`fmt.label`), never a
   code-unit slice that would cut a conjunct.
@@ -336,7 +342,7 @@ languages** (`yearlyReady`).
   instead of the forward texts ("adding fire …"), while variants last (Mars 3, Jupiter and
   Saturn 2 per page); tested.
 - **Event lines**: every station (`station[Body][retro|direct][v]`, then `stationMore[type]` for
-  a body's third: October's Mercury) and eclipse (`eclipse[solar|lunar][house]`, then
+  a body's third: October's Mercury; each followed by `stationHouse[house][type][hv]`) and eclipse (`eclipse[solar|lunar][house]`, then
   `eclipseMore[type]` for a second in the same house: Vedic Makara, 17 Aug). Past those the
   event is left out of the story (its fact line is in the list below). Tested: no event line
   equals a fact line, no sentence repeats anywhere on a page (headline, summary, themes, FAQ
@@ -357,7 +363,7 @@ the hub card / calculator result; `composeSky` the hub's sign-free event list.
 
 Variety across 24 pages × 12 months: the 576 paragraph slots draw from 144 planet and node
 texts × 2 variants in seeded order, with 36 intros and 24 titles keyed by the Sun's house (12
-different per page), 20 station lines, 24 eclipse lines, 48 bullets; the authored per-sign
+different per page), 22 station sentences and 72 station-house sentences, 24 eclipse lines, 48 bullets; the authored per-sign
 summary and themes (24 × ~230 words per language) carry the page's own voice. Two signs never
 share a month's combination of (Sun house, paragraph bodies and houses, events).
 
@@ -378,7 +384,7 @@ down in their report; the integrator changes `schema.js` and tells all three.
 
 ### The exact schema
 
-`content/yearly/schema.js` is the contract (775 texts per language). List every key with its
+`content/yearly/schema.js` is the contract (891 texts per language). List every key with its
 bounds and placeholders: `node --import ./tests/alias.mjs tools/yearly-skeleton.mjs --keys [prefix]`.
 Shape and word targets (English words; hi ×0.8–1.45, bn ×0.7–1.3 of these bounds):
 
@@ -405,7 +411,8 @@ Shape and word targets (English words; hi ×0.8–1.45, bn ×0.7–1.3 of these 
 | `month.lean.{h}[2]`, `month.gentle.{h}[2]` | 48 | 4–14 words | one bullet |
 | `planet.{Mercury,Venus,Mars,Jupiter,Saturn}.{h}[2]` | 120 | 28–58 words | the month paragraphs |
 | `nodes.{h}[2]` | 24 | 30–62 words | Rahu in h, Ketu in h+6 (Vedic) |
-| `station.{Body}.{retro,direct}[2]` | 20 | 12–32 words, needs `{date}` | house via `{area}` / `{house_o}` |
+| `station.{Body}.{retro,direct}[2]`, `stationMore.{retro,direct}` | 22 | 10–28 words, one sentence, needs `{date}` `{house_o}` | `{area}` optional |
+| `stationHouse.{h}.{retro,direct}[3]` | 72 | 8–24 words, one sentence, no placeholders | the turn in house h, any body (talks, messages, plans of the house) |
 | `eclipse.{solar,lunar}.{h}` | 24 | 16–38 words, needs `{date}` | `{kind}` optional |
 | `faq.{system}[5]` | 10 pairs | q 4–18 (needs `{sign}`), a 25–85 | [0] the year [1] best [2] pace [3] Mercury retrograde [4] W: Western or Vedic? / V: Moon or Sun sign? |
 | `fact.*` | 15 | short templates | the "In the sky" and key-date lines |
@@ -476,7 +483,7 @@ Saturn retrograde on 9 August in the 1st, a penumbral lunar eclipse on 17 August
 Best months January, May, June; pace yourself August, October.
 
 Shown **filled in**: in the file, dates, houses and areas are placeholders, e.g.
-`station.Mars.retro[0]` = "Mars turns retrograde on {date} in your {house_o} house of {area}. …",
+`station.Mars.retro[0]` = "Mars turns retrograde on {date} in your {house_o} house of {area}, …",
 `fact.ingress` = "{date}: {planet} enters {sign}, your {house_o} house". Pool texts
 (`month.*`, `planet.*`, `eclipse.*`) must read right for every sign, so they never name one.
 
@@ -498,7 +505,7 @@ Shown **filled in**: in the file, dates, houses and areas are placeholders, e.g.
 - intro `month.intro.10`: "The Sun moves through your 10th house, the part of the chart linked with your aims and how you show up in the wider world. It is a natural time to look at where you want to go this year and to take one visible step towards it."
 - `planet.Jupiter.5`: "Jupiter in your 5th house keeps a warm light on creativity, play and the things you love doing for their own sake. A hobby, a creative project or simply more time for fun can feel especially rewarding now. The joy you make room for tends to grow."
 - `planet.Saturn.1`: "Saturn in your own sign asks for patience with yourself. You may feel more serious, or more aware of your limits. That is not a wall but a blueprint: small commitments you keep now tend to become the backbone of your year."
-- `station.Mars.retro`: "Mars turns retrograde on 10 Jan in your 6th house of daily work and routines. Energy there may feel slower for a while, which suits finishing and repairing before starting fresh."
+- `station.Mars.retro` + `stationHouse.6.retro`: "On 10 Jan, Mars begins a retrograde in your 6th house of daily work and routines, and drive there may turn inward for a while. Daily routines may wobble a little, so rebuild them gently and double-check schedules, lists and small tasks."
 - Lean into (`month.lean.10`): "One clear goal, shared with someone who cheers you on"
 - Go gently with (`month.gentle.1`): "Being harder on yourself than you would be on a friend"
 - In the sky: "Jupiter in your 5th house (creativity and joy)" · "Saturn in your 1st house (self and fresh starts)" · "7 Jan: Venus enters Sagittarius, your 9th house" · "10 Jan: Mars turns retrograde in your 6th house" · "13 Jan: Mercury enters Aquarius, your 11th house" · "20 Jan: the Sun moves into your 11th house (friends and hopes)"
@@ -510,7 +517,7 @@ Shown **filled in**: in the file, dates, houses and areas are placeholders, e.g.
 - `planet.Venus.5`: "Venus joins the Sun in your 5th house, softening the mood and making room for warmth and appreciation. Creative work, time with people you enjoy and small kindnesses tend to feel natural and rewarding, even on busy days."
 - `planet.Mercury.6`: "Mercury moves through your 6th house, a handy time for sorting lists, fixing small problems and improving how your days run. A little planning now can save effort later in the season."
 - `eclipse.solar.5`: "A total solar eclipse on 2 Aug falls in your 5th house. Eclipses often shift attention quickly; notice what you feel drawn to create or let go of, and give it time before acting."
-- `station.Saturn.retro`: "Saturn turns retrograde on 9 Aug in your 1st house of self and fresh starts. The months ahead suit reviewing your commitments and strengthening what already works."
+- `station.Saturn.retro` + `stationHouse.1.retro`: "On 9 Aug, Saturn begins its yearly retrograde in your 1st house of self and fresh starts, a time to revisit duties there and adjust them calmly. Notice how you come across to others now; small changes in how you present yourself can be tried quietly first."
 - `eclipse.lunar.11`: "A penumbral lunar eclipse on 17 Aug touches your 11th house of friendships and hopes. It can show which connections and goals still feel like yours."
 - Lean into (`month.lean.5`): "Making something just because you enjoy it"
 - Go gently with (`month.gentle.7`): "Reading every pause in a close relationship as a problem"
@@ -697,9 +704,10 @@ stay valid after 2027 (the 2027 pages are never removed).
 ## 13. Open points and risks
 
 - Cross-sign reuse (review, Jan 2027): month texts are keyed by house, so a sentence is shared
-  by several sign pages of a system (intro and lean 4 of 12, paragraphs up to 7, station lines
-  on all 12: every page has the year's Mercury stations). Headline, summary, themes, FAQ and
-  the fact lines are per page. More variants per house would lower it further.
+  by several sign pages of a system (intro and lean 4 of 12, paragraphs up to 7; station
+  sentences at most 2 of 12 since the stationHouse texts, was 12). Headline, summary, themes,
+  FAQ and the fact lines are per page. More variants per house would lower it further. Still
+  on all 12 Vedic pages: the `eclipseMore.lunar` line (17 Aug, one text).
 - The hub wheel's "today's sky" is sidereal (Lahiri) on the Vedic hubs (`ZodiacWheel sidereal`).
 - The calculator's sidereal answer is computed for the birth date (Sun at noon IST, less the
   Lahiri ayanamsa: `siderealSunSlug` in lib/zodiacLogic.js) instead of fixed ranges, which were

@@ -4,7 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { signYear, skyYear, allSignYears } from '../../lib/yearly/facts.js'
-import { planSign, composeSign, composeCard, composeSky, yearlyFmt, fill, BACK_N } from '../../lib/yearly/compose.js'
+import { planSign, composeSign, composeCard, composeSky, yearlyFmt, fill, signVars, stationLine, BACK_N } from '../../lib/yearly/compose.js'
 import en from '../../content/yearly/en.js'
 import hi from '../../content/yearly/hi.js'
 import bn from '../../content/yearly/bn.js'
@@ -159,6 +159,32 @@ test('across sign pages: each house text is spread evenly (an intro or lean line
     assert.ok(spread((m) => [m.lean]) <= 4, `${l} ${system}: a lean line on ${spread((m) => [m.lean])} pages`)
     assert.ok(spread((m) => [m.gentle]) <= 7, `${l} ${system}: a gentle line on ${spread((m) => [m.gentle])} pages`)
     assert.ok(spread((m) => m.paras.map((x) => x.text)) <= 7, `${l} ${system}: a paragraph sentence on ${spread((m) => m.paras.map((x) => x.text))} pages`)
+  }
+})
+
+test('across sign pages: station lines are sign-specific (a station sentence on at most 2 of the 12 pages, was 12)', () => {
+  // Each line is the station sentence (date and house: one page) plus its house's sentence
+  // (stationHouse, taken in turn by the year's stations of a type: at most 2 pages).
+  for (const l of LOCALES) for (const system of ['western', 'vedic']) {
+    const fmt = yearlyFmt(l, 2027)
+    const n = new Map()
+    let lines = 0
+    for (const sy of allSignYears(2027).filter((x) => x.system === system)) {
+      const plan = planSign(sy)
+      const sv = signVars(TEXT[l], system, sy.slug, fmt)
+      const page = new Set()
+      for (const m of plan.months) for (const s of m.stations) {
+        const line = stationLine(TEXT[l], system, s, sv, fmt)
+        const parts = sentences(line)
+        assert.equal(parts.length, 2, `${l} ${system} ${sy.slug} ${s.date}: "${line}"`)
+        parts.forEach((x) => page.add(x))
+        lines++
+      }
+      for (const x of page) n.set(x, (n.get(x) || 0) + 1)
+    }
+    assert.equal(lines, 132, `${l} ${system}: 11 station lines a page`)
+    const worst = [...n.entries()].sort((a, b) => b[1] - a[1])[0]
+    assert.ok(worst[1] <= 2, `${l} ${system}: "${worst[0]}" on ${worst[1]} pages`)
   }
 })
 

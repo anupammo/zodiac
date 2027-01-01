@@ -10,6 +10,7 @@
 //   text({ chars: [min, max] })       a string measured in graphemes (titles, descriptions)
 //   ph: ['sign', 'year']              placeholders the text MAY use, written {sign} {year}
 //   req: ['date']                     placeholders the text MUST use
+//   one: true                         a single sentence (no '.', '!', '?' or '।' before the end)
 //   list(n, spec)                     an array of exactly n such strings
 //   pairs(n, q, a)                    an array of exactly n [question, answer] pairs
 //   houses(spec) / signs(spec) / bodies(list, spec) / systems(spec)
@@ -153,16 +154,27 @@ export const SCHEMA = obj({
   }),
   // Rahu in house N with Ketu opposite (N+6): Vedic pages only.
   nodes: houses(list(2, text({ words: [30, 62], ph: SIGN_PH }))),
-  // Stations: the body turns retrograde / direct in a house. House-neutral text using {area}.
+  // Stations: the body turns retrograde / direct in a house. ONE sentence, naming the date and
+  // the house ({house_o}, {area} optional), so it is never the same on two sign pages; the
+  // event line goes on with a stationHouse sentence (below).
   station: bodies(STATION_BODIES, obj({
-    retro: list(2, text({ words: [12, 32], req: ['date'], ph: ['date', 'house', 'house_o', 'area', 'planet', 'planet_g', ...SIGN_PH] })),
-    direct: list(2, text({ words: [12, 32], req: ['date'], ph: ['date', 'house', 'house_o', 'area', 'planet', 'planet_g', ...SIGN_PH] })),
+    retro: list(2, text({ words: [10, 28], req: ['date', 'house_o'], ph: ['date', 'house', 'house_o', 'area', 'planet', 'planet_g', ...SIGN_PH], one: true })),
+    direct: list(2, text({ words: [10, 28], req: ['date', 'house_o'], ph: ['date', 'house', 'house_o', 'area', 'planet', 'planet_g', ...SIGN_PH], one: true })),
   })),
-  // A body's third station of a type in a year (Mercury retrograde three times): one text per type.
+  // A body's third station of a type in a year (Mercury retrograde three times): one text per
+  // type, one sentence with the date and the house, like station.
   stationMore: obj({
-    retro: text({ words: [12, 36], req: ['date', 'planet'], ph: ['date', 'house', 'house_o', 'area', 'planet', 'planet_g', ...SIGN_PH] }),
-    direct: text({ words: [12, 36], req: ['date', 'planet'], ph: ['date', 'house', 'house_o', 'area', 'planet', 'planet_g', ...SIGN_PH] }),
+    retro: text({ words: [10, 28], req: ['date', 'planet', 'house_o'], ph: ['date', 'house', 'house_o', 'area', 'planet', 'planet_g', ...SIGN_PH], one: true }),
+    direct: text({ words: [10, 28], req: ['date', 'planet', 'house_o'], ph: ['date', 'house', 'house_o', 'area', 'planet', 'planet_g', ...SIGN_PH], one: true }),
   }),
+  // What a station means in house h: the sentence after the station (or stationMore) line.
+  // Any body (Mercury's three retrogrades are most of them, so talks, messages and plans of
+  // the house read well), no placeholders. STATION_HOUSE_N variants, used by the year's
+  // stations of a type in turn: a sentence is on at most 2 of a system's 12 pages.
+  stationHouse: houses(obj({
+    retro: list(3, text({ words: [8, 24], one: true })),
+    direct: list(3, text({ words: [8, 24], one: true })),
+  })),
   // Eclipses by the house they fall in.
   // {kind} is an adjective such as 'annular' or 'total': in English it follows 'The' or a date,
   // never 'a' ('a annular'). hi/bn: ui.eclipseKind already reads as a prefix word.

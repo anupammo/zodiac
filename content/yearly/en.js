@@ -1232,58 +1232,204 @@ export default {
   "station": {
     "Mercury": {
       "retro": [
-        "Mercury turns retrograde on {date} in your {house_o} house of {area}. For about three weeks, it suits reviewing, rechecking and finishing rather than starting fresh.",
-        "On {date}, Mercury begins its retrograde in your {house_o} house of {area}. Messages and plans here may need a second look, so leave extra time."
+        "Mercury turns retrograde on {date} in your {house_o} house of {area}, opening about three weeks that suit rechecking and finishing rather than starting fresh.",
+        "On {date}, Mercury begins its retrograde in your {house_o} house of {area}, so messages and plans there may ask for a second look."
       ],
       "direct": [
-        "Mercury turns direct on {date} in your {house_o} house of {area}. Stalled plans may start moving again, though it helps to ease back in slowly.",
-        "From {date}, Mercury moves forward again in your {house_o} house of {area}. Decisions that felt foggy may slowly become clearer."
+        "Mercury turns direct on {date} in your {house_o} house of {area}, and stalled plans there can start moving again at an easy pace.",
+        "From {date}, Mercury moves forward again in your {house_o} house of {area}, and decisions that felt foggy may slowly clear."
       ]
     },
     "Venus": {
       "retro": [
-        "Venus turns retrograde on {date} in your {house_o} house of {area}. It is a time to revisit what you value and who you feel close to.",
-        "On {date}, Venus begins to move backwards in your {house_o} house of {area}. Feelings here may ask for honest reflection before new choices."
+        "Venus turns retrograde on {date} in your {house_o} house of {area}, a time to revisit what you value and who you feel close to.",
+        "On {date}, Venus begins to move backwards in your {house_o} house of {area}, asking for honest reflection before new choices of the heart."
       ],
       "direct": [
-        "Venus turns direct on {date} in your {house_o} house of {area}. Warmth and clarity may gently return in the weeks that follow.",
-        "From {date}, Venus moves forward in your {house_o} house of {area}, and matters of the heart may feel easier to understand."
+        "Venus turns direct on {date} in your {house_o} house of {area}, and warmth and clarity there may gently return.",
+        "From {date}, Venus moves forward in your {house_o} house of {area}, and matters of the heart may feel easier to read."
       ]
     },
     "Mars": {
       "retro": [
-        "Mars turns retrograde on {date} in your {house_o} house of {area}. Energy there may feel slower for a while, which suits finishing and repairing before starting fresh.",
-        "On {date}, Mars begins a retrograde in your {house_o} house of {area}. Drive here may turn inward; patience now can save frustration later."
+        "Mars turns retrograde on {date} in your {house_o} house of {area}, so energy there may slow for a while, which suits finishing and repairing.",
+        "On {date}, Mars begins a retrograde in your {house_o} house of {area}, and drive there may turn inward for a while."
       ],
       "direct": [
-        "Mars turns direct on {date} in your {house_o} house of {area}. Plans that stalled may pick up speed again, so build up gradually.",
+        "Mars turns direct on {date} in your {house_o} house of {area}, and plans that stalled there may pick up speed again.",
         "From {date}, Mars moves forward again in your {house_o} house of {area}, and your efforts there may feel freer and more focused."
       ]
     },
     "Jupiter": {
       "retro": [
-        "Jupiter turns retrograde on {date} in your {house_o} house of {area}. Growth there may turn inward, a good time to review what you have learned.",
-        "On {date}, Jupiter pauses and begins to move backwards in your {house_o} house of {area}. Quiet reflection here may bring deeper understanding."
+        "Jupiter turns retrograde on {date} in your {house_o} house of {area}, and growth there may turn inward for a few months.",
+        "On {date}, Jupiter pauses and begins to move backwards in your {house_o} house of {area}, inviting a quiet review of what you have learned."
       ],
       "direct": [
-        "Jupiter turns direct on {date} in your {house_o} house of {area}. Plans that felt on hold may start to grow again.",
-        "From {date}, Jupiter moves forward in your {house_o} house of {area}, and hopes in this part of life may feel lighter and more open."
+        "Jupiter turns direct on {date} in your {house_o} house of {area}, and plans there that felt on hold may start to grow again.",
+        "From {date}, Jupiter moves forward in your {house_o} house of {area}, and hopes in this part of life may feel lighter."
       ]
     },
     "Saturn": {
       "retro": [
-        "Saturn turns retrograde on {date} in your {house_o} house of {area}. The months ahead suit reviewing your commitments and strengthening what already works.",
-        "On {date}, Saturn begins its yearly retrograde in your {house_o} house of {area}. It is a time to revisit duties here and adjust them calmly."
+        "Saturn turns retrograde on {date} in your {house_o} house of {area}, and the months ahead suit reviewing your commitments there.",
+        "On {date}, Saturn begins its yearly retrograde in your {house_o} house of {area}, a time to revisit duties there and adjust them calmly."
       ],
       "direct": [
-        "Saturn turns direct on {date} in your {house_o} house of {area}. Lessons from recent months may settle into steady new habits.",
-        "From {date}, Saturn moves forward again in your {house_o} house of {area}, and your efforts there may feel more solid and clear."
+        "Saturn turns direct on {date} in your {house_o} house of {area}, and recent lessons there may settle into steady habits.",
+        "From {date}, Saturn moves forward again in your {house_o} house of {area}, and your efforts there may feel more solid."
       ]
     }
   },
   "stationMore": {
-    "retro": "On {date}, {planet} turns retrograde again, this time in your {house_o} house. One more review period begins: a good time to check details around {area} and finish what is already open.",
-    "direct": "On {date}, {planet} turns direct in your {house_o} house. After this review period, plans around {area} can move forward again, one careful step at a time."
+    "retro": "On {date}, {planet} turns retrograde again, this time in your {house_o} house of {area}, and one more review period begins.",
+    "direct": "On {date}, {planet} turns direct in your {house_o} house of {area}, and after this last review period, plans there can move again."
+  },
+  "stationHouse": {
+    "1": {
+      "retro": [
+        "Notice how you come across to others now; small changes in how you present yourself can be tried quietly first.",
+        "Old plans for yourself may resurface, so it helps to revisit a personal goal before announcing a new one.",
+        "Give first impressions a little longer to settle, including the ones you make, and speak about yourself with patience."
+      ],
+      "direct": [
+        "You may feel readier to present yourself afresh, and a personal plan can move ahead one clear step at a time.",
+        "Confidence in your own choices can slowly return, so a new look or a new goal may feel right again.",
+        "Ideas about a fresh start can now leave the drawing board, as long as you begin with small steps."
+      ]
+    },
+    "2": {
+      "retro": [
+        "Look again at what you truly value, and let bigger spending choices wait until your head feels clear.",
+        "Words at the family table may need extra care, and a kind second sentence can soften a hasty first one.",
+        "It suits reviewing old habits around earning and saving rather than starting new ones, one small list at a time."
+      ],
+      "direct": [
+        "Choices about what you value may feel clearer, and practical plans around your resources can move forward calmly.",
+        "Words at home and with family may flow more easily, and what felt tangled may be simple to say now.",
+        "A plan for steady habits around earning and saving can now be put into practice, gently and regularly."
+      ]
+    },
+    "3": {
+      "retro": [
+        "Re-read messages before you send them, and let conversations with siblings or neighbours take the time they need.",
+        "Short trips and everyday errands may need a little extra time, so a spare half hour in the plan helps.",
+        "Notes, studies and half-written ideas are worth picking up again; revising them now can make them clearer than before."
+      ],
+      "direct": [
+        "Conversations and messages may flow more smoothly again, and it is a good time to say what you have been rehearsing.",
+        "Short trips, study and everyday errands may run more easily, so plans that waited can be picked up again.",
+        "Ideas you revised in recent weeks can now be written down, shared or tried out with more confidence."
+      ]
+    },
+    "4": {
+      "retro": [
+        "Home matters may circle back, such as a repair or an old family talk, and calm listening helps more than quick fixes.",
+        "It is a good season to sort old things at home and revisit memories, rather than start a big move.",
+        "Family plans may need a second conversation, so keep arrangements flexible and check dates with everyone."
+      ],
+      "direct": [
+        "Plans for home and family may move forward again, and a talk that kept circling may find its answer.",
+        "A home project that was on hold can restart, with the lessons of recent weeks kept in mind.",
+        "Home may feel calmer and more settled now, and small improvements there can begin without hurry."
+      ]
+    },
+    "5": {
+      "retro": [
+        "An old hobby or an unfinished creative project may call you back, and returning to it can feel surprisingly warm.",
+        "Playful plans and outings may shift at short notice; keep them light and let joy come in its own time.",
+        "With children or young people around you, patient listening now may matter more than quick answers."
+      ],
+      "direct": [
+        "Creative work and playful plans may pick up again, and joy may feel easier to share.",
+        "A hobby or project you returned to can now grow, and showing it to others may feel natural.",
+        "Outings and fun with loved ones may be easier to arrange, with fewer last-minute changes."
+      ]
+    },
+    "6": {
+      "retro": [
+        "Daily routines may wobble a little, so rebuild them gently and double-check schedules, lists and small tasks.",
+        "Work tasks left half done are worth finishing now, and a tidy desk or inbox can ease the whole week.",
+        "Instructions at work may need repeating or clarifying; asking one extra question can save a lot of redoing."
+      ],
+      "direct": [
+        "Daily routines may settle into a better rhythm, and a revised schedule can now become a steady habit.",
+        "Tasks at work may move more smoothly, and instructions that were unclear may now make sense.",
+        "It is a good time to put a fresh, simpler routine in place, building it up over a few weeks."
+      ]
+    },
+    "7": {
+      "retro": [
+        "Talks with a partner or a close friend may need extra patience, so listen twice before you reply.",
+        "Agreements and shared plans are worth reading again, and it helps to clarify who does what before moving on.",
+        "Someone from the past may get in touch, and an honest, unhurried talk can bring a kind of closure."
+      ],
+      "direct": [
+        "Talks with a partner or a close friend may feel clearer now, and shared plans can move ahead together.",
+        "Agreements that were on hold may move forward, and understanding each other can feel easier again.",
+        "After a season of reflection, a relationship may feel ready for a kind, honest next step."
+      ]
+    },
+    "8": {
+      "retro": [
+        "Shared matters such as joint plans or paperwork may need a careful second look before anything is settled.",
+        "Deep feelings may resurface for review; writing them down or talking quietly with someone you trust can help.",
+        "It suits letting go of what no longer serves you, slowly and without forcing any change."
+      ],
+      "direct": [
+        "Shared plans and paperwork may move forward again, and delayed decisions can now be settled calmly.",
+        "Inner changes that began quietly may feel clearer, and you may know what to keep and what to release.",
+        "Trust in a close bond may deepen as things move again, especially when you talk openly."
+      ]
+    },
+    "9": {
+      "retro": [
+        "Travel plans and bookings are worth checking twice, and flexible timing makes any trip feel easier.",
+        "A course or a big idea you set aside may ask for a fresh look, and revising it can deepen your understanding.",
+        "Beliefs and long-term plans may be ready for honest review; questions asked now can lead to wiser choices later."
+      ],
+      "direct": [
+        "Travel plans and studies may move forward more easily, and a postponed trip or course can be booked again.",
+        "A bigger picture may come into focus, and your long-term direction may feel clearer than before.",
+        "Learning may feel lively again, and teachers, books or guides can point the way forward."
+      ]
+    },
+    "10": {
+      "retro": [
+        "Public goals may need rethinking before you push ahead, and drafts are worth polishing before you share them.",
+        "Plans with seniors or in your working life may be delayed or revised, so keep communication clear and patient.",
+        "It is a good time to review your direction and finish earlier efforts before announcing something new."
+      ],
+      "direct": [
+        "Goals at work and in public life may move forward again, and a well-prepared plan can now be shared.",
+        "Projects that stalled in your wider world may pick up pace, so build on what you reviewed recently.",
+        "Your sense of direction may sharpen, and it is a good time to take a visible, steady step."
+      ]
+    },
+    "11": {
+      "retro": [
+        "Group plans and messages among friends may shift, so confirm details and let small mix-ups pass lightly.",
+        "An old friend or contact may reappear, and reconnecting can be more rewarding than chasing new circles.",
+        "Hopes for the future are worth revisiting; adjusting a wish now can make it more truly your own."
+      ],
+      "direct": [
+        "Group plans and friendships may flow more easily, and messages in your circles may get quicker replies.",
+        "Hopes you revisited can now be turned into small plans, together with friends who support them.",
+        "New contacts and networks may feel easier to reach, and shared goals can move forward."
+      ]
+    },
+    "12": {
+      "retro": [
+        "Rest, sleep and quiet time may ask for more room, and slowing down can help your thoughts settle.",
+        "Old memories or dreams may surface, and journaling or quiet reflection can turn them into gentle insight.",
+        "It suits finishing things behind the scenes rather than starting new ones, and keeping plans simple."
+      ],
+      "direct": [
+        "Quiet insights from recent weeks can now guide your choices, and rest may feel more restoring.",
+        "Plans made behind the scenes may be ready to move, gently and in their own time.",
+        "Inner life may feel calmer and clearer, and a simple daily pause can help you keep that peace."
+      ]
+    }
   },
   "eclipse": {
     "solar": {
