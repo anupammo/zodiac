@@ -11,6 +11,7 @@ import { intlLocale } from '@/i18n/routing'
 import { R, RAD, n360, f, pt } from '@/lib/wheelGeometry'
 import { subscribeReveal, getReveal, getServerReveal, clearReveal, markLanded } from '@/lib/heroReveal'
 import { track } from '@/lib/analytics'
+import { useTranslations } from 'next-intl'
 import MySignButton from '@/components/kit/MySignButton'
 import { meanAyanamsaAt } from '@/lib/astro/ayanamsa'
 
@@ -447,6 +448,10 @@ function Range({ dates }) {
  */
 export function WheelCaption({ tryAnother, horoscope, system }) {
   const me = useReveal()
+  const k = useTranslations('kit')
+  // Daily horoscopes are Western: a Sidereal answer with another Western sign links that sign's,
+  // by name, so it matches the sign saved next to it (me.keep).
+  const daily = me ? (me.keep?.slug || me.slug) : null
   return (
     <div className="zw-caption">
       <p className="zw-traits">{me ? me.traits.join(' · ') : '\u00a0'}</p>
@@ -454,12 +459,16 @@ export function WheelCaption({ tryAnother, horoscope, system }) {
         <button type="button" className="zw-again" onClick={clearReveal}>
           <i className="fas fa-rotate-left me-2" aria-hidden="true" />{tryAnother}
         </button>
-        <Link href={me ? `/horoscope?sign=${me.slug}` : '/horoscope'} prefetch={false} className="zw-today"
-          onClick={() => me && track('sign_horoscope', me.slug)}>
-          {horoscope}<span aria-hidden="true">→</span>
+        <Link href={daily ? `/horoscope?sign=${daily}` : '/horoscope'} prefetch={false} className="zw-today"
+          onClick={() => daily && track('sign_horoscope', daily)}>
+          {me?.keep ? k('horoscopeWestern', { sign: me.keep.name }) : horoscope}<span aria-hidden="true">→</span>
         </Link>
-        {/* The moment of discovery offers "Remember {sign}" (kept on this device only). */}
-        {me && <MySignButton slug={me.slug} name={me.name} className="zw-again" />}
+        {/* The moment of discovery offers "Remember {sign}" (kept on this device only). The saved
+            sign is Western (lib/mySign.js): a Sidereal answer whose date has another Western sign
+            offers that one, by name ("Save Western sign: Aries"), never the rashi (me.keep). */}
+        {me && (me.keep
+          ? <MySignButton slug={me.keep.slug} name={me.keep.name} western={me.name} className="zw-again" />
+          : <MySignButton slug={me.slug} name={me.name} className="zw-again" />)}
       </div>
       {/* Always in the layout (so the slot never changes height); shown for a Sidereal answer. */}
       <p className={`zw-wheel-note${me?.system === 'sidereal' ? ' is-on' : ''}`}>{system}</p>

@@ -64,7 +64,8 @@ the rows; a 404/410 from the push service deletes them automatically.
 
 ## Sign reminders (no birth date, no login)
 
-For visitors who only chose "Remember my sign" (`zs.mySign`). The button "Morning reminder for {sign}"
+For visitors who only chose "Remember my sign" (`zs.mySign`, always a Western sign: a Sidereal answer on the
+home finder saves the Western sign of that birth date, lib/mySign.js). The button "Morning reminder for {sign}"
 (server-rendered on `/signs/[slug]` "Today for {sign}", on the horoscope page's "Your day" header and in the home
 "Today for {sign}" card) only opens an inline panel; only *Turn on* asks the browser. Never on load.
 
