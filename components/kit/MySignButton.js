@@ -10,6 +10,8 @@
 // under a Sidereal answer and saves the Western sign of that date instead (home hero,
 // components/WheelSky.js): the button, its hint, the saved label and the announcement then say
 // "Western sign" by name, so the rashi is never taken for the saved sign.
+// RevealSignButton: the same choice for a birth-date answer (lib/heroReveal.js), shared by the
+// home hero's caption and the Vedic yearly hub's result card.
 import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { useMySign, setMySign } from '@/lib/mySign'
@@ -84,4 +86,15 @@ export default function MySignButton({ slug, name, western, className = 'btn btn
       )}
     </span>
   )
+}
+
+/**
+ * "Remember" for a birth-date answer (lib/heroReveal.js state, set by components/ZodiacFinder.js):
+ * a Sidereal answer whose date has another Western sign saves that one, by name (me.keep:
+ * "Save Western sign: Aries" under Meena), else the answer's own sign.
+ */
+export function RevealSignButton({ me, className }) {
+  return me.keep
+    ? <MySignButton slug={me.keep.slug} name={me.keep.name} western={me.name} className={className} />
+    : <MySignButton slug={me.slug} name={me.name} className={className} />
 }

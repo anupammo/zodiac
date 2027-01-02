@@ -444,6 +444,107 @@ async function main() {
       await mc.close()
     }
 
+    // The Vedic yearly hub's result card offers the same save as the home hero: the Western sign
+    // of the birth date, by name (components/yearly/YearReveal.js, RevealSignButton). The card
+    // arriving with it moves nothing; the Western hub's card keeps its actions (no save), and
+    // toggled to Sidereal it offers the Western save too.
+    for (const [p, sys, rashi, label, pill] of [
+      ['/rashifal/2027', null, 'Meena', 'Save Western sign: Aries', 'Aries'],
+      ['/hi/rashifal/2027', null, 'मीन', 'पश्चिमी राशि सहेजें: मेष', 'मेष'],
+      ['/bn/rashifal/2027', null, 'মীন', 'পাশ্চাত্য রাশি মনে রাখুন: মেষ', 'মেষ'],
+      ['/horoscope/2027', 'sidereal', 'Meena', 'Save Western sign: Aries', 'Aries'],
+      ['/horoscope/2027', 'tropical', 'Aries', null, null],
+    ]) {
+      const vc = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' })
+      const page = await vc.newPage()
+      const errs = []
+      page.on('pageerror', (e) => errs.push(e.message))
+      page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()) })
+      await page.goto(BASE + p, { waitUntil: 'load' })
+      await hydrated(page)
+      await page.waitForTimeout(1000) // let the page's own first paint settle: the reveal is measured
+      await page.evaluate(() => {
+        window.__cls = 0
+        new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value }).observe({ type: 'layout-shift' })
+      })
+      await page.fill('#birth-date', '1990-03-21')
+      if (sys === 'sidereal') await page.click('.hf-toggle button:nth-child(2)')
+      await page.click('.hf-cta')
+      const shown = await page.waitForSelector('.ye-result.is-on', { timeout: 8000 }).then(() => true).catch(() => false)
+      await page.waitForTimeout(800)
+      const name = shown ? ((await page.textContent('#ye-result .ye-result-name')) || '').trim() : ''
+      const btn = page.locator('#ye-result .kit-mysign')
+      const count = await btn.count()
+      const text = count ? ((await btn.textContent()) || '').trim() : ''
+      const cls = await page.evaluate(() => Math.round(window.__cls * 10000) / 10000)
+      const tag = `[my sign] ${p}${sys ? ` ${sys}` : ''} 1990-03-21`
+      if (!label) {
+        ok(shown && name === rashi && count === 0 && !(await page.locator('#ye-result .kit-saved').count()) && !errs.length, `${tag} Western card ${rashi} unchanged: no save in the card`, `(${name} ${count} ${errs.join('|')})`)
+        await vc.close()
+        continue
+      }
+      ok(shown && name === rashi && text === label && cls < 0.005, `${tag} card ${rashi} offers "${label}", no layout shift`, `(${name} "${text}" CLS ${cls})`)
+      // The card's Western link goes to the same Western sign as the save, not the rashi's namesake.
+      const otherText = ((await page.textContent('#ye-result .ye-other').catch(() => '')) || '').trim()
+      const otherHref = await page.getAttribute('#ye-result .ye-other', 'href').catch(() => null)
+      ok(otherText.includes(pill) && /\/horoscope\/2027\/aries$/.test(otherHref || ''), `${tag} the Western link names ${pill} too`, `("${otherText}" ${otherHref})`)
+      if (count) await btn.click()
+      await page.waitForFunction(() => document.querySelector('#ye-result .kit-saved'), null, { timeout: 4000 }).catch(() => {})
+      const saved = await page.evaluate(() => { try { return JSON.parse(localStorage.getItem('zs.mySign')) } catch { return null } })
+      const savedLabel = (await page.locator('#ye-result .kit-saved-label').textContent().catch(() => '')) || ''
+      ok(saved && saved.slug === 'aries' && saved.v === 1 && saved.sys === 'tropical' && saved.from === 'sidereal' && savedLabel.includes(pill), `${tag} saves aries from sidereal, the label names ${pill}`, `(${JSON.stringify(saved)} "${savedLabel.trim()}")`)
+      // The site's sign pill (home hero) follows the saved Western sign.
+      const lang = p.startsWith('/hi') ? '/hi' : p.startsWith('/bn') ? '/bn' : ''
+      await page.goto(BASE + (lang || '/'), { waitUntil: 'load' })
+      await page.locator('.kit-pill').first().waitFor({ timeout: 6000 }).catch(() => {})
+      const pillText = (await page.locator('.kit-pill').first().textContent().catch(() => '')) || ''
+      const pillHref = await page.locator('.kit-pill').first().getAttribute('href').catch(() => null)
+      ok(pillText.includes(pill) && /sign=aries$/.test(pillHref || '') && !errs.length, `${tag} the site pill then says ${pill}, no console errors`, `("${pillText.trim()}" ${pillHref} ${errs.join('|')})`)
+      await vc.close()
+    }
+
+    // The Vedic hub's card when both systems agree (plain Remember, no `from`), a new date on the
+    // same rashi (Remember Pisces -> Save Western sign: Aries) and the toggle taking the save away
+    // on the Western card and back on the Vedic one.
+    {
+      const vc = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' })
+      const page = await vc.newPage()
+      const errs = []
+      page.on('pageerror', (e) => errs.push(e.message))
+      page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()) })
+      await page.goto(BASE + '/rashifal/2027', { waitUntil: 'load' })
+      await hydrated(page)
+      const state = async () => {
+        await page.waitForSelector('.ye-result.is-on', { timeout: 8000 }).catch(() => {})
+        await page.waitForTimeout(800)
+        const name = ((await page.textContent('#ye-result .ye-result-name').catch(() => '')) || '').trim()
+        const btn = page.locator('#ye-result .kit-mysign')
+        const text = (await btn.count()) ? ((await btn.textContent()) || '').trim() : ''
+        const other = await page.getAttribute('#ye-result .ye-other', 'href').catch(() => null)
+        return { name, text, other }
+      }
+      const tag = '[my sign] /rashifal/2027'
+      await page.fill('#birth-date', '1990-03-20')
+      await page.click('.hf-cta')
+      let st = await state()
+      ok(st.name === 'Meena' && st.text === 'Remember Pisces' && /\/horoscope\/2027\/pisces$/.test(st.other || ''), `${tag} 1990-03-20 (same sign both ways): Meena offers "Remember Pisces"`, `(${JSON.stringify(st)})`)
+      await page.locator('#ye-result .kit-mysign').click().catch(() => {})
+      await page.waitForFunction(() => document.querySelector('#ye-result .kit-saved'), null, { timeout: 4000 }).catch(() => {})
+      const saved = await page.evaluate(() => { try { return JSON.parse(localStorage.getItem('zs.mySign')) } catch { return null } })
+      ok(saved && saved.slug === 'pisces' && saved.sys === 'tropical' && !('from' in saved), `${tag} 1990-03-20 saves pisces with no "from"`, `(${JSON.stringify(saved)})`)
+      await page.fill('#birth-date', '1990-03-25')
+      await page.click('.hf-cta')
+      st = await state()
+      ok(st.name === 'Meena' && st.text === 'Save Western sign: Aries' && /\/horoscope\/2027\/aries$/.test(st.other || ''), `${tag} then 1990-03-25 on the same rashi: "Save Western sign: Aries"`, `(${JSON.stringify(st)})`)
+      await page.click('.hf-toggle button:nth-child(1)')
+      st = await state()
+      ok(st.name === 'Aries' && st.text === '', `${tag} toggled to Western: the Aries card, no save`, `(${JSON.stringify(st)})`)
+      await page.click('.hf-toggle button:nth-child(2)')
+      st = await state()
+      ok(st.name === 'Meena' && st.text === 'Save Western sign: Aries' && !errs.length, `${tag} toggled back to Vedic: the Western save again, no console errors`, `(${JSON.stringify(st)} ${errs.join('|')})`)
+      await vc.close()
+    }
+
     // ── The old app's "get the new app" card (components/pwa/OldAppCard.js, docs/MOVE.md) ──
     // The app installed from the old address opens /?source=pwa there and is sent here, outside
     // its scope, where Android draws a browser bar. On the canonical address (localhost counts)
