@@ -484,6 +484,10 @@ async function main() {
         continue
       }
       ok(shown && name === rashi && text === label && cls < 0.005, `${tag} card ${rashi} offers "${label}", no layout shift`, `(${name} "${text}" CLS ${cls})`)
+      // The card's Western link goes to the same Western sign as the save, not the rashi's namesake.
+      const otherText = ((await page.textContent('#ye-result .ye-other').catch(() => '')) || '').trim()
+      const otherHref = await page.getAttribute('#ye-result .ye-other', 'href').catch(() => null)
+      ok(otherText.includes(pill) && /\/horoscope\/2027\/aries$/.test(otherHref || ''), `${tag} the Western link names ${pill} too`, `("${otherText}" ${otherHref})`)
       if (count) await btn.click()
       await page.waitForFunction(() => document.querySelector('#ye-result .kit-saved'), null, { timeout: 4000 }).catch(() => {})
       const saved = await page.evaluate(() => { try { return JSON.parse(localStorage.getItem('zs.mySign')) } catch { return null } })
@@ -496,6 +500,48 @@ async function main() {
       const pillText = (await page.locator('.kit-pill').first().textContent().catch(() => '')) || ''
       const pillHref = await page.locator('.kit-pill').first().getAttribute('href').catch(() => null)
       ok(pillText.includes(pill) && /sign=aries$/.test(pillHref || '') && !errs.length, `${tag} the site pill then says ${pill}, no console errors`, `("${pillText.trim()}" ${pillHref} ${errs.join('|')})`)
+      await vc.close()
+    }
+
+    // The Vedic hub's card when both systems agree (plain Remember, no `from`), a new date on the
+    // same rashi (Remember Pisces -> Save Western sign: Aries) and the toggle taking the save away
+    // on the Western card and back on the Vedic one.
+    {
+      const vc = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' })
+      const page = await vc.newPage()
+      const errs = []
+      page.on('pageerror', (e) => errs.push(e.message))
+      page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()) })
+      await page.goto(BASE + '/rashifal/2027', { waitUntil: 'load' })
+      await hydrated(page)
+      const state = async () => {
+        await page.waitForSelector('.ye-result.is-on', { timeout: 8000 }).catch(() => {})
+        await page.waitForTimeout(800)
+        const name = ((await page.textContent('#ye-result .ye-result-name').catch(() => '')) || '').trim()
+        const btn = page.locator('#ye-result .kit-mysign')
+        const text = (await btn.count()) ? ((await btn.textContent()) || '').trim() : ''
+        const other = await page.getAttribute('#ye-result .ye-other', 'href').catch(() => null)
+        return { name, text, other }
+      }
+      const tag = '[my sign] /rashifal/2027'
+      await page.fill('#birth-date', '1990-03-20')
+      await page.click('.hf-cta')
+      let st = await state()
+      ok(st.name === 'Meena' && st.text === 'Remember Pisces' && /\/horoscope\/2027\/pisces$/.test(st.other || ''), `${tag} 1990-03-20 (same sign both ways): Meena offers "Remember Pisces"`, `(${JSON.stringify(st)})`)
+      await page.locator('#ye-result .kit-mysign').click().catch(() => {})
+      await page.waitForFunction(() => document.querySelector('#ye-result .kit-saved'), null, { timeout: 4000 }).catch(() => {})
+      const saved = await page.evaluate(() => { try { return JSON.parse(localStorage.getItem('zs.mySign')) } catch { return null } })
+      ok(saved && saved.slug === 'pisces' && saved.sys === 'tropical' && !('from' in saved), `${tag} 1990-03-20 saves pisces with no "from"`, `(${JSON.stringify(saved)})`)
+      await page.fill('#birth-date', '1990-03-25')
+      await page.click('.hf-cta')
+      st = await state()
+      ok(st.name === 'Meena' && st.text === 'Save Western sign: Aries' && /\/horoscope\/2027\/aries$/.test(st.other || ''), `${tag} then 1990-03-25 on the same rashi: "Save Western sign: Aries"`, `(${JSON.stringify(st)})`)
+      await page.click('.hf-toggle button:nth-child(1)')
+      st = await state()
+      ok(st.name === 'Aries' && st.text === '', `${tag} toggled to Western: the Aries card, no save`, `(${JSON.stringify(st)})`)
+      await page.click('.hf-toggle button:nth-child(2)')
+      st = await state()
+      ok(st.name === 'Meena' && st.text === 'Save Western sign: Aries' && !errs.length, `${tag} toggled back to Vedic: the Western save again, no console errors`, `(${JSON.stringify(st)} ${errs.join('|')})`)
       await vc.close()
     }
 

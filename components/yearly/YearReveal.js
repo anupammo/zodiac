@@ -9,7 +9,8 @@
 // When a card lands, a status line tells screen readers it is there.
 // A Vedic (sidereal) card also offers to save the visitor's sign, as the home hero does: the
 // saved sign is Western everywhere (lib/mySign.js), so it is the Western sign of the same birth
-// date, by name ("Save Western sign: Aries" under Meena; RevealSignButton). Western cards keep
+// date, by name ("Save Western sign: Aries" under Meena; RevealSignButton), and the card's
+// Western link goes to that same sign ("Read the Western Aries horoscope"). Western cards keep
 // their actions as they were (the Western sign pages' YearCta has Remember).
 import { useSyncExternalStore } from 'react'
 import { Link } from '@/i18n/navigation'
@@ -37,6 +38,12 @@ export default function YearReveal({ cards, months, monthLabels, labels, chips =
   const system = me && SYSTEM[me.system]
   const card = me && landed === me.n ? cards[system]?.find((c) => c.slug === me.slug) : null
   const reading = !!me && !card
+  // On a Vedic card whose date has another Western sign, the other-system link goes to that
+  // Western sign (the one the save below names), not the rashi's Western namesake: the Vedic
+  // card of the same slug carries exactly that link.
+  const keepOther = system === 'vedic' && me.keep ? cards.vedic.find((c) => c.slug === me.keep.slug)?.other : null
+  const other = keepOther || card?.other
+  const otherSlug = keepOther ? me.keep.slug : card?.slug
 
   return (
     <section className={`ye-result glass${card ? ' is-on' : ''}${reading ? ' is-reading' : ''}`} id="ye-result" aria-labelledby="ye-result-h" aria-busy={reading || undefined}>
@@ -59,8 +66,8 @@ export default function YearReveal({ cards, months, monthLabels, labels, chips =
             <Link href={card.href} prefetch={false} className="btn btn-gold ye-read" onClick={() => track('yearly_open', card.slug)}>
               {card.read}<span aria-hidden="true"> →</span>
             </Link>
-            <Link href={card.other.href} prefetch={false} className="ye-other" onClick={() => track('yearly_switch', `${card.slug}-${system === 'vedic' ? 'western' : 'vedic'}`)}>
-              {card.other.text}
+            <Link href={other.href} prefetch={false} className="ye-other" onClick={() => track('yearly_switch', `${otherSlug}-${system === 'vedic' ? 'western' : 'vedic'}`)}>
+              {other.text}
             </Link>
             {system === 'vedic' && <RevealSignButton me={me} className="btn btn-outline-cosmic btn-sm ye-keep" />}
             <button type="button" className="ye-again" onClick={clearReveal}><i className="fas fa-rotate-left me-2" aria-hidden="true" />{labels.again}</button>
