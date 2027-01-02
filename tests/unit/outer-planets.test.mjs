@@ -5,6 +5,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as A from 'astronomy-engine'
+import { readFileSync } from 'node:fs'
 import { tropical, sidereal, ayanamsa, norm } from '@/lib/astro'
 import { skyYear } from '@/lib/yearly/facts.js'
 
@@ -117,4 +118,11 @@ test('the added terms fix what astronomy-engine alone gets wrong (Saturn ~10″ 
 test('other bodies are untouched', () => {
   const d = new Date('2027-06-03T00:00:00Z')
   for (const body of ['Mercury', 'Venus', 'Mars']) assert.equal(tropical(body, d), A.Ecliptic(A.GeoVector(body, d, true)).elon)
+})
+
+test('astronomy-engine is the 2.1.19 that lib/astro/vsopOuter.js was generated against', () => {
+  // vsopOuter.js holds only the VSOP87B terms astronomy-engine 2.1.19 leaves out. A release with
+  // terms of its own would count some twice: rerun tools/vsop-outer.mjs before upgrading.
+  const pkg = JSON.parse(readFileSync(new URL('../../node_modules/astronomy-engine/package.json', import.meta.url), 'utf8'))
+  assert.equal(pkg.version, '2.1.19', 'astronomy-engine changed: regenerate lib/astro/vsopOuter.js with tools/vsop-outer.mjs')
 })
